@@ -74,6 +74,11 @@ ROUND_SHIFTS = (111, 52, 0)    # thanh vòng dài ngắn khác nhau
 
 def move(box, dx): return (box[0] + dx, box[1], box[2] + dx, box[3])
 
+def hp_box(img, c):
+    """Ô số máu của mình: nền tối hai bên số, chỉ ô của mình mới nằm ở đây."""
+    dark = [max(img.getpixel((x, y))) < 75 for x in (1788, 1790) for y in range(c - 9, c + 10)]
+    return sum(dark) >= 0.8 * len(dark)
+
 def own_hp(img):
     """Tìm vòng vàng quanh hình của mình (vị trí đổi theo thứ hạng). Màn hình tối thì thử ngưỡng thấp hơn."""
     strict = lambda p: p[0] > 180 and p[1] > 130 and p[2] < 110
@@ -89,6 +94,7 @@ def own_hp(img):
             end = max(r[1] for r in runs[i:] if r[1] <= r0[0] + 76) if r0[1] <= r0[0] + 76 else 0
             if end - r0[0] >= 30:
                 c = (r0[0] + end) // 2
+                if not hp_box(img, c): continue     # nền sân màu vàng, không phải vòng của mình
                 n = number(img, (1786, c - 15, 1834, c + 15))
                 if n is not None and n <= 100: return n
     edge = lambda p: p[0] > 70 and p[1] > p[0] * .6 and p[2] < p[0] * .75 and p[0] - p[2] > 25
@@ -104,6 +110,15 @@ def own_hp(img):
         if n is not None and n <= 100: return n
     return None
 
+def streak(img, dx):
+    """Chuỗi cạnh số vàng: lửa cam = thắng liền (+), lửa xanh = thua liền (-). Đầu trận hoặc không rõ: 0 / None."""
+    k = dx - 103
+    px = [p for p in img.crop((1100 + k, 876, 1130 + k, 906)).getdata() if max(p) > 110]
+    n = number(img, (1136 + k, 878, 1164 + k, 906))
+    if n is None or not px: return None
+    r, b = sum(p[0] for p in px) / len(px), sum(p[2] for p in px) / len(px)
+    return n if r > b + 40 else -n if b > r + 40 else 0
+
 def free_rolls(img, dx):
     """Nút Đổi lại ghi giá 0: trả về số lượt miễn phí (1 nếu không đọc rõ số lượt). Giá khác 0: 0."""
     price, n = number(img, (269 + dx, 1040, 291 + dx, 1066)), number(img, (355 + dx, 1010, 379 + dx, 1040))
@@ -113,23 +128,33 @@ def free_rolls(img, dx):
 def read(img, roster=None):
     if img.size != (1920, 1080): raise ValueError(f"Cần 1920x1080, nhận {img.size}")
     img = img.convert("RGB")
-    out = dict(round=None, level=None, xp=None, gold=None, hp=own_hp(img), shop=None)
+    out = dict(round=None, level=None, xp=None, gold=None, hp=None, shop=None)
+    with ThreadPoolExecutor(6) as ex:                  # các ô không liên quan nhau: đọc cùng lúc
+        hp, rnd = ex.submit(own_hp, img), ex.submit(read_round, img)
+        read_bar(img, roster, out, ex)
+        out["hp"], out["round"] = hp.result(), rnd.result()
+    return out
+
+def read_round(img):
     for d in ROUND_SHIFTS:
-        out["round"] = vote(img, move(BOX["round"], d), DIGITS + "-", r"[1-9]-[1-9]")
-        if out["round"]: break
+        t = vote(img, move(BOX["round"], d), DIGITS + "-", r"[1-9]-[1-9]")
+        if t: return t
+    return None
+
+def read_bar(img, roster, out, pool):
     for dx in SHIFTS:
         if re.search(r"C.{0,3}p", ocr(prep(img, move(BOX["label"], dx))[0], 7)): break
-    else: return out                               # không thấy "Cấp" = thanh shop đang ẩn
-    out["level"] = number(img, move(BOX["level"], dx))
+    else: return                                   # không thấy "Cấp" = thanh shop đang ẩn
+    level, gold = pool.submit(number, img, move(BOX["level"], dx)), pool.submit(number, img, move(BOX["gold"], dx))
+    xp = pool.submit(vote, img, move(BOX["xp"], dx), DIGITS + "/", r"\d+/\d+")
     read.dx = dx
-    m = re.fullmatch(r"(\d+)/(\d+)", vote(img, move(BOX["xp"], dx), DIGITS + "/", r"\d+/\d+") or "")
+    m = re.fullmatch(r"(\d+)/(\d+)", xp.result() or "")
     need = None
     if m and int(m[1]) < int(m[2]) and need in (None, int(m[2])): out["xp"] = m[0]
-    out["gold"] = number(img, move(BOX["gold"], dx))
     def slot(x):
         im, peak = prep(img, (x + dx, 1045, x + dx + 145, 1073))
         if peak < 130: return ""
         ts = [ocr(im, 7, lang=l) for l in ("vie", "vie_best", "eng_fast", "eng_best")]
         return match_name(max(ts, key=ts.count), roster)   # "" = ô trống, None = không đọc được
     with ThreadPoolExecutor(5) as ex: out["shop"] = list(ex.map(slot, SHOP_X))
-    return out
+    out["level"], out["gold"] = level.result(), gold.result()

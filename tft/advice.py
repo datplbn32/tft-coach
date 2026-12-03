@@ -49,7 +49,8 @@ def learn_cards(img, shop, dx, ocr, prep, variants, slots, file):
     try: mem = json.loads(file.read_text(encoding="utf8"))
     except (OSError, ValueError): mem = {}
     for n, x in zip(shop, slots):
-        if not n or fix_name(n) in UNITS or len(mem.get(n, [])) >= 3: continue
+        import meta
+        if not n or fix_name(n) in meta.UNITS or fix_name(n) in UNITS or len(mem.get(n, [])) >= 3: continue
         got = set(mem.get(n, []))
         for y in (960, 986, 1012):
             votes = []

@@ -1,16 +1,40 @@
 """Vòng đi chợ: tìm đồ đang xoay và chọn món hợp đội nhất (luật theo vai trò, không dùng tỉ lệ thắng)."""
 from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
-import items, roster
+from PIL import Image
+import items, meta, roster
 
 X0, Y0 = 350, 130
 
 
 class Carousel:
-    def __init__(self, it):
+    def __init__(self, it, name=None):
         self.it = it
         self.t = {k: np.array(p.resize((32, 32)))[3:-3, 3:-3, ::-1].copy() for k, p in it.pic.items()}
-        self.prev = []
+        self.prev, self.near = [], (None, 0)
+        try: self.tag = self.white(np.array(Image.open(name).convert("RGB"))) if name else None      # hình tên của mình
+        except OSError: self.tag = None
+
+    @staticmethod
+    def white(a): return np.clip((a.min(2).astype(int) - 120) * 2, 0, 255).astype(np.uint8)
+
+    def me(self, img):
+        """Chỗ linh thú của mình đang đứng, tìm theo tên."""
+        if self.tag is None: return None
+        r = cv2.matchTemplate(self.white(np.array(img)[40:900, 250:1700]), self.tag, cv2.TM_CCOEFF_NORMED)
+        _, s, _, p = cv2.minMaxLoc(r)
+        return (p[0] + 250 + self.tag.shape[1] // 2, p[1] + 40 + 120) if s > 0.7 else None
+
+    def taken(self, img, now):
+        """Đã lấy đồ chưa: một món đi sát mình hơn 1 giây."""
+        p = self.me(img)
+        if not p: return False
+        a = np.array(img)[Y0:800, X0:1570, ::-1].copy()
+        with ThreadPoolExecutor(4) as ex: hits = sum(ex.map(lambda k: self.one(a, k), self.t), [])
+        d = min((((h[1] - p[0]) ** 2 + (h[2] - p[1]) ** 2) ** 0.5, h[3]) for h in hits) if hits else (999, None)
+        if d[0] > 130: self.near = (None, 0); return False
+        if d[1] != self.near[0]: self.near = (d[1], now)
+        return now - self.near[1] > 0.6
 
     def one(self, a, k):
         r = cv2.matchTemplate(a, self.t[k], cv2.TM_CCOEFF_NORMED)
@@ -48,6 +72,14 @@ def pick(kinds, held, it, team, img=None):
     best = None
     comp = team.target.comp
     core = {"TFT_Item_" + i for i in comp["items"]} if comp else set()
+    need = {}                                      # món lẻ mà chủ lực các đội hình mạnh cần về sau
+    for m in meta.COMPS:
+        for i in m["items"]:
+            for p in it.full.get("TFT_Item_" + i, {}).get("parts", ()): need[p] = need.get(p, 0) + (5 - m["avg"]) / 3
+    top = max(need.values(), default=1)
+    mine = [p for i in core for p in it.full.get(i, {}).get("parts", ())]
+    on = {n for _, _, n in team.board}
+    later = f", sau chuyển {comp['carry']}" if comp and comp["carry"] not in on else ""
     for k in dict.fromkeys(kinds):
         s, why = 0, ""
         if k in it.full:
@@ -64,7 +96,11 @@ def pick(kinds, held, it, team, img=None):
             if not s:
                 r = items.part_role(k)
                 s = (2 + bonus[r] if role_have[r] else 0.5) if r else 0
-                if r: why = "cho " + (role_have[r] or items.LABEL[r])
+                if r != "tank":
+                    s += 1.2 if k in mine else 0.8 * need.get(k, 0) / top - 0.4
+                    if role_have[r] and r: why = f"{role_have[r]} cầm tạm{later if k in mine else ''}" if not comp or role_have[r] != comp["carry"] else "cho chủ lực " + role_have[r]
+                    if not why and r: why = "cho " + items.LABEL[r]
+                elif r: why = "cho " + (role_have[r] or items.LABEL[r])
         if best is None or s > best[0]: best = (s, k, why)
     if not best: return None
     n = it.comp.get(best[1]) or it.full[best[1]]["name"]

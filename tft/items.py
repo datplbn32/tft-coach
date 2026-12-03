@@ -31,7 +31,7 @@ class Items:
         key = c.tobytes()
         if key in self.cache: return self.cache[key]
         crops = [img.crop((12 + a, y + 2 + b, 53 + a, y + 43 + b)).resize((32, 32)) for a in (-1, 0, 1) for b in (-1, 0, 1)]
-        s = sorted((min(sum(ImageStat.Stat(ImageChops.difference(q, t)).mean) for q in crops) / 3, k) for k, t in self.pic.items())
+        s = sorted((min(sum(ImageStat.Stat(ImageChops.difference(q, t)).mean) for q in crops) / 3, k) for k, t in self.pic.items() if "Corrupted" not in k)        # bản Corrupted cùng hình với bản thường
         hit = s[0][1] if s[0][0] < 40 and s[1][0] - s[0][0] > 6 else "?"      # không rõ thì không đoán
         if len(self.cache) > 300: self.cache.clear()
         self.cache[key] = hit
@@ -39,13 +39,13 @@ class Items:
 
     def tools(self, img):
         """Đang có đồ hút / đồ đập không."""
-        got = set()
+        got, self.tool_at = set(), {}
         for i in range(10):
             y = 262 + round(54.1 * i)
             c = np.array(img.crop((12, y + 2, 53, y + 43))).astype(int)
             for n, t in self.tool.items():
                 d = np.abs(c - t).mean(2); d[:18, :22] = 0             # bỏ góc có số lượng
-                if d.mean() < 12: got.add(n)
+                if d.mean() < 12: got.add(n); self.tool_at[n] = i
         return got
 
     def worn(self, img, bar):
@@ -63,29 +63,35 @@ class Items:
 
     def tips(self, held, team, img, tools=()):
         """GẮN đồ đã ghép, GHÉP đồ lẻ, HÚT đồ đặt sai chỗ, ĐẬP đồ không ai hợp. Người nhận ghi vào team.acts."""
-        load = {b: item_count(img, b) for b in team.bars}
-        team.load = {(x, y): load.get((x, y), 0) for x, y, _ in team.board}     # vòng đi chợ không thấy bàn: nhớ ai còn chỗ
-        out, give = [], []
+        roster.look(team, img)
+        load = dict(team.load)
+        out, give, box = [], [], []                             # box: khung quanh ô đồ (việc, các ô)
         comp = team.target.comp
         core = {"TFT_Item_" + k for k in comp["items"]} if comp else set()
         on = {n: (x, y) for x, y, n in team.board}
         def who(k, r, strict=False):
+            if k.endswith("ThiefsGloves"):                           # chiếm cả 3 ô: chỉ tướng chưa có đồ
+                return holder(team, img, r, {b: 3 if v else 0 for b, v in load.items()}, strict)
             c = comp["carry"] if comp and k in core else None       # đồ của chủ lực: đưa chủ lực trước
             if c in on and load.get(on[c], 0) < 3: return c
             return holder(team, img, r, load, strict)
         def to(k):
             n = who(k, self.role(k))
             if n:
-                give.append(n); load[on[n]] = load.get(on[n], 0) + 1
+                give.append(n); load[on[n]] = 3 if k.endswith("ThiefsGloves") else load.get(on[n], 0) + 1
                 later = comp["carry"] if comp and k in core and n != comp["carry"] else None
                 return n + (f" (sau này chuyển {later})" if later else "")
-            return LABEL[self.role(k)]
-        for k in held:
+            return "tướng chưa có đồ" if k.endswith("ThiefsGloves") else LABEL[self.role(k)]
+        for j, k in enumerate(held):
             if k in self.full and self.role(k):
                 if "dap" in tools and team.board and len(team.board) == len(team.bars) and not who(k, self.role(k), True):
+                    box.append(("ĐẬP", [self.tool_at["dap"], j] if "dap" in self.tool_at else [j], None))
                     out.append(f"ĐẬP: {self.full[k]['name']} (không ai trên bàn hợp)")
-                else: out.append(f"GẮN: {self.full[k]['name']} → {to(k)}")
+                elif k.endswith("ThiefsGloves") and not who(k, self.role(k)):
+                    box.append(("GIỮ", [j], None)); out.append(f"GIỮ: {self.full[k]['name']}, chờ tướng chưa có đồ")
+                else: c0 = len(give); out.append(f"GẮN: {self.full[k]['name']} → {to(k)}"); box.append(("GẮN", [j], give[-1] if len(give) > c0 else None))
         have = [k for k in held if k in self.comp]
+        idx = [j for j, k in enumerate(held) if k in self.comp]
         options = []
         for a, b in itertools.combinations(range(len(have)), 2):
             for k, v in self.full.items():
@@ -95,8 +101,19 @@ class Items:
         for _, _, k, a, b in sorted(options):                  # ưu tiên đồ của chủ lực, rồi món có đúng người cầm
             if {a, b} & used: continue
             used |= {a, b}
+            c0 = len(give)
             p, q = (self.comp[x] for x in self.full[k]["parts"])
             out.append(f"GHÉP: {p} + {q} = {self.full[k]['name']} → {to(k)}")
+            box.append(("GHÉP", [idx[a], idx[b]], give[-1] if len(give) > c0 else None))
+        for a, k in enumerate(have):                            # món lẻ chưa ghép được: giữ, nói rõ chờ món gì
+            if a in used: continue
+            want = [(f in core, sum(5 - m["avg"] for m in meta.COMPS if f[9:] in m["items"]), f) for f, v in self.full.items()
+                    if k in v["parts"] and "Corrupted" not in f and self.role(f)]
+            if want and len(out) < 4:
+                f = max(want)[2]
+                box.append(("GIỮ", [idx[a]], None))
+                o = list(self.full[f]["parts"]); o.remove(k)
+                out.append(f"GIỮ: {self.comp[k]}, chờ {self.comp[o[0]]} để ghép {self.full[f]['name']}")
         if "hut" in tools and len(team.board) == len(team.bars):
             best = None
             table = team.table()
@@ -109,8 +126,9 @@ class Items:
                     if not wrong and not move: continue
                     t = comp["carry"] if move else holder(team, img, r, load, True)
                     if t and t != n and (best is None or move): best = (n, k, t)
+            if best and "hut" in self.tool_at: box.append(("HÚT", [self.tool_at["hut"]], best[0]))
             if best: out.append(f"HÚT: lấy đồ khỏi {best[0]}, đưa {self.full[best[1]]['name']} cho {best[2]}")
-        team.acts["item"] = give[:3]
+        team.acts["item"], team.acts["box"] = give[:3], box
         return out[:4]
 
 
@@ -133,7 +151,7 @@ def holder(team, img, role, load=None, strict=False):
     table, c, rest = team.table(), [], []
     for x, y, n in team.board:
         if n not in table or (load or {}).get((x, y), 0) >= 3: continue
-        power = meta.COST.get(n, 1) * (1.8 if roster.two_star(img, (x, y)) else 1)
+        power = meta.COST.get(n, 1) * (1.8 if team.star.get((x, y)) else 1)
         key = (bool(team.target.comp and n == team.target.comp["carry"]), power + (load or {}).get((x, y), 0), n)
         (c if roster.role(n, team.info, table) == role else rest).append(key)
     c = c or ([] if strict else rest)

@@ -11,13 +11,16 @@ Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Vi�
 1. Làm theo README (Python 3.12 có tkinter, 3 thư viện, Tesseract và 4 file ngôn ngữ). Hỏi người dùng trước khi tải; đây có thể là máy công ty.
 2. Kiểm tra: `tools/tesseract/tesseract.exe --list-langs --tessdata-dir tools/tesseract/tessdata` phải có đủ `vie`, `vie_best`, `eng_fast`, `eng_best`.
 3. Màn hình và game phải 1920x1080, client tiếng Việt, mùa 19. Mọi tọa độ viết cứng theo cỡ này; cỡ khác là đọc sai hết.
-4. Chạy `chay_overlay.bat`. Đúng thì góc trái trên hiện "TFT Coach: chờ trận...". Ctrl+Alt+H ẩn/hiện, Ctrl+Alt+Q thoát.
+4. Chạy `chay_overlay.bat`. Đúng thì góc trái trên hiện "TFT Coach: chờ trận...". Ctrl+Alt+H ẩn/hiện, Ctrl+Alt+N hiện tên tướng, Ctrl+Alt+Q thoát.
 5. Tạo lối tắt "TFT Coach" trên Desktop trỏ tới `chay_overlay.bat`, icon `tft/coach.ico`.
 
 `tft/check.py` và phần lớn `test/` cần ảnh riêng nên không chạy được ở máy mới; đừng coi đó là lỗi cài.
 
 ## Code
-- `tft/overlay.py`: chương trình chính. `reader.py`: đọc số, shop. `recorder.py`: tự lưu ảnh vào `captures/` từ vòng 2-1.
+- `tft/overlay.py`: chương trình chính. `reader.py`: đọc số, shop. `recorder.py`: tự lưu ảnh vào `captures/` từ vòng 2-1; `watch_film` quay cả trận từ 1-1 vào `captures/<trận>/phim/`, kèm `phim.jsonl` (tool đọc gì, bảo gì). Xem xong trận thì được xóa thư mục `phim/` của trận đó.
+- `steady.py`: bộ nhớ trận và kế hoạch. Kế hoạch giữ nguyên tới khi sang vòng, đổi shop, người chơi làm khác, hoặc làm xong hết. `arrows.py`: mũi tên. `cards.py`: nhận thẻ shop tức thì.
+- `meta.py` `STYLES`: chiến thuật (lên 8 nhanh, lên 9, đứng cấp đổi shop), `goal`, `roll`.
+- Đi chợ cần `captures/ten_minh.png` (ảnh cắt tên người chơi trên thanh máu, không đẩy lên git) để biết đã lấy đồ; thiếu thì lệnh LẤY không tự tắt.
 - `roster.py`: đội hình, mua/bán/xếp. `units.py`: nhận tướng 3D, học vào `data/units/`. `bench.py`: hàng chờ.
 - `meta.py`: tướng và đội hình 19.1 (sửa khi có bản mới). `items.py`, `carousel.py`, `augment.py`, `pool.py`, `enemy.py`: đồ, đi chợ, lõi, tỉ lệ shop, đối thủ.
 - `data/arena.png`, `empty_bench.png` đã che tên người chơi, phần đen là cố ý.
@@ -25,7 +28,8 @@ Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Vi�
 ## Yếu đã biết
 - Đếm quân địch thường thiếu. Nhận tướng còn sót.
 - Lệnh HÚT/ĐẬP chưa hiện trong trận nào, chưa được kiểm chứng.
-- Chọn đội hình hướng tới khi mới trùng 2 tướng là quá sớm, nên từ 3.
+- Còn sót 1-3 tướng mỗi vòng, phải bấm vào con có dấu ?.
+- Kế hoạch giữ nguyên, trạng thái nút đổi shop, chiến thuật, chuỗi thắng/thua: mới thử bằng ảnh cũ, chưa qua trận thật.
 
 ## Sau mỗi trận
 Xem ảnh mới trong `captures/`, so với lời khuyên, sửa chỗ đọc sai. Commit code và `data/units`, `data/*.json` (không ảnh chụp) để máy kia lấy về bằng `git pull`.

@@ -14,6 +14,7 @@ class Recorder:
         self.root, self.quiet = Path(root), quiet
         self.root.mkdir(parents=True, exist_ok=True)
         self.state_file = self.root / "state.json"
+        self.left = 0
         self.clear()
         now = time.time() if now is None else now
         try:
@@ -41,6 +42,13 @@ class Recorder:
         self.clear()
 
     def feed(self, img, r, now):
+        if img is None:                                 # chuyển sang cửa sổ khác: tạm dừng, chưa coi là hết trận
+            self.left = self.left or now
+            if self.dir and now - self.left > 900: self.finish()
+            return
+        if self.left:
+            if self.dir: self.seen = max(self.seen, now)
+            self.left = 0
         if self.dir and now - self.seen > self.quiet: self.finish()
         rnd = r["round"]
         if not rnd or (r["hp"] is None and not self.dir): return   # chưa thấy máu thì chưa tin là đã vào trận
