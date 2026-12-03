@@ -1,0 +1,176 @@
+"""Nhận diện đồ ghép ở cột trái và gợi ý ghép. Luật đơn giản theo vai trò, không dùng tỉ lệ thắng."""
+import itertools, json
+import cv2, numpy as np
+import difflib, re
+from pathlib import Path
+from PIL import Image, ImageChops, ImageStat
+import advice, meta, roster
+
+AD, AP, TANK = ("BFSword", "RecurveBow", "SparringGloves"), ("NeedlesslyLargeRod", "TearOfTheGoddess"), ("ChainVest", "NegatronCloak", "GiantsBelt")
+LABEL = {"tank": "tướng đỡ đòn hàng trước", "ap": "tướng dùng phép", "ad": "tướng đánh tay"}
+
+
+def part_role(k):
+    k = k.split("_")[-1]
+    return "ad" if k in AD else "ap" if k in AP else "tank" if k in TANK else None
+
+
+class Items:
+    def __init__(self, root):
+        d = json.loads((Path(root) / "items.json").read_text(encoding="utf8"))
+        self.tool = {f.stem: np.array(Image.open(f).convert("RGB")).astype(int) for f in (Path(root) / "tools").glob("*.png")}
+        self.comp, self.full, self.cache = d["comp"], d["full"], {}
+        self.pic = {k: Image.open(Path(root) / "items" / f"{k}.png").convert("RGB").resize((32, 32)) for k in {**self.comp, **self.full}}
+
+        self.mini = {k: [np.array(p.resize((z, z)))[2:-2, 2:-2, ::-1].copy() for z in (24, 26)] for k, p in self.pic.items() if k in self.full and "Corrupted" not in k}
+
+    def slot(self, img, i):
+        y = 262 + round(54.1 * i)
+        c = img.crop((12, y + 2, 53, y + 43))
+        if sum(ImageStat.Stat(c).mean) / 3 < 12: return None
+        key = c.tobytes()
+        if key in self.cache: return self.cache[key]
+        crops = [img.crop((12 + a, y + 2 + b, 53 + a, y + 43 + b)).resize((32, 32)) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+        s = sorted((min(sum(ImageStat.Stat(ImageChops.difference(q, t)).mean) for q in crops) / 3, k) for k, t in self.pic.items())
+        hit = s[0][1] if s[0][0] < 40 and s[1][0] - s[0][0] > 6 else "?"      # không rõ thì không đoán
+        if len(self.cache) > 300: self.cache.clear()
+        self.cache[key] = hit
+        return hit
+
+    def tools(self, img):
+        """Đang có đồ hút / đồ đập không."""
+        got = set()
+        for i in range(10):
+            y = 262 + round(54.1 * i)
+            c = np.array(img.crop((12, y + 2, 53, y + 43))).astype(int)
+            for n, t in self.tool.items():
+                d = np.abs(c - t).mean(2); d[:18, :22] = 0             # bỏ góc có số lượng
+                if d.mean() < 12: got.add(n)
+        return got
+
+    def worn(self, img, bar):
+        """Đồ đã ghép mà tướng đang mang (đọc không rõ thì bỏ)."""
+        out, (x, y) = [], bar
+        for k in range(item_count(img, bar)):
+            a = np.array(img.crop((x - 17 + 26 * k, y + 5, x + 16 + 26 * k, y + 38)))[:, :, ::-1].copy()
+            s = max((float(cv2.matchTemplate(a, t, cv2.TM_CCOEFF_NORMED).max()), n) for n, ts in self.mini.items() for t in ts)
+            if s[0] >= 0.8: out.append(s[1])
+        return out
+
+    def read(self, img): return [k for k in (self.slot(img, i) for i in range(10)) if k]
+
+    def role(self, k): return ROLE.get(k.split("_")[-1].replace("Corrupted", ""))
+
+    def tips(self, held, team, img, tools=()):
+        """GẮN đồ đã ghép, GHÉP đồ lẻ, HÚT đồ đặt sai chỗ, ĐẬP đồ không ai hợp. Người nhận ghi vào team.acts."""
+        load = {b: item_count(img, b) for b in team.bars}
+        team.load = {(x, y): load.get((x, y), 0) for x, y, _ in team.board}     # vòng đi chợ không thấy bàn: nhớ ai còn chỗ
+        out, give = [], []
+        comp = team.target.comp
+        core = {"TFT_Item_" + k for k in comp["items"]} if comp else set()
+        on = {n: (x, y) for x, y, n in team.board}
+        def who(k, r, strict=False):
+            c = comp["carry"] if comp and k in core else None       # đồ của chủ lực: đưa chủ lực trước
+            if c in on and load.get(on[c], 0) < 3: return c
+            return holder(team, img, r, load, strict)
+        def to(k):
+            n = who(k, self.role(k))
+            if n:
+                give.append(n); load[on[n]] = load.get(on[n], 0) + 1
+                later = comp["carry"] if comp and k in core and n != comp["carry"] else None
+                return n + (f" (sau này chuyển {later})" if later else "")
+            return LABEL[self.role(k)]
+        for k in held:
+            if k in self.full and self.role(k):
+                if "dap" in tools and team.board and len(team.board) == len(team.bars) and not who(k, self.role(k), True):
+                    out.append(f"ĐẬP: {self.full[k]['name']} (không ai trên bàn hợp)")
+                else: out.append(f"GẮN: {self.full[k]['name']} → {to(k)}")
+        have = [k for k in held if k in self.comp]
+        options = []
+        for a, b in itertools.combinations(range(len(have)), 2):
+            for k, v in self.full.items():
+                if "Corrupted" not in k and sorted(v["parts"]) == sorted((have[a], have[b])) and self.role(k):
+                    options.append((k not in core, who(k, self.role(k), True) is None, k, a, b))
+        used = set()
+        for _, _, k, a, b in sorted(options):                  # ưu tiên đồ của chủ lực, rồi món có đúng người cầm
+            if {a, b} & used: continue
+            used |= {a, b}
+            p, q = (self.comp[x] for x in self.full[k]["parts"])
+            out.append(f"GHÉP: {p} + {q} = {self.full[k]['name']} → {to(k)}")
+        if "hut" in tools and len(team.board) == len(team.bars):
+            best = None
+            table = team.table()
+            for x, y, n in team.board:
+                for k in self.worn(img, (x, y)):
+                    r = self.role(k)
+                    if not r or k.endswith("TitansResolve"): continue
+                    wrong = n in table and roster.role(n, team.info, table) != r
+                    move = comp and k in core and comp["carry"] in on and n != comp["carry"] and load.get(on[comp["carry"]], 0) < 3
+                    if not wrong and not move: continue
+                    t = comp["carry"] if move else holder(team, img, r, load, True)
+                    if t and t != n and (best is None or move): best = (n, k, t)
+            if best: out.append(f"HÚT: lấy đồ khỏi {best[0]}, đưa {self.full[best[1]]['name']} cho {best[2]}")
+        team.acts["item"] = give[:3]
+        return out[:4]
+
+
+ROLE = {**{k: "tank" for k in "FrozenHeart Redemption IonicSpark DragonsClaw GargoyleStoneplate BrambleVest RedBuff SpectralGauntlet WarmogsArmor NightHarvester".split()},
+        **{k: "ap" for k in "RabadonsDeathcap ArchangelsStaff SpearOfShojin Leviathan Morellonomicon Crownguard AdaptiveHelm BlueBuff JeweledGauntlet StatikkShiv HextechGunblade".split()},
+        **{k: "ad" for k in "InfinityEdge GuinsoosRageblade SteraksGage PowerGauntlet MadredsBloodrazor UnstableConcoction GuardianAngel TitansResolve RunaansHurricane Bloodthirster RapidFireCannon LastWhisper Quicksilver Deathblade ThiefsGloves HandOfJustice".split()}}
+
+
+def item_count(img, bar):
+    x, y = bar
+    n = 0
+    for k in range(3):
+        a = x - 14 + 26 * k
+        n += max(sum(max(img.getpixel((i, r))) < 30 for i in range(a, a + 26)) for r in range(y + 7, y + 14)) >= 10
+    return n
+
+
+def holder(team, img, role, load=None, strict=False):
+    """Ai nhận đồ: đúng vai trò, chưa đủ 3 món, ưu tiên 2 sao. Không ai đúng vai thì con bất kỳ còn chỗ."""
+    table, c, rest = team.table(), [], []
+    for x, y, n in team.board:
+        if n not in table or (load or {}).get((x, y), 0) >= 3: continue
+        power = meta.COST.get(n, 1) * (1.8 if roster.two_star(img, (x, y)) else 1)
+        key = (bool(team.target.comp and n == team.target.comp["carry"]), power + (load or {}).get((x, y), 0), n)
+        (c if roster.role(n, team.info, table) == role else rest).append(key)
+    c = c or ([] if strict else rest)
+    return max(c)[2] if c else None
+
+
+def at_home(img, empty):
+    """Sân nhà: thềm dưới hàng chờ giống ảnh sân của mình."""
+    d = 0
+    for box in ((520, 838, 900, 866), (1000, 838, 1330, 866)):
+        d += sum(ImageStat.Stat(ImageChops.difference(img.crop(box), empty.crop(box))).mean) / 3
+    return d / 2
+
+
+CHOICES = {4: (598, 840, 1081, 1322), 3: (719, 960, 1201), 5: (478, 719, 960, 1201, 1442), 2: (840, 1081)}
+
+
+def by_icon(img, x, it):
+    """Chữ đọc không rõ thì so hình món đồ."""
+    a = np.array(img.crop((x - 38, 892, x + 38, 968)))[:, :, ::-1].copy()
+    r = sorted(((max(float(cv2.matchTemplate(a, np.array(p.resize((z, z)))[5:-5, 5:-5, ::-1].copy(), cv2.TM_CCOEFF_NORMED).max()) for z in (62, 64, 66)), k)
+                for k, p in it.pic.items() if "Corrupted" not in k), reverse=True)
+    return r[0][1] if r[0][0] >= 0.75 and r[0][0] - r[1][0] > 0.1 else None
+
+
+def read_choice(img, ocr, prep, it):
+    """Màn chọn trang bị: [(tâm x, mã đồ)] hoặc None."""
+    if not re.search(r"Ch.n\s*M.t", ocr(prep(img, (860, 832, 1060, 864))[0], 7)): return None
+    names = {}
+    for k, n in {**it.comp, **{k: v["name"] for k, v in it.full.items() if "Corrupted" not in k}}.items(): names[n.strip()] = k
+    best = []
+    for xs in CHOICES.values():
+        got = []
+        for x in xs:
+            t = ocr(prep(img, (x - 108, 976, x + 108, 1006))[0], 7).strip()
+            h = difflib.get_close_matches(t, names, 1, 0.75)
+            k = names[h[0]] if h else by_icon(img, x, it)
+            if k: got.append((x, k))
+        best = max(best, got, key=len)
+    return best if len(best) >= 2 else []
