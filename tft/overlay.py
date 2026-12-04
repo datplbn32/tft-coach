@@ -285,12 +285,12 @@ def watch_learn(team, home):
         time.sleep(0.12 if fast else 0.5)
 
 def watch_carousel(team, it, rec):
-    car, done = carousel.Carousel(it, ROOT / "captures/ten_minh.png"), False
+    car, done, keep = carousel.Carousel(it, ROOT / "captures/ten_minh.png"), False, carousel.Steady()
     while not state["quit"]:
         r, m = state["r"] or EMPTY, []
         if not (in_game() and state["show"] and r["round"] and r["round"].endswith("-4") and r["shop"] is None):
             if state["car"]: state.update(car="", cmarks=[])
-            car.prev, car.near = [], (None, 0); time.sleep(0.5)
+            car.prev, car.near = [], (None, 0); keep.clear(); time.sleep(0.5)
             if r["round"] and not r["round"].endswith("-4"): done = False
             continue
         try:
@@ -298,7 +298,7 @@ def watch_carousel(team, it, rec):
             done = done or car.taken(img, time.time())
             if done: state.update(car="", cmarks=[]); time.sleep(1); continue
             hits = car.look(img)
-            got = carousel.pick([h[2] for h in hits], state["held"], it, team) if len(hits) >= 2 else None
+            got = keep.feed([h[2] for h in hits], time.time(), lambda ks: carousel.pick(ks, state["held"], it, team))
             state["car"] = got[1] if got else ""
             for k in (1, 2):                                 # 2 ảnh mỗi vòng đi chợ để xem lại gợi ý
                 f = rec.dir and got and rec.dir / f"{r['round']}_cho{k}.png"
@@ -391,7 +391,7 @@ def worker():
             state.update(t_read=t_read, err=None)
             rec.feed(img, r, t)
             if rec.dir and rec.dir != cur:
-                if cur: team.reset(); mem_.clear(); foe.reset(); state["hp"] = r["hp"]
+                if cur: team.reset(); mem_.clear(); foe.reset(); reader.gate.clear(); state["hp"] = r["hp"]
                 cur = rec.dir
             if not r["shop"]:
                 state.update(btn=[], box=[], buyx=[], ref=None, gone=set())
@@ -399,8 +399,12 @@ def worker():
             if r["shop"]:
                 t1 = time.time()
                 with ThreadPoolExecutor(7) as ex:           # đọc chữ, đồ và thanh máu song song cho nhanh
-                    jobs = [ex.submit(advice.read_counts, img, ocr, prep), ex.submit(reader.free_rolls, img, read.dx), ex.submit(pool.odds, img, read.dx, ocr),
-                            ex.submit(reader.streak, img, read.dx), ex.submit(it.read, img), ex.submit(it.tools, img), ex.submit(roster.find_bars, img)]
+                    dx, g = read.dx, reader.gate               # chữ không đổi thì khỏi đọc lại (nền trong suốt nhấp nháy theo sân)
+                    jobs = [ex.submit(advice.read_counts, img, ocr, prep),
+                            ex.submit(g.get, ("free", dx), img, (269 + dx, 1010, 379 + dx, 1066), lambda: reader.free_rolls(img, dx)),
+                            ex.submit(g.get, ("odds", dx), img, (461 + dx, 885, 739 + dx, 910), lambda: pool.odds(img, dx, ocr)),
+                            ex.submit(g.get, ("streak", dx), img, (997 + dx, 876, 1061 + dx, 906), lambda: reader.streak(img, dx)),
+                            ex.submit(it.read, img), ex.submit(it.tools, img), ex.submit(roster.find_bars, img)]
                     counts, free, odds, chain, held, raw_tools, bars = [j.result() for j in jobs]
                 t_extra = time.time() - t1
                 team.streak = mem_.keep("streak", chain) or 0

@@ -22,7 +22,8 @@ class Items:
         self.comp, self.full, self.cache = d["comp"], d["full"], {}
         self.pic = {k: Image.open(Path(root) / "items" / f"{k}.png").convert("RGB").resize((32, 32)) for k in {**self.comp, **self.full}}
 
-        self.mini = {k: [np.array(p.resize((z, z)))[2:-2, 2:-2, ::-1].copy() for z in (24, 26)] for k, p in self.pic.items() if k in self.full and "Corrupted" not in k}
+        # cả đồ lẻ: tướng đang cầm một món lẻ thì món lẻ thứ hai đưa vào sẽ tự ghép với nó
+        self.mini = {k: [np.array(p.resize((z, z)))[2:-2, 2:-2, ::-1].copy() for z in (24, 26)] for k, p in self.pic.items() if "Corrupted" not in k}
 
     def slot(self, img, i):
         y = 262 + round(54.1 * i)
@@ -49,7 +50,7 @@ class Items:
         return got
 
     def worn(self, img, bar):
-        """Đồ đã ghép mà tướng đang mang (đọc không rõ thì bỏ)."""
+        """Đồ tướng đang mang, cả đồ ghép lẫn đồ lẻ (đọc không rõ thì bỏ)."""
         out, (x, y) = [], bar
         for k in range(item_count(img, bar)):
             a = np.array(img.crop((x - 17 + 26 * k, y + 5, x + 16 + 26 * k, y + 38)))[:, :, ::-1].copy()
@@ -58,6 +59,29 @@ class Items:
         return out
 
     def read(self, img): return [k for k in (self.slot(img, i) for i in range(10)) if k]
+
+    def lend(self, k, team, img, load, worn, comp=None, core=()):
+        """Ai cầm món lẻ k: (tên, đồ sẽ ghép thành hoặc None). Ưu tiên tướng đang cầm một món lẻ ghép với k thành đồ
+        đúng vai; không thì tướng đúng vai chưa cầm món lẻ nào. Tướng có món không đọc ra thì bỏ qua, kẻo ghép bừa."""
+        r = part_role(k)
+        if not r: return None
+        table, best = team.table(), None
+        for x, y, n in team.board:
+            b = (x, y)
+            if n not in table or load.get(b, 0) >= 3 or load.get(b, 0) > team.load.get(b, 0): continue    # vừa được giao món khác
+            if b not in worn: worn[b] = self.worn(img, b)
+            if len(worn[b]) < team.load.get(b, 0): continue
+            loose = [c for c in worn[b] if c in self.comp]
+            rl, carry = roster.role(n, team.info, table), bool(comp and n == comp["carry"])
+            f = None
+            if loose:
+                f = next((f for f, v in self.full.items() if "Corrupted" not in f and sorted(v["parts"]) == sorted((k, loose[0]))), None)
+                if not f or not self.role(f) or self.role(f) != rl and not (carry and f in core): continue
+            elif rl != r: continue
+            power = meta.COST.get(n, 1) * (1.8 if team.star.get(b) else 1)
+            key = (f is not None, f in core, carry, power, n)
+            if best is None or key > best[0]: best = (key, n, f)
+        return best and best[1:]
 
     def role(self, k): return ROLE.get(k.split("_")[-1].replace("Corrupted", ""))
 
@@ -105,11 +129,21 @@ class Items:
             p, q = (self.comp[x] for x in self.full[k]["parts"])
             out.append(f"GHÉP: {p} + {q} = {self.full[k]['name']} → {to(k)}")
             box.append(("GHÉP", [idx[a], idx[b]], give[-1] if len(give) > c0 else None))
-        for a, k in enumerate(have):                            # món lẻ chưa ghép được: giữ, nói rõ chờ món gì
+        worn = {}
+        for a, k in enumerate(have):                            # món lẻ chưa ghép được: gắn cho tướng hợp, không ai hợp mới giữ
             if a in used: continue
             want = [(f in core, sum(5 - m["avg"] for m in meta.COMPS if f[9:] in m["items"]), f) for f, v in self.full.items()
                     if k in v["parts"] and "Corrupted" not in f and self.role(f)]
-            if want and len(out) < 4:
+            if len(out) >= 4: break
+            got = self.lend(k, team, img, load, worn, comp, core)
+            if got:
+                n, f = got
+                give.append(n); load[on[n]] = load.get(on[n], 0) + 1
+                box.append(("GẮN", [idx[a]], n))
+                aim = max(want)[2] if want else None
+                why = f"ghép luôn thành {self.full[f]['name']}" if f else "cầm tạm" + (f", sau ghép {self.full[aim]['name']}" if aim else "")
+                out.append(f"GẮN: {self.comp[k]} → {n} ({why})")
+            elif want:
                 f = max(want)[2]
                 box.append(("GIỮ", [idx[a]], None))
                 o = list(self.full[f]["parts"]); o.remove(k)

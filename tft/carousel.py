@@ -57,6 +57,26 @@ class Carousel:
         return [h for h in now if not any(h[2] == o[2] and abs(h[0] - o[0]) <= 3 and abs(h[1] - o[1]) <= 3 for o in old)] or now
 
 
+class Steady:
+    """Gợi ý đi chợ đứng yên: mỗi khung hình chỉ thấy vài món đang xoay qua, nên nhớ mọi món thấy trong
+    `keep` giây gần nhất rồi mới chọn; đổi món chỉ khi món mới được chọn liền suốt `need` giây."""
+    def __init__(self, keep=5, need=2): self.keep, self.need = keep, need; self.clear()
+
+    def clear(self): self.seen, self.got, self.cand, self.n = {}, None, None, 0.0
+
+    def feed(self, kinds, now, choose):
+        for k in kinds: self.seen[k] = now
+        pool = [k for k, t in self.seen.items() if now - t < self.keep]
+        new = choose(pool) if len(pool) >= 2 else None
+        if self.got and self.got[0] not in pool: self.got = None        # món đang chỉ đã bị người khác lấy
+        if not new or not self.got or new[0] == self.got[0]:
+            self.got, self.cand = new or self.got, None
+            return self.got
+        if self.cand != new[0]: self.cand, self.n = new[0], now          # n: lúc món mới bắt đầu được chọn
+        if now - self.n >= self.need: self.got, self.cand = new, None
+        return self.got
+
+
 def pick(kinds, held, it, team, img=None):
     """(món nên lấy, lý do)."""
     table = team.table()

@@ -17,7 +17,8 @@ Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Vi�
 `tft/check.py` và phần lớn `test/` cần ảnh riêng nên không chạy được ở máy mới; đừng coi đó là lỗi cài.
 
 ## Code
-- `tft/overlay.py`: chương trình chính. `reader.py`: đọc số, shop. `recorder.py`: tự lưu ảnh vào `captures/` từ vòng 2-1; `watch_film` quay cả trận từ 1-1 vào `captures/<trận>/phim/`, kèm `phim.jsonl` (tool đọc gì, bảo gì). Xem xong trận thì được xóa thư mục `phim/` của trận đó.
+- `tft/overlay.py`: chương trình chính. `reader.py`: đọc số, shop. `reader.gate`: cột tộc hệ, tỉ lệ shop, chuỗi, nút đổi có nền trong suốt nhấp nháy theo sân nên ảnh không bao giờ giống hệt; chỉ đọc lại khi chữ sáng đổi (đừng bỏ, mất ~1 giây mỗi vòng).
+- Đồ lẻ: `Items.lend` khuyên GẮN cho tướng đúng vai (ưu tiên tướng đang cầm món lẻ ghép thành đồ hợp); không ai hợp mới GIỮ. Đi chợ: `carousel.Steady` nhớ món thấy trong 5 giây, đổi gợi ý khi món mới được chọn liền 2 giây. `recorder.py`: tự lưu ảnh vào `captures/` từ vòng 2-1; `watch_film` quay cả trận từ 1-1 vào `captures/<trận>/phim/`, kèm `phim.jsonl` (tool đọc gì, bảo gì). Xem xong trận thì được xóa thư mục `phim/` của trận đó.
 - `steady.py`: bộ nhớ trận và kế hoạch. Kế hoạch giữ nguyên tới khi sang vòng, đổi shop, người chơi làm khác, hoặc làm xong hết. `arrows.py`: mũi tên. `cards.py`: nhận thẻ shop tức thì.
 - `meta.py` `STYLES`: chiến thuật (lên 8 nhanh, lên 9, đứng cấp đổi shop), `goal`, `roll`.
 - Đi chợ cần `captures/ten_minh.png` (ảnh cắt tên người chơi trên thanh máu, không đẩy lên git) để biết đã lấy đồ; thiếu thì lệnh LẤY không tự tắt.
@@ -27,6 +28,7 @@ Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Vi�
 
 ## Yếu đã biết
 - Đếm quân địch thường thiếu. Nhận tướng còn sót.
+- Một món đồ hình xoáy cam (trận 04/12, từ 4-2) chưa có trong `data/items`, ô đó hiện "?".
 - Lệnh HÚT/ĐẬP chưa hiện trong trận nào, chưa được kiểm chứng.
 - Còn sót 1-3 tướng mỗi vòng, phải bấm vào con có dấu ?.
 - Kế hoạch giữ nguyên, trạng thái nút đổi shop, chiến thuật, chuỗi thắng/thua: mới thử bằng ảnh cũ, chưa qua trận thật.

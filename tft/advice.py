@@ -122,7 +122,9 @@ def read_counts(img, ocr, prep):
         if c.isdigit() and one in STEPS:
             return one, (int(c), next((k for k in STEPS[one] if k > int(c)), None))
         return one, (None, None)
-    with ThreadPoolExecutor(5) as ex: return dict(r for r in ex.map(row, range(9)) if r)
+    from reader import gate                         # dòng nào chữ không đổi thì dùng lại kết quả cũ
+    kept = lambda i: gate.get(("trait", i), img, (108, 262 + round(52.8 * i), 245, 308 + round(52.8 * i)), lambda: row(i))
+    with ThreadPoolExecutor(5) as ex: return dict(r for r in ex.map(kept, range(9)) if r)
 
 
 def reach(name, counts, table):

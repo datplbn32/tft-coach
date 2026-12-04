@@ -1,7 +1,8 @@
 """Đọc chỉ số TFT từ ảnh 1920x1080 (client tiếng Việt). Không chắc thì trả None, không đoán."""
-import difflib, io, os, re, subprocess
+import difflib, io, os, re, subprocess, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageChops, ImageOps
 
 TESS = Path(__file__).resolve().parent.parent / "tools" / "tesseract"
@@ -38,6 +39,32 @@ def ocr(im, psm, allow=None, lang="vie"):
     if len(_cache) > 1500: _cache.clear()
     _cache[key] = p.stdout.decode("utf8", "replace").strip()
     return _cache[key]
+
+class Gate:
+    """Chỉ đọc chữ lại khi phần chữ sáng trong ô đổi.
+    Cột tộc hệ, tỉ lệ shop, chuỗi thắng có nền trong suốt nhìn xuống sân: nền nhích từng chút mỗi khung hình
+    nên ảnh không bao giờ giống hệt và bộ nhớ _cache không dùng lại được. Chữ trắng thì đứng yên."""
+    def __init__(self, age=6):
+        self.age, self.mem, self.lock = age, {}, threading.Lock()
+
+    @staticmethod
+    def mask(img, box): return np.asarray(img.crop(box).convert("RGB")).min(2) > 130
+
+    def get(self, key, img, box, fn):
+        m, now = self.mask(img, box), time.time()
+        with self.lock: old = self.mem.get(key)
+        if old and old[0].shape == m.shape and now - old[2] < self.age and (old[0] ^ m).sum() <= max(8, 0.03 * (old[0] | m).sum()):
+            return old[1]
+        v = fn()
+        with self.lock:
+            if v is None: self.mem.pop(key, None)       # đọc hụt: lần sau đọc lại, không giữ
+            else: self.mem[key] = (m, v, now)
+        return v
+
+    def clear(self):
+        with self.lock: self.mem.clear()
+
+gate = Gate()
 
 def variants(img, box):
     """Bốn cách xử lý cùng một ô, để bỏ phiếu."""
