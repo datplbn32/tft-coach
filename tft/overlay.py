@@ -237,56 +237,78 @@ def draw_edit(c, team, pick):
         tag = f"g{i}"
         c.create_rectangle(x, y, x + 62, y + 34, fill="#2b6f8f" if n else "#16282e", outline="#ffd23f" if sel else "#3d5862", width=3 if sel else 1, tags=tag)
         c.create_text(x + 31, y + 17, text=(n or str(i))[:8], font=("Segoe UI", 9, "bold") if n else ("Segoe UI", 10), fill="#ffffff" if n else "#4d6a74", tags=tag)
+    y += 62                                                          # đồ đang có: bấm món để bỏ, "+ Thêm đồ" để nhập
+    c.create_text(8, y - 4, anchor="sw", text="Đồ đang có (bấm món để bỏ)", font=("Segoe UI", 10), fill="#9fb8c0")
+    it, x = state["it"], 8
+    for j, k in enumerate(state["held_mem"]):
+        t = ((it.full.get(k) or {}).get("name") or it.comp.get(k, "?")) if it else k
+        wd = 12 + 7 * len(t)
+        c.create_rectangle(x, y, x + wd, y + 24, fill="#24414b", outline="#3d5862", tags=f"i{j}")
+        c.create_text(x + wd / 2, y + 12, text=t, font=("Segoe UI", 9, "bold"), fill="#ffffff", tags=f"i{j}"); x += wd + 4
+        if x > 520: x, y = 8, y + 28
+    sel = pick == ("đồ",)
+    c.create_rectangle(x, y, x + 84, y + 24, fill="#1f7a4d", outline="#ffd23f" if sel else "#1f7a4d", width=3 if sel else 1, tags="iadd")
+    c.create_text(x + 42, y + 12, text="+ Thêm đồ", font=("Segoe UI", 9, "bold"), fill="#ffffff", tags="iadd")
 
 def formation(team):
-    """Chỗ nên đứng: [(hàng, cột, tên, loại, đang đứng sai)]. Hàng 0 sát đối thủ, 3 là hàng cuối."""
+    """Đội mong muốn trên bàn: [(hàng, cột, tên, loại, đã có)]. Có đội hướng tới thì xếp cả đội đó (kể cả con chưa có).
+    Hàng 0 sát đối thủ, 3 là hàng cuối. Con đã có mà đứng đúng hàng thì giữ chỗ cũ, khỏi dời."""
     table, comp = team.table(), team.target.comp
     us = [(x, y, n) for x, y, n in team.board if n in table]
-    if not us: return []
-    kind = lambda n: roster.role(n, team.info, table) or "?"
-    front = lambda n: (roster.where(n, team.info, table) or ("trước" if kind(n) == "tank" else "sau")) == "trước"
-    main = comp["carry"] if comp and comp["carry"] in {u[2] for u in us} else None
-    if not main:
+    own = {u[2] for u in team.board} | {n for _, n, _ in team.units if n}
+    names = list(comp["units"]) if comp else [u[2] for u in us]
+    if not names: return []
+    kind = lambda n: (roster.role(n, team.info, table) if n in table else None) or meta.ROLE.get(n, "?")
+    front = lambda n: ((roster.where(n, team.info, table) if n in table else None) or ("trước" if meta.FRONT.get(n, kind(n) == "tank") else "sau")) == "trước"
+    if comp: main = comp["carry"]
+    else:
         c = [u for u in us if not front(u[2])] or us
         main = max(c, key=lambda u: (team.load.get(u[:2], 0), bool(team.star.get(u[:2])), meta.COST.get(u[2], 1)))[2]
     now = {n: arrows.slot((x, y)) for x, y, n in us}
     side = 0 if (now.get(main) or (0, 0))[1] <= 3 else 6           # chủ lực ở nửa nào thì dồn góc nửa đó
     cols = sorted(range(7), key=lambda c: abs(c - side))
-    out, used = [], set()
-    def put(n, row, k, ok=None):
+    tanks = sorted((n for n in names if n != main and front(n)), key=lambda n: (kind(n) != "tank", -meta.COST.get(n, 1)))
+    plan = [(main, 3, "carry", {3})] + ([(tanks[0], 2, "tank", {2})] if tanks else []) + [(n, 0, "tank", {0, 1}) for n in tanks[1:]]
+    plan += [(n, 3, "back", {2, 3}) for n in names if n != main and not front(n)]
+    out, used, done = [], set(), set()
+    for n, row, k, ok in plan:                                       # lượt 1: con đã đứng đúng hàng thì giữ chỗ
         s = now.get(n)
-        if s and s not in used and s[0] in (ok or {row}): used.add(s); out.append((*s, n, k, False)); return     # đã đứng đúng hàng: khỏi dời
-        c = next(c for c in cols if (row, c) not in used); used.add((row, c))
-        s = now.get(n); out.append((row, c, n, k, bool(s) and abs(s[0] - row) >= 2))
-    put(main, 3, "carry")
-    tanks = sorted((u for u in us if u[2] != main and front(u[2])), key=lambda u: -team.load.get(u[:2], 0))
-    if tanks: put(tanks[0][2], 2, "tank")                          # tank chính đứng ngay trước chủ lực
-    for u in tanks[1:]: put(u[2], 0, "tank", {0, 1})
-    for u in us:
-        if u[2] != main and not front(u[2]): put(u[2], 3, "back", {2, 3})
+        if s and s[0] in ok and s not in used: used.add(s); done.add(n); out.append((*s, n, k, True))
+    mc = next((c for r, c, n, *_ in out if n == main), side)
+    for n, row, k, ok in plan:                                       # lượt 2: xếp các con còn lại, tank chính đứng trước chủ lực
+        if n in done: continue
+        order = sorted(range(7), key=lambda c: abs(c - mc)) if row == 2 else cols
+        c = next((c for c in order if (row, c) not in used), None)
+        if c is None: continue
+        used.add((row, c)); out.append((row, c, n, k, n in own))
     return out
 
 def hexagon(x, y, w, h):
     return [x + w / 2, y, x + w, y + h * 0.27, x + w, y + h * 0.78, x + w / 2, y + h, x, y + h * 0.78, x, y + h * 0.27]
 
-def draw_board(c, cells, now=None, seats=(), gear=(), held=()):
-    """Sơ đồ bàn: ô to = tướng đang đứng, ô nhỏ lệch lên trên = tướng nên đứng ở ô đó (màu theo vai)."""
+def draw_board(c, cells, now=None, seats=(), gear=(), held=(), title=""):
+    """Sơ đồ bàn: ô to = tướng đang đứng, ô nhỏ lệch lên trên = đội mong muốn (màu theo vai, mờ = chưa có)."""
     c.delete("all")
     W, H = 84, 74
     fill = {"carry": "#d4a017", "tank": "#2f6fd6", "back": "#8a4fd0"}
-    want = {(r, k): (n, t) for r, k, n, t, _ in cells}
+    want = {(r, k): (n, t, got) for r, k, n, t, got in cells}
+    goal = {n for _, _, n, _, _ in cells}
     now = now or {}
     c.create_text(6, 6, anchor="nw", text="▲ PHÍA ĐỐI THỦ", font=("Segoe UI", 11, "bold"), fill="#ffb3b3")
+    if title: c.create_text(632, 6, anchor="ne", text=title, font=("Segoe UI", 11, "bold"), fill="#ffd23f")
     for r in range(4):
         for k in range(7):
             x, y = 8 + k * W + (W // 2 if r % 2 else 0), 30 + r * (H - 8)
-            cur, (n, t) = now.get((r, k)), want.get((r, k), (None, None))
+            cur, (n, t, got) = now.get((r, k)), want.get((r, k), (None, None, False))
             same = cur and cur == n
-            c.create_polygon(hexagon(x + 2, y, W - 4, H), fill=fill[t] if same else "#2a3f47" if cur else "#142328", outline="#5d7c87" if cur else "#2c444c", width=1)
-            if cur: c.create_text(x + W / 2, y + H * 0.8, text=cur[:10], font=("Segoe UI", 10, "bold"), fill="#ffffff")
-            if n and not same:                                       # tướng nên đứng ở đây: ô nhỏ chồng lên, lệch lên trên
-                c.create_polygon(hexagon(x + W * 0.2, y - 6, W * 0.6, H * 0.6), fill=fill.get(t, "#466069"), outline="#ffffff", width=2)
-                c.create_text(x + W / 2, y - 6 + H * 0.3, text=n[:8], font=("Segoe UI", 9, "bold"), fill="#ffffff")
+            out_ = cur and goal and cur not in goal                    # đang đứng nhưng không thuộc đội mong muốn
+            c.create_polygon(hexagon(x + 2, y, W - 4, H), fill=fill[t] if same else "#2a3f47" if cur else "#142328",
+                             outline="#e05a5a" if out_ else "#5d7c87" if cur else "#2c444c", width=2 if out_ else 1)
+            if cur: c.create_text(x + W / 2, y + H * 0.8, text=cur[:10], font=("Segoe UI", 10, "bold"), fill="#ffb3b3" if out_ else "#ffffff")
+            if n and not same:                                       # đội mong muốn: ô nhỏ chồng lên, lệch lên trên; mờ = chưa có
+                c.create_polygon(hexagon(x + W * 0.2, y - 6, W * 0.6, H * 0.6), fill=fill.get(t, "#466069") if got else "#1b2a30",
+                                 outline=fill.get(t, "#ffffff") if not got else "#ffffff", width=2, dash=() if got else (4, 3))
+                c.create_text(x + W / 2, y - 6 + H * 0.3, text=n[:8], font=("Segoe UI", 9, "bold"), fill="#ffffff" if got else fill.get(t, "#cfe3ea"))
             if same: c.create_text(x + W / 2, y + H * 0.38, text="✔", font=("Segoe UI", 12, "bold"), fill="#ffffff")
     spot = {n: (8 + k * W + (W // 2 if r % 2 else 0) + W / 2, 30 + r * (H - 8)) for (r, k), n in now.items()}
     y = 30 + 4 * (H - 8) + 22                                        # hàng chờ
@@ -316,7 +338,7 @@ def draw_board(c, cells, now=None, seats=(), gear=(), held=()):
     for i, (t, s2) in enumerate((("carry", "chủ lực"), ("tank", "đỡ đòn"), ("back", "đánh xa"))):
         c.create_rectangle(10 + i * 105, y, 26 + i * 105, y + 16, fill=fill[t], outline="")
         c.create_text(32 + i * 105, y + 8, anchor="w", text=s2, font=("Segoe UI", 10), fill="#ffffff")
-    c.create_text(330, y + 8, anchor="w", text="ô to: đang đứng · ô nhỏ: nên đứng · ✔ đúng chỗ", font=("Segoe UI", 10), fill="#cfe3ea")
+    c.create_text(10, y + 28, anchor="w", text="ô to: đang có · ô nhỏ: đội mong muốn (viền đứt = chưa có) · ✔ đúng · viền đỏ = ngoài đội", font=("Segoe UI", 9), fill="#cfe3ea")
 
 def in_game():
     b = ctypes.create_unicode_buffer(64); u32.GetWindowTextW(u32.GetForegroundWindow(), b, 64)
@@ -749,40 +771,95 @@ def main():
     def press(k):
         if k in ("t0", "t1", "t2", "t3"): state["tab"] = int(k[1]); state["mini"] = False
         elif k == "mini": state["mini"] = not state["mini"]
+        elif k == "hide": state["show"] = False                       # hiện lại bằng Ctrl+Alt+H
         else:
             state["scan"] |= {"all": {"units", "items"}, "units": {"units"}, "items": {"items"}}[k]
             state["rescan"] = True; state["note"] = (time.time(), "đang quét..."); wake.set()
-    for k, t in (("t0", "LỆNH"), ("t1", "ĐỘI & XẾP"), ("t3", "✎ SỬA"), ("all", "⟳ Quét hết"), ("units", "Quét tướng"), ("items", "Quét đồ"), ("mini", "–")):
+    for k, t in (("t0", "LỆNH"), ("t1", "ĐỘI & XẾP"), ("t3", "✎ SỬA"), ("all", "⟳ Quét hết"), ("units", "Quét tướng"), ("items", "Quét đồ"), ("mini", "–"), ("hide", "Ẩn (Ctrl+Alt+H)")):
         b = tk.Label(bar, text=t, font=("Segoe UI", 10, "bold"), fg="#ffffff", bg="#24414b", padx=7, pady=2, cursor="hand2")
         b.pack(side="left", padx=2); b.bind("<Button-1>", lambda e, k=k: press(k)); keys[k] = b
     lab = tk.Label(w, font=("Segoe UI", 12, "bold"), fg="#ffffff", bg="#0b1a1f", padx=10, pady=2, wraplength=350, justify="left"); lab.pack(anchor="w")
     sub = tk.Label(w, font=("Segoe UI", 11), fg="#f3e6c4", bg="#0b1a1f", padx=10, wraplength=350, justify="left"); sub.pack()
-    bd = tk.Canvas(w, width=640, height=30 + 4 * 66 + 22 + 40 + 30 + 30, bg="#0b1a1f", highlightthickness=0)     # tab XẾP TƯỚNG: sơ đồ bàn
+    bd = tk.Canvas(w, width=640, height=30 + 4 * 66 + 22 + 40 + 30 + 52, bg="#0b1a1f", highlightthickness=0)     # tab XẾP TƯỚNG: sơ đồ bàn
     shown = [None]
-    ed = tk.Canvas(w, width=610, height=28 + 4 * 58 + 70, bg="#0b1a1f", highlightthickness=0)     # tab SỬA: tự chọn tướng vào ô
+    ed = tk.Canvas(w, width=610, height=28 + 4 * 58 + 70 + 90, bg="#0b1a1f", highlightthickness=0)     # tab SỬA: tự chọn tướng vào ô
     pk = tk.Frame(w, bg="#0b1a1f")                                   # bảng chọn tướng
     edit = {"pick": None, "drawn": None}
+    game = [None]
+    def typing(on):
+        """Bấm vào ô gõ: tạm cho bảng nhận bàn phím; gõ xong trả lại game."""
+        h = u32.GetParent(w.winfo_id()) or w.winfo_id()
+        ex = u32.GetWindowLongW(h, -20)
+        if on:
+            fg = u32.GetForegroundWindow()
+            if fg != h: game[0] = fg
+            u32.SetWindowLongW(h, -20, ex & ~0x8000000); u32.SetForegroundWindow(h)
+        else:
+            u32.SetWindowLongW(h, -20, ex | 0x8000000)
+            if game[0]: u32.SetForegroundWindow(game[0])
+    def plain(s):
+        import unicodedata
+        s = unicodedata.normalize("NFD", s.lower().replace("đ", "d"))
+        return "".join(ch for ch in s if ch.isalnum() and not unicodedata.combining(ch))
     def choose(name):
-        if edit["pick"] and state["team"]: set_cell(state["team"], edit["pick"], name)
+        if edit["pick"] == ("đồ",):                                  # nhập đồ tay
+            if name: state["held_mem"] = list(state["held_mem"]) + [name]
+            state["scanned"].setdefault("items", (time.time(), (state["r"] or EMPTY)["round"])); state["lock"] = None; state["rescan"] = True; wake.set()
+        elif edit["pick"] and state["team"]: set_cell(state["team"], edit["pick"], name)
         edit["pick"] = None; edit["drawn"] = None
         for x in pk.winfo_children(): x.destroy()
+        typing(False)
     def picker():
         for x in pk.winfo_children(): x.destroy()
         team = state["team"]; comp = team.target.comp if team else None
+        it, items_mode = state["it"], edit["pick"] == ("đồ",)
+        pool_ = ({k: v for k, v in it.comp.items()} | {k: v["name"] for k, v in it.full.items() if "Corrupted" not in k}) if items_mode and it else {n: n for n in meta.COST}
+        top = tk.Frame(pk, bg="#0b1a1f"); top.pack(anchor="w", pady=(0, 4))
+        tk.Label(top, text="Gõ tên:", width=7, anchor="w", font=("Segoe UI", 9, "bold"), fg="#9fb8c0", bg="#0b1a1f").pack(side="left")
+        ent = tk.Entry(top, font=("Segoe UI", 11), width=16, bg="#16282e", fg="#ffffff", insertbackground="#ffffff", relief="flat")
+        ent.pack(side="left", padx=2, ipady=2)
+        clear = tk.Label(top, text="✕ Đóng" if items_mode else "✕ Xóa ô", font=("Segoe UI", 9, "bold"), fg="#ffffff", bg="#8a2f2f", padx=6, pady=1, cursor="hand2")
+        clear.pack(side="left", padx=6); clear.bind("<Button-1>", lambda e: choose(None))
+        hits = tk.Frame(pk, bg="#0b1a1f"); hits.pack(anchor="w", pady=(0, 4))
+        found = []
+        def filt(e=None):
+            for x in hits.winfo_children(): x.destroy()
+            q = plain(ent.get())
+            found[:] = [k for k, n in pool_.items() if q and q in plain(n)]
+            found.sort(key=lambda k: (not plain(pool_[k]).startswith(q), pool_[k]))
+            if q: tk.Label(hits, text="Khớp:", width=7, anchor="w", font=("Segoe UI", 9, "bold"), fg="#9fb8c0", bg="#0b1a1f").pack(side="left")
+            for n in found[:6]:
+                b = tk.Label(hits, text=pool_[n], font=("Segoe UI", 10, "bold"), fg="#ffffff", bg="#c77d12", padx=6, pady=1, cursor="hand2")
+                b.pack(side="left", padx=1); b.bind("<Button-1>", lambda e, n=n: choose(n))
+            if q and not found: tk.Label(hits, text="không có tướng nào", font=("Segoe UI", 9), fg="#ffb3b3", bg="#0b1a1f").pack(side="left")
+        ent.bind("<KeyRelease>", filt)
+        ent.bind("<Return>", lambda e: choose(found[0]) if found else None)
+        ent.bind("<Escape>", lambda e: typing(False))
+        ent.bind("<Button-1>", lambda e: (typing(True), ent.focus_force()))
         def row(title, ns, color):
             f = tk.Frame(pk, bg="#0b1a1f"); f.pack(anchor="w", pady=1)
             tk.Label(f, text=title, width=7, anchor="w", font=("Segoe UI", 9, "bold"), fg="#9fb8c0", bg="#0b1a1f").pack(side="left")
             for j, n in enumerate(ns):
-                if j and j % 8 == 0: f = tk.Frame(pk, bg="#0b1a1f"); f.pack(anchor="w", pady=1); tk.Label(f, text="", width=7, bg="#0b1a1f").pack(side="left")
+                k, n = n if isinstance(n, tuple) else (n, n)             # (mã, chữ hiện) hoặc chỉ tên tướng
+                if j and j % 6 == 0: f = tk.Frame(pk, bg="#0b1a1f"); f.pack(anchor="w", pady=1); tk.Label(f, text="", width=7, bg="#0b1a1f").pack(side="left")
                 b = tk.Label(f, text=n, font=("Segoe UI", 9, "bold"), fg="#ffffff", bg=color, padx=5, pady=1, cursor="hand2")
-                b.pack(side="left", padx=1); b.bind("<Button-1>", lambda e, n=n: choose(n))
-        row("", ["✕ Xóa ô"], "#8a2f2f")
+                b.pack(side="left", padx=1); b.bind("<Button-1>", lambda e, k=k: choose(k))
+        if items_mode:
+            rowk = lambda title, ks, color: row(title, [(k, pool_[k]) for k in ks], color)
+            rowk("Mảnh", list(it.comp), "#4a5560")
+            if comp: rowk("Đội cần", list(dict.fromkeys("TFT_Item_" + k for u in comp["gear"] for k in comp["gear"][u] if "TFT_Item_" + k in pool_)), "#1f7a4d")
+            return
         if comp: row("Đội", comp["units"], "#1f7a4d")
         for c in (1, 2, 3, 4, 5):
             row(f"{c} vàng", sorted(n for n, v in meta.COST.items() if v == c), ("#4a5560", "#2f6b3a", "#2b5b8f", "#6b3f8f", "#8f6a1f")[c - 1])
     def click(e):
-        tag = next((t for t in ed.gettags("current") if t[0] in "bg"), None)
+        tag = next((t for t in ed.gettags("current") if t[0] in "bgi"), None)
         if not tag: return
+        if tag == "iadd": edit["pick"] = ("đồ",); edit["drawn"] = None; picker(); return
+        if tag[0] == "i":                                            # bấm món đồ: bỏ món đó
+            h = list(state["held_mem"]); j = int(tag[1:])
+            if j < len(h): h.pop(j); state["held_mem"] = h; state["lock"] = None; state["rescan"] = True; wake.set()
+            edit["drawn"] = None; return
         edit["pick"] = ("bàn", *map(int, tag[1:].split("_"))) if tag[0] == "b" else ("ghế", int(tag[1:]))
         edit["drawn"] = None; picker()
     ed.bind("<Button-1>", click)
@@ -820,7 +897,7 @@ def main():
         else: sub.pack_forget()
         if state["tab"] == 3 and not state["mini"]:
             team = state["team"]
-            key2 = (edit["pick"], tuple(team.board) if team else (), tuple((i, n) for i, n, _ in team.units) if team else ())
+            key2 = (edit["pick"], tuple(state["held_mem"]), tuple(team.board) if team else (), tuple((i, n) for i, n, _ in team.units) if team else ())
             if key2 != edit["drawn"]: edit["drawn"] = key2; draw_edit(ed, team, edit["pick"])
             if not ed.winfo_ismapped(): ed.pack(anchor="w", padx=6, pady=4)
             if not pk.winfo_ismapped(): pk.pack(anchor="w", padx=6, pady=(0, 6))
@@ -838,7 +915,9 @@ def main():
             it = state["it"]
             held = tuple((it.full.get(k) or {}).get("name") or it.comp.get(k, "?") for k in state["held_mem"]) if it else ()
             key3 = (cells, here, seats, str(gear), held)
-            if key3 != shown[0]: shown[0] = key3; draw_board(bd, cells, here, seats, gear, held)
+            comp = team.target.comp if team else None
+            title = f"MONG MUỐN: {comp['name']}" if comp else "Chưa chốt đội: xếp theo tướng đang có"
+            if key3 != shown[0]: shown[0] = key3; draw_board(bd, cells, here, seats, gear, held, title)
             if not bd.winfo_ismapped(): bd.pack(anchor="w", padx=6, pady=4)
         elif bd.winfo_ismapped(): bd.pack_forget(); shown[0] = None
         w.update_idletasks(); w.geometry("+66+52")
@@ -856,6 +935,8 @@ def main():
         if SHOW.exists(): SHOW.unlink(missing_ok=True); state["show"] = True
         if state["show"] and big: w.deiconify() if w.state() == "withdrawn" else None
         else: w.withdraw()
+        if state["show"]: mk.deiconify() if mk.state() == "withdrawn" else None     # ẩn thì ẩn cả nhãn, mũi tên vẽ trong game
+        else: mk.withdraw()
         w.after(100, tick)
     tick(); w.mainloop()
 
