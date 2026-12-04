@@ -60,9 +60,11 @@ class Target:
     def __init__(self): self.comp = None
 
     def choose(self, own, level, stage, parts=()):
+        """parts: đồ đang có, {tên đồ ghép (bỏ TFT_Item_): điểm}; đội nào chủ lực cần đúng đồ đó thì được cộng."""
+        w = parts if isinstance(parts, dict) else {p: 0.3 for p in parts}
         def score(c):
             s = sum(0.6 + 0.25 * min(COST[n], 5) for n in c["units"] if n in own) + (1.5 if c["carry"] in own else 0)
-            s += sum(0.3 for p in parts if p in c["items"]) - (c["avg"] - 4) * 2
+            s += min(3, sum(v for p, v in w.items() if p in c["items"])) - (c["avg"] - 4) * 2
             if c["carry"] in LOCKED and c["carry"] not in own: s -= 1.5            # chủ lực phải mở khóa mà chưa có
             s -= 0.3 * sum(n in LOCKED and n not in own for n in c["units"])
             if c["kind"].startswith("roll") and (stage >= 4 or level >= 8) and c["carry"] not in own: s -= 2
@@ -86,8 +88,8 @@ class Target:
 # Chiến thuật theo kiểu đội: cấp nên có từ vòng nào, đứng lại ở cấp nào để đổi shop (slow roll) và tới giai đoạn nào
 STYLES = {
     "thuong": dict(ten="Lên cấp đều, có đủ đội thì chốt", cap={"2-1": 4, "2-5": 5, "3-2": 6, "4-1": 7, "4-5": 8}),
-    "nhanh8": dict(ten="Lên cấp 8 nhanh (4-2), tới 8 mới đổi shop tìm tướng 4 vàng", cap={"2-1": 4, "2-5": 5, "3-2": 6, "3-5": 7, "4-2": 8}),
-    "nhanh9": dict(ten="Lên cấp 9, giữ vàng, chỉ đổi shop khi máu thấp", cap={"2-1": 4, "2-5": 5, "3-2": 6, "3-5": 7, "4-2": 8, "5-5": 9}),
+    "nhanh8": dict(ten="Lên cấp 8 nhanh (4-2), tới 8 mới đổi shop tìm tướng 4 vàng", cap={"2-1": 4, "2-5": 5, "3-2": 6, "4-1": 7, "4-2": 8}),
+    "nhanh9": dict(ten="Lên cấp 9, giữ vàng, chỉ đổi shop khi máu thấp", cap={"2-1": 4, "2-5": 5, "3-2": 6, "4-1": 7, "4-2": 8, "5-5": 9}),
     "roll5": dict(ten="Đứng ở cấp 5, đổi shop phần vàng trên 50 để 3 sao tướng 1 vàng", cap={"2-1": 4, "2-5": 5, "4-5": 7, "5-5": 8}, dung=5, tu="3-1", den="4-5"),
     "roll6": dict(ten="Đứng ở cấp 6, đổi shop phần vàng trên 50 để 3 sao tướng 2 vàng", cap={"2-1": 4, "2-5": 5, "3-2": 6, "4-7": 7, "5-5": 8}, dung=6, tu="3-2", den="4-7"),
     "roll7": dict(ten="Đứng ở cấp 7, đổi shop phần vàng trên 50 để 3 sao tướng 3 vàng", cap={"2-1": 4, "2-5": 5, "3-2": 6, "4-1": 7, "5-5": 8}, dung=7, tu="3-5", den="5-5"),
@@ -116,7 +118,10 @@ def roll(level, gold, hp, stage, cheap, free, weak=False, st=None, rnd=None, str
     if free: return f"ĐỔI SHOP NGAY: còn {free} lượt miễn phí"
     if hp is not None and hp <= 20 and gold is not None and gold >= 2 and (level or 0) >= 5:
         return f"ĐỔI SHOP: tiêu hết vàng, vì chỉ còn {hp} máu, thua là bị loại"
-    if st and slow(st, level, rnd) and gold is not None and not (hp is not None and hp < 40):
+    if hp is not None and hp < 50 and stage >= 3 and (level or 0) >= 5 and gold is not None:     # máu dưới 50: đổi shop để ổn định, không tiếc vàng
+        keep = 0 if hp < 30 else 10
+        return f"ĐỔI SHOP: dừng khi còn {keep} vàng, vì còn {hp} máu, cần ổn định" if gold >= keep + 4 else None
+    if st and slow(st, level, rnd) and gold is not None:
         return f"ĐỔI SHOP: dừng khi còn 50 vàng, vì đang gom 3 sao ở cấp {level}" if gold >= 52 else None
     safe = 50 if streak <= -3 and stage <= 3 else 70                 # đang thua liền đầu trận: chấp nhận mất thêm máu để giữ vàng
     if weak and gold is not None and hp is not None and hp < safe and (level or 0) >= 6:      # bàn toàn 1 sao mà đang mất máu: lên sao trước

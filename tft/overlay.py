@@ -36,7 +36,7 @@ def tips(r):
     return out
 
 # việc nào quan trọng hơn đứng trước
-RANK = ["CHỌN", "BẤM", "GHÉP", "GẮN", "MUA:", "LÊN BÀN", "XUỐNG GHẾ", "CHUYỂN", "THỪA", "MUA XP", "ĐỔI SHOP", "BÁN", "HÚT", "ĐẬP", "DỜI", "GHẾ", "GIỮ:", "HƯỚNG", "GIỮ VÀNG"]
+RANK = ["CHỌN", "BẤM", "GHÉP", "GẮN", "MUA:", "LÊN BÀN", "XUỐNG GHẾ", "CHUYỂN", "THỪA", "MUA XP", "THIẾU", "ĐỔI SHOP", "BÁN", "HÚT", "ĐẬP", "DỜI", "GHẾ", "GIỮ:", "HƯỚNG", "GIỮ VÀNG"]
 # nhãn trên màn hình thuộc việc nào
 PART = {"up": ("MUA:", "LÊN BÀN"), "down": ("XUỐNG GHẾ",), "item": ("GHÉP", "GẮN"), "sell": ("BÁN",)}
 
@@ -447,6 +447,7 @@ def worker():
                         k = sum(miss) if team.now else miss[1]
                         mem_.put(([f"BẤM: {k} con có dấu ?"] if k else []) + say, {**team.acts, "held": list(held_)}, seats, ctx)
                     elif fresh:
+                        team.aims = it.aims(held_, team, img)          # đồ đang có quyết định đội hình
                         say = roster.orders(team, img, lv, gold, shop, counts, rnd, xp, {**costs.c, **meta.COST}, state["hp"], free) + it.tips(held_, team, img, gear)
                         own = collections.Counter(n for _, n, _ in seen if n)
                         for x, y, n in team.board: own[n] += 3 if team.star.get((x, y)) else 1

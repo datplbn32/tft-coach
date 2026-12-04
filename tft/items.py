@@ -60,11 +60,25 @@ class Items:
 
     def read(self, img): return [k for k in (self.slot(img, i) for i in range(10)) if k]
 
-    def lend(self, k, team, img, load, worn, comp=None, core=()):
+    def aims(self, held, team, img):
+        """Đồ đang có (ô đồ và trên người tướng), quy ra điểm cho từng đồ ghép: {tên bỏ TFT_Item_: điểm}.
+        Đồ ghép xong: 0.8. Món lẻ: 0.25 cho mỗi đồ ghép được từ nó (hai món lẻ cùng ghép một đồ thì cộng dồn)."""
+        got = list(held)
+        for x, y, _ in team.board: got += self.worn(img, (x, y))
+        out = {}
+        for k in got:
+            if k in self.full and "Corrupted" not in k: out[k[9:]] = out.get(k[9:], 0) + 0.8
+            elif k in self.comp:
+                for f, v in self.full.items():
+                    if k in v["parts"] and "Corrupted" not in f: out[f[9:]] = out.get(f[9:], 0) + 0.25
+        return out
+
+    def lend(self, k, team, img, load, worn, comp=None, core=(), any_role=False):
         """Ai cầm món lẻ k: (tên, đồ sẽ ghép thành hoặc None). Ưu tiên tướng đang cầm một món lẻ ghép với k thành đồ
-        đúng vai; không thì tướng đúng vai chưa cầm món lẻ nào. Tướng có món không đọc ra thì bỏ qua, kẻo ghép bừa."""
+        đúng vai; không thì tướng đúng vai chưa cầm món lẻ nào. Tướng có món không đọc ra thì bỏ qua, kẻo ghép bừa.
+        any_role: từ 4-5 không để mảnh đồ trên ghế, không ai đúng vai thì đưa tướng bất kỳ còn chỗ."""
         r = part_role(k)
-        if not r: return None
+        if not r and not any_role: return None
         table, best = team.table(), None
         for x, y, n in team.board:
             b = (x, y)
@@ -76,10 +90,10 @@ class Items:
             f = None
             if loose:
                 f = next((f for f, v in self.full.items() if "Corrupted" not in f and sorted(v["parts"]) == sorted((k, loose[0]))), None)
-                if not f or not self.role(f) or self.role(f) != rl and not (carry and f in core): continue
-            elif rl != r: continue
+                if not f or not any_role and (not self.role(f) or self.role(f) != rl and not (carry and f in core)): continue
+            elif rl != r and not any_role: continue
             power = meta.COST.get(n, 1) * (1.8 if team.star.get(b) else 1)
-            key = (f is not None, f in core, carry, power, n)
+            key = (f is not None, rl == (self.role(f) if f else r), f in core, carry, power, n)     # đúng vai đứng trước
             if best is None or key > best[0]: best = (key, n, f)
         return best and best[1:]
 
@@ -135,13 +149,15 @@ class Items:
             want = [(f in core, sum(5 - m["avg"] for m in meta.COMPS if f[9:] in m["items"]), f) for f, v in self.full.items()
                     if k in v["parts"] and "Corrupted" not in f and self.role(f)]
             if len(out) >= 4: break
-            got = self.lend(k, team, img, load, worn, comp, core)
+            late = (getattr(team, "rnd", None) or "") >= "4-5"
+            got = self.lend(k, team, img, load, worn, comp, core) or (self.lend(k, team, img, load, worn, comp, core, True) if late else None)
             if got:
                 n, f = got
                 give.append(n); load[on[n]] = load.get(on[n], 0) + 1
                 box.append(("GẮN", [idx[a]], n))
                 aim = max(want)[2] if want else None
                 why = f"ghép luôn thành {self.full[f]['name']}" if f else "cầm tạm" + (f", sau ghép {self.full[aim]['name']}" if aim else "")
+                if late and part_role(k) != roster.role(n, team.info, team.table()) and not f: why = "không để mảnh đồ trên ghế cuối trận"
                 out.append(f"GẮN: {self.comp[k]} → {n} ({why})")
             elif want:
                 f = max(want)[2]
