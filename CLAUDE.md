@@ -11,7 +11,7 @@ Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Vi�
 1. Làm theo README (Python 3.12 có tkinter, 3 thư viện, Tesseract và 4 file ngôn ngữ). Hỏi người dùng trước khi tải; đây có thể là máy công ty.
 2. Kiểm tra: `tools/tesseract/tesseract.exe --list-langs --tessdata-dir tools/tesseract/tessdata` phải có đủ `vie`, `vie_best`, `eng_fast`, `eng_best`.
 3. Màn hình và game phải 1920x1080, client tiếng Việt, mùa 19. Mọi tọa độ viết cứng theo cỡ này; cỡ khác là đọc sai hết.
-4. Chạy `chay_overlay.bat`. Đúng thì góc trái trên hiện "TFT Coach: chờ trận...". Ctrl+Alt+H ẩn/hiện, Ctrl+Alt+N hiện tên tướng, Ctrl+Alt+Q thoát.
+4. Chạy `chay_overlay.bat`. Đúng thì góc trái trên hiện "TFT Coach: chờ trận...". Ctrl+Alt+H ẩn/hiện, Ctrl+Alt+N hiện tên tướng, Ctrl+Alt+R quét lại, Ctrl+Alt+T đổi tab LỆNH/XẾP TƯỚNG, Ctrl+Alt+Q thoát.
 5. Tạo lối tắt "TFT Coach" trên Desktop trỏ tới `chay_overlay.bat`, icon `tft/coach.ico`.
 
 `tft/check.py` và phần lớn `test/` cần ảnh riêng nên không chạy được ở máy mới; đừng coi đó là lỗi cài.
@@ -23,7 +23,7 @@ Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Vi�
 - `meta.py` `STYLES`: chiến thuật (lên 8 nhanh, lên 9, đứng cấp đổi shop), `goal`, `roll`.
 - Đi chợ cần `captures/ten_minh.png` (ảnh cắt tên người chơi trên thanh máu, không đẩy lên git) để biết đã lấy đồ; thiếu thì lệnh LẤY không tự tắt.
 - `roster.py`: đội hình, mua/bán/xếp. `units.py`: nhận tướng 3D, học vào `data/units/`. `bench.py`: hàng chờ.
-- `meta.py`: tướng và đội hình 19.1 (sửa khi có bản mới). `items.py`, `carousel.py`, `augment.py`, `pool.py`, `enemy.py`: đồ, đi chợ, lõi, tỉ lệ shop, đối thủ.
+- `meta.py`: tướng và đội hình 19.1 (sửa khi có bản mới). Chỉ 5 đội người chơi đã duyệt 4/12: Hyperpop Ziggs (cấp 5), Viego (cấp 7), Vệ Sĩ Renata, Annie (cấp 6), Pentakill Kayle. Chọn đội: tướng 2 sao trước, rồi đồ; từ 3-2 chốt đội. `items.py`, `carousel.py`, `augment.py`, `pool.py`, `enemy.py`: đồ, đi chợ, lõi, tỉ lệ shop, đối thủ.
 - `data/arena.png`, `empty_bench.png` đã che tên người chơi, phần đen là cố ý.
 
 ## Yếu đã biết

@@ -178,6 +178,11 @@ class Items:
                     if t and t != n and (best is None or move): best = (n, k, t)
             if best and "hut" in self.tool_at: box.append(("HÚT", [self.tool_at["hut"]], best[0]))
             if best: out.append(f"HÚT: lấy đồ khỏi {best[0]}, đưa {self.full[best[1]]['name']} cho {best[2]}")
+        elif comp and comp["carry"] in on and len(team.board) == len(team.bars) and load.get(on[comp["carry"]], 0) < 3:
+            for x, y, n in team.board:                                 # không có máy hút: bán tướng cầm tạm, đồ rơi ra ghế
+                if n == comp["carry"] or n in comp["units"]: continue
+                ks = [k for k in self.worn(img, (x, y)) if k in core]
+                if ks: out.append(f"HÚT: bán {n} (cầm tạm) cho đồ rơi ra, rồi gắn {self.full[ks[0]]['name']} cho {comp['carry']}"); break
         team.acts["item"], team.acts["box"] = give[:3], box
         return out[:4]
 

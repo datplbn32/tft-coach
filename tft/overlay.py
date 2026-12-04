@@ -20,7 +20,7 @@ journal = Journal()                                # nhật ký cả trận, xem
 SHOW = ROOT / "captures" / "show.flag"
 SHOW.parent.mkdir(exist_ok=True)
 u32 = ctypes.windll.user32
-state = {"r": None, "dt": 0, "t_read": 0, "t_extra": 0, "err": None, "show": True, "quit": False, "old": False, "marks": [], "arrows": [], "move": [], "btn": [], "away": False, "plan": True, "names": False, "box": [], "spot": ({}, []), "buyx": [], "ref": None, "gone": set(), "hot": [], "clicks": 0, "rolls": 0, "rollst": "", "busy": False, "bench": [], "foe": (None, []), "car": "", "cmarks": [], "pick": [], "held": [], "shop": [], "hp": None, "note": (0, ""), "buy": [], "aug": [], "traits": []}
+state = {"r": None, "dt": 0, "t_read": 0, "t_extra": 0, "err": None, "show": True, "quit": False, "old": False, "marks": [], "arrows": [], "move": [], "btn": [], "away": False, "plan": True, "names": False, "box": [], "spot": ({}, []), "buyx": [], "ref": None, "gone": set(), "hot": [], "clicks": 0, "rolls": 0, "rollst": "", "busy": False, "bench": [], "foe": (None, []), "car": "", "cmarks": [], "pick": [], "held": [], "shop": [], "hp": None, "note": (0, ""), "buy": [], "aug": [], "traits": [], "lock": None, "rescan": False, "tab": 0, "team": None, "mini": False, "scan": set(), "scanned": {}, "held_mem": [], "tools_mem": [], "it": None}
 wake = threading.Event()                           # đánh thức vòng đọc chính ngay khi màn hình đổi
 
 def tips(r):
@@ -134,10 +134,158 @@ def text(r):
     if state["buyx"] and all(x in state["gone"] for x in state["buyx"]): t = [x for x in t if not x.startswith("MUA:")]
     if "item" in state["gone"]: t = [x for x in t if not x.startswith(("GHÉP", "GẮN"))]
     if state["gone"] or state["rollst"] == "read" or state["busy"]: last = "… đang đọc lại"
+    elif state["lock"] and t: last = "✔ làm theo thứ tự · lệch thì Ctrl+Alt+R"
     else: last = "✔ đã đọc xong" + ("" if t else ", chưa cần làm gì")
     keep_item = [] if any(x.startswith(("GHÉP", "GẮN")) for x in t) else [x for x in state["buy"] if x.startswith("GIỮ:")][:1]
     way = keep_item + [x for x in state["buy"] if x.startswith(("CHIẾN THUẬT", "HƯỚNG"))]
     return last, chr(10).join([f"{i}. {x}" for i, x in enumerate(t, 1)] + [x for x in way if x not in t])
+
+def layout(team):
+    """Tab XẾP TƯỚNG: ai đứng hàng trước, ai hàng sau, chủ lực đứng đâu."""
+    if not team or not team.board: return "Chưa thấy tướng trên bàn"
+    table, comp = team.table(), team.target.comp
+    main = comp["carry"] if comp else None
+    front, back, wrong = [], [], []
+    for x, y, n in team.board:
+        if n not in table: continue
+        w = roster.where(n, team.info, table) or ("trước" if roster.role(n, team.info, table) == "tank" else "sau")
+        s = arrows.slot((x, y)); row = s[0] if s else None            # hàng 0 = sát đối thủ, 3 = cuối
+        tag = n + (" ★2" if team.star.get((x, y)) else "") + (f" {team.load.get((x, y))} đồ" if team.load.get((x, y)) else "")
+        (front if w == "trước" else back).append(tag)
+        if row is not None and (w == "trước") != (row <= 1): wrong.append(f"DỜI {n} lên hàng {'trước' if w == 'trước' else 'cuối'}")
+    out = ["HÀNG TRƯỚC: " + (", ".join(front) or "chưa có ai"), "HÀNG SAU: " + (", ".join(back) or "chưa có ai")]
+    if main: out.append(f"CHỦ LỰC {main}: đứng góc cuối, phía xa đối thủ mạnh nhất; tank chính đứng ngay trước nó")
+    return chr(10).join(wrong[:3] + out)
+
+def ago(k):
+    """Lần quét tướng/đồ gần nhất: 'vòng 3-2, 40 giây trước' hoặc 'chưa quét'."""
+    s = state["scanned"].get(k)
+    if not s: return "CHƯA QUÉT, bấm nút Quét"
+    return (f"vòng {s[1]}, " if s[1] else "") + f"{int(time.time() - s[0])} giây trước"
+
+def memo(team, it):
+    """Tab ĐỘI: bộ nhớ đội đang có, đội hướng tới, đồ đang có, đồ nên nhặt ở chợ."""
+    if not team: return "Chưa có dữ liệu"
+    out, comp = [], team.target.comp
+    star = lambda x, y: " ★2" if team.star.get((x, y)) else ""
+    out.append(f"ĐỘI ĐANG CÓ ({ago('units')})")
+    out.append("  Bàn: " + (", ".join(n + star(x, y) for x, y, n in team.board) or "chưa biết"))
+    out.append("  Ghế: " + (", ".join(n or "?" for _, n, _ in team.units) or "trống"))
+    if comp:
+        own = {u[2] for u in team.board} | {n for _, n, _ in team.units if n}
+        st = meta.style(comp)
+        out.append(f"HƯỚNG TỚI: {comp['name']} · chủ lực {comp['carry']}")
+        out.append("  Kiểu chơi: " + st["ten"])
+        out.append("  Có: " + (", ".join(n for n in comp["units"] if n in own) or "chưa có"))
+        out.append("  Còn thiếu: " + (", ".join(n for n in comp["units"] if n not in own) or "đủ rồi"))
+    else: out.append("HƯỚNG TỚI: chưa đủ 3 tướng của đội nào")
+    held = state["held_mem"]
+    name = lambda k: (it.full.get(k) or {}).get("name") or it.comp.get(k) or "?" if it else k
+    out.append(f"ĐỒ ĐANG CÓ ({ago('items')}): " + (", ".join(name(k) for k in held) or "không có"))
+    if comp and it:
+        out.append("ĐỒ CHỦ LỰC: " + ", ".join(name("TFT_Item_" + k) for k in comp["items"]))
+        need, have = collections.Counter(), collections.Counter(held)
+        for f in ("TFT_Item_" + k for k in comp["items"]):
+            if have[f]: have[f] -= 1; continue
+            for p in it.full.get(f, {}).get("parts", []): need[p] += 1
+        for p in list(need):
+            take = min(need[p], have[p]); need[p] -= take
+        pick = [it.comp.get(p, p) + (f" ×{c}" if c > 1 else "") for p, c in need.most_common() if c > 0]
+        out.append("ĐI CHỢ NHẶT: " + (" > ".join(pick) or "đồ chủ lực đã đủ mảnh, nhặt đồ đỡ đòn"))
+    return chr(10).join(out)
+
+def set_cell(team, where, name):
+    """Người chơi tự chọn tướng cho một ô: ("bàn", hàng, cột) hoặc ("ghế", ô 1-9). name None = xóa."""
+    if where[0] == "bàn":
+        r, k = where[1:]
+        b = (arrows.XS[r][k] - 36, arrows.YS[r] - 64)               # vị trí thanh máu ứng với ô đó
+        team.board = [u for u in team.board if arrows.slot(u[:2]) != (r, k)] + ([(*b, name)] if name else [])
+        team.bars = [x for x in team.bars if arrows.slot(x[:2]) != (r, k)] + ([b] if name else [])
+    else:
+        i = where[1]
+        team.units = sorted([u for u in team.units if u[0] != i] + ([(i, name, None)] if name else []))
+        state["bench"] = team.units
+    state["scanned"].setdefault("units", (time.time(), (state["r"] or EMPTY)["round"]))
+    state["lock"] = None; state["rescan"] = True; wake.set()
+
+def draw_edit(c, team, pick):
+    """Tab SỬA: bàn 4×7 và ghế 9 ô, bấm ô để chọn tướng."""
+    c.delete("all")
+    W, H = 80, 58
+    names = {arrows.slot(u[:2]): u[2] for u in team.board} if team else {}
+    seat = {i: n for i, n, _ in team.units} if team else {}
+    c.create_text(8, 6, anchor="nw", text="Bấm một ô rồi chọn tướng bên dưới  ·  ▲ phía đối thủ", font=("Segoe UI", 10), fill="#9fb8c0")
+    for r in range(4):
+        for k in range(7):
+            x, y = 10 + k * W + (W // 2 if r % 2 else 0), 28 + r * H
+            pts = [x + W / 2, y, x + W - 3, y + H * 0.27, x + W - 3, y + H * 0.8, x + W / 2, y + H + 5, x + 3, y + H * 0.8, x + 3, y + H * 0.27]
+            n, sel = names.get((r, k)), pick == ("bàn", r, k)
+            tag = f"b{r}_{k}"
+            c.create_polygon(pts, fill="#2b6f8f" if n else "#16282e", outline="#ffd23f" if sel else "#3d5862", width=3 if sel else 1, tags=tag)
+            c.create_text(x + W / 2, y + H / 2 + 2, text=(n or "+")[:9], font=("Segoe UI", 10, "bold") if n else ("Segoe UI", 12), fill="#ffffff" if n else "#4d6a74", tags=tag)
+    y = 28 + 4 * H + 22
+    c.create_text(8, y - 4, anchor="sw", text="Hàng chờ", font=("Segoe UI", 10), fill="#9fb8c0")
+    for i in range(1, 10):
+        x, sel, n = 8 + (i - 1) * 66, pick == ("ghế", i), seat.get(i)
+        tag = f"g{i}"
+        c.create_rectangle(x, y, x + 62, y + 34, fill="#2b6f8f" if n else "#16282e", outline="#ffd23f" if sel else "#3d5862", width=3 if sel else 1, tags=tag)
+        c.create_text(x + 31, y + 17, text=(n or str(i))[:8], font=("Segoe UI", 9, "bold") if n else ("Segoe UI", 10), fill="#ffffff" if n else "#4d6a74", tags=tag)
+
+def formation(team):
+    """Chỗ nên đứng: [(hàng, cột, tên, loại, đang đứng sai)]. Hàng 0 sát đối thủ, 3 là hàng cuối."""
+    table, comp = team.table(), team.target.comp
+    us = [(x, y, n) for x, y, n in team.board if n in table]
+    if not us: return []
+    kind = lambda n: roster.role(n, team.info, table) or "?"
+    front = lambda n: (roster.where(n, team.info, table) or ("trước" if kind(n) == "tank" else "sau")) == "trước"
+    main = comp["carry"] if comp and comp["carry"] in {u[2] for u in us} else None
+    if not main:
+        c = [u for u in us if not front(u[2])] or us
+        main = max(c, key=lambda u: (team.load.get(u[:2], 0), bool(team.star.get(u[:2])), meta.COST.get(u[2], 1)))[2]
+    now = {n: arrows.slot((x, y)) for x, y, n in us}
+    side = 0 if (now.get(main) or (0, 0))[1] <= 3 else 6           # chủ lực ở nửa nào thì dồn góc nửa đó
+    cols = sorted(range(7), key=lambda c: abs(c - side))
+    out, used = [], set()
+    def put(n, row, k, ok=None):
+        s = now.get(n)
+        if s and s not in used and s[0] in (ok or {row}): used.add(s); out.append((*s, n, k, False)); return     # đã đứng đúng hàng: khỏi dời
+        c = next(c for c in cols if (row, c) not in used); used.add((row, c))
+        s = now.get(n); out.append((row, c, n, k, bool(s) and abs(s[0] - row) >= 2))
+    put(main, 3, "carry")
+    tanks = sorted((u for u in us if u[2] != main and front(u[2])), key=lambda u: -team.load.get(u[:2], 0))
+    if tanks: put(tanks[0][2], 2, "tank")                          # tank chính đứng ngay trước chủ lực
+    for u in tanks[1:]: put(u[2], 0, "tank", {0, 1})
+    for u in us:
+        if u[2] != main and not front(u[2]): put(u[2], 3, "back", {2, 3})
+    return out
+
+def hexagon(x, y, w, h):
+    return [x + w / 2, y, x + w, y + h * 0.27, x + w, y + h * 0.78, x + w / 2, y + h, x, y + h * 0.78, x, y + h * 0.27]
+
+def draw_board(c, cells, now=None):
+    """Sơ đồ bàn: ô to = tướng đang đứng, ô nhỏ lệch lên trên = tướng nên đứng ở ô đó (màu theo vai)."""
+    c.delete("all")
+    W, H = 84, 74
+    fill = {"carry": "#d4a017", "tank": "#2f6fd6", "back": "#8a4fd0"}
+    want = {(r, k): (n, t) for r, k, n, t, _ in cells}
+    now = now or {}
+    c.create_text(6, 6, anchor="nw", text="▲ PHÍA ĐỐI THỦ", font=("Segoe UI", 11, "bold"), fill="#ffb3b3")
+    for r in range(4):
+        for k in range(7):
+            x, y = 8 + k * W + (W // 2 if r % 2 else 0), 30 + r * (H - 8)
+            cur, (n, t) = now.get((r, k)), want.get((r, k), (None, None))
+            same = cur and cur == n
+            c.create_polygon(hexagon(x + 2, y, W - 4, H), fill=fill[t] if same else "#2a3f47" if cur else "#142328", outline="#5d7c87" if cur else "#2c444c", width=1)
+            if cur: c.create_text(x + W / 2, y + H * 0.8, text=cur[:10], font=("Segoe UI", 10, "bold"), fill="#ffffff")
+            if n and not same:                                       # tướng nên đứng ở đây: ô nhỏ chồng lên, lệch lên trên
+                c.create_polygon(hexagon(x + W * 0.2, y - 6, W * 0.6, H * 0.6), fill=fill.get(t, "#466069"), outline="#ffffff", width=2)
+                c.create_text(x + W / 2, y - 6 + H * 0.3, text=n[:8], font=("Segoe UI", 9, "bold"), fill="#ffffff")
+            if same: c.create_text(x + W / 2, y + H * 0.38, text="✔", font=("Segoe UI", 12, "bold"), fill="#ffffff")
+    y = 30 + 4 * (H - 8) + 20
+    for i, (t, s2) in enumerate((("carry", "chủ lực"), ("tank", "đỡ đòn"), ("back", "đánh xa"))):
+        c.create_rectangle(10 + i * 105, y, 26 + i * 105, y + 16, fill=fill[t], outline="")
+        c.create_text(32 + i * 105, y + 8, anchor="w", text=s2, font=("Segoe UI", 10), fill="#ffffff")
+    c.create_text(330, y + 8, anchor="w", text="ô to: đang đứng · ô nhỏ: nên đứng · ✔ đúng chỗ", font=("Segoe UI", 10), fill="#cfe3ea")
 
 def in_game():
     b = ctypes.create_unicode_buffer(64); u32.GetWindowTextW(u32.GetForegroundWindow(), b, 64)
@@ -175,8 +323,13 @@ def bench_now(img, bn, team, bars):
     """Tên tướng ở hàng chờ ngay lúc này, không đợi phần đọc chữ."""
     out = []
     low = [b for b in bars if b[1] >= 685]
+    sig = [bench.signature(img, bn.empty, x) for x in bench.X]
+    lost = [i for i, s in enumerate(sig) if s is None and i in team.seats]
+    hold = len(lost) >= 2 and not getattr(team, "vanish", False)     # nhiều con biến mất cùng lúc (lúc chuyển cảnh): đợi thêm 1 lần đọc
+    team.vanish = hold
     for i, x in enumerate(bench.X):
-        s = bench.signature(img, bn.empty, x)
+        s = sig[i]
+        if s is None and hold and i in team.seats: out.append((i + 1, team.seats[i][0], team.seats[i][1])); continue
         if s is None: team.seats.pop(i, None); team.wait.pop(i, None); team.odd.pop(i, None); continue
         b = [b for b in low if abs(b[0] + 45 - x) < 50]
         if len(b) == 1: n = team.eye.name(img, b[0])
@@ -203,8 +356,7 @@ def watch_marks(team, home):
                 state["away"] = not home(img)
                 if not state["away"]:
                     bars = roster.find_bars(img)
-                    team.units = state["bench"] = bench_now(img, team.bn, team, bars)
-                    state["plan"] = roster.planning(bars, team.units)
+                    state["plan"] = roster.planning(bars, team.units)          # không tự nhận tướng: chỉ quét khi người chơi bấm
                     if state["plan"]:
                         team.settle(img, bars)
                         m = roster.marks(bars, team.board, team.units, team.live)
@@ -367,9 +519,11 @@ def worker():
     bn = bench.Bench(ROOT / "data/empty_bench.png", ROOT / "data/bench_sigs.json")
     team = roster.Team(bn, ROOT / "data/panel.json", ROOT / "data/board.json")
     team.eye = units.Units(ROOT / "data")
+    state["team"] = team
     if not rec.resumed: team.reset()
     cur, mem_ = rec.dir, steady.Memory()
     it = items.Items(ROOT / "data")
+    state["it"] = it
     home = lambda im: items.at_home(im, bn.empty) < 8
     deck = shopcards.Cards(ROOT / "data/cards.npz")
     threading.Thread(target=watch_touch, args=(team, deck), daemon=True).start()
@@ -408,8 +562,14 @@ def worker():
                             ex.submit(g.get, ("free", dx), img, (269 + dx, 1010, 379 + dx, 1066), lambda: reader.free_rolls(img, dx)),
                             ex.submit(g.get, ("odds", dx), img, (461 + dx, 885, 739 + dx, 910), lambda: pool.odds(img, dx, ocr)),
                             ex.submit(g.get, ("streak", dx), img, (997 + dx, 876, 1061 + dx, 906), lambda: reader.streak(img, dx)),
-                            ex.submit(it.read, img), ex.submit(it.tools, img), ex.submit(roster.find_bars, img)]
-                    counts, free, odds, chain, held, raw_tools, bars = [j.result() for j in jobs]
+                            ]
+                    counts, free, odds, chain = [j.result() for j in jobs]
+                want = set(state["scan"]); state["scan"] = set()            # người chơi bấm QUÉT: đọc tướng / đồ đúng lúc đó
+                if "items" in want:
+                    state["held_mem"], state["tools_mem"] = it.read(img), it.tools(img)
+                    mem_.kept["held"], mem_.kept["tools"] = (state["held_mem"],) * 2, (state["tools_mem"],) * 2
+                    state["scanned"]["items"] = (time.time(), r["round"])
+                held, raw_tools = state["held_mem"], state["tools_mem"]
                 t_extra = time.time() - t1
                 team.streak = mem_.keep("streak", chain) or 0
                 state["traits"] = list(counts); state["aug"] = []
@@ -427,10 +587,18 @@ def worker():
                     state.update(dt=time.time() - t, t_extra=t_extra)
                     continue      # một ảnh lạ (dòng thông báo che): chưa vội coi là đi khỏi sân
                 if at:
-                    bn.look(img, shop, r["gold"])
-                    seen = bench_now(img, bn, team, bars)
-                    team.update(img, seen, counts, every=bars)
-                    roster.look(team, img)
+                    if "units" in want:                                  # quét 3 ảnh liền cho chắc tên
+                        for k in range(3):
+                            im2 = img if k == 0 else ImageGrab.grab((0, 0, 1920, 1080))
+                            bars = roster.find_bars(im2)
+                            bn.look(im2, shop, r["gold"])
+                            seen = bench_now(im2, bn, team, bars)
+                            team.update(im2, seen, counts, every=bars)
+                            if k < 2: time.sleep(0.15)
+                        team.units = state["bench"] = seen
+                        roster.look(team, im2)
+                        state["scanned"]["units"] = (time.time(), r["round"]); mem_.ctx = None; state["lock"] = None
+                    seen = list(team.units)
                     counts, held_, gear = mem_.twice("counts", counts), mem_.twice("held", held), mem_.twice("tools", raw_tools)
                     lv, gold, xp, rnd = (mem_.keep(k, r[k]) for k in ("level", "gold", "xp", "round"))
                     names, seats = [u[2] for u in team.board], {i: n for i, n, _ in seen}
@@ -440,6 +608,11 @@ def worker():
                     if not sum(miss): mem_.waited(None, t)
                     ctx = dict(round=rnd, shop=shop, seats=seats, board=names, held=list(held_), xp=(lv, xp), miss=sum(miss), calm=state["plan"])
                     keep = mem_.follow(ctx)
+                    size = (len(seats) + len(team.board) + miss[0], sum(1 for x in shop if not x))     # (số tướng có, ô shop trống)
+                    if state["lock"] and (size[0] != state["lock_n"][0] or size[1] > state["lock_n"][1]): state["rescan"] = True    # mua hoặc bán tướng: quét lại
+                    if state["rescan"]:                              # Ctrl+Alt+R: người chơi bảo quét lại
+                        state.update(rescan=False, lock=None); keep = False; mem_.ctx = mem_.done = None
+                    elif state["lock"] == rnd and mem_.lines: keep = True     # danh sách cố định trong vòng: không tự tính lại
                     if keep and list(held_) != mem_.acts.get("held", []):      # vừa ghép / nhặt đồ: tính lại phần đồ ngay, kể cả khi còn dấu ?
                         team.acts = dict(mem_.acts)
                         gear_say = it.tips(held_, team, img, gear)
@@ -459,7 +632,10 @@ def worker():
                         out_there = own + collections.Counter(foe.seen()) + collections.Counter(x for x in shop if x)
                         if near: say += pool.tips(near, out_there, costs.c, odds, freq)
                         mem_.put(say, {**team.acts, "held": list(held_)}, seats, ctx)
+                        state["lock"], state["lock_n"] = rnd, size
                     state["buy"], team.live = mem_.show(seats, names, shop, held_)
+                    if state["lock"] and not any(not x.startswith(("CHIẾN THUẬT", "HƯỚNG", "TÌM", "GIỮ VÀNG", "ĐỘI HÌNH", "KHÔNG MUA", "ĐẦU TRẬN")) for x in state["buy"]):
+                        state["lock"] = None                         # làm xong hết: được tính tiếp
                     if rec.dir and state["buy"] != state.get("said"):       # ghi mọi lệnh để xem lại lúc tool đổi ý
                         state["said"] = list(state["buy"])
                         with open(rec.dir / "lenh.jsonl", "a", encoding="utf8") as f:
@@ -496,12 +672,15 @@ def worker():
         wake.wait(wait)
 
 def hotkeys():
-    u32.RegisterHotKey(None, 1, 0x4003, ord("H")); u32.RegisterHotKey(None, 2, 0x4003, ord("Q")); u32.RegisterHotKey(None, 3, 0x4003, ord("N"))
+    u32.RegisterHotKey(None, 1, 0x4003, ord("H")); u32.RegisterHotKey(None, 2, 0x4003, ord("Q")); u32.RegisterHotKey(None, 3, 0x4003, ord("N")); u32.RegisterHotKey(None, 4, 0x4003, ord("R")); u32.RegisterHotKey(None, 5, 0x4003, ord("T")); u32.RegisterHotKey(None, 6, 0x4003, ord("C"))
     m = wintypes.MSG()
     while u32.GetMessageW(ctypes.byref(m), None, 0, 0) > 0:
         if m.message == 0x312:
             if m.wParam == 1: state["show"] = not state["show"]
             elif m.wParam == 3: state["names"] = not state["names"]
+            elif m.wParam == 4: state["scan"] |= {"units", "items"}; state["rescan"] = True; wake.set()
+            elif m.wParam == 5: state["tab"] = {0: 1, 1: 3}.get(state["tab"], 0); state["mini"] = False
+            elif m.wParam == 6: state["mini"] = not state["mini"]
             else: state["quit"] = True
 
 def through(win):
@@ -533,12 +712,53 @@ def main():
     if ctypes.windll.kernel32.GetLastError() == 183:            # đã có một bản đang chạy: bảo nó hiện lên
         SHOW.touch(); return
     SHOW.unlink(missing_ok=True)
-    w = tk.Tk(); w.overrideredirect(True); w.attributes("-topmost", True, "-alpha", 0.82); w.configure(bg="#0b1a1f")
+    w = tk.Tk(); w.overrideredirect(True); w.attributes("-topmost", True, "-alpha", 0.88); w.configure(bg="#0b1a1f")
+    bar = tk.Frame(w, bg="#0b1a1f"); bar.pack(anchor="w", padx=6, pady=(4, 0))     # hàng nút bấm chuột
+    keys = {}
+    def press(k):
+        if k in ("t0", "t1", "t2", "t3"): state["tab"] = int(k[1]); state["mini"] = False
+        elif k == "mini": state["mini"] = not state["mini"]
+        else:
+            state["scan"] |= {"all": {"units", "items"}, "units": {"units"}, "items": {"items"}}[k]
+            state["rescan"] = True; state["note"] = (time.time(), "đang quét..."); wake.set()
+    for k, t in (("t0", "LỆNH"), ("t1", "ĐỘI & XẾP"), ("t3", "✎ SỬA"), ("all", "⟳ Quét hết"), ("units", "Quét tướng"), ("items", "Quét đồ"), ("mini", "–")):
+        b = tk.Label(bar, text=t, font=("Segoe UI", 10, "bold"), fg="#ffffff", bg="#24414b", padx=7, pady=2, cursor="hand2")
+        b.pack(side="left", padx=2); b.bind("<Button-1>", lambda e, k=k: press(k)); keys[k] = b
     lab = tk.Label(w, font=("Segoe UI", 12, "bold"), fg="#ffffff", bg="#0b1a1f", padx=10, pady=2, wraplength=350, justify="left"); lab.pack(anchor="w")
     sub = tk.Label(w, font=("Segoe UI", 11), fg="#f3e6c4", bg="#0b1a1f", padx=10, wraplength=350, justify="left"); sub.pack()
+    bd = tk.Canvas(w, width=640, height=30 + 4 * 66 + 50, bg="#0b1a1f", highlightthickness=0)     # tab XẾP TƯỚNG: sơ đồ bàn
+    shown = [None]
+    ed = tk.Canvas(w, width=610, height=28 + 4 * 58 + 70, bg="#0b1a1f", highlightthickness=0)     # tab SỬA: tự chọn tướng vào ô
+    pk = tk.Frame(w, bg="#0b1a1f")                                   # bảng chọn tướng
+    edit = {"pick": None, "drawn": None}
+    def choose(name):
+        if edit["pick"] and state["team"]: set_cell(state["team"], edit["pick"], name)
+        edit["pick"] = None; edit["drawn"] = None
+        for x in pk.winfo_children(): x.destroy()
+    def picker():
+        for x in pk.winfo_children(): x.destroy()
+        team = state["team"]; comp = team.target.comp if team else None
+        def row(title, ns, color):
+            f = tk.Frame(pk, bg="#0b1a1f"); f.pack(anchor="w", pady=1)
+            tk.Label(f, text=title, width=7, anchor="w", font=("Segoe UI", 9, "bold"), fg="#9fb8c0", bg="#0b1a1f").pack(side="left")
+            for j, n in enumerate(ns):
+                if j and j % 8 == 0: f = tk.Frame(pk, bg="#0b1a1f"); f.pack(anchor="w", pady=1); tk.Label(f, text="", width=7, bg="#0b1a1f").pack(side="left")
+                b = tk.Label(f, text=n, font=("Segoe UI", 9, "bold"), fg="#ffffff", bg=color, padx=5, pady=1, cursor="hand2")
+                b.pack(side="left", padx=1); b.bind("<Button-1>", lambda e, n=n: choose(n))
+        row("", ["✕ Xóa ô"], "#8a2f2f")
+        if comp: row("Đội", comp["units"], "#1f7a4d")
+        for c in (1, 2, 3, 4, 5):
+            row(f"{c} vàng", sorted(n for n, v in meta.COST.items() if v == c), ("#4a5560", "#2f6b3a", "#2b5b8f", "#6b3f8f", "#8f6a1f")[c - 1])
+    def click(e):
+        tag = next((t for t in ed.gettags("current") if t[0] in "bg"), None)
+        if not tag: return
+        edit["pick"] = ("bàn", *map(int, tag[1:].split("_"))) if tag[0] == "b" else ("ghế", int(tag[1:]))
+        edit["drawn"] = None; picker()
+    ed.bind("<Button-1>", click)
     w.geometry("+66+52"); w.update()
-    through(w)
-    w.attributes("-alpha", 0.82)
+    h = u32.GetParent(w.winfo_id()) or w.winfo_id()                # bấm chuột được nhưng không giành tiêu điểm của game
+    u32.SetWindowLongW(h, -20, u32.GetWindowLongW(h, -20) | 0x80000 | 0x8000000 | 0x80)
+    w.attributes("-alpha", 0.88)
     mk = tk.Toplevel(w); mk.overrideredirect(True); mk.configure(bg="#010203")
     mk.geometry("1920x1080+0+0"); mk.attributes("-topmost", True, "-transparentcolor", "#010203")
     cv = tk.Canvas(mk, bg="#010203", highlightthickness=0); cv.pack(fill="both", expand=True); mk.update()
@@ -548,11 +768,39 @@ def main():
     def tick():
         if state["quit"]: w.destroy(); return
         big, small = ("Lỗi đọc màn hình, đang thử lại...", "") if state["err"] else text(state["r"])
-        if time.time() - state["note"][0] < 4: small = state["note"][1]
+        if time.time() - state["note"][0] < 4: big = big + "  · " + state["note"][1]     # báo nhận tướng ở dòng trên, không che lệnh
         if state["old"]: small = "(số liệu lần trước)"
-        lab.config(text=big); sub.config(text=small)
+        cells = None
+        if state["tab"] == 1:                                          # tab ĐỘI & XẾP: bộ nhớ đội hình + sơ đồ bàn
+            try: big, small, cells = "Đội hình và chỗ đứng", memo(state["team"], state["it"]), formation(state["team"]) if state["team"] else []
+            except Exception as e: big, small = "Đội hình và chỗ đứng", str(e)[:60]
+        elif state["tab"] == 3:                                        # tab SỬA
+            big, small = "Tự chọn tướng vào ô (tool dùng ngay, không cần quét)", ""
+        elif state["tab"] == 2:                                        # tab ĐỘI: bộ nhớ
+            try: big, small = "Bộ nhớ đội hình", memo(state["team"], state["it"])
+            except Exception as e: big, small = "Bộ nhớ đội hình", str(e)[:60]
+        elif "units" not in state["scanned"] and state["r"] and state["r"]["round"]: small = "Chưa quét bàn: bấm ⟳ Quét hết" + (chr(10) + small if small else "")
+        if state["mini"]: small, cells = "", None                    # thu gọn: chỉ còn một dòng
+        for k, b in keys.items():
+            on = k == f"t{state['tab']}" and not state["mini"]
+            b.config(bg="#1f9d4d" if on else "#24414b", text=("+" if state["mini"] else "–") if k == "mini" else b.cget("text"))
+        lab.config(text=big); sub.config(text=small, wraplength=600 if state["tab"] in (1, 3) else 350)
         if small: sub.pack(anchor="w")
         else: sub.pack_forget()
+        if state["tab"] == 3 and not state["mini"]:
+            team = state["team"]
+            key2 = (edit["pick"], tuple(team.board) if team else (), tuple((i, n) for i, n, _ in team.units) if team else ())
+            if key2 != edit["drawn"]: edit["drawn"] = key2; draw_edit(ed, team, edit["pick"])
+            if not ed.winfo_ismapped(): ed.pack(anchor="w", padx=6, pady=4)
+            if not pk.winfo_ismapped(): pk.pack(anchor="w", padx=6, pady=(0, 6))
+        else:
+            if ed.winfo_ismapped(): ed.pack_forget()
+            if pk.winfo_ismapped(): pk.pack_forget()
+        if cells:
+            here = {arrows.slot(u[:2]): u[2] for u in state["team"].board} if state["team"] else {}
+            if (cells, here) != shown[0]: shown[0] = (cells, here); draw_board(bd, cells, here)
+            if not bd.winfo_ismapped(): bd.pack(anchor="w", padx=6, pady=4)
+        elif bd.winfo_ismapped(): bd.pack_forget(); shown[0] = None
         w.update_idletasks(); w.geometry("+66+52")
         w.attributes("-topmost", True); mk.attributes("-topmost", True)
         tk_now = todo(len(state["bench"]) >= 8)

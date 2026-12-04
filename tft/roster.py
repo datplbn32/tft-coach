@@ -3,6 +3,17 @@ import collections, difflib, itertools, json, os, re
 from pathlib import Path
 import numpy as np
 import advice, bench, meta
+from pool import ODDS
+
+
+def push(st, level, stage, hp):
+    """Máu dưới 50 mà chưa tới cấp đứng của chiến thuật: lên cấp trước rồi mới đổi shop (tỉ lệ ra tướng tốt hơn)."""
+    return hp is not None and hp < 50 and stage >= 3 and (level or 0) < st.get("dung", 7 if stage >= 4 else 6)
+
+
+def likely(n, level):
+    """Đổi shop ở cấp này có hay ra con này không (tỉ lệ bậc giá ít nhất 10%)."""
+    return ODDS.get(level or 0, (100, 0, 0, 0, 0))[min(5, meta.COST.get(n, 1)) - 1] >= 10
 
 
 def is_green(p): return p[1] > 150 and p[0] < 90 and p[2] < 90
@@ -275,7 +286,10 @@ def seek(team, r, have, level, table=None, steps=advice.STEPS):
         more = [(len(met(mine + [n], table, steps) - old), meta.COST[n], n) for n in meta.UNITS if n not in own and n not in new and n not in meta.LOCKED and meta.COST.get(n, 1) in (3, 4) and set(table.get(n, ())) & kinds]
         new += [n for g, c, n in sorted(more, reverse=True) if g or c == 4][:5]
     full = len(team.units) == 9                              # ghế đầy: chỉ con lên sao ngay mới mua được
-    team.wanted = up + ([] if full else new)
+    team.wanted = [n for n in up + ([] if full else new) if likely(n, level)]     # cấp thấp: con đắt gần như không ra, đừng tìm
+    if not team.wanted and r:                                # chưa có đội, chưa có đôi: tìm thêm bản của tướng trên bàn để lên 2 sao
+        star = getattr(team, "star", {})
+        team.wanted = sorted(dict.fromkeys(u[2] for u in team.board if not star.get(u[:2]) and u[2] in meta.COST and likely(u[2], level)), key=lambda n: -meta.COST.get(n, 1))
     if not r or not team.wanted: return r
     return r + ". TÌM: " + ", ".join(team.wanted[:4])
 
@@ -318,15 +332,17 @@ def orders(team, img, level, gold, shop, counts, rnd=None, xp=None, costs=None, 
     turn = stage * 7 + int(rnd[-1]) if rnd else 0
     fresh = {n for n, t in team.told.items() if 0 <= turn - t < 5}   # vừa bảo mua: chưa được bảo bán
     team.rnd = rnd
-    comp = team.target.choose(set(board) | {n for _, n, _ in team.units if n}, level or 0, stage, getattr(team, "aims", {}))     # chọn đội theo cả đồ đang có
-    late = set(comp["units"]) if comp and stage >= 4 else set()     # từ giai đoạn 4: chuyển dần sang đội cuối trận
+    comp = team.target.choose(set(board) | {n for _, n, _ in team.units if n}, level or 0, stage, getattr(team, "aims", {}),
+                              {n for x, y, n in team.board if team.star.get((x, y))}, rnd)     # tướng 2 sao trước, rồi đồ đang có; từ 3-2 thì chốt
+    late = set(comp["units"]) if comp and stage >= 3 else set()     # từ giai đoạn 3: chuyển dần sang đội cuối trận
+    main = comp["carry"] if comp and stage >= 3 else None           # chủ lực của đội: có thì phải đứng trên bàn
     full = team.bars and unknown_board == 0 and len(board) == len(on) and level
     if full:
         guard = {n for b, n in on.items() if team.load.get(b)}
         strong = {n for b, n in on.items() if team.star.get(b)}
         pool = list(dict.fromkeys(board + [n for _, n, _ in bench_known]))
         spare = [n for n in pool if n not in board]
-        def score(ns): return value(ns, table, steps) + sum(0.6 for n in ns if n in board) + sum(meta.COST.get(n, 1) * (0.8 if n in strong else 0.4) + (1.5 if n in late else 0) for n in ns)
+        def score(ns): return value(ns, table, steps) + sum(0.6 for n in ns if n in board) + sum(meta.COST.get(n, 1) * (0.8 if n in strong else 0.4) + (1.5 if n in late else 0) + (3 if n == main else 0) for n in ns)
         rich = lambda a, d: stage >= 4 and meta.COST.get(a, 1) >= 4 and meta.COST.get(d, 1) <= 2     # cuối trận: tướng 4-5 vàng hơn tướng rẻ 2 sao
         room = max(0, level - len(on)) + len(dup)
         for k in range(min(room, len(spare))):                          # còn chỗ: thêm con có lợi nhất
@@ -342,6 +358,9 @@ def orders(team, img, level, gold, shop, counts, rnd=None, xp=None, costs=None, 
         if up: out.append("LÊN BÀN: " + ", ".join(n + pos(n) for n in up) + (", vì đủ mốc " + ", ".join(dict.fromkeys(gain)) if gain else ", vì bàn còn chỗ" if not down else ", vì mạnh hơn"))
         if dup and not up: out.append(f"THỪA: trên bàn có 2 {dup[0]}, không cộng thêm tộc hệ, nên thay 1 con")
         elif dup: down = down + dup[:max(0, len(up) - len(down) - max(0, level - len(on)))]
+        hole = max(0, level - len(on) - len(up) + len(down))        # còn ô trống: con trùng tên vẫn hơn để trống
+        fill = sorted((n for n in dict.fromkeys(n for _, n, _ in bench_known) if n not in up and n not in down), key=lambda n: -meta.COST.get(n, 1))[:hole]
+        if fill: up = up + fill; out.append("LÊN BÀN: " + ", ".join(fill) + f", vì bàn còn trống {hole} chỗ")
         acts.update(up=up, down=down)
         if down: out.append("XUỐNG GHẾ: " + ", ".join(down))
         if not up and not down and not dup and not unknown_bench: out.append("ĐỘI HÌNH: giữ nguyên")
@@ -368,14 +387,14 @@ def orders(team, img, level, gold, shop, counts, rnd=None, xp=None, costs=None, 
 
     if not full and level:                                          # chưa biết hết bàn: chỉ ra lệnh khi còn chỗ và đủ mốc
         room = max(0, level - len(team.bars)) if team.bars else 0
-        up = [n for n in dict.fromkeys(n for _, n, _ in bench_known) if n not in board and advice.reach(n, counts, table)]
+        up = sorted(dict.fromkeys(n for _, n, _ in bench_known), key=lambda n: (not advice.reach(n, counts, table), n in board, -meta.COST.get(n, 1)))     # đủ mốc trước, rồi con mới, rồi con đắt
         if room and up: acts["up"] = up[:room]; out.append("LÊN BÀN: " + ", ".join(up[:room]))
     have = collections.Counter(n for _, n, _ in team.units if n)
     for b, n in on.items():
         if not team.star.get(b): have[n] += 1
     buy = []
     plan, left = list(best), list(dup)                              # plan: đội sau khi mua từng con; mỗi chỗ chỉ dành cho một con
-    open_ = max(0, level - len(on)) + len(dup) - sum(n not in board for n in best) + sum(n not in best for n in board) if full else 0
+    open_ = max(0, level - len(on)) + len(dup) - sum(n not in board for n in best) + sum(n not in best for n in board) - len(fill) if full else 0
     fit, taken = [], set()
     if full:
         team_weak = lambda a: [d for d in plan if d in board and d not in taken and d not in guard and (d not in strong or rich(a, d))]
@@ -444,9 +463,9 @@ def orders(team, img, level, gold, shop, counts, rnd=None, xp=None, costs=None, 
     need = None
     if xp and "/" in xp: h, m = map(int, xp.split("/")); need = -(-(m - h) // 4) * 4
     poor = is_weak(team, level, stage)
-    save = slow or poor and (hp is not None and hp < safe or level >= want)                    # để vàng đổi shop lên sao, chưa vội lên cấp
+    save = (slow or poor and (hp is not None and hp < safe or level >= want)) and not push(st, level, stage, hp)                    # để vàng đổi shop lên sao, chưa vội lên cấp
     if gold is not None and level and level < 9 and not (hp is not None and hp <= 20) and not save:   # sắp thua: vàng để đổi shop
-        if need and level < want and rest - need >= 20: acts["xp"] = need // 4; out.append(f"MUA XP: dùng {need} vàng để lên cấp {level + 1}, " + ("vì đang thắng liền, lên sớm để giữ chuỗi" if want > max([v for k, v in st["cap"].items() if rnd and k <= rnd], default=0) else f"vì vòng này nên cấp {want}"))
+        if need and (level < want and rest - need >= 20 or push(st, level, stage, hp) and rest >= need): acts["xp"] = need // 4; out.append(f"MUA XP: dùng {need} vàng để lên cấp {level + 1}, " + ("vì máu dưới 50, lên cấp trước rồi mới đổi shop" if push(st, level, stage, hp) else "vì đang thắng liền, lên sớm để giữ chuỗi" if want > max([v for k, v in st["cap"].items() if rnd and k <= rnd], default=0) else f"vì vòng này nên cấp {want}"))
         elif need and level == 7 and stage >= 4 and hp is not None and hp < 45 and rest - need >= 6: acts["xp"] = need // 4; out.append(f"MUA XP: dùng {need} vàng để lên cấp {level + 1}, vì máu thấp, cần thêm chỗ")
         elif rest >= 54 and level < 8: acts["xp"] = (rest - 50) // 4; out.append(f"MUA XP: dùng {(rest - 50) // 4 * 4} vàng, vì dư trên 50 vàng")
         elif need == 4 and one_click(rest): acts["xp"] = 1; out.append(f"MUA XP: bấm 1 lần là lên cấp {level + 1}, không phí kinh nghiệm")
@@ -456,7 +475,7 @@ def orders(team, img, level, gold, shop, counts, rnd=None, xp=None, costs=None, 
     team.hold = bool(r and acts["buy"])                        # có thẻ đáng mua: mua xong mới đổi shop
     if team.hold: team.roll = r = None
     if r: out.insert(0, r)
-    if comp and stage <= 3: out.append("ĐẦU TRẬN: giữ đội đang mạnh nhất, gom dần tướng ở dòng CẦN")
+    if comp and stage <= 2: out.append("ĐẦU TRẬN: giữ đội đang mạnh nhất, gom dần tướng ở dòng CẦN")
     elif comp and full:
         weak = [n for n in set(board) if n not in late]
         new = [n for _, n, _ in bench_known if n in late and n not in board]
@@ -501,9 +520,9 @@ def away(team, level, gold, shop, rnd, xp, hp, free):
     st = meta.style(team.target.comp)
     want, slow = meta.goal(st, rnd, level or 0, team.streak, hp), meta.slow(st, level, rnd)
     safe = 50 if team.streak <= -3 and stage <= 3 else 70
-    if xp and "/" in xp and gold is not None and level and level < 9 and not (hp is not None and hp <= 20) and not slow and not (is_weak(team, level, stage) and (hp is not None and hp < safe or level >= want)):
+    if xp and "/" in xp and gold is not None and level and level < 9 and not (hp is not None and hp <= 20) and (push(st, level, stage, hp) or not slow and not (is_weak(team, level, stage) and (hp is not None and hp < safe or level >= want))):
         h, m = map(int, xp.split("/")); need = -(-(m - h) // 4) * 4
-        n = need // 4 if level < want and rest - need >= 20 or level == 7 and stage >= 4 and hp is not None and hp < 45 and rest - need >= 6 else (rest - 50) // 4 if rest >= 54 and level < 8 else 0
+        n = need // 4 if level < want and rest - need >= 20 or push(st, level, stage, hp) and rest >= need or level == 7 and stage >= 4 and hp is not None and hp < 45 and rest - need >= 6 else (rest - 50) // 4 if rest >= 54 and level < 8 else 0
         if not n and need == 4 and one_click(rest): acts["xp"] = 1; out.append(f"MUA XP: bấm 1 lần là lên cấp {level + 1}, không phí kinh nghiệm")
         elif n: acts["xp"] = n; out.append(f"MUA XP: dùng {n * 4} vàng, " + ("vì dư trên 50 vàng" if rest >= 54 and level < 8 and n != need // 4 else f"để lên cấp {level + 1}"))
     team.roll = meta.roll(level, None if gold is None else rest - 4 * acts["xp"], hp, stage, sum(meta.COST.get(n, 1) >= 4 for n in {u[2] for u in team.board}) < 4, free, is_weak(team, level, stage), st, rnd, team.streak)

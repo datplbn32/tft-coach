@@ -36,16 +36,15 @@ for _c, _t in RAW.items():
         ROLE[_n] = "tank" if _r[1] == "T" else "ap" if _r[0] == "M" else "ad"
         FRONT[_n], KIND[_n] = _r[1] in "TF", _r
 
-# (tên, hạng trung bình, kiểu chơi, tướng, chủ lực, đồ của chủ lực)
+# (tên, hạng trung bình, kiểu chơi, tướng, chủ lực, đồ của chủ lực). 5 đội dễ chơi, ổn định top 4 (người chơi đã duyệt 4/12/2026;
+# số liệu tftanalytics, emblemcomp, metatft, hexandroll). Tên đồ theo mã game: PowerGauntlet = Chùy Nện, StatikkShiv = Trượng Hư Vô,
+# UnstableConcoction = Găng Công Lý, GuardianAngel = Áo Choàng Bóng Tối, SpectralGauntlet = Evenshroud.
 COMPS = [
-    ("Biến Đạo Ahri/Alune", 3.77, "nhanh8", "Ahri,Alune,Garen,Leona,Yone,Malzahar,Viego,K'Sante", "Ahri", "JeweledGauntlet,SpearOfShojin,RabadonsDeathcap"),
-    ("Xạ Thuật Sư Vayne", 3.89, "nhanh8", "Vayne,Zac,Twisted Fate,Yorick,Pyke,Draven,Braum,Gnar,Olaf", "Vayne", "GuinsoosRageblade,RunaansHurricane,InfinityEdge"),
-    ("Beach Pop Taliyah/Graves", 4.04, "nhanh9", "Taliyah,Graves,Zac,Yuumi,Syndra,Renekton,Illaoi,Zoe,Taric", "Taliyah", "JeweledGauntlet,SpearOfShojin,RabadonsDeathcap"),
-    ("Đồ Tể Viego", 4.08, "roll7", "Viego,Briar,Amumu,Yone,Garen,Yasuo,Camille,Kayn", "Viego", "InfinityEdge,UnstableConcoction,GuardianAngel"),
-    ("Phi Thường Malzahar", 4.09, "roll7", "Malzahar,Amumu,Ekko,Alune,Braum,Lux,Neeko", "Malzahar", "JeweledGauntlet,HextechGunblade,PowerGauntlet"),
-    ("Hyperpop Ziggs", 4.18, "roll5", "Ziggs,Kobuko,Seraphine,Teemo,Lulu,Tristana,Garen,Swain", "Ziggs", "GuinsoosRageblade,JeweledGauntlet,PowerGauntlet"),
-    ("Cổ Điển Jhin", 4.21, "nhanh8", "Jhin,Thresh,Vladimir,Mel,Galio,K'Sante,Nasus,Lucian,Smeech", "Jhin", "InfinityEdge,LastWhisper,Deathblade"),
-    ("Pentakill Kayle", 4.28, "nhanh8", "Kayle,Yorick,Mordekaiser,Locke,Viego,Swain,Karthus,Gnar,Olaf", "Kayle", "GuinsoosRageblade,JeweledGauntlet,StatikkShiv"),
+    ("Hyperpop Ziggs", 4.17, "roll5", "Ziggs,Kobuko,Teemo,Seraphine,Lulu,Tristana,Garen,Swain", "Ziggs", "GuinsoosRageblade,JeweledGauntlet,PowerGauntlet"),
+    ("Đồ Tể Viego", 4.03, "roll7", "Viego,Briar,Amumu,Camille,Garen,Kayn,Yasuo,Yone", "Viego", "UnstableConcoction,InfinityEdge,PowerGauntlet"),
+    ("Vệ Sĩ Renata", 4.03, "roll6", "Renata Glasc,Jax,K'Sante,Nasus,Garen,Leona,Lillia,Tibbers", "Renata Glasc", "ArchangelsStaff,BlueBuff,HextechGunblade"),
+    ("Ionic Spark Annie", 4.06, "roll6", "Annie,Aurora,Elise,Gwen,K'Sante,Lux,Shyvana,Tibbers", "Annie", "JeweledGauntlet,SpearOfShojin,PowerGauntlet"),
+    ("Pentakill Kayle", 4.12, "thuong", "Kayle,Mordekaiser,Viego,Yorick,Olaf,Karthus,Gnar,Locke,Swain", "Kayle", "GuinsoosRageblade,JeweledGauntlet,StatikkShiv"),
 ]
 COMPS = [dict(name=n, avg=a, kind=k, units=u.split(","), carry=c, items=i.split(",")) for n, a, k, u, c, i in COMPS]
 
@@ -59,18 +58,20 @@ class Target:
     """Đội hình nên hướng tới. Đã chọn thì giữ, trừ khi có đội khác hợp hơn rõ."""
     def __init__(self): self.comp = None
 
-    def choose(self, own, level, stage, parts=()):
+    def choose(self, own, level, stage, parts=(), stars=(), rnd=None):
         """parts: đồ đang có, {tên đồ ghép (bỏ TFT_Item_): điểm}; đội nào chủ lực cần đúng đồ đó thì được cộng."""
         w = parts if isinstance(parts, dict) else {p: 0.3 for p in parts}
         def score(c):
             s = sum(0.6 + 0.25 * min(COST[n], 5) for n in c["units"] if n in own) + (1.5 if c["carry"] in own else 0)
+            s += 1.0 * sum(n in c["units"] for n in set(stars))                  # tướng 2 sao của đội: ưu tiên nhất
             s += min(3, sum(v for p, v in w.items() if p in c["items"])) - (c["avg"] - 4) * 2
             if c["carry"] in LOCKED and c["carry"] not in own: s -= 1.5            # chủ lực phải mở khóa mà chưa có
             s -= 0.3 * sum(n in LOCKED and n not in own for n in c["units"])
             if c["kind"].startswith("roll") and (stage >= 4 or level >= 8) and c["carry"] not in own: s -= 2
             return s
         rank = sorted(COMPS, key=score, reverse=True)
-        if self.comp is None or score(rank[0]) > score(self.comp) + 2: self.comp = rank[0]
+        late = bool(rnd and rnd >= "3-2")                                       # từ 3-2: đã chốt đội, chỉ đổi khi đội cũ gần như mất hết
+        if self.comp is None or score(rank[0]) > score(self.comp) + (5 if late else 2): self.comp = rank[0]
         have = [n for n in self.comp["units"] if n in own]
         if len(have) < 3: self.comp = None; return None
         return self.comp
