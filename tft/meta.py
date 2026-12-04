@@ -47,6 +47,21 @@ COMPS = [
     ("Pentakill Kayle", 4.12, "thuong", "Kayle,Mordekaiser,Viego,Yorick,Olaf,Karthus,Gnar,Locke,Swain", "Kayle", "GuinsoosRageblade,JeweledGauntlet,StatikkShiv"),
 ]
 COMPS = [dict(name=n, avg=a, kind=k, units=u.split(","), carry=c, items=i.split(",")) for n, a, k, u, c, i in COMPS]
+# Đồ cho chủ lực phụ và tank (theo emblemcomp). RedBuff = Áo Choàng Lửa, Redemption = Giáp Tâm Linh, SpectralGauntlet = Giáp Vai Nguyệt Thần.
+GEAR = {
+    "Hyperpop Ziggs": {"Kobuko": "GargoyleStoneplate,GargoyleStoneplate,Redemption", "Teemo": "JeweledGauntlet,SpearOfShojin,PowerGauntlet"},
+    "Đồ Tể Viego": {"Amumu": "GargoyleStoneplate,RedBuff,SpectralGauntlet", "Briar": "Bloodthirster,SteraksGage,TitansResolve"},
+    "Vệ Sĩ Renata": {"K'Sante": "IonicSpark,RedBuff,WarmogsArmor", "Jax": "Bloodthirster,SpearOfShojin,TitansResolve", "Nasus": "IonicSpark,Redemption,RedBuff"},
+    "Ionic Spark Annie": {"Tibbers": "GargoyleStoneplate,IonicSpark,RedBuff", "Gwen": "UnstableConcoction,Morellonomicon,StatikkShiv", "Shyvana": "GargoyleStoneplate,Redemption"},
+    "Pentakill Kayle": {"Yorick": "GargoyleStoneplate,Redemption,WarmogsArmor", "Mordekaiser": "Bloodthirster,GuardianAngel,GuinsoosRageblade", "Viego": "Bloodthirster,SteraksGage,TitansResolve"},
+}
+for _c in COMPS: _c["gear"] = {_c["carry"]: _c["items"], **{u: v.split(",") for u, v in GEAR.get(_c["name"], {}).items()}}
+
+
+def stars(c):
+    """Số sao cần: đội reroll thì tướng đúng bậc giá đổi shop phải 3 sao, còn lại 2 sao."""
+    tier = {"roll5": 1, "roll6": 2, "roll7": 3}.get(c["kind"])
+    return {n: 3 if tier and COST.get(n) == tier else 2 for n in c["units"]}
 
 
 def kinds(cost):

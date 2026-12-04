@@ -65,7 +65,7 @@ def boxes(tasks):
     """Khung quanh ô đồ và thẻ shop: [(x1, y1, x2, y2, màu, chữ)]."""
     has = lambda *ks: any(t.startswith(ks) for t in tasks)
     out, once = [], set()
-    for k, slots, _ in state["box"]:
+    for k, slots, _ in []:                                         # lệnh đồ giờ vẽ trong bảng (tab ĐỘI & XẾP), không vẽ vào game
         if k != "GIỮ" and ("item" in state["gone"] or not has(k) or k in once): continue      # mỗi lúc chỉ một món để ghép / gắn
         once.add(k)
         for n, i in enumerate(slots):
@@ -84,7 +84,7 @@ def item_paths(tasks):
         once.add(k)
         if len(slots) == 2: out.append(arrows.join(*slots))
         if who in spot: out.append(arrows.give(slots[-1], spot[who], bars))
-    return [p for p in out if p]
+    return []                                                      # lệnh đồ vẽ trong bảng, không vẽ vào game
 
 def pick_marks(tasks):
     """Chỉ vẽ nhãn của việc đang bảo làm, và dấu ? cho tướng chưa biết."""
@@ -183,15 +183,22 @@ def memo(team, it):
     name = lambda k: (it.full.get(k) or {}).get("name") or it.comp.get(k) or "?" if it else k
     out.append(f"ĐỒ ĐANG CÓ ({ago('items')}): " + (", ".join(name(k) for k in held) or "không có"))
     if comp and it:
-        out.append("ĐỒ CHỦ LỰC: " + ", ".join(name("TFT_Item_" + k) for k in comp["items"]))
+        need_star, two = meta.stars(comp), {n for x, y, n in team.board if team.star.get((x, y))}
+        out.append("CẦN ĐẠT (sao · đồ):")
+        for n in sorted(comp["units"], key=lambda n: (n not in comp["gear"], n != comp["carry"])):
+            s = need_star[n]; ok = "" if n not in own else " ✔" if n in two and s == 2 else ""
+            g = comp["gear"].get(n)
+            if g or s == 3: out.append(f"  {n} ★{s}{ok}" + (" · " + ", ".join(name("TFT_Item_" + k) for k in g) if g else ""))
+        rest = [n for n in comp["units"] if n not in comp["gear"] and need_star[n] == 2]
+        if rest: out.append("  ★2: " + ", ".join(n + (" ✔" if n in two else "") for n in rest))
         need, have = collections.Counter(), collections.Counter(held)
-        for f in ("TFT_Item_" + k for k in comp["items"]):
+        for f in ("TFT_Item_" + k for u in comp["gear"] for k in comp["gear"][u]):
             if have[f]: have[f] -= 1; continue
             for p in it.full.get(f, {}).get("parts", []): need[p] += 1
         for p in list(need):
             take = min(need[p], have[p]); need[p] -= take
         pick = [it.comp.get(p, p) + (f" ×{c}" if c > 1 else "") for p, c in need.most_common() if c > 0]
-        out.append("ĐI CHỢ NHẶT: " + (" > ".join(pick) or "đồ chủ lực đã đủ mảnh, nhặt đồ đỡ đòn"))
+        out.append("ĐI CHỢ NHẶT: " + (" > ".join(pick[:6]) or "đã đủ mảnh đồ"))
     return chr(10).join(out)
 
 def set_cell(team, where, name):
@@ -262,7 +269,7 @@ def formation(team):
 def hexagon(x, y, w, h):
     return [x + w / 2, y, x + w, y + h * 0.27, x + w, y + h * 0.78, x + w / 2, y + h, x, y + h * 0.78, x, y + h * 0.27]
 
-def draw_board(c, cells, now=None):
+def draw_board(c, cells, now=None, seats=(), gear=(), held=()):
     """Sơ đồ bàn: ô to = tướng đang đứng, ô nhỏ lệch lên trên = tướng nên đứng ở ô đó (màu theo vai)."""
     c.delete("all")
     W, H = 84, 74
@@ -281,7 +288,31 @@ def draw_board(c, cells, now=None):
                 c.create_polygon(hexagon(x + W * 0.2, y - 6, W * 0.6, H * 0.6), fill=fill.get(t, "#466069"), outline="#ffffff", width=2)
                 c.create_text(x + W / 2, y - 6 + H * 0.3, text=n[:8], font=("Segoe UI", 9, "bold"), fill="#ffffff")
             if same: c.create_text(x + W / 2, y + H * 0.38, text="✔", font=("Segoe UI", 12, "bold"), fill="#ffffff")
-    y = 30 + 4 * (H - 8) + 20
+    spot = {n: (8 + k * W + (W // 2 if r % 2 else 0) + W / 2, 30 + r * (H - 8)) for (r, k), n in now.items()}
+    y = 30 + 4 * (H - 8) + 22                                        # hàng chờ
+    c.create_text(8, y - 4, anchor="sw", text="Hàng chờ", font=("Segoe UI", 10), fill="#9fb8c0")
+    for i in range(1, 10):
+        n = dict((a, b) for a, b in seats).get(i); x = 8 + (i - 1) * 68
+        c.create_rectangle(x, y, x + 64, y + 30, fill="#2a3f47" if n else "#142328", outline="#5d7c87" if n else "#2c444c")
+        c.create_text(x + 32, y + 15, text=(n or "")[:8], font=("Segoe UI", 9, "bold"), fill="#ffffff")
+        if n and n not in spot: spot[n] = (x + 32, y)
+    y += 40
+    c.create_text(8, y + 10, anchor="w", text="Đồ:", font=("Segoe UI", 10, "bold"), fill="#9fb8c0")
+    used = {p for _, parts, _ in gear for p in parts}
+    x = 40
+    for h in held:                                                   # đồ đang có, món sắp dùng tô xanh
+        wd = 8 + 7 * len(h)
+        c.create_rectangle(x, y, x + wd, y + 20, fill="#1f9d4d" if h in used else "#24414b", outline="")
+        c.create_text(x + wd / 2, y + 10, text=h, font=("Segoe UI", 9, "bold"), fill="#ffffff"); x += wd + 4
+        if x > 600: break
+    stack = collections.Counter()
+    for j, (verb, parts, who) in enumerate(gear[:3], 1):              # lệnh đồ: nhãn xanh trên đầu tướng nhận, nhiều lệnh thì xếp chồng
+        if who not in spot: continue
+        px, py = spot[who]; py -= 20 * stack[who]; stack[who] += 1; tx = f"{j}. {verb} {parts[-1]}"
+        wd = 10 + 6.5 * len(tx)
+        c.create_rectangle(px - wd / 2, py - 20, px + wd / 2, py - 2, fill="#1f9d4d", outline="#ffffff")
+        c.create_text(px, py - 11, text=tx, font=("Segoe UI", 9, "bold"), fill="#ffffff")
+    y += 30
     for i, (t, s2) in enumerate((("carry", "chủ lực"), ("tank", "đỡ đòn"), ("back", "đánh xa"))):
         c.create_rectangle(10 + i * 105, y, 26 + i * 105, y + 16, fill=fill[t], outline="")
         c.create_text(32 + i * 105, y + 8, anchor="w", text=s2, font=("Segoe UI", 10), fill="#ffffff")
@@ -726,7 +757,7 @@ def main():
         b.pack(side="left", padx=2); b.bind("<Button-1>", lambda e, k=k: press(k)); keys[k] = b
     lab = tk.Label(w, font=("Segoe UI", 12, "bold"), fg="#ffffff", bg="#0b1a1f", padx=10, pady=2, wraplength=350, justify="left"); lab.pack(anchor="w")
     sub = tk.Label(w, font=("Segoe UI", 11), fg="#f3e6c4", bg="#0b1a1f", padx=10, wraplength=350, justify="left"); sub.pack()
-    bd = tk.Canvas(w, width=640, height=30 + 4 * 66 + 50, bg="#0b1a1f", highlightthickness=0)     # tab XẾP TƯỚNG: sơ đồ bàn
+    bd = tk.Canvas(w, width=640, height=30 + 4 * 66 + 22 + 40 + 30 + 30, bg="#0b1a1f", highlightthickness=0)     # tab XẾP TƯỚNG: sơ đồ bàn
     shown = [None]
     ed = tk.Canvas(w, width=610, height=28 + 4 * 58 + 70, bg="#0b1a1f", highlightthickness=0)     # tab SỬA: tự chọn tướng vào ô
     pk = tk.Frame(w, bg="#0b1a1f")                                   # bảng chọn tướng
@@ -797,8 +828,17 @@ def main():
             if ed.winfo_ismapped(): ed.pack_forget()
             if pk.winfo_ismapped(): pk.pack_forget()
         if cells:
-            here = {arrows.slot(u[:2]): u[2] for u in state["team"].board} if state["team"] else {}
-            if (cells, here) != shown[0]: shown[0] = (cells, here); draw_board(bd, cells, here)
+            team = state["team"]
+            here = {arrows.slot(u[:2]): u[2] for u in team.board} if team else {}
+            seats = tuple((i, n) for i, n, _ in team.units) if team else ()
+            gear = []                                                # GHÉP/GẮN đang bảo làm: (việc, [món], người nhận)
+            for line in state["buy"]:
+                m = re.match(r"(GHÉP|GẮN): (.+?) → ([^(]+)", line)
+                if m: gear.append((m[1], [p.strip() for p in re.split(r"[+=]", m[2])], m[3].strip()))
+            it = state["it"]
+            held = tuple((it.full.get(k) or {}).get("name") or it.comp.get(k, "?") for k in state["held_mem"]) if it else ()
+            key3 = (cells, here, seats, str(gear), held)
+            if key3 != shown[0]: shown[0] = key3; draw_board(bd, cells, here, seats, gear, held)
             if not bd.winfo_ismapped(): bd.pack(anchor="w", padx=6, pady=4)
         elif bd.winfo_ismapped(): bd.pack_forget(); shown[0] = None
         w.update_idletasks(); w.geometry("+66+52")
