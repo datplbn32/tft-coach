@@ -121,9 +121,11 @@ def streak(img, dx):
 
 def free_rolls(img, dx):
     """Nút Đổi lại ghi giá 0: trả về số lượt miễn phí (1 nếu không đọc rõ số lượt). Giá khác 0: 0."""
-    price, n = number(img, (269 + dx, 1040, 291 + dx, 1066)), number(img, (355 + dx, 1010, 379 + dx, 1040))
+    price = number(img, (269 + dx, 1040, 291 + dx, 1066))
+    if price not in (0, None): return 0
+    n = number(img, (355 + dx, 1010, 379 + dx, 1040))
     if price == 0: return n or 1
-    return n if price is None and n else 0
+    return n or 0
 
 def read(img, roster=None):
     if img.size != (1920, 1080): raise ValueError(f"Cần 1920x1080, nhận {img.size}")
@@ -148,13 +150,14 @@ def read_bar(img, roster, out, pool):
     level, gold = pool.submit(number, img, move(BOX["level"], dx)), pool.submit(number, img, move(BOX["gold"], dx))
     xp = pool.submit(vote, img, move(BOX["xp"], dx), DIGITS + "/", r"\d+/\d+")
     read.dx = dx
-    m = re.fullmatch(r"(\d+)/(\d+)", xp.result() or "")
-    need = None
-    if m and int(m[1]) < int(m[2]) and need in (None, int(m[2])): out["xp"] = m[0]
     def slot(x):
         im, peak = prep(img, (x + dx, 1045, x + dx + 145, 1073))
         if peak < 130: return ""
-        ts = [ocr(im, 7, lang=l) for l in ("vie", "vie_best", "eng_fast", "eng_best")]
+        with ThreadPoolExecutor(4) as ex:
+            ts = list(ex.map(lambda l: ocr(im, 7, lang=l), ("vie", "vie_best", "eng_fast", "eng_best")))
         return match_name(max(ts, key=ts.count), roster)   # "" = ô trống, None = không đọc được
     with ThreadPoolExecutor(5) as ex: out["shop"] = list(ex.map(slot, SHOP_X))
+    m = re.fullmatch(r"(\d+)/(\d+)", xp.result() or "")
+    need = None
+    if m and int(m[1]) < int(m[2]) and need in (None, int(m[2])): out["xp"] = m[0]
     out["level"], out["gold"] = level.result(), gold.result()

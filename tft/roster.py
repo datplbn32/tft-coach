@@ -10,21 +10,21 @@ def is_green(p): return p[1] > 150 and p[0] < 90 and p[2] < 90
 
 def find_bars(img):
     """Thanh máu đầy của tướng mình: rộng 62-65, cao 2-4. Trả về [(x, y)]."""
-    px, found = img.load(), []
-    for y in range(140, 790):
-        x = 350
-        while x < 1470:
-            if not is_green(px[x, y]): x += 1; continue
-            x0, last, gap = x, x, 0
-            while x < 1480 and gap < 4:
-                if is_green(px[x, y]): last, gap = x, 0
-                else: gap += 1
-                x += 1
-            if 60 <= last - x0 + 1 <= 66: found.append((x0, y))
+    a = np.asarray(img)[140:790, 350:1480]
+    g = (a[:, :, 1] > 150) & (a[:, :, 0] < 90) & (a[:, :, 2] < 90)
+    found = []
+    for dy in np.flatnonzero(g.sum(1) >= 15):
+        xs = np.flatnonzero(g[dy])
+        y, i, n = int(dy) + 140, 0, len(xs)
+        while i < n and xs[i] < 1120:
+            x0 = last = int(xs[i]); i += 1
+            while i < n and int(xs[i]) - last <= 4:
+                last = int(xs[i]); i += 1
+            if 60 <= last - x0 + 1 <= 66: found.append((x0 + 350, y))
     groups = []
     for x, y in found:
-        for g in groups:
-            if abs(g[0] - x) < 6 and 0 <= y - g[2] <= 2: g[2] = y; break
+        for gr in groups:
+            if abs(gr[0] - x) < 6 and 0 <= y - gr[2] <= 2: gr[2] = y; break
         else: groups.append([x, y, y])
     return [(x, y) for x, y, y2 in groups if 2 <= y2 - y + 1 <= 5]
 
@@ -125,10 +125,10 @@ class Team:
 
     def table(self): return {**self.extra, **{n: sorted(set(v["traits"]) | set(self.extra.get(n, []))) for n, v in self.info.items()}, **meta.UNITS, **advice.UNITS}
 
-    def update(self, img, units, counts=None):
+    def update(self, img, units, counts=None, every=None):
         """Cập nhật bàn khi hình đứng yên (lúc dàn trận)."""
         self.units, self.now = units, False
-        every = find_bars(img)
+        every = find_bars(img) if every is None else every
         bars = [b for b in every if b[1] < 685]
         if not bars or not planning(every, units): self.prev_bars = None; return    # đang đánh: giữ nguyên trí nhớ
         near = lambda a, b: abs(a[0] - b[0]) <= 14 and abs(a[1] - b[1]) <= 14

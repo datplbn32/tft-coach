@@ -1,5 +1,6 @@
 """Tỉ lệ shop (đọc trên màn hình) và bể tướng (ước tính theo mùa 18, mùa 19 chưa có số)."""
 import collections, itertools, json
+from concurrent.futures import ThreadPoolExecutor
 import meta
 from PIL import Image, ImageChops, ImageOps, ImageStat
 
@@ -16,12 +17,13 @@ def pic(img, box):
 
 
 def odds(img, dx, ocr):
-    out = []
-    for a, b in ODDS_X:
-        t = [ocr(pic(img, (a + dx - 103, 885, b + dx - 103, 910)), 7, "0123456789%", l).rstrip("%") for l in ("eng_fast", "eng_best")]
-        ok = [x for x in t if x.isdigit() and int(x) <= 100]
-        if not ok: return None
-        out.append(ok)
+    def one(ab):
+        a, b = ab
+        im = pic(img, (a + dx - 103, 885, b + dx - 103, 910))
+        t = [ocr(im, 7, "0123456789%", l).rstrip("%") for l in ("eng_fast", "eng_best")]
+        return [x for x in t if x.isdigit() and int(x) <= 100]
+    with ThreadPoolExecutor(5) as ex: out = list(ex.map(one, ODDS_X))
+    if any(not ok for ok in out): return None
     good = [c for c in itertools.product(*out) if sum(map(int, c)) == 100]      # phải cộng đúng 100%
     return [int(x) for x in good[0]] if good else None
 

@@ -96,11 +96,18 @@ def pick(kinds, held, it, team, img=None):
             if not s:
                 r = items.part_role(k)
                 s = (2 + bonus[r] if role_have[r] else 0.5) if r else 0
+                want = [(f in core, it.role(f) == r, sum(5 - m["avg"] for m in meta.COMPS if f[9:] in m["items"]), f) for f, v in it.full.items()
+                        if k in v["parts"] and "Corrupted" not in f and it.role(f)]
+                aim = it.full[max(want)[3]]["name"].strip() if want else ""
                 if r != "tank":
                     s += 1.2 if k in mine else 0.8 * need.get(k, 0) / top - 0.4
-                    if role_have[r] and r: why = f"{role_have[r]} cầm tạm{later if k in mine else ''}" if not comp or role_have[r] != comp["carry"] else "cho chủ lực " + role_have[r]
-                    if not why and r: why = "cho " + items.LABEL[r]
-                elif r: why = "cho " + (role_have[r] or items.LABEL[r])
+                    if role_have[r] and r:
+                        who = ("chủ lực " + role_have[r]) if comp and role_have[r] == comp["carry"] else role_have[r] + (later if k in mine else "")
+                        why = f"chờ ghép {aim} cho {who}" if aim else f"chờ ghép cho {who}"
+                    if not why and r: why = (f"chờ ghép {aim} cho " if aim else "chờ ghép cho ") + items.LABEL[r]
+                elif r:
+                    who = role_have[r] or items.LABEL[r]
+                    why = f"chờ ghép {aim} cho {who}" if aim else f"chờ ghép cho {who}"
         if best is None or s > best[0]: best = (s, k, why)
     if not best: return None
     n = it.comp.get(best[1]) or it.full[best[1]]["name"]

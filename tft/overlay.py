@@ -18,7 +18,8 @@ from recorder import Recorder
 SHOW = ROOT / "captures" / "show.flag"
 SHOW.parent.mkdir(exist_ok=True)
 u32 = ctypes.windll.user32
-state = {"r": None, "dt": 0, "err": None, "show": True, "quit": False, "old": False, "marks": [], "arrows": [], "move": [], "btn": [], "away": False, "plan": True, "names": False, "box": [], "spot": ({}, []), "buyx": [], "ref": None, "gone": set(), "hot": [], "clicks": 0, "rolls": 0, "rollst": "", "busy": False, "bench": [], "foe": (None, []), "car": "", "cmarks": [], "pick": [], "held": [], "shop": [], "hp": None, "note": (0, ""), "buy": [], "aug": [], "traits": []}
+state = {"r": None, "dt": 0, "t_read": 0, "t_extra": 0, "err": None, "show": True, "quit": False, "old": False, "marks": [], "arrows": [], "move": [], "btn": [], "away": False, "plan": True, "names": False, "box": [], "spot": ({}, []), "buyx": [], "ref": None, "gone": set(), "hot": [], "clicks": 0, "rolls": 0, "rollst": "", "busy": False, "bench": [], "foe": (None, []), "car": "", "cmarks": [], "pick": [], "held": [], "shop": [], "hp": None, "note": (0, ""), "buy": [], "aug": [], "traits": []}
+wake = threading.Event()                           # đánh thức vòng đọc chính ngay khi màn hình đổi
 
 def tips(r):
     out = []
@@ -63,7 +64,7 @@ def boxes(tasks):
     has = lambda *ks: any(t.startswith(ks) for t in tasks)
     out, once = [], set()
     for k, slots, _ in state["box"]:
-        if k != "GIỮ" and (not has(k) or k in once): continue      # mỗi lúc chỉ một món để ghép / gắn
+        if k != "GIỮ" and ("item" in state["gone"] or not has(k) or k in once): continue      # mỗi lúc chỉ một món để ghép / gắn
         once.add(k)
         for n, i in enumerate(slots):
             y = 262 + round(54.1 * i)
@@ -77,7 +78,7 @@ def item_paths(tasks):
     has = lambda k: any(t.startswith(k) for t in tasks)
     out, once, (spot, bars) = [], set(), state["spot"]
     for k, slots, who in state["box"]:
-        if k == "GIỮ" or k in once or not has(k): continue
+        if k == "GIỮ" or "item" in state["gone"] or k in once or not has(k): continue
         once.add(k)
         if len(slots) == 2: out.append(arrows.join(*slots))
         if who in spot: out.append(arrows.give(slots[-1], spot[who], bars))
@@ -129,9 +130,11 @@ def text(r):
         n = next((int(re.search(r"×(\d+)", b[2])[1]) for b in state["btn"] if b[2].startswith("MUA XP")), 0)
         if n and state["clicks"] >= n: t = [x for x in t if not x.startswith("MUA XP")]
     if state["buyx"] and all(x in state["gone"] for x in state["buyx"]): t = [x for x in t if not x.startswith("MUA:")]
-    if "roll" in state["gone"] or state["rollst"] == "read" or state["busy"] and not t: last = "… đang đọc lại"
+    if "item" in state["gone"]: t = [x for x in t if not x.startswith(("GHÉP", "GẮN"))]
+    if state["gone"] or state["rollst"] == "read" or state["busy"]: last = "… đang đọc lại"
     else: last = "✔ đã đọc xong" + ("" if t else ", chưa cần làm gì")
-    way = [x for x in state["buy"] if x.startswith(("CHIẾN THUẬT", "HƯỚNG"))]
+    keep_item = [] if any(x.startswith(("GHÉP", "GẮN")) for x in t) else [x for x in state["buy"] if x.startswith("GIỮ:")][:1]
+    way = keep_item + [x for x in state["buy"] if x.startswith(("CHIẾN THUẬT", "HƯỚNG"))]
     return last, chr(10).join([f"{i}. {x}" for i, x in enumerate(t, 1)] + [x for x in way if x not in t])
 
 def in_game():
@@ -162,7 +165,7 @@ def learn_clicks(team, home):
         except queue.Empty: continue
         try:
             panel = roster.read_panel(img, ocr, prep) if home(img) else None
-            if panel and team.clicked(img, pos, panel): state["note"] = (time.time(), "Đã nhận: " + panel[0])
+            if panel and team.clicked(img, pos, panel): state["note"] = (time.time(), "Đã nhận: " + panel[0]); wake.set()
         except Exception as e: state["err"] = str(e)[:80]
 
 def bench_now(img, bn, team, bars):
@@ -219,27 +222,36 @@ def watch_marks(team, home):
         time.sleep(0.35)
 
 def prints(img, dx):
-    """Dấu chữ của 5 thẻ shop và ô kinh nghiệm: {tên ô: mặt nạ chữ sáng}."""
+    """Dấu chữ của 5 thẻ shop, ô kinh nghiệm và ô vàng: {tên ô: mặt nạ chữ sáng}."""
     spots = {x + dx - 3: (x + dx, 1045, x + dx + 145, 1073) for x in reader.SHOP_X}
     spots["xp"] = reader.move(reader.BOX["xp"], dx)
+    spots["gold"] = reader.move(reader.BOX["gold"], dx)
     return {k: np.array(img.crop(b).convert("RGB")).min(2) > 130 for k, b in spots.items()}
 
 def changed(a, b): return (a ^ b).sum() > 0.2 * max(20, (a | b).sum())
 
+def item_snap(img):
+    """Ảnh thu nhỏ 10 ô trang bị bên trái (né khung overlay vẽ ngoài viền)."""
+    return np.stack([np.array(img.crop((14, 262 + round(54.1 * i) + 4, 51, 262 + round(54.1 * i) + 41)).convert("RGB").resize((12, 12)), dtype=np.int16) for i in range(10)])
+
+def items_changed(a, b): return bool(np.abs(a - b).mean(axis=(1, 2, 3)).max() > 16)
+
 def watch_touch(team, deck):
-    seen, had, xps, xref = None, None, [], None
-    """Vừa mua / lên cấp / đổi shop: xoá lệnh đó ngay, khỏi đợi đọc xong chữ."""
+    seen, had, xps, xref, last_off, last_ref = None, None, [], None, set(), None
+    """Vừa mua / lên cấp / đổi shop / đổi vàng / đổi đồ: báo đang đọc lại và đánh thức vòng đọc ngay."""
     while not state["quit"]:
         ref = state["ref"]
         try:
-            if ref and in_game() and state["show"] and (state["buyx"] or state["btn"]):
-                now = prints(ImageGrab.grab((0, 0, 1920, 1080)), ref[0])
-                off = {k for k in now if changed(now[k], ref[1][k])}
+            if ref and in_game() and state["show"]:
+                im = ImageGrab.grab((0, 0, 1920, 1080))
+                now = prints(im, ref[0])
+                off = {k for k in now if k in ref[1] and changed(now[k], ref[1][k])}
+                if len(ref) > 4 and items_changed(item_snap(im), ref[4]): off.add("item")
                 if xref is not ref: xref, xps = ref, [ref[1]["xp"]]
                 if changed(now["xp"], xps[-1]): xps.append(now["xp"])          # mỗi lần số XP đổi là một lần bấm
                 state["clicks"] = len(xps) - 1
                 hot = []
-                if len(off - {"xp"}) >= 3:                          # cả shop đổi: nhận thẻ ngay, có con cần thì khoanh, không thì đổi tiếp
+                if len(off - {"xp", "gold", "item"}) >= 3:                          # cả shop đổi: nhận thẻ ngay, có con cần thì khoanh, không thì đổi tiếp
                     names = [deck.name(now[x + ref[0] - 3]) for x in reader.SHOP_X]
                     hot = [x + ref[0] - 3 for n, x in zip(names, reader.SHOP_X) if n and n in team.wanted]
                     if hot or None in names: off.add("roll")
@@ -251,7 +263,11 @@ def watch_touch(team, deck):
                     if not any(b[2].startswith("ĐỔI") for b in state["btn"]): st = "read"
                 else: st, seen = "", None
                 state.update(gone=off, hot=hot, rollst=st)
-            else: state.update(gone=set(), hot=[], rollst="")
+                if off and (off != last_off or ref is not last_ref): wake.set()
+                last_off, last_ref = set(off), ref
+            else:
+                state.update(gone=set(), hot=[], rollst="")
+                last_off, last_ref = set(), None
         except Exception: state.update(gone=set(), hot=[], rollst="")
         time.sleep(0.1)
 
@@ -317,7 +333,8 @@ def watch_film(team, rec):
             img.save(f, quality=92, subsampling=0)
             with open(d / "phim.jsonl", "a", encoding="utf8") as g:      # lúc đó tool đọc được gì, bảo gì
                 g.write(json.dumps({"anh": f.name, "t": round(when, 1), **r, "mau": state["hp"], "ban": [[*u] for u in team.board], "ghe": [[i, n] for i, n, _ in team.units],
-                                    "do": state["held"], "lenh": state["buy"], "cho": state["car"], "loi": state["aug"]}, ensure_ascii=False) + chr(10))
+                                    "do": state["held"], "lenh": state["buy"], "cho": state["car"], "loi": state["aug"],
+                                    "dt": round(state["dt"], 3), "t_doc": round(state["t_read"], 3), "t_them": round(state["t_extra"], 3), "ban_doc": state["busy"]}, ensure_ascii=False) + chr(10))
         except Exception as e: state["err"] = str(e)[:80]
 
 def watch_enemy(team, foe, home, rec):
@@ -364,22 +381,28 @@ def worker():
     state["old"] = rec.resumed
     gone_for = 0
     while not state["quit"]:
-        t = time.time()
+        wake.clear()
+        t, t_read, t_extra = time.time(), 0.0, 0.0
         try:
-            if in_game(): img = ImageGrab.grab((0, 0, 1920, 1080)); r = read(img)
+            if in_game(): img = ImageGrab.grab((0, 0, 1920, 1080)); t0 = time.time(); r = read(img); t_read = time.time() - t0
             else: img, r = None, EMPTY                 # chỉ chụp khi cửa sổ TFT đang ở trước
             if r["round"] or not state["old"] or not rec.dir: state.update(r=r, old=False)
             if r["hp"] is not None: state["hp"] = mem_.health(r["hp"])            # đọc nhầm một lần thì bỏ
-            state.update(dt=time.time() - t, err=None)
+            state.update(t_read=t_read, err=None)
             rec.feed(img, r, t)
             if rec.dir and rec.dir != cur:
                 if cur: team.reset(); mem_.clear(); foe.reset(); state["hp"] = r["hp"]
                 cur = rec.dir
-            if not r["shop"]: state.update(btn=[], box=[], buyx=[])
+            if not r["shop"]:
+                state.update(btn=[], box=[], buyx=[], ref=None, gone=set())
+                if r["round"] and r["round"].endswith("-4"): mem_.kept.pop("held", None)   # đi chợ về nhận đồ mới ngay
             if r["shop"]:
-                with ThreadPoolExecutor(3) as ex:           # đọc chữ song song cho nhanh
-                    jobs = [ex.submit(advice.read_counts, img, ocr, prep), ex.submit(reader.free_rolls, img, read.dx), ex.submit(pool.odds, img, read.dx, ocr), ex.submit(reader.streak, img, read.dx)]
-                    counts, free, odds, chain = [j.result() for j in jobs]
+                t1 = time.time()
+                with ThreadPoolExecutor(7) as ex:           # đọc chữ, đồ và thanh máu song song cho nhanh
+                    jobs = [ex.submit(advice.read_counts, img, ocr, prep), ex.submit(reader.free_rolls, img, read.dx), ex.submit(pool.odds, img, read.dx, ocr),
+                            ex.submit(reader.streak, img, read.dx), ex.submit(it.read, img), ex.submit(it.tools, img), ex.submit(roster.find_bars, img)]
+                    counts, free, odds, chain, held, raw_tools, bars = [j.result() for j in jobs]
+                t_extra = time.time() - t1
                 team.streak = mem_.keep("streak", chain) or 0
                 state["traits"] = list(counts); state["aug"] = []
                 shop = [advice.fix_name(x) for x in r["shop"]]
@@ -387,36 +410,38 @@ def worker():
                 deck.learn(img, shop, read.dx, meta.UNITS)
                 mem = advice.learn_cards(img, shop, read.dx, ocr, prep, reader.variants, reader.SHOP_X, ROOT / "data/learned.json")
                 team.extra = mem
-                held = state["held"] = it.read(img)
+                state["held"] = held
                 if rec.dir: freq.update(rec.dir / "log.jsonl", advice.fix_name)
                 costs.learn(img, shop, read.dx, reader.SHOP_X)
-                ref = [read.dx, prints(img, read.dx), r["gold"], 0]              # ảnh mà lệnh sắp ra dựa vào; chỉ đổi sau khi lệnh mới đã ra
+                ref = [read.dx, prints(img, read.dx), r["gold"], 0, item_snap(img)]              # ảnh mà lệnh sắp ra dựa vào; chỉ đổi sau khi lệnh mới đã ra
                 at = home(img); gone_for = 0 if at else gone_for + 1
-                if not at and gone_for == 1 and mem_.ctx: continue      # một ảnh lạ (dòng thông báo che): chưa vội coi là đi khỏi sân
+                if not at and gone_for == 1 and mem_.ctx:
+                    state.update(dt=time.time() - t, t_extra=t_extra)
+                    continue      # một ảnh lạ (dòng thông báo che): chưa vội coi là đi khỏi sân
                 if at:
                     bn.look(img, shop, r["gold"])
-                    seen = bench_now(img, bn, team, roster.find_bars(img))
-                    team.update(img, seen, counts)
+                    seen = bench_now(img, bn, team, bars)
+                    team.update(img, seen, counts, every=bars)
                     roster.look(team, img)
-                    counts, held_, gear = mem_.twice("counts", counts), mem_.twice("held", held), mem_.twice("tools", it.tools(img))
+                    counts, held_, gear = mem_.twice("counts", counts), mem_.twice("held", held), mem_.twice("tools", raw_tools)
                     lv, gold, xp, rnd = (mem_.keep(k, r[k]) for k in ("level", "gold", "xp", "round"))
                     names, seats = [u[2] for u in team.board], {i: n for i, n, _ in seen}
                     miss = roster.missing(team)
-                    body = (sorted((arrows.slot((x, y)) or (x, y), n, bool(team.star.get((x, y))), team.load.get((x, y), 0)) for x, y, n in team.board), seats, held_, miss)
+                    body = (sorted((arrows.slot((x, y)) or (x, y), n, bool(team.star.get((x, y))), team.load.get((x, y), 0)) for x, y, n in team.board), seats, miss)
                     late = sum(miss) > 0 and mem_.waited(miss, t) > 45        # không ai bấm giúp: đành tính với con đã biết
                     if not sum(miss): mem_.waited(None, t)
                     ctx = dict(round=rnd, shop=shop, seats=seats, board=names, held=list(held_), xp=(lv, xp), miss=sum(miss), calm=state["plan"])
                     keep = mem_.follow(ctx)
-                    if keep and list(held_) != mem_.acts.get("held", []) and team.now and not sum(miss):      # vừa ghép / nhặt đồ: chỉ tính lại phần đồ
+                    if keep and list(held_) != mem_.acts.get("held", []):      # vừa ghép / nhặt đồ: tính lại phần đồ ngay, kể cả khi còn dấu ?
                         team.acts = dict(mem_.acts)
                         gear_say = it.tips(held_, team, img, gear)
                         mem_.lines = [x for x in mem_.lines if not x.startswith(steady.BOX)] + gear_say
                         mem_.acts = {**team.acts, "held": list(held_)}
-                    fresh = not keep and mem_.need(str(body), (shop, gold, lv, xp, rnd, state["hp"], free, str(gear), str(counts), late))
+                    fresh = not keep and mem_.need(str(body), (shop, gold, lv, xp, rnd, state["hp"], free, str(held_), str(gear), str(counts), late))
                     if fresh and sum(miss) and not late:
-                        say = roster.away(team, lv, gold, shop, rnd, xp, state["hp"], free)
+                        say = roster.away(team, lv, gold, shop, rnd, xp, state["hp"], free) + it.tips(held_, team, img, gear)
                         k = sum(miss) if team.now else miss[1]
-                        mem_.put(([f"BẤM: {k} con có dấu ?"] if k else []) + say, team.acts, seats, ctx)
+                        mem_.put(([f"BẤM: {k} con có dấu ?"] if k else []) + say, {**team.acts, "held": list(held_)}, seats, ctx)
                     elif fresh:
                         say = roster.orders(team, img, lv, gold, shop, counts, rnd, xp, {**costs.c, **meta.COST}, state["hp"], free) + it.tips(held_, team, img, gear)
                         own = collections.Counter(n for _, n, _ in seen if n)
@@ -442,7 +467,8 @@ def worker():
                         if f and not f.exists(): state["tham"] = t; img.save(f); break
                 stop = re.search(r"còn (\d+) vàng", getattr(team, "roll", None) or "")
                 ref[3] = int(stop[1]) if stop else 0
-                state["ref"], state["busy"] = ref, mem_.tries > 0
+                item_wait = at and (held != held_ or raw_tools != gear)
+                state.update(ref=ref, busy=mem_.tries > 0 or item_wait, gone={"item"} if at and held != held_ else set())
             else:
                 ch = items.read_choice(img, ocr, prep, it) if r["round"] else None
                 got = carousel.pick([k for _, k in ch], it.read(img), it, team) if ch else None
@@ -455,7 +481,9 @@ def worker():
                     with open(rec.dir / "loi.jsonl", "a", encoding="utf8") as f:
                         f.write(json.dumps({"round": r["round"], "cards": cards}, ensure_ascii=False) + chr(10))
         except Exception as e: state["err"] = str(e)[:80]
-        time.sleep(max(0.15, 0.5 - (time.time() - t)))
+        state.update(dt=time.time() - t, t_extra=t_extra)
+        wait = 0.05 if state["busy"] else max(0.05, 0.45 - (time.time() - t))
+        wake.wait(wait)
 
 def hotkeys():
     u32.RegisterHotKey(None, 1, 0x4003, ord("H")); u32.RegisterHotKey(None, 2, 0x4003, ord("Q")); u32.RegisterHotKey(None, 3, 0x4003, ord("N"))
