@@ -1,6 +1,20 @@
 """Lưu dữ liệu trận. Mọi thứ ghi ra đĩa ngay, nên thoát app giữa chừng rồi mở lại vẫn nối tiếp."""
-import json, os, time
+import json, os, threading, time
 from pathlib import Path
+
+
+class Journal:
+    """Nhật ký cả trận (nhat_ky.jsonl): màn hình hiện gì, người chơi bấm gì, mỗi vòng đọc mất bao lâu.
+    Mỗi dòng có "k": hien (chữ / nhãn đổi), bam (bấm chuột), doc (một vòng đọc). Xem bằng tft/xem_nhat_ky.py."""
+    def __init__(self): self.lock, self.dir = threading.Lock(), None
+
+    def write(self, kind, **kv):
+        d = self.dir
+        if not d: return
+        line = json.dumps({"t": round(time.time(), 2), "k": kind, **kv}, ensure_ascii=False) + "\n"
+        try:
+            with self.lock, open(d / "nhat_ky.jsonl", "a", encoding="utf8") as f: f.write(line)
+        except OSError: pass
 
 
 def stage(rnd):

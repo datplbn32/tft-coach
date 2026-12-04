@@ -34,4 +34,5 @@ Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Vi�
 - Kế hoạch giữ nguyên, trạng thái nút đổi shop, chiến thuật, chuỗi thắng/thua: mới thử bằng ảnh cũ, chưa qua trận thật.
 
 ## Sau mỗi trận
+Chạy `python tft/xem_nhat_ky.py` (trận mới nhất): tốc độ đọc, lệnh nhấp nháy, lệnh đứng yên lâu, dòng thông báo chiếm chỗ, đi chợ đổi ý, bấm xong bao lâu màn hình mới đổi. Nhật ký thô ở `captures/<trận>/nhat_ky.jsonl` (hien: đúng chữ/nhãn người chơi thấy; bam: chỗ bấm; doc: thời gian mỗi vòng đọc). Dùng nó để bỏ dần động tác thừa, chỗ gây khó chịu.
 Xem ảnh mới trong `captures/`, so với lời khuyên, sửa chỗ đọc sai. Commit code và `data/units`, `data/*.json` (không ảnh chụp) để máy kia lấy về bằng `git pull`.

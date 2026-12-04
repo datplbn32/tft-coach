@@ -13,7 +13,9 @@ from PIL import Image, ImageGrab
 from reader import read, ocr, prep
 import advice, arrows, augment, bench, cards as shopcards, carousel, enemy, items, meta, pool, roster, steady, units
 import reader
-from recorder import Recorder
+from recorder import Journal, Recorder
+
+journal = Journal()                                # nhật ký cả trận, xem bằng tft/xem_nhat_ky.py
 
 SHOW = ROOT / "captures" / "show.flag"
 SHOW.parent.mkdir(exist_ok=True)
@@ -151,6 +153,7 @@ def watch_clicks():
         d = bool((u32.GetAsyncKeyState(1) | u32.GetAsyncKeyState(2)) & 0x8000)
         if d and not down and in_game():
             p = wintypes.POINT(); u32.GetCursorPos(ctypes.byref(p))
+            journal.write("bam", x=p.x, y=p.y, nut="phai" if u32.GetAsyncKeyState(2) & 0x8000 else "trai")
             if 480 < p.x < 1480 and 250 < p.y < 830 or 370 < p.x < 1440 and 690 < p.y < 830:
                 due = [(time.time() + 0.35, (p.x, p.y))]  # bấm con khác trong lúc chờ: bỏ lần trước
         down = d
@@ -382,7 +385,7 @@ def worker():
     gone_for = 0
     while not state["quit"]:
         wake.clear()
-        t, t_read, t_extra = time.time(), 0.0, 0.0
+        t, t_read, t_extra, img = time.time(), 0.0, 0.0, None
         try:
             if in_game(): img = ImageGrab.grab((0, 0, 1920, 1080)); t0 = time.time(); r = read(img); t_read = time.time() - t0
             else: img, r = None, EMPTY                 # chỉ chụp khi cửa sổ TFT đang ở trước
@@ -390,6 +393,7 @@ def worker():
             if r["hp"] is not None: state["hp"] = mem_.health(r["hp"])            # đọc nhầm một lần thì bỏ
             state.update(t_read=t_read, err=None)
             rec.feed(img, r, t)
+            journal.dir = rec.dir
             if rec.dir and rec.dir != cur:
                 if cur: team.reset(); mem_.clear(); foe.reset(); reader.gate.clear(); state["hp"] = r["hp"]
                 cur = rec.dir
@@ -487,6 +491,7 @@ def worker():
                         f.write(json.dumps({"round": r["round"], "cards": cards}, ensure_ascii=False) + chr(10))
         except Exception as e: state["err"] = str(e)[:80]
         state.update(dt=time.time() - t, t_extra=t_extra)
+        if img is not None: journal.write("doc", r=r["round"], dt=round(state["dt"], 2), doc=round(t_read, 2), them=round(t_extra, 2), ban=state["busy"], nha=not state["away"], vang=r["gold"])
         wait = 0.05 if state["busy"] else max(0.05, 0.45 - (time.time() - t))
         wake.wait(wait)
 
@@ -539,7 +544,7 @@ def main():
     cv = tk.Canvas(mk, bg="#010203", highlightthickness=0); cv.pack(fill="both", expand=True); mk.update()
     through(mk)
     for fn in (worker, hotkeys, watch_clicks): threading.Thread(target=fn, daemon=True).start()
-    drawn = [None]
+    drawn, logged = [None], [None]
     def tick():
         if state["quit"]: w.destroy(); return
         big, small = ("Lỗi đọc màn hình, đang thử lại...", "") if state["err"] else text(state["r"])
@@ -556,6 +561,10 @@ def main():
         both = some + state["cmarks"] + state["pick"]
         key = (both, ar, fr)
         if key != drawn[0]: drawn[0] = key; draw(cv, *key)
+        seen = (big, small, tuple(m[2] for m in both), len(ar), len(fr), state["show"])
+        if seen != logged[0]:                          # màn hình đổi: ghi lại đúng thứ người chơi thấy
+            logged[0] = seen
+            journal.write("hien", r=(state["r"] or EMPTY)["round"], lon=big, nho=small, nhan=list(seen[2]), mui_ten=len(ar), khung=len(fr), an=not state["show"])
         if SHOW.exists(): SHOW.unlink(missing_ok=True); state["show"] = True
         if state["show"] and big: w.deiconify() if w.state() == "withdrawn" else None
         else: w.withdraw()
