@@ -492,19 +492,22 @@ const FB=`onerror="this.replaceWith(Object.assign(document.createElement('span')
 const ERLY45=["Jhin","Mel","Shyvana","Yuumi"].filter(x=>COST[x]);
 const tile=(kind,name,col,src,tag)=>{const v=(kind==="c"?EARLY.c:EARLY.u)[name]||0;return `<div class="tl${v?"":" off"}" style="--k:${col}"><button type="button" class="tp" data-rk="${kind}" data-n="${esc(name)}" data-d="1" title="${esc(name)}" aria-label="Thêm ${esc(name)}"><img src="${src}" alt="${esc(name)}" loading="lazy" ${FB}>${tag?`<span class="tg">${tag}</span>`:""}</button>${v?`<span class="nb">${v}</span><button type="button" class="mn" data-rk="${kind}" data-n="${esc(name)}" data-d="-1" aria-label="Bớt ${esc(name)}">−</button>`:""}<small>${esc(name)}</small></div>`};
 const pl=(kind,name,lab,col)=>{const v=(kind==="c"?EARLY.c:EARLY.u)[name]||0;return `<span class="pl${v?" on":""}" style="--k:${col}"><button type="button" data-rk="${kind}" data-n="${esc(name)}" data-d="1">${esc(lab)}${v?`<b>${v}</b>`:""}</button>${v?`<button type="button" class="mn" data-rk="${kind}" data-n="${esc(name)}" data-d="-1" aria-label="Bớt">−</button>`:""}</span>`};
+// Luật chốt nhánh: có từ 3 tướng Ionic Spark khác nhau thì Jinx, còn lại Jhin Cổ Điển.
+const IONIC=["Elise","Yunara","Annie","Lux"];
+function chot(){const has=IONIC.filter(x=>EARLY.u[x]||HAVE[x]);return has.length>=3?{b:"jx",why:`đã có ${has.length} Ionic Spark (${has.join(", ")})`}:{b:"cd",why:has.length?`mới ${has.length}/3 Ionic Spark nên đi Jhin`:"mặc định"}}
 function rootHtml(){
  const rank=Object.keys(BR).map(b=>{const uc=[...EARLYU[b]].reduce((a,x)=>a+(EARLY.u[x]||0),0);const ic=IR[b].reduce((a,x)=>a+(EARLY.c[x]||0),0);return {b,t:uPts(b,uc)+ic}}).filter(r=>r.t>0).sort((a,b)=>b.t-a.t||META[a.b]-META[b.b]);
  const ICOL={AP:"#c2185b",AD:"#2f8fe0"};
  return `<h2>Bắt đầu trận</h2>
 <div class="rs"><span class="rl">Mảnh đồ</span><div class="pc big">${CMP.map(([n,t])=>tile("c",n,ICOL[t]||"var(--edge)",cimg(n),t)).join("")}</div></div>
 <div class="rs"><span class="rl">Tướng có</span><div class="pc big">${EU.map(x=>tile("u",x,KC[COST[x]],uimg(x),"")).join("")}</div></div>
-<div class="rs"><span class="rl">Nên đi</span><div class="pc">${rank.length?rank.map(r=>`<button type="button" class="gob" style="--c:${BR[r.b][1]}" data-go="${r.b}" aria-pressed="${sel===r.b}">${esc(BR[r.b][0])} · ${r.t}</button>`).join(""):`<span class="sm" style="padding-top:6px">bấm mảnh đồ / tướng ở trên</span>`}</div></div>
+<div class="rs"><span class="rl">Chốt</span><div class="pc">${(()=>{const c=chot();return `<button type="button" class="gob" style="--c:${BR[c.b][1]}" data-go="${c.b}" aria-pressed="${sel===c.b}"><b>ĐI ${esc(BR[c.b][0])}</b></button><span class="sm" style="padding-top:6px">${esc(c.why)} · chốt ở vòng 2-1, sau đó không đổi.</span>`})()}</div></div>
 <div class="rs"><span class="rl">Ra 4–5 vàng sớm (bấm = đã mua)</span><div class="pc big">${ERLY45.map(x=>`<div class="tl${HAVE[x]?"":" off"}" style="--k:${KC[COST[x]]}"><label class="tp" style="position:relative;width:48px;height:48px;border:2.5px solid var(--k);border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--panel)" title="${esc(x)}"><input type="checkbox" data-have="${esc(x)}"${HAVE[x]?" checked":""}><img src="${uimg(x)}" alt="${esc(x)}" loading="lazy" ${FB}></label>${HAVE[x]?`<span class="nb" style="background:var(--bench)">✓</span>`:""}<small>${esc(x)}</small></div>`).join("")}</div></div>
 <button type="button" class="clr" data-rclr="1">Xóa đồ &amp; tướng đã bấm</button>`}
 function renderRoot(){root.innerHTML=rootHtml();if(W){rowY=[];layout();apply()}}
 root.style.textAlign="left";root.innerHTML=rootHtml();
 root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.rk){const box=b.dataset.rk==="c"?EARLY.c:EARLY.u,n=b.dataset.n;box[n]=Math.max(0,(box[n]||0)+ +b.dataset.d);if(!box[n])delete box[n];saveE();renderRoot();return}
+ if(b.dataset.rk){const box=b.dataset.rk==="c"?EARLY.c:EARLY.u,n=b.dataset.n;box[n]=Math.max(0,(box[n]||0)+ +b.dataset.d);if(!box[n])delete box[n];saveE();const c=chot().b;if(sel!==c)pick(c);renderRoot();return}
  if(b.dataset.rclr){EARLY={c:{},u:{}};saveE();renderRoot();return}
  if(b.dataset.go){pick(b.dataset.go);root.querySelectorAll(".gob").forEach(x=>x.setAttribute("aria-pressed",x.dataset.go===sel))}});
 const ro=new ResizeObserver(()=>{if(W){rowY=[];layout();apply()}});ro.observe(document.body);
