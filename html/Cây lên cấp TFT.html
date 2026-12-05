@@ -287,7 +287,10 @@ const board0=n=>{const lv=SLOTS[n.row],real=n.ch.filter(c=>c[0]!=="Khung Cổ Đ
  const k=Math.max(0,lv-real.length),cap=real.length>lv?`Sân ${lv} ô: chọn ${lv} trong ${real.length} tướng dưới`:k?`Sân ${lv} ô: ${real.length} tướng chính + ${k} ô ${fl==="Tự chọn"?"tự chọn":"tướng Cổ Điển"}`:`Sân ${lv} ô: đủ đội`;
  const g=(GOI[n.b+n.row+(n.t||"")]||GOI[n.b+n.row]||[]).filter(x=>!real.some(c=>c[0].split(" / ").includes(x))).filter((x,i,a)=>!(n.b==="jx"&&n.row>4&&n.t&&false));
  const later=N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))).filter(x=>COST[x]&&!real.some(c=>c[0].split(" / ").includes(x)));
- const own0=[...new Set([...g,...later])].filter(x=>HAVE[x]);
+ // ô trống: ưu tiên tướng còn giữ để mở khóa, rồi tướng của đội cấp sau (đắt trước), cuối cùng mới tới tướng gợi ý tạm
+ const hold=new Set(TASKS.filter(t=>t.k&&t.b===n.b&&n.row>=t.a&&n.row<=t.z&&!DONE[t.id]&&!HAVE[t.u]).flatMap(t=>t.k));
+ const rk=x=>hold.has(x)?0:later.includes(x)?1:2;
+ const own0=[...new Set([...g,...later])].filter(x=>HAVE[x]).sort((a,b)=>rk(a)-rk(b)||(rk(a)===1?COST[b]-COST[a]:0));
  const futIt=x=>{const c=N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).sort((a,b)=>a.row-b.row).map(q=>q.ch.find(c=>c[0].split(" / ").includes(x)&&c[2])).find(Boolean);return c?c[2]:[]};
  if(k&&(g.length||own0.length)){const own=own0,full=own.length>=k,show=full?own.slice(0,k):[...own,...g.filter(x=>!HAVE[x])];
   const c2=full?`${k} ô trống: dùng tướng bạn đã tick có (${own.slice(0,k).join(", ")})`:own.length?`Gợi ý cho ${k} ô trống: đã có ${own.join(", ")}, chọn thêm ${k-own.length}:`:`Gợi ý cho ${k} ô trống (chọn ${k}):`;
@@ -319,7 +322,8 @@ const sellHtml=n=>{const par=N.find(q=>q.b===n.b&&q.row===n.row-1&&Math.abs(q.c-
   rows.push(a?`<div class="sw">${lab}${pic(x)}<s>${esc(x)}</s><span class="ar">→</span>${pic(a)}<span>${esc(a)}</span><em class="${have(a)?"ok":"wt"}">${have(a)?"đã có, đổi ngay":`chưa có ${esc(a)}: giữ ${esc(x)} trên sân tới khi mua được`}</em></div>`:`<div class="sw">${lab}${pic(x)}<s>${esc(x)}</s><em>${keep.includes(x)?"rời sân, cấp sau dùng lại":"không cần thay, ô này dùng tướng khác"}</em></div>`)});
  arr.filter(a=>!used.has(a)).forEach(a=>rows.push(`<div class="sw"><b class="ad">Thêm</b>${pic(a)}<span>${esc(a)}</span><em class="${have(a)?"ok":"wt"}">${have(a)?"đã có":"ô mới khi lên cấp"}</em></div>`));
  return `<div class="sell">${rows.join("")}${flow}</div>`};
-function itemMove(n,real,own,later,futIt){const L=[];own.forEach(x=>futIt(x).forEach(it=>{const from=real.find(c=>c[2]&&c[2].includes(it)&&!c[0].split(" / ").some(y=>later.includes(y)));L.push(from?`${it}: chuyển từ ${from[0]} sang ${x}`:`${it}: đưa cho ${x}`)}));
+function itemMove(n,real,own,later,futIt){const L=[];const stay=new Set(N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))));
+ own.forEach(x=>futIt(x).forEach(it=>{const from=real.find(c=>c[2]&&c[2].includes(it)&&!c[0].split(" / ").some(y=>stay.has(y)));L.push(from?`${it}: chuyển từ ${from[0]} sang ${x}`:`${it}: đưa cho ${x}`)}));
  return L.length?`<div class="mv"><b>Chia đồ</b> ${L.map(esc).join(" · ")}<small>theo đội cấp sau trong hướng dẫn</small></div>`:""}
 const swapPairs=n=>{const lv=SLOTS[n.row];if(!lv)return[];const real=n.ch.filter(c=>COST[c[0].split(" / ")[0]]);
  const rn=real.map(c=>PICK[c[0]]||c[0]),allCur=new Set(real.flatMap(c=>c[0].split(" / ")));
