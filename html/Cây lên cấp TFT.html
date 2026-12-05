@@ -75,7 +75,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 .alt.off{opacity:.4;text-decoration:line-through}
 .task{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .task input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--star);cursor:pointer}
-.task.done{opacity:.5;text-decoration:line-through;background:transparent}
+.task span{white-space:pre-line}.task.done{opacity:.5;text-decoration:line-through;background:transparent}
 .legend{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:2.5px solid}
 #dr{position:fixed;right:0;bottom:0;z-index:6;width:min(390px,100vw);background:var(--panel);border-left:2px solid var(--edge);overflow:auto;padding:10px 14px 24px;box-shadow:-6px 0 18px rgb(0 0 0/.18)}
@@ -271,9 +271,9 @@ const TASKS=[
 {id:"tib",b:"jx",a:1,z:4,u:"Tibbers",k:["Annie"],t:"Mở Tibbers: Annie 2★ cầm 1 trang bị bất kỳ."},
 {id:"jinx",b:"jx",a:3,z:5,u:"Jinx",k:["Yunara"],t:"Mở Jinx: cấp 7, 1 tướng Ionic Spark / Hitmaker (Yunara) cầm đủ 3 đồ. Có Jinx thì chuyển đồ AD sang Jinx, bán Yunara."},
 {id:"gwen",b:"jx",a:0,z:6,u:"Gwen",t:"Tùy chọn: mở Gwen (5 vàng): fan Ionic Spark cổ vũ 250 lần. Giữ 3 Ionic Spark (Elise, Yunara, Annie, Lux) trên sân càng lâu càng tốt. Mở được thì cho Gwen vào ô trống cấp 9; không mở được thì bỏ qua. Thêm từ dữ liệu game/MetaTFT, không có trong hướng dẫn."},
-{id:"smz",b:"zr",a:6,z:6,t:"Mở Smeech: cấp 9, kích 9 tộc/hệ không độc nhất trở lên."},
-{id:"smc",b:"cd",a:6,z:6,t:"Mở Smeech: cấp 9, kích 9 tộc/hệ không độc nhất trở lên."},
-{id:"smj",b:"jx",a:6,z:6,v:"Jazz",t:"Mở Smeech: cấp 9, kích 9 tộc/hệ không độc nhất trở lên."}];
+{id:"smz",b:"zr",a:6,z:6,t:"Mở Smeech: cấp 9 và cùng lúc sáng ít nhất 9 tộc/hệ (tộc/hệ chỉ 1 tướng có thì không tính).\n1. Lên cấp 9, đếm số dòng SÁNG MÀU ở cột tộc/hệ bên trái.\n2. Thiếu dòng nào thì tìm dòng ghi \"1/2\": thêm đúng 1 tướng có tộc/hệ đó là sáng.\n3. BÁN/rút 1 tướng phụ mà rút ra không làm tắt dòng nào, thay bằng tướng đó.\n4. Có Ấn tộc/hệ thì GẮN ngay: 1 Ấn = thêm 1 dòng.\n5. Đủ 9 dòng là mở: Smeech có trong cửa hàng từ lần làm mới sau, thấy là MUA."},
+{id:"smc",b:"cd",a:6,z:6,t:"Mở Smeech: cấp 9 và cùng lúc sáng ít nhất 9 tộc/hệ (tộc/hệ chỉ 1 tướng có thì không tính).\n1. Lên cấp 9, đếm số dòng SÁNG MÀU ở cột tộc/hệ bên trái.\n2. Thiếu dòng nào thì tìm dòng ghi \"1/2\": thêm đúng 1 tướng có tộc/hệ đó là sáng.\n3. BÁN/rút 1 tướng phụ mà rút ra không làm tắt dòng nào, thay bằng tướng đó.\n4. Có Ấn tộc/hệ thì GẮN ngay: 1 Ấn = thêm 1 dòng.\n5. Đủ 9 dòng là mở: Smeech có trong cửa hàng từ lần làm mới sau, thấy là MUA.\nVí dụ trận 05/12: cấp 9 đang sáng 8 dòng (Cổ Điển, Jazz, Encore, Hát Chính, Pháp Sư, Vệ Sĩ, R&B, Heartsteel), Hitmaker 1/2. Thêm Senna hoặc Lucian (Hitmaker) là đủ 9."},
+{id:"smj",b:"jx",a:6,z:6,v:"Jazz",t:"Mở Smeech: cấp 9 và cùng lúc sáng ít nhất 9 tộc/hệ (tộc/hệ chỉ 1 tướng có thì không tính).\n1. Lên cấp 9, đếm số dòng SÁNG MÀU ở cột tộc/hệ bên trái.\n2. Thiếu dòng nào thì tìm dòng ghi \"1/2\": thêm đúng 1 tướng có tộc/hệ đó là sáng.\n3. BÁN/rút 1 tướng phụ mà rút ra không làm tắt dòng nào, thay bằng tướng đó.\n4. Có Ấn tộc/hệ thì GẮN ngay: 1 Ấn = thêm 1 dòng.\n5. Đủ 9 dòng là mở: Smeech có trong cửa hàng từ lần làm mới sau, thấy là MUA."}];
 let DONE={};try{DONE=JSON.parse(localStorage.getItem("tftDone")||"{}")}catch(_){}
 const taskHtml=n=>{const L=TASKS.filter(t=>t.b===n.b&&n.row>=t.a&&n.row<=t.z&&(!t.v||(n.t||"").includes(t.v)||(!n.t&&t.v==="Ionic")));if(!L.length)return"";
  return L.map(t=>{const d=!!DONE[t.id],carry=n.row>t.a;return `<label class="un task${d?" done":""}"><input type="checkbox" data-task="${t.id}"${d?" checked":""}> <span>${carry&&!d?"Chưa xong: ":""}${esc(t.t)}</span></label>`}).join("")};
