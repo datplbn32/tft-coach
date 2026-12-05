@@ -273,7 +273,7 @@ const TASKS=[
 {id:"jinx",b:"jx",a:3,z:5,u:"Jinx",k:["Yunara"],t:"Mở Jinx: cấp 7, 1 tướng Ionic Spark / Hitmaker (Yunara) cầm đủ 3 đồ. Có Jinx thì chuyển đồ AD sang Jinx, bán Yunara."},
 {id:"gwen",b:"jx",a:0,z:6,u:"Gwen",t:"Tùy chọn: mở Gwen (5 vàng): fan Ionic Spark cổ vũ 250 lần. Giữ 3 Ionic Spark (Elise, Yunara, Annie, Lux) trên sân càng lâu càng tốt. Mở được thì cho Gwen vào ô trống cấp 9; không mở được thì bỏ qua. Thêm từ dữ liệu game/MetaTFT, không có trong hướng dẫn."},
 {id:"smz",b:"zr",a:6,z:6,t:"Mở Smeech: cấp 9, sáng 9 tộc/hệ.\nThiếu: thêm 1 tướng vào dòng đang ghi \"1/2\". Có Ấn thì GẮN."},
-{id:"smc",b:"cd",a:6,z:6,t:"Mở Smeech (cấp 9, sáng 9 tộc/hệ):\nĐội: Jhin, Thresh, Mel, Lucian, Vladimir, Nasus, K'Sante, Galio + Senna.\nTHAY Renata → Senna (Senna + Lucian bật Hitmaker) = đủ 9.\nKhông có Senna: dùng Miss Fortune. Có Smeech: THAY Senna → Smeech.\nKhông mở được: GIỮ Senna ở ô thứ 9, KHÔNG roll tìm Smeech, dùng tiền lên 2★ Jhin/Thresh/Mel."},
+{id:"smc",b:"cd",a:6,z:6,t:"Mở Smeech: THAY Renata → Senna (hoặc Miss Fortune)\nRa Smeech: THAY Senna → Smeech\nKhông ra: GIỮ Senna, không roll tìm"},
 {id:"smj",b:"jx",a:6,z:6,v:"Jazz",t:"Mở Smeech: cấp 9, sáng 9 tộc/hệ.\nThiếu: thêm 1 tướng vào dòng đang ghi \"1/2\". Có Ấn thì GẮN."}];
 let DONE={};try{DONE=JSON.parse(localStorage.getItem("tftDone")||"{}")}catch(_){}
 const taskHtml=n=>{const L=TASKS.filter(t=>t.b===n.b&&n.row>=t.a&&n.row<=t.z&&(!t.v||(n.t||"").includes(t.v)||(!n.t&&t.v==="Ionic")));if(!L.length)return"";
