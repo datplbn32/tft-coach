@@ -546,7 +546,7 @@ function trkPlan(){const left={...EARLY.c},want=trkWant(sel).filter(w=>!IH[w.u+"
  want.forEach(w=>{const [a,b]=REC[w.f];const ok=a===b?(left[a]||0)>=2:(left[a]||0)>=1&&(left[b]||0)>=1;
   if(ok){left[a]--;left[b]--;now.push(w)}else next.push(w)});return {now,next,want}}
 const cIcon=c=>`<img src="${cimg(c)}" alt="${esc(c)}" title="${esc(c)}" ${FBI}>`;
-function renderTrk(){if(!trk)return;const top=document.querySelector(".bar").offsetHeight+8;trk.style.top=top+"px";trk.style.maxHeight=(innerHeight-top-10)+"px";
+function renderTrk(){if(!trk)return;const sc=trk.scrollTop;const top=document.querySelector(".bar").offsetHeight+8;trk.style.top=top+"px";trk.style.maxHeight=(innerHeight-top-10)+"px";
  trk.className=(TRK.open?"":"min ")+"s"+TRK.side;document.getElementById("bTrk").setAttribute("aria-pressed",TRK.open);
  const head=`<div class="th"><b>Bảng theo dõi</b>${sel!=="all"?`<span style="color:${BR[sel][1]};font-weight:700">${esc(BR[sel][0])}</span>`:""}<span class="gap"></span><button type="button" data-t="side" title="Đổi sang bên kia">⇄</button><button type="button" data-t="open">${TRK.open?"Thu gọn":"Mở"}</button></div>`;
  if(!TRK.open){trk.innerHTML=head;return}
@@ -562,7 +562,7 @@ function renderTrk(){if(!trk)return;const top=document.querySelector(".bar").off
 <h4>Mảnh đồ đang có <span style="text-transform:none">(bấm hình = +1)</span></h4><div class="cp">${comps}</div>
 <h4>Ghép ngay</h4>${gj||`<div class="sm">${Object.values(EARLY.c).some(Boolean)?"Mảnh đang có chưa ghép được món nào nhánh cần. GIỮ mảnh, chờ thêm.":"Chưa nhập mảnh nào. Bấm hình mảnh đồ ở trên."}</div>`}
 ${nx?`<h4>Cần tiếp</h4>${nx}`:P.want.length?"":`<div class="sm" style="margin-top:6px">Đủ hết đồ của nhánh.</div>`}
-<details><summary>Tất cả đồ của nhánh (${P.want.length} món còn thiếu)</summary>${all}</details>`}
+<details${TRK.det?" open":""}><summary>Tất cả đồ của nhánh (${P.want.length} món còn thiếu)</summary>${all}</details>`;trk.scrollTop=sc}
 trk.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.t==="open"){TRK.open=!TRK.open;saveT();renderTrk();return}
  if(b.dataset.t==="side"){TRK.side=TRK.side==="l"?"r":"l";saveT();renderTrk();return}
@@ -573,6 +573,7 @@ trk.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.th){const x=t.dataset.th;if(t.checked)HAVE[x]=1;else delete HAVE[x];try{localStorage.setItem("tftHave",JSON.stringify(HAVE))}catch(_){}
   w.querySelectorAll("[data-have]").forEach(c=>{if(c.dataset.have===x)c.checked=t.checked});rerenderChips();root.innerHTML=rootHtml();rowY=[];layout();apply();renderTrk();return}
  if(t.dataset.ih){if(t.checked)IH[t.dataset.ih]=1;else delete IH[t.dataset.ih];saveT();renderTrk()}});
+trk.addEventListener("toggle",e=>{if(e.target.tagName==="DETAILS"){TRK.det=e.target.open;saveT()}},true);
 document.getElementById("bTrk").onclick=()=>{TRK.open=!TRK.open;saveT();renderTrk()};
 document.getElementById("newg").addEventListener("click",()=>{IH={};saveT();renderTrk()});
 w.addEventListener("change",()=>renderTrk());root.addEventListener("click",()=>setTimeout(renderTrk));
