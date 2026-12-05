@@ -272,9 +272,9 @@ const TASKS=[
 {id:"tib",b:"jx",a:1,z:4,u:"Tibbers",k:["Annie"],t:"Mở Tibbers: Annie 2★ cầm 1 trang bị bất kỳ."},
 {id:"jinx",b:"jx",a:3,z:5,u:"Jinx",k:["Yunara"],t:"Mở Jinx: cấp 7, 1 tướng Ionic Spark / Hitmaker (Yunara) cầm đủ 3 đồ. Có Jinx thì chuyển đồ AD sang Jinx, bán Yunara."},
 {id:"gwen",b:"jx",a:0,z:6,u:"Gwen",t:"Tùy chọn: mở Gwen (5 vàng): fan Ionic Spark cổ vũ 250 lần. Giữ 3 Ionic Spark (Elise, Yunara, Annie, Lux) trên sân càng lâu càng tốt. Mở được thì cho Gwen vào ô trống cấp 9; không mở được thì bỏ qua. Thêm từ dữ liệu game/MetaTFT, không có trong hướng dẫn."},
-{id:"smz",b:"zr",a:6,z:6,t:"Mở Smeech: cấp 9 và cùng lúc sáng ít nhất 9 tộc/hệ (tộc/hệ chỉ 1 tướng có thì không tính).\n1. Lên cấp 9, đếm số dòng SÁNG MÀU ở cột tộc/hệ bên trái.\n2. Thiếu dòng nào thì tìm dòng ghi \"1/2\": thêm đúng 1 tướng có tộc/hệ đó là sáng.\n3. BÁN/rút 1 tướng phụ mà rút ra không làm tắt dòng nào, thay bằng tướng đó.\n4. Có Ấn tộc/hệ thì GẮN ngay: 1 Ấn = thêm 1 dòng.\n5. Đủ 9 dòng là mở: Smeech có trong cửa hàng từ lần làm mới sau, thấy là MUA."},
-{id:"smc",b:"cd",a:6,z:6,t:"Mở Smeech: cấp 9 và cùng lúc sáng ít nhất 9 tộc/hệ (tộc/hệ chỉ 1 tướng có thì không tính).\n1. Lên cấp 9, đếm số dòng SÁNG MÀU ở cột tộc/hệ bên trái.\n2. Thiếu dòng nào thì tìm dòng ghi \"1/2\": thêm đúng 1 tướng có tộc/hệ đó là sáng.\n3. BÁN/rút 1 tướng phụ mà rút ra không làm tắt dòng nào, thay bằng tướng đó.\n4. Có Ấn tộc/hệ thì GẮN ngay: 1 Ấn = thêm 1 dòng.\n5. Đủ 9 dòng là mở: Smeech có trong cửa hàng từ lần làm mới sau, thấy là MUA.\nVí dụ trận 05/12: cấp 9 đang sáng 8 dòng (Cổ Điển, Jazz, Encore, Hát Chính, Pháp Sư, Vệ Sĩ, R&B, Heartsteel), Hitmaker 1/2. Thêm Senna hoặc Lucian (Hitmaker) là đủ 9."},
-{id:"smj",b:"jx",a:6,z:6,v:"Jazz",t:"Mở Smeech: cấp 9 và cùng lúc sáng ít nhất 9 tộc/hệ (tộc/hệ chỉ 1 tướng có thì không tính).\n1. Lên cấp 9, đếm số dòng SÁNG MÀU ở cột tộc/hệ bên trái.\n2. Thiếu dòng nào thì tìm dòng ghi \"1/2\": thêm đúng 1 tướng có tộc/hệ đó là sáng.\n3. BÁN/rút 1 tướng phụ mà rút ra không làm tắt dòng nào, thay bằng tướng đó.\n4. Có Ấn tộc/hệ thì GẮN ngay: 1 Ấn = thêm 1 dòng.\n5. Đủ 9 dòng là mở: Smeech có trong cửa hàng từ lần làm mới sau, thấy là MUA."}];
+{id:"smz",b:"zr",a:6,z:6,t:"Mở Smeech: cấp 9, sáng 9 tộc/hệ.\nThiếu: thêm 1 tướng vào dòng đang ghi \"1/2\". Có Ấn thì GẮN."},
+{id:"smc",b:"cd",a:6,z:6,t:"Mở Smeech (cấp 9, sáng 9 tộc/hệ):\nĐội: Jhin, Thresh, Mel, Lucian, Vladimir, Nasus, K'Sante, Galio + Senna.\nTHAY Renata → Senna (Senna + Lucian bật Hitmaker) = đủ 9.\nKhông có Senna: dùng Miss Fortune. Có Smeech: THAY Senna → Smeech.\nKhông mở được: GIỮ Senna ở ô thứ 9, KHÔNG roll tìm Smeech, dùng tiền lên 2★ Jhin/Thresh/Mel."},
+{id:"smj",b:"jx",a:6,z:6,v:"Jazz",t:"Mở Smeech: cấp 9, sáng 9 tộc/hệ.\nThiếu: thêm 1 tướng vào dòng đang ghi \"1/2\". Có Ấn thì GẮN."}];
 let DONE={};try{DONE=JSON.parse(localStorage.getItem("tftDone")||"{}")}catch(_){}
 const taskHtml=n=>{const L=TASKS.filter(t=>t.b===n.b&&n.row>=t.a&&n.row<=t.z&&(!t.v||(n.t||"").includes(t.v)||(!n.t&&t.v==="Ionic")));if(!L.length)return"";
  return L.map(t=>{const d=!!DONE[t.id],carry=n.row>t.a;return `<label class="un task${d?" done":""}"><input type="checkbox" data-task="${t.id}"${d?" checked":""}> <span>${carry&&!d?"Chưa xong: ":""}${esc(t.t)}</span></label>`}).join("")};
@@ -548,7 +548,23 @@ function trkPlan(){const left={...EARLY.c},want=trkWant(sel).filter(w=>!IH[w.u+"
  want.forEach(w=>{const [a,b]=REC[w.f];const ok=a===b?(left[a]||0)>=2:(left[a]||0)>=1&&(left[b]||0)>=1;
   if(ok){left[a]--;left[b]--;now.push(w)}else next.push(w)});return {now,next,want}}
 const cIcon=c=>`<img src="${cimg(c)}" alt="${esc(c)}" title="${esc(c)}" ${FBI}>`;
-function renderTrk(){if(!trk)return;const sc=trk.scrollTop;const top=document.querySelector(".bar").offsetHeight+8;trk.style.top=top+"px";trk.style.maxHeight=(innerHeight-top-10)+"px";
+// ===== Nhật ký: mỗi lần đổi (nhánh, tướng, mảnh đồ, đồ đã ghép, việc mở khóa) ghi 1 dòng có giờ.
+// Gửi cho chup.py (đang chạy) để lưu cạnh ảnh trận; luôn giữ thêm bản trong trình duyệt (tftLog).
+var LAST=null;
+const snap=()=>({nhanh:sel==="all"?"":BR[sel][0],tuong:Object.keys(HAVE).sort(),manh:{...EARLY.c},ghep:Object.keys(IH).sort(),xong:Object.keys(DONE).sort()});
+const dif=(a,b)=>[b.filter(x=>!a.includes(x)),a.filter(x=>!b.includes(x))];
+function logState(){const S=snap();if(!LAST){LAST=S;return}if(JSON.stringify(S)===JSON.stringify(LAST))return;
+ const e={gio:new Date().toLocaleString("sv-SE"),nhanh:S.nhanh};
+ if(S.nhanh!==LAST.nhanh)e.doi_nhanh=LAST.nhanh+" -> "+S.nhanh;
+ const [t1,t0]=dif(LAST.tuong,S.tuong);if(t1.length)e.them_tuong=t1;if(t0.length)e.bo_tuong=t0;
+ if(JSON.stringify(S.manh)!==JSON.stringify(LAST.manh))e.manh=S.manh;
+ const [g1,g0]=dif(LAST.ghep,S.ghep);if(g1.length)e.da_ghep=g1.map(k=>k.replace(/\|da_/," | "));if(g0.length)e.bo_ghep=g0.map(k=>k.replace(/\|da_/," | "));
+ const [x1,x0]=dif(LAST.xong,S.xong);if(x1.length)e.xong=x1;if(x0.length)e.bo_xong=x0;
+ if(!S.tuong.length&&LAST.tuong.length>2)e.van_moi=true;
+ LAST=S;const line=JSON.stringify(e);
+ try{const L=JSON.parse(localStorage.getItem("tftLog")||"[]");L.push(e);localStorage.setItem("tftLog",JSON.stringify(L.slice(-3000)))}catch(_){}
+ try{fetch("http://127.0.0.1:8765/log",{method:"POST",mode:"no-cors",body:line}).catch(()=>{})}catch(_){}}
+function renderTrk(){if(!trk)return;try{logState()}catch(_){}const sc=trk.scrollTop;const top=document.querySelector(".bar").offsetHeight+8;trk.style.top=top+"px";trk.style.maxHeight=(innerHeight-top-10)+"px";
  trk.className=(TRK.open?"":"min ")+"s"+TRK.side;document.getElementById("bTrk").setAttribute("aria-pressed",TRK.open);
  const head=`<div class="th"><b>Bảng theo dõi</b>${sel!=="all"?`<span style="color:${BR[sel][1]};font-weight:700">${esc(BR[sel][0])}</span>`:""}<span class="gap"></span><button type="button" data-t="side" title="Đổi sang bên kia">⇄</button><button type="button" data-t="open">${TRK.open?"Thu gọn":"Mở"}</button></div>`;
  if(!TRK.open){trk.innerHTML=head;return}
@@ -579,7 +595,7 @@ trk.addEventListener("toggle",e=>{if(e.target.tagName==="DETAILS"){TRK.det=e.tar
 document.getElementById("bTrk").onclick=()=>{TRK.open=!TRK.open;saveT();renderTrk()};
 document.getElementById("newg").addEventListener("click",()=>{IH={};saveT();renderTrk()});
 w.addEventListener("change",()=>renderTrk());root.addEventListener("click",()=>setTimeout(renderTrk));
-addEventListener("resize",renderTrk);
+addEventListener("resize",renderTrk);dr.addEventListener("click",()=>setTimeout(renderTrk));
 renderTrk();
 }
 </script>

@@ -4,8 +4,11 @@
 - Ctrl+Alt+S: chụp ngay (có tiếng bíp), dùng lúc muốn hỏi riêng.
 - Ctrl+Alt+Q: thoát.
 Ảnh lưu vào anh/<ngày_giờ bắt đầu trận>/. Rời TFT quá 3 phút thì lần sau là trận mới.
+- Nhận nhật ký từ html (Cây lên cấp) qua http://127.0.0.1:8765/log, ghi vào html_log.jsonl
+  của trận đang chụp (chưa có trận thì anh/html_log/<ngày>.jsonl).
 """
-import ctypes, sys, threading, time, winsound
+import ctypes, json, sys, threading, time, winsound
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ctypes import wintypes
 from datetime import datetime
 from pathlib import Path
@@ -45,6 +48,38 @@ def chup(tay=False):
         winsound.Beep(1200, 120)
         print(f"Đã chụp: {ten}")
 
+def log_file():
+    with lock:
+        if tran["thu_muc"] and time.time() - tran["lan_cuoi"] <= TRAN_MOI:
+            return tran["thu_muc"] / "html_log.jsonl"
+    d = ROOT / "anh" / "html_log"; d.mkdir(parents=True, exist_ok=True)
+    return d / (datetime.now().strftime("%Y-%m-%d") + ".jsonl")
+
+class NhatKy(BaseHTTPRequestHandler):
+    def _cors(self, code):
+        self.send_response(code)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Allow-Headers", "*")
+        self.end_headers()
+    def do_OPTIONS(self): self._cors(204)
+    def do_POST(self):
+        if self.path != "/log": return self._cors(404)
+        body = self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 100_000))
+        try:
+            e = json.loads(body.decode("utf-8"))
+            with open(log_file(), "a", encoding="utf-8") as f:
+                f.write(json.dumps(e, ensure_ascii=False) + "\n")
+            print("Html:", " ".join(f"{k}={v}" for k, v in e.items() if k != "gio"))
+        except Exception as ex:
+            print("Lỗi nhật ký html:", ex)
+        self._cors(204)
+    def log_message(self, *a): pass
+
+def nhan_nhat_ky():
+    try: ThreadingHTTPServer(("127.0.0.1", 8765), NhatKy).serve_forever()
+    except OSError as e: print("Không mở được cổng nhật ký 8765:", e)
+
 def tu_dong():
     while True:
         time.sleep(TU_DONG)
@@ -56,6 +91,7 @@ def main():
     if not u32.RegisterHotKey(None, 1, MOD, ord("S")) or not u32.RegisterHotKey(None, 2, MOD, ord("Q")):
         print("Không đăng ký được phím tắt (có thể tool đang mở ở cửa sổ khác)."); input(); return
     threading.Thread(target=tu_dong, daemon=True).start()
+    threading.Thread(target=nhan_nhat_ky, daemon=True).start()
     print("Đang chạy. Tự chụp mỗi 15 giây khi chơi TFT. Ctrl+Alt+S chụp ngay, Ctrl+Alt+Q thoát.")
     msg = wintypes.MSG()
     while u32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
