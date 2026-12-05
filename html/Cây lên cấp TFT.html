@@ -66,7 +66,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 .hv{display:flex;align-items:center;gap:5px;font-size:13px;line-height:1.2;padding:2px 0;cursor:pointer}
 .hv input{width:15px;height:15px;margin:0;flex:none;accent-color:var(--bench)}
 .hv i{width:8px;height:8px;border-radius:2px;flex:none}
-.hv em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mute)}
+.hv small.lh{display:block;font-size:10.5px;color:var(--mute)}.hv em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mute)}
 .hv:has(input:checked) span{text-decoration:line-through;opacity:.55}
 .nm.alts{display:flex;flex-direction:column;gap:2px;padding:2px}
 .alt{font:inherit;font-size:12.5px;font-weight:600;border:0;border-radius:5px;background:transparent;padding:3px 2px;cursor:pointer;width:100%}
@@ -201,9 +201,9 @@ const ROWS=[
 {l:"Cấp 3–4",r:"Vòng 2-1 → 2-4",g:["Lên cấp 4 ở 2-1","Giữ đội 2★ để giữ máu","Ghép sớm 1–2 đồ chống chịu"],t:["Thú Tượng","Warmog","Giáp Tâm Linh","Giáp Lửa","Vương Miện"],tl:"Đồ chống chịu"},
 {l:"Cấp 5",r:"Vòng 2-5 → 3-1",g:["Fast 8/9: không roll, tích 50 vàng","Ghép đồ cho tướng cầm hộ"],t:["Shojin","Găng Bảo Thạch","Chùy Đoản Côn","Trượng Hư Không","Morello","Vô Cực Kiếm","Cung Xanh","Guinsoo"],tl:"Đồ AP / AD"},
 {l:"Cấp 6",r:"Vòng 3-2 → 3-4",g:["Lên 6 ở 3-2","Roll 1–2 lượt nếu còn nhiều 1★","Đủ 3 đồ cho chủ lực"],t:["Cung Xanh","Trượng Hư Không","Giáp Lửa","Morello"],tl:"Đồ phụ: giảm giáp/kháng phép, giảm hồi máu"},
-{l:"Cấp 7",r:"Vòng 3-5 → 4-1",g:["Không xả tiền (trừ khi máu rất thấp)","Giữ tiền lên 8 ở 4-2","Xong 3 đồ chủ lực + 2–3 đồ chống chịu"]},
+{l:"Cấp 7",r:"Vòng 3-5 → 4-1",g:["Máu dưới 50: roll tới khi có 2★, giữ lại 10 vàng","Máu trên 50: không roll, giữ tiền lên 8 ở 4-2","Xong 3 đồ chủ lực + 2–3 đồ chống chịu"]},
 {l:"Cấp 8",r:"Vòng 4-2 → 4-5",g:["Roll chính của Fast 8","Mở khóa xong rồi mới roll"]},
-{l:"Cấp 9",r:"Vòng 5-1 trở đi",g:["Smeech: kích 9 tộc/hệ không độc nhất","Giữ bản sao 4–5 vàng lên 2★"]}];
+{l:"Cấp 9",r:"Vòng 5-1 trở đi",g:["Cấp 8 mà trên 50 vàng: lên 9 ngay (đừng ôm tiền)","Smeech: kích 9 tộc/hệ không độc nhất","Giữ bản sao 4–5 vàng lên 2★"]}];
 // nodes: b=branch (cd = Jhin Cổ Điển, jx = Jinx), c=column, row, title?, ch, bench, note, un
 const N=[
 {b:"cd",c:0,row:0,ch:[["Katarina",2],["Lucian",2]],bench:["Bản sao Katarina","Renata","Nasus"]},
@@ -239,6 +239,7 @@ const itemIcons=(name,it,hf)=>{if(!it)return"";const b=UB[hf||name];const cat=it
  return ic+(hf&&ic?`<div class="it"><span>cầm hộ ${esc(hf)}</span></div>`:"")+((txt.length||(cat.length&&!b))?`<div class="it">${(b?txt:it).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")};
 const LOCKT={Seraphine:["sera"],Evelynn:["eve"],Akali:["akali"],Alune:["alune"],Aphelios:["aph"],Rakan:["rakan"],Samira:["sam"],Thresh:["thr"],Vladimir:["vla"],Tibbers:["tib"],Jinx:["jinx"],Gwen:["gwen"],Smeech:["smz","smc","smj"]};
 const locked=u=>!!LOCKT[u]&&!LOCKT[u].some(i=>DONE[i])&&!HAVE[u];
+const LHINT={Gwen:"tự mở nếu giữ 3 Ionic Spark trên sân lâu"};
 const lockTag=u=>locked(u)?`<div class="it lk"><span>🔒 chưa mở</span></div>`:"";
 const chip=([n,s,it,hf])=>{const p=PICK[n],c=cost(p||n),k=KC[c]||"#8a94a6",one=!n.includes(" / ")?n:p;return `<div class="ch"><div class="st">${"★".repeat(s)}</div><div class="nm${c?"":" unk"}${n.includes(" / ")?" alts":""}${one&&COST[one]?" hasf":""}" style="--k:${k}">${one&&COST[one]&&!n.includes(" / ")?`<img class="fc" src="${face(one)}" alt="" ${FBI}>`:""}${altHtml(n)}</div>${lockTag(one||n)}${itemIcons(one||n,it,hf)}</div>`};
 const SLOTS=[0,4,5,6,7,8,9];
@@ -248,7 +249,6 @@ const TASKS=[
 {id:"vla",b:"cd",a:5,z:6,t:"Mở Vladimir: từ cấp 8, 1 trận chỉ đặt 1 tướng ở 2 hàng trước."},
 {id:"tib",b:"jx",a:1,z:4,u:"Tibbers",k:["Annie"],t:"Mở Tibbers: Annie 2★ cầm 1 trang bị bất kỳ."},
 {id:"jinx",b:"jx",a:3,z:5,u:"Jinx",k:["Yunara"],t:"Mở Jinx: cấp 7, 1 tướng Ionic Spark / Hitmaker (Yunara) cầm đủ 3 đồ. Có Jinx thì chuyển đồ AD sang Jinx, bán Yunara."},
-{id:"gwen",b:"jx",a:0,z:6,u:"Gwen",t:"Tùy chọn: mở Gwen (5 vàng): fan Ionic Spark cổ vũ 250 lần. Giữ 3 Ionic Spark (Elise, Yunara, Annie, Lux) trên sân càng lâu càng tốt. Mở được thì cho Gwen vào ô trống cấp 9; không mở được thì bỏ qua. Thêm từ dữ liệu game/MetaTFT, không có trong hướng dẫn."},
 {id:"smc",b:"cd",a:6,z:6,t:"Mở Smeech: THAY Renata → Senna (hoặc Miss Fortune). Ra Smeech: THAY Senna → Smeech. Không ra: GIỮ Senna.",h:()=>{const u=x=>`<span class="tu">${pic(x)}<small>${esc(x==="Miss Fortune"?"MF":x)}</small></span>`,r=(l,a)=>`<div class="tr"><em>${l}</em>${a}</div>`;return r("Mở Smeech",`${u("Renata")}<i>→</i>${u("Senna")}<i>/</i>${u("Miss Fortune")}`)+r("Ra Smeech",`${u("Senna")}<i>→</i>${u("Smeech")}`)+r("Không ra",`<i>giữ</i>${u("Senna")}`)}},
 {id:"smj",b:"jx",a:6,z:6,v:"Jazz",t:"Mở Smeech: cấp 9, sáng 9 tộc/hệ.\nThiếu: thêm 1 tướng vào dòng đang ghi \"1/2\". Có Ấn thì GẮN."}];
 let DONE={};try{DONE=JSON.parse(localStorage.getItem("tftDone")||"{}")}catch(_){}
@@ -359,7 +359,7 @@ const benchHtml=n=>{const same=q=>q.b===n.b&&(!n.t||q.t===n.t);const on=new Set(
  (n.bench||[]).forEach(x=>{if(COST[x])names.add(x)});N.filter(q=>same(q)&&q.row>=n.row).forEach(q=>{q.ch.forEach(c=>split(c[0]).forEach(x=>{if(COST[x])names.add(x)}));(q.bench||[]).forEach(x=>{if(COST[x])names.add(x)})});
  on.forEach(x=>names.delete(x));const notes=(n.bench||[]).filter(x=>!COST[x]);if(!names.size&&!notes.length)return"";
  const L=[...names].sort((a,b)=>COST[a]-COST[b]||a.localeCompare(b));
- return `<h3>Bench</h3>${notes.length?`<ul>${notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${L.length?`<div class="bcap">Cả trận còn cần (thấy trong shop là mua, rồi tick):</div>${L.map(x=>`<label class="hv"><input type="checkbox" data-have="${esc(x)}"${HAVE[x]?" checked":""}><img class="bf" style="border-color:${KC[COST[x]]}" src="${face(x)}" alt="" ${FBI}><span>${esc(x)}${locked(x)?" 🔒":""}</span><em>${COST[x]}</em></label>`).join("")}`:""}`};
+ return `<h3>Bench</h3>${notes.length?`<ul>${notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${L.length?`<div class="bcap">Cả trận còn cần (thấy trong shop là mua, rồi tick):</div>${L.map(x=>`<label class="hv"><input type="checkbox" data-have="${esc(x)}"${HAVE[x]?" checked":""}><img class="bf" style="border-color:${KC[COST[x]]}" src="${face(x)}" alt="" ${FBI}><span>${esc(x)}${locked(x)?" 🔒":""}${LHINT[x]&&locked(x)?`<small class="lh">${LHINT[x]}</small>`:""}</span><em>${COST[x]}</em></label>`).join("")}`:""}`};
 const ECO={
 kda:[["s","Không roll. Mua tướng 1 vàng dễ lên 2★."],["s","Không roll, không mua kinh nghiệm. Tích vàng."],["r","ROLL CHÍNH (reroll): giữ 50 vàng, chỉ roll phần trên 50 đến khi đủ 3★ Neeko, Lillia, Gragas."],["s","Đủ 3★ mới lên 6. Sau đó tích lại 50."],["s","Không xả tiền, giữ 50, lên cấp dần."],["s","Lên 8, mua Ahri, Leona khi thấy. Hướng dẫn không bảo roll mạnh."],["s","Mua Akali khi thấy."]],
 f8:[["s","Không roll. Mua tướng 1 vàng dễ lên 2★."],["s","Không roll. Lên cấp 4 ở 2-1, tích vàng."],["s","Không roll, tích lên 50 vàng (lãi tối đa)."],["s","Lên 6 ở 3-2. Chỉ roll 1–2 lượt nếu còn nhiều tướng 1★, giữ 50."],["s","Không roll (trừ khi máu rất thấp). Giữ tiền để lên 8 ở 4-2."],["r","ROLL CHÍNH ở 4-2: mở khóa xong rồi mới roll, tìm chủ lực 2★. Quy ước chung (không có trong hướng dẫn): máu còn cao thì dừng khi có 2★ chủ lực, máu thấp thì roll hết."],["s","Lên 9, roll tìm tướng 5 vàng 2★ khi dư tiền."]],
