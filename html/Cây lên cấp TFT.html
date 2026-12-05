@@ -75,7 +75,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 .alt.off{opacity:.4;text-decoration:line-through}
 .task{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .task input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--star);cursor:pointer}
-.task span{white-space:pre-line}.task .tr{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:3px 0;white-space:normal}.task .tr em{font-style:normal;font-weight:700;min-width:74px}.task .tr i{font-style:normal;font-weight:800;color:var(--line)}.task .tr small{color:var(--mute)}.task .sp{width:26px;height:26px;border-radius:6px;border:2px solid;object-fit:cover}.task.done{opacity:.5;text-decoration:line-through;background:transparent}
+.task span{white-space:pre-line}.it.lk span{background:color-mix(in srgb,var(--star) 22%,var(--panel));color:var(--ink);font-weight:700}.task .tr{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:3px 0;white-space:normal}.task .tr em{font-style:normal;font-weight:700;min-width:74px}.task .tr i{font-style:normal;font-weight:800;color:var(--line)}.task .tr small{color:var(--mute)}.task .sp{width:26px;height:26px;border-radius:6px;border:2px solid;object-fit:cover}.task.done{opacity:.5;text-decoration:line-through;background:transparent}
 .legend{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:2.5px solid}
 #dr{position:fixed;right:0;bottom:0;z-index:6;width:min(390px,100vw);background:var(--panel);border-left:2px solid var(--edge);overflow:auto;padding:10px 14px 24px;box-shadow:-6px 0 18px rgb(0 0 0/.18)}
@@ -257,7 +257,10 @@ const HOLD={cd:{Lucian:"Jhin",Samira:"Jhin"},jx:{Yunara:"Jinx"},zr:{Ezreal:"Zeri
 const itemIcons=(name,it,hf)=>{if(!it)return"";const b=UB[hf||name];const cat=it.filter(x=>CATS.includes(x)),txt=it.filter(x=>!CATS.includes(x));
  const ic=cat.length&&b?`<div class="must">${b.slice(0,2).map(([f,v])=>`<img src="${CDNI("items/"+f)}" alt="${esc(v)}" title="Bắt buộc: ${esc(v)}" ${FBI}>`).join("")}<span title="Món thứ 3 tùy chọn (${esc(cat.join(", "))})">+1</span></div>`:"";
  return ic+(hf&&ic?`<div class="it"><span>cầm hộ ${esc(hf)}</span></div>`:"")+((txt.length||(cat.length&&!b))?`<div class="it">${(b?txt:it).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")};
-const chip=([n,s,it,hf])=>{const p=PICK[n],c=cost(p||n),k=KC[c]||"#8a94a6",one=!n.includes(" / ")?n:p;return `<div class="ch"><div class="st">${"★".repeat(s)}</div><div class="nm${c?"":" unk"}${n.includes(" / ")?" alts":""}${one&&COST[one]?" hasf":""}" style="--k:${k}">${one&&COST[one]&&!n.includes(" / ")?`<img class="fc" src="${face(one)}" alt="" ${FBI}>`:""}${altHtml(n)}</div>${itemIcons(one||n,it,hf)}</div>`};
+const LOCKT={Seraphine:["sera"],Evelynn:["eve"],Akali:["akali"],Alune:["alune"],Aphelios:["aph"],Rakan:["rakan"],Samira:["sam"],Thresh:["thr"],Vladimir:["vla"],Tibbers:["tib"],Jinx:["jinx"],Gwen:["gwen"],Smeech:["smz","smc","smj"]};
+const locked=u=>!!LOCKT[u]&&!LOCKT[u].some(i=>DONE[i])&&!HAVE[u];
+const lockTag=u=>locked(u)?`<div class="it lk"><span>🔒 chưa mở</span></div>`:"";
+const chip=([n,s,it,hf])=>{const p=PICK[n],c=cost(p||n),k=KC[c]||"#8a94a6",one=!n.includes(" / ")?n:p;return `<div class="ch"><div class="st">${"★".repeat(s)}</div><div class="nm${c?"":" unk"}${n.includes(" / ")?" alts":""}${one&&COST[one]?" hasf":""}" style="--k:${k}">${one&&COST[one]&&!n.includes(" / ")?`<img class="fc" src="${face(one)}" alt="" ${FBI}>`:""}${altHtml(n)}</div>${lockTag(one||n)}${itemIcons(one||n,it,hf)}</div>`};
 const SLOTS=[0,4,5,6,7,8,9];
 const TASKS=[
 {id:"sera",b:"kda",a:0,z:0,t:"Mở Seraphine: roll 4 lần trước băng chuyền vòng 2 (chỉ làm được đầu trận)."},
@@ -315,7 +318,7 @@ const itemFlow=(n,gone)=>{const cur=[...(GOI[n.b+n.row+(n.t||"")]||GOI[n.b+n.row
   rows.push(`<div class="sw"><b class="dd">Đồ</b>${pic(xs[0])}<img class="ic" src="${CDNI("items/"+f)}" alt="" ${FBI}><span>${esc(v)}</span><span class="ar">→</span>${r?pic(r[0])+`<span>${esc(r[0])}</span>`:""}<em class="${r?(now?"ok":"wt"):""}">${r?(now?`${esc(x)} rời sân: đưa ${esc(v)} cho ${esc(r[0])}`:`chưa ai trên sân dùng: để ${esc(v)} lại cho ${esc(r[0])} (cấp sau)`):`không ai trong đội dùng ${esc(v)}: gỡ đồ khi có Kéo Tháo Đồ, hoặc cho tướng gánh tạm`}</em></div>`)})});return rows.join("")};
 const sellHtml=n=>{const par=N.find(q=>q.b===n.b&&q.row===n.row-1&&Math.abs(q.c-n.c)<1);if(!par||!SLOTS[par.row])return"";
  const nm=c=>{const ps=c[0].split(" / ");return ps.length>1?[PICK[c[0]]||c[0]]:ps};
- const cur=new Set([...n.ch.flatMap(c=>c[0].split(" / ")),...fillers(n)]);
+ const cur=new Set([...n.ch.flatMap(c=>c[0].split(" / ")),...fillers(n),...(slotPool(n).k>fillers(n).length?(GOI[n.b+n.row+(n.t||"")]||GOI[n.b+n.row]||[]):[])]);
  const later=new Set(N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))));
  const pf=fillers(par),swOut=new Set(swapPairs(par).map(r=>r[0]));const gone=[...par.ch.flatMap(nm),...pf].filter(x=>!swOut.has(x)&&x.split(" / ").every(y=>COST[y]&&!cur.has(y))&&!(n.note||"").includes("bán "+x));
  const pAll=new Set([...par.ch.flatMap(c=>c[0].split(" / ")),...pf,...swapPairs(par).map(r=>r[1])]);
