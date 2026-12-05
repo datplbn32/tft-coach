@@ -280,17 +280,23 @@ const taskHtml=n=>{const L=TASKS.filter(t=>t.b===n.b&&n.row>=t.a&&n.row<=t.z&&(!
 
 const GOI={"jx4":["Jinx","Shyvana","Mel","Yuumi","Braum"],"hs4":["Alune","Ahri","Garen","Leona","Yone","Neeko","Lux"],"jx6Jinx Jazz":["Gwen","Annie","Lucian","Galio"],"kda1": ["Seraphine", "Evelynn"], "kda2": ["Evelynn", "Kai'Sa", "Seraphine"], "kda3": ["Seraphine", "Ahri", "Leona"], "kda4": ["Ahri", "Leona", "Seraphine"], "kda5": ["Akali", "Seraphine"], "kda6": ["Seraphine"], "hs3": ["Neeko", "Lux", "Ekko"], "hs5": ["Dr. Mundo", "Nidalee", "Aphelios", "Ekko"], "hs6": ["Rakan", "Aphelios", "Malzahar"], "cd2": ["Katarina", "Jhin", "Mel"], "cd3": ["Katarina", "Jhin", "Mel"], "cd4": ["Jhin", "Mel", "Katarina"], "cd5": ["Renata", "Nasus", "Samira", "Katarina"], "cd6": ["Renata", "Nasus", "Samira"], "zr4": ["Galio", "Leona", "Gragas"], "zr5": ["Sett", "K'Sante", "Lucian", "Zeri", "Vi"]};
 
+// ô trống của 1 cấp: gợi ý (g), tướng đội sau (later), tướng đã có để lấp (own0, đã xếp ưu tiên)
+const slotPool=n=>{const real=n.ch.filter(c=>c[0]!=="Khung Cổ Điển");
+ const g=(GOI[n.b+n.row+(n.t||"")]||GOI[n.b+n.row]||[]).filter(x=>!real.some(c=>c[0].split(" / ").includes(x))).filter((x,i,a)=>!(n.b==="jx"&&n.row>4&&n.t&&false));
+ const later=N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))).filter(x=>COST[x]&&!real.some(c=>c[0].split(" / ").includes(x)));
+// ô trống: ưu tiên tướng còn giữ để mở khóa, rồi tướng của đội cấp sau (đắt trước), cuối cùng mới tới tướng gợi ý tạm
+ const hold=new Set(TASKS.filter(t=>t.k&&t.b===n.b&&n.row>=t.a&&n.row<=t.z&&!DONE[t.id]&&!HAVE[t.u]).flatMap(t=>t.k));
+ const rk=x=>hold.has(x)?0:later.includes(x)?1:2;
+ const own0=[...new Set([...g,...later])].filter(x=>HAVE[x]).sort((a,b)=>rk(a)-rk(b)||(rk(a)===1?COST[b]-COST[a]:0));
+ return {g,later,own0,k:Math.max(0,(SLOTS[n.row]||0)-real.length)}};
+// tướng đã có thật sự đứng ở ô trống của cấp này
+const fillers=n=>{const P=slotPool(n);return SLOTS[n.row]&&P.k?P.own0.slice(0,P.k):[]};
 const board0=n=>{const lv=SLOTS[n.row],real=n.ch.filter(c=>c[0]!=="Khung Cổ Điển"),fl=n.ch.length>real.length?"Tướng Cổ Điển":"Tự chọn";
  const SW=new Map(swapPairs(n));const chipS=c=>{const x=PICK[c[0]]||c[0];const a=SW.get(x);if(!a)return chip(c);const k2=KC[cost(a)]||"#8a94a6";const it=futIt(a);
   return `<div class="ch"><div class="st">${"★".repeat(c[1])}</div><div class="nm hasf" style="--k:${k2}"><img class="fc" src="${face(a)}" alt="" ${FBI}>${esc(a)} ✓</div><div class="was">${pic(x)}<s>${esc(x)}</s></div>${itemIcons(a,it.length?it:[RL[a]==="f"?"Đồ chống chịu":(UB[a]||[]).filter(j=>["da_jeweledgauntlet","da_rabadonsdeathcap","da_voidstaff","da_morellonomicon","da_bluebuff","da_archangelsstaff","da_hextechgunblade"].includes(j[0])).length>=2?"Đồ AP":"Đồ AD"])}</div>`};
  if(!lv)return `<div class="cap">Mua nếu gặp (chưa đủ ô để ra sân hết)</div><div class="chips">${n.ch.map(chip).join("")}</div>`;
  const k=Math.max(0,lv-real.length),cap=real.length>lv?`Sân ${lv} ô: chọn ${lv} trong ${real.length} tướng dưới`:k?`Sân ${lv} ô: ${real.length} tướng chính + ${k} ô ${fl==="Tự chọn"?"tự chọn":"tướng Cổ Điển"}`:`Sân ${lv} ô: đủ đội`;
- const g=(GOI[n.b+n.row+(n.t||"")]||GOI[n.b+n.row]||[]).filter(x=>!real.some(c=>c[0].split(" / ").includes(x))).filter((x,i,a)=>!(n.b==="jx"&&n.row>4&&n.t&&false));
- const later=N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))).filter(x=>COST[x]&&!real.some(c=>c[0].split(" / ").includes(x)));
- // ô trống: ưu tiên tướng còn giữ để mở khóa, rồi tướng của đội cấp sau (đắt trước), cuối cùng mới tới tướng gợi ý tạm
- const hold=new Set(TASKS.filter(t=>t.k&&t.b===n.b&&n.row>=t.a&&n.row<=t.z&&!DONE[t.id]&&!HAVE[t.u]).flatMap(t=>t.k));
- const rk=x=>hold.has(x)?0:later.includes(x)?1:2;
- const own0=[...new Set([...g,...later])].filter(x=>HAVE[x]).sort((a,b)=>rk(a)-rk(b)||(rk(a)===1?COST[b]-COST[a]:0));
+ const {g,later,own0}=slotPool(n);
  const futIt=x=>{const c=N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).sort((a,b)=>a.row-b.row).map(q=>q.ch.find(c=>c[0].split(" / ").includes(x)&&c[2])).find(Boolean);return c?c[2]:[]};
  if(k&&(g.length||own0.length)){const own=own0,full=own.length>=k,show=full?own.slice(0,k):[...own,...g.filter(x=>!HAVE[x])];
   const c2=full?`${k} ô trống: dùng tướng bạn đã tick có (${own.slice(0,k).join(", ")})`:own.length?`Gợi ý cho ${k} ô trống: đã có ${own.join(", ")}, chọn thêm ${k-own.length}:`:`Gợi ý cho ${k} ô trống (chọn ${k}):`;
@@ -308,17 +314,17 @@ const itemFlow=(n,gone)=>{const cur=[...(GOI[n.b+n.row+(n.t||"")]||GOI[n.b+n.row
   rows.push(`<div class="sw"><b class="dd">Đồ</b>${pic(xs[0])}<img class="ic" src="${CDNI("items/"+f)}" alt="" ${FBI}><span>${esc(v)}</span><span class="ar">→</span>${r?pic(r[0])+`<span>${esc(r[0])}</span>`:""}<em class="${r?(now?"ok":"wt"):""}">${r?(now?`${esc(x)} rời sân: đưa ${esc(v)} cho ${esc(r[0])}`:`chưa ai trên sân dùng: để ${esc(v)} lại cho ${esc(r[0])} (cấp sau)`):`không ai trong đội dùng ${esc(v)}: gỡ đồ khi có Kéo Tháo Đồ, hoặc cho tướng gánh tạm`}</em></div>`)})});return rows.join("")};
 const sellHtml=n=>{const par=N.find(q=>q.b===n.b&&q.row===n.row-1&&Math.abs(q.c-n.c)<1);if(!par||!SLOTS[par.row])return"";
  const nm=c=>{const ps=c[0].split(" / ");return ps.length>1?[PICK[c[0]]||c[0]]:ps};
- const cur=new Set([...n.ch.flatMap(c=>c[0].split(" / ")),...(GOI[n.b+n.row+(n.t||"")]||GOI[n.b+n.row]||[])]);
+ const cur=new Set([...n.ch.flatMap(c=>c[0].split(" / ")),...fillers(n)]);
  const later=new Set(N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))));
- const gone=par.ch.flatMap(nm).filter(x=>x.split(" / ").every(y=>COST[y]&&!cur.has(y))&&!(n.note||"").includes("bán "+x));
- const pAll=new Set(par.ch.flatMap(c=>c[0].split(" / ")));
+ const pf=fillers(par),swOut=new Set(swapPairs(par).map(r=>r[0]));const gone=[...par.ch.flatMap(nm),...pf].filter(x=>!swOut.has(x)&&x.split(" / ").every(y=>COST[y]&&!cur.has(y))&&!(n.note||"").includes("bán "+x));
+ const pAll=new Set([...par.ch.flatMap(c=>c[0].split(" / ")),...pf,...swapPairs(par).map(r=>r[1])]);
  const arr=n.ch.filter(c=>COST[c[0].split(" / ")[0]]&&!c[0].split(" / ").some(y=>pAll.has(y))).map(c=>PICK[c[0]]||c[0]);
  if(!gone.length&&!arr.length)return"";const flow=itemFlow(n,gone);
  const sell=gone.filter(x=>!x.split(" / ").some(y=>later.has(y))),keep=gone.filter(x=>!sell.includes(x));
  const fr=x=>RL[x.split(" / ")[0]]==="f",used=new Set(),rows=[];
  const have=x=>x.split(" / ").some(y=>HAVE[y]);
  [...sell,...keep].forEach(x=>{let a=arr.find(y=>!used.has(y)&&fr(y)===fr(x))||arr.find(y=>!used.has(y));if(a)used.add(a);
-  const lab=keep.includes(x)?`<b class="kp">Bench</b>`:`<b>Bán</b>`;
+  const lab=a&&!have(a)?`<b class="kp">TẠM GIỮ</b>`:keep.includes(x)?`<b class="kp">XUỐNG BENCH</b>`:`<b>BÁN NGAY</b>`;
   rows.push(a?`<div class="sw">${lab}${pic(x)}<s>${esc(x)}</s><span class="ar">→</span>${pic(a)}<span>${esc(a)}</span><em class="${have(a)?"ok":"wt"}">${have(a)?"đã có, đổi ngay":`chưa có ${esc(a)}: giữ ${esc(x)} trên sân tới khi mua được`}</em></div>`:`<div class="sw">${lab}${pic(x)}<s>${esc(x)}</s><em>${keep.includes(x)?"rời sân, cấp sau dùng lại":"không cần thay, ô này dùng tướng khác"}</em></div>`)});
  arr.filter(a=>!used.has(a)).forEach(a=>rows.push(`<div class="sw"><b class="ad">Thêm</b>${pic(a)}<span>${esc(a)}</span><em class="${have(a)?"ok":"wt"}">${have(a)?"đã có":"ô mới khi lên cấp"}</em></div>`));
  return `<div class="sell">${rows.join("")}${flow}</div>`};
@@ -328,15 +334,14 @@ function itemMove(n,real,own,later,futIt){const L=[];const stay=new Set(N.filter
 const swapPairs=n=>{const lv=SLOTS[n.row];if(!lv)return[];const real=n.ch.filter(c=>COST[c[0].split(" / ")[0]]);
  const rn=real.map(c=>PICK[c[0]]||c[0]),allCur=new Set(real.flatMap(c=>c[0].split(" / ")));
  const L=N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row),later=new Set(L.flatMap(q=>q.ch.flatMap(c=>c[0].split(" / ")).concat(GOI[n.b+q.row+(q.t||"")]||GOI[n.b+q.row]||[])));
- const g=(GOI[n.b+n.row+(n.t||"")]||GOI[n.b+n.row]||[]).filter(x=>!allCur.has(x));
- const ord=[...new Set([...g,...L.sort((a,b)=>a.row-b.row).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / ")))])].filter(x=>COST[x]&&!allCur.has(x)&&HAVE[x]);
- const free=Math.max(0,lv-real.length),pool=ord.slice(free).filter(x=>later.has(x));
- const nx=L.filter(q=>q.row===n.row+1),finS=new Set(nx.flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))));
+ const fl=new Set(fillers(n)),pool=slotPool(n).own0.filter(x=>!fl.has(x)&&!allCur.has(x)&&later.has(x));
+ const far=new Set(L.filter(q=>q.row>n.row+1).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))));
+ const nx=L.filter(q=>q.row===n.row+1),finS=new Set([...nx.flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))),...nx.flatMap(fillers)]);
  const hold=new Set(TASKS.filter(t=>t.k&&t.b===n.b&&n.row>=t.a&&n.row<=t.z&&!DONE[t.id]&&!HAVE[t.u]).flatMap(t=>t.k));
  const doomed=rn.filter(x=>!x.split(" / ").some(y=>finS.has(y)||hold.has(y)));if(!pool.length||!doomed.length)return[];
  const fr=x=>RL[x.split(" / ")[0]]==="f",used=new Set(),rows=[];
- doomed.forEach(x=>{const a=pool.find(y=>!used.has(y)&&fr(y)===fr(x))||pool.find(y=>!used.has(y));if(!a)return;used.add(a);rows.push([x,a])});return rows};
-const swapHtml=n=>{const rows=swapPairs(n).map(([x,a])=>`<div class="sw"><b class="ad">Thay sớm</b>${pic(x)}<s>${esc(x)}</s><span class="ar">→</span>${pic(a)}<span>${esc(a)}</span><em class="ok">đã có ${esc(a)} (đội sau cần), cấp sau đã không còn ${esc(x)}: thay luôn</em></div>`);
+ doomed.forEach(x=>{const a=pool.find(y=>!used.has(y)&&fr(y)===fr(x))||pool.find(y=>!used.has(y));if(!a)return;used.add(a);rows.push([x,a,x.split(" / ").some(y=>far.has(y))])});return rows};
+const swapHtml=n=>{const rows=swapPairs(n).map(([x,a,kp])=>`<div class="sw">${kp?`<b class="kp">XUỐNG BENCH</b>`:`<b>BÁN NGAY</b>`}${pic(x)}<s>${esc(x)}</s><span class="ar">→</span>${pic(a)}<span>${esc(a)}</span><em class="ok">Đưa ${esc(a)} lên sân (đã có, đội sau cần). ${esc(x)} ${kp?"xuống bench, cấp sau dùng lại":"không còn trong đội sau: bán luôn"}.</em></div>`);
  return rows.length?`<div class="sell">${rows.join("")}</div>`:""};
 const planHtml=n=>{if(n.row>2)return"";
  const src=N.filter(q=>q.b===n.b&&q.row>=5&&(!q.t||q.t==="Jinx Jazz")).sort((a,b)=>a.row-b.row);const H=new Map(),used=new Set();
