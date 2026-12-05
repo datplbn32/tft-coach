@@ -253,10 +253,11 @@ const CDNI=f=>`https://cdn.metatft.com/cdn-cgi/image/width=96,height=96,format=a
 const face=n=>CDNI("champions/"+(IMGU[n]||"da_"+n.toLowerCase().replace(/[^a-z]/g,"")+"19"));
 const FBI=`onerror="this.remove()"`;
 const CATS=["Đồ AP","Đồ AD","Đồ chống chịu"];
-const itemIcons=(name,it)=>{if(!it)return"";const b=UB[name];const cat=it.filter(x=>CATS.includes(x)),txt=it.filter(x=>!CATS.includes(x));
+const HOLD={cd:{Lucian:"Jhin",Samira:"Jhin"},jx:{Yunara:"Jinx"},zr:{Ezreal:"Zeri"}};
+const itemIcons=(name,it,hf)=>{if(!it)return"";const b=UB[hf||name];const cat=it.filter(x=>CATS.includes(x)),txt=it.filter(x=>!CATS.includes(x));
  const ic=cat.length&&b?`<div class="must">${b.slice(0,2).map(([f,v])=>`<img src="${CDNI("items/"+f)}" alt="${esc(v)}" title="Bắt buộc: ${esc(v)}" ${FBI}>`).join("")}<span title="Món thứ 3 tùy chọn (${esc(cat.join(", "))})">+1</span></div>`:"";
- return ic+((txt.length||(cat.length&&!b))?`<div class="it">${(b?txt:it).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")};
-const chip=([n,s,it])=>{const p=PICK[n],c=cost(p||n),k=KC[c]||"#8a94a6",one=!n.includes(" / ")?n:p;return `<div class="ch"><div class="st">${"★".repeat(s)}</div><div class="nm${c?"":" unk"}${n.includes(" / ")?" alts":""}${one&&COST[one]?" hasf":""}" style="--k:${k}">${one&&COST[one]&&!n.includes(" / ")?`<img class="fc" src="${face(one)}" alt="" ${FBI}>`:""}${altHtml(n)}</div>${itemIcons(one||n,it)}</div>`};
+ return ic+(hf&&ic?`<div class="it"><span>cầm hộ ${esc(hf)}</span></div>`:"")+((txt.length||(cat.length&&!b))?`<div class="it">${(b?txt:it).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")};
+const chip=([n,s,it,hf])=>{const p=PICK[n],c=cost(p||n),k=KC[c]||"#8a94a6",one=!n.includes(" / ")?n:p;return `<div class="ch"><div class="st">${"★".repeat(s)}</div><div class="nm${c?"":" unk"}${n.includes(" / ")?" alts":""}${one&&COST[one]?" hasf":""}" style="--k:${k}">${one&&COST[one]&&!n.includes(" / ")?`<img class="fc" src="${face(one)}" alt="" ${FBI}>`:""}${altHtml(n)}</div>${itemIcons(one||n,it,hf)}</div>`};
 const SLOTS=[0,4,5,6,7,8,9];
 const TASKS=[
 {id:"sera",b:"kda",a:0,z:0,t:"Mở Seraphine: roll 4 lần trước băng chuyền vòng 2 (chỉ làm được đầu trận)."},
@@ -369,7 +370,8 @@ const bands=ROWS.map(()=>{const d=document.createElement("div");d.className="ban
 const lvs=ROWS.map(R=>{const d=add("lv",`<b>${esc(R.l)}</b><div class="r">${esc(R.r)}</div><ul>${R.g.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${R.t?`<div class="note" style="margin-top:6px;color:var(--mute)">${esc(R.tl)}</div><div class="tags">${R.t.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}`);d.style.width=GUT+"px";return d});
 // carry items: a champion keeps the items it held at the previous level of the same branch
 N.slice().sort((x,y)=>x.row-y.row).forEach(n=>{const par=N.find(q=>q.b===n.b&&q.row===n.row-1&&Math.abs(q.c-n.c)<1);if(!par)return;
- n.ch=n.ch.map(c=>{if(c[2])return c;const pc=par.ch.find(x=>x[0]===c[0]);return pc&&pc[2]?[c[0],c[1],pc[2]]:c})});
+ n.ch=n.ch.map(c=>{if(c[2])return c;const t=(HOLD[n.b]||{})[c[0]];if(t&&n.ch.some(x=>x[0].split(" / ").includes(t)))return c;const pc=par.ch.find(x=>x[0]===c[0]);return pc&&pc[2]?[c[0],c[1],pc[2]]:c})});
+N.forEach(n=>n.ch.forEach(c=>{const t=(HOLD[n.b]||{})[c[0]];if(c[2]&&t&&c[2].some(x=>CATS.includes(x)))c[3]=t}));
 let HAVE={};try{HAVE=JSON.parse(localStorage.getItem("tftHave")||"{}")}catch(_){}
 const split=x=>x.split(" / ");
 const benchHtml=n=>{const same=q=>q.b===n.b&&(!n.t||q.t===n.t);const on=new Set(n.ch.flatMap(c=>split(c[0])));const names=new Set();
@@ -538,7 +540,7 @@ const trkUnits=b=>{const s=new Set(),put=x=>{if(COST[x])s.add(x)};N.filter(n=>n.
  Object.entries(GOI).forEach(([k,v])=>{if(k.startsWith(b))v.forEach(put)});TASKS.filter(t=>t.b===b&&t.u).forEach(t=>put(t.u));return [...s].sort((a,c)=>COST[a]-COST[c]||a.localeCompare(c))};
 // đồ nhánh cần: tướng ở đội cuối (cấp 9) có đồ; đồ chống chịu trước, rồi theo cấp tướng cần đồ
 const trkWant=b=>{const fin=new Set(N.filter(n=>n.b===b&&n.row===6).flatMap(n=>n.ch.flatMap(c=>split(c[0]))));const M=new Map();
- N.filter(n=>n.b===b).sort((x,y)=>x.row-y.row).forEach(n=>n.ch.forEach(c=>{if(!c[2])return;const u=PICK[c[0]]||split(c[0])[0];if(!COST[u]||!fin.has(u)||M.has(u))return;
+ N.filter(n=>n.b===b).sort((x,y)=>x.row-y.row).forEach(n=>n.ch.forEach(c=>{if(!c[2]||c[3])return;const u=PICK[c[0]]||split(c[0])[0];if(!COST[u]||!fin.has(u)||M.has(u))return;
   const its=[];c[2].forEach(t=>{if(CATS.includes(t))(UB[u]||[]).slice(0,2).forEach(i=>its.push(i));else if(IVN[t])its.push([IVN[t],t])});if(its.length)M.set(u,{its,row:n.row})}));
  const L=[];M.forEach((h,u)=>h.its.forEach(([f,v])=>{if(REC[f])L.push({u,f,v,row:h.row,tk:RL[u]==="f"})}));return L.sort((a,c)=>(c.tk-a.tk)||a.row-c.row)};
 const holder=u=>{if(HAVE[u])return null;const own=trkUnits(sel).filter(x=>HAVE[x]);return own.find(x=>RL[x]===RL[u])||own[0]||null};
