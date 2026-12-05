@@ -256,14 +256,19 @@ const taskHtml=n=>{const L=TASKS.filter(t=>t.b===n.b&&n.row>=t.a&&n.row<=t.z&&(!
 
 const GOI={"jx4":["Jinx","Shyvana","Mel","Yuumi","Braum"],"hs4":["Alune","Ahri","Garen","Leona","Yone","Neeko","Lux"],"jx6Jinx Jazz":["Gwen","Annie","Lucian","Galio"],"kda1": ["Seraphine", "Evelynn"], "kda2": ["Evelynn", "Kai'Sa", "Seraphine"], "kda3": ["Seraphine", "Ahri", "Leona"], "kda4": ["Ahri", "Leona", "Seraphine"], "kda5": ["Akali", "Seraphine"], "kda6": ["Seraphine"], "hs3": ["Neeko", "Lux", "Ekko"], "hs5": ["Dr. Mundo", "Nidalee", "Aphelios", "Ekko"], "hs6": ["Rakan", "Aphelios", "Malzahar"], "cd2": ["Katarina", "Jhin", "Mel"], "cd3": ["Katarina", "Jhin", "Mel"], "cd4": ["Jhin", "Mel", "Katarina"], "cd5": ["Renata", "Nasus", "Samira", "Katarina"], "cd6": ["Renata", "Nasus", "Samira"], "zr4": ["Galio", "Leona", "Gragas"], "zr5": ["Sett", "K'Sante", "Lucian", "Zeri", "Vi"]};
 
+const CLASSICAL=["Katarina","Nasus","Renata","Samira","Jhin","Thresh","Vladimir"]; // tộc Cổ Điển, mốc 2/4/6
 // ô trống của 1 cấp: gợi ý (g), tướng đội sau (later), tướng đã có để lấp (own0, đã xếp ưu tiên)
 const slotPool=n=>{const real=n.ch.filter(c=>c[0]!=="Khung Cổ Điển");
  const g=(GOI[n.b+n.row+(n.t||"")]||GOI[n.b+n.row]||[]).filter(x=>!real.some(c=>c[0].split(" / ").includes(x))).filter((x,i,a)=>!(n.b==="jx"&&n.row>4&&n.t&&false));
  const later=N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / "))).filter(x=>COST[x]&&!real.some(c=>c[0].split(" / ").includes(x)));
 // ô trống: ưu tiên tướng còn giữ để mở khóa, rồi tướng của đội cấp sau (đắt trước), cuối cùng mới tới tướng gợi ý tạm
  const hold=new Set(TASKS.filter(t=>t.k&&t.b===n.b&&n.row>=t.a&&n.row<=t.z&&!DONE[t.id]&&!HAVE[t.u]).flatMap(t=>t.k));
- const rk=x=>hold.has(x)?0:later.includes(x)?1:2;
- const own0=[...new Set([...g,...later])].filter(x=>HAVE[x]).sort((a,b)=>rk(a)-rk(b)||(rk(a)===1?COST[b]-COST[a]:0));
+ // nhánh Cổ Điển: đang có 3 (hoặc 5) tướng Cổ Điển thì lấp ô trống bằng tướng Cổ Điển đã có để lên mốc 4 (6)
+ const onB=real.flatMap(c=>PICK[c[0]]?[PICK[c[0]]]:c[0].split(" / ")),nCl=real.filter(c=>c[0].split(" / ").some(x=>CLASSICAL.includes(x))).length;
+ const prev=new Set(N.filter(q=>q.b===n.b&&q.row<n.row).flatMap(q=>q.ch.flatMap(c=>c[0].split(" / ").length>1?[]:[c[0]])));
+ const cl=n.b==="cd"&&nCl<6?CLASSICAL.filter(x=>!onB.includes(x)&&(HAVE[x]||prev.has(x))):[];
+ const rk=x=>hold.has(x)?0:cl.includes(x)?0.5:later.includes(x)?1:2;
+ const own0=[...new Set([...g,...cl,...later])].filter(x=>HAVE[x]||cl.includes(x)).sort((a,b)=>rk(a)-rk(b)||(rk(a)===1?COST[b]-COST[a]:0));
  return {g,later,own0,k:Math.max(0,(SLOTS[n.row]||0)-real.length)}};
 // tướng đã có thật sự đứng ở ô trống của cấp này
 const fillers=n=>{const P=slotPool(n);return SLOTS[n.row]&&P.k?P.own0.slice(0,P.k):[]};
@@ -275,7 +280,7 @@ const board0=n=>{const lv=SLOTS[n.row],real=n.ch.filter(c=>c[0]!=="Khung Cổ Đ
  const {g,later,own0}=slotPool(n);
  const futIt=x=>{const c=N.filter(q=>q.b===n.b&&(!n.t||q.t===n.t)&&q.row>n.row).sort((a,b)=>a.row-b.row).map(q=>q.ch.find(c=>c[0].split(" / ").includes(x)&&c[2])).find(Boolean);return c?c[2]:[]};
  if(k&&(g.length||own0.length)){const own=own0,full=own.length>=k,show=full?own.slice(0,k):[...own,...g.filter(x=>!HAVE[x])];
-  const c2=full?`${k} ô trống: dùng tướng bạn đã tick có (${own.slice(0,k).join(", ")})`:own.length?`Gợi ý cho ${k} ô trống: đã có ${own.join(", ")}, chọn thêm ${k-own.length}:`:`Gợi ý cho ${k} ô trống (chọn ${k}):`;
+  const c2=full?`${k} ô trống: dùng tướng bạn đã có (${own.slice(0,k).map(x=>CLASSICAL.includes(x)&&n.b==="cd"?x+": thêm 1 Cổ Điển":x).join(", ")})`:own.length?`Gợi ý cho ${k} ô trống: đã có ${own.join(", ")}, chọn thêm ${k-own.length}:`:`Gợi ý cho ${k} ô trống (chọn ${k}):`;
   return `<div class="cap">${esc(`Sân ${lv} ô: ${real.length} tướng chính + ${k} ô lấy từ gợi ý`)}</div><div class="chips">${real.map(chipS).join("")}</div><div class="cap" style="margin-top:8px">${esc(c2)}</div><div class="chips">${show.map(x=>{const k2=KC[cost(x)]||"#8a94a6";return HAVE[x]?`<div class="ch"><div class="nm hasf" style="--k:${k2}"><img class="fc" src="${face(x)}" alt="" ${FBI}>${esc(x)} ✓</div>${futIt(x).length?itemIcons(x,futIt(x)):'<div class="it"><span>đã có</span></div>'}</div>`:`<div class="ch"><div class="nm sug hasf" style="--k:${k2}"><img class="fc" src="${face(x)}" alt="" ${FBI}>${esc(x)}</div></div>`}).join("")}</div>${itemMove(n,real,show.filter(x=>HAVE[x]),later,futIt)}`}
  return `<div class="cap">${esc(cap)}</div><div class="chips">${real.map(chipS).join("")}${Array.from({length:k},()=>`<div class="ch"><div class="st"></div><div class="nm unk fill">${esc(fl)}</div></div>`).join("")}</div>`};
 const RL={"Viego":"f","Ahri": "c", "Akali": "c", "Alune": "c", "Annie": "f", "Aphelios": "c", "Aurora": "c", "Bard": "c", "Braum": "f", "Briar": "c", "Dr. Mundo": "f", "Ekko": "f", "Elise": "c", "Evelynn": "f", "Ezreal": "c", "Galio": "f", "Garen": "f", "Gragas": "f", "Gwen": "f", "Jax": "f", "Jhin": "c", "Jinx": "c", "Kai'Sa": "c", "Katarina": "f", "Kayn": "f", "K'Sante": "f", "Leona": "f", "Lillia": "f", "Lucian": "c", "Lux": "c", "Malzahar": "c", "Mel": "c", "Miss Fortune": "c", "Nasus": "f", "Neeko": "c", "Nidalee": "f", "Nunu & Willump": "f", "Rakan": "c", "Renata": "c", "Samira": "c", "Senna": "c", "Seraphine": "c", "Sett": "f", "Shyvana": "f", "Smeech": "c", "Thresh": "f", "Tibbers": "f", "Tristana": "c", "Vi": "f", "Vladimir": "f", "Yone": "f", "Yunara": "c", "Yuumi": "c", "Zeri": "c"};
