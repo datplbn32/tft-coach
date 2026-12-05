@@ -325,11 +325,11 @@ const planHtml=n=>{if(n.row>2)return"";
   c[2].forEach(t=>{if(CATS.includes(t))(UB[u]||[]).filter(i=>!used.has(i[0])).slice(0,2).forEach(i=>its.push(i));else if(IVN[t])its.push([IVN[t],t])});its.forEach(i=>used.add(i[0]));
   if(its.length)H.set(u,{its,tk:c[2].includes("Đồ chống chịu"),cat:c[2].find(x=>CATS.includes(x))})}));
  if(!H.size)return"";
- const cur=n.ch.filter(c=>COST[c[0].split(" / ")[0]]).map(c=>({u:PICK[c[0]]||c[0].split(" / ")[0],it:c[2]}));
- const mem={};const tmpFor=(u,tk,its,cat)=>{if(cur.some(c=>c.u===u))return null;const f=c=>(RL[c.u]==="f")===tk;
-  const bad=c=>c.it&&c.it.some(x=>CATS.includes(x)&&x!==cat);let cand=cur.filter(c=>c.u!==u&&f(c)&&!bad(c));const tki=c=>(UB[c.u]||[]).some(j=>j[0]==="da_gargoylestoneplate");const c2=cand.filter(c=>tki(c)===tk);if(c2.length)cand=c2;if(!tk&&cat){const AP=["da_jeweledgauntlet","da_rabadonsdeathcap","da_voidstaff","da_morellonomicon","da_bluebuff","da_archangelsstaff","da_hextechgunblade"];const isAP=x=>(UB[x]||[]).filter(j=>AP.includes(j[0])).length>=2;const c3=cand.filter(c=>isAP(c.u)===(cat==="Đồ AP"));if(c3.length)cand=c3}
+ const cur=n.ch.filter(c=>COST[c[0].split(" / ")[0]]).map(c=>({u:PICK[c[0]]||c[0].split(" / ")[0],it:c[2],h:c[3]}));
+ const mem={},taken=new Set(cur.filter(c=>c.h).map(c=>c.u));H.forEach((h,u)=>{if(!cur.some(c=>c.u===u||c.h===u)){const hc=cur.find(c=>HOLD[n.b]&&HOLD[n.b][c.u]===u);if(hc&&!taken.has(hc.u)){hc.h=u;taken.add(hc.u)}}});const tmpFor=(u,tk,its,cat)=>{if(cur.some(c=>c.u===u))return null;const hc=cur.find(c=>c.h===u);if(hc)return hc.u;const f=c=>(RL[c.u]==="f")===tk;
+  const bad=c=>c.it&&c.it.some(x=>CATS.includes(x)&&x!==cat);let cand=cur.filter(c=>c.u!==u&&!c.h&&f(c)&&!bad(c));const fr0=cand.filter(c=>!taken.has(c.u));if(fr0.length)cand=fr0;const tki=c=>(UB[c.u]||[]).some(j=>j[0]==="da_gargoylestoneplate");const c2=cand.filter(c=>tki(c)===tk);if(c2.length)cand=c2;if(!tk&&cat){const AP=["da_jeweledgauntlet","da_rabadonsdeathcap","da_voidstaff","da_morellonomicon","da_bluebuff","da_archangelsstaff","da_hextechgunblade"];const isAP=x=>(UB[x]||[]).filter(j=>AP.includes(j[0])).length>=2;const c3=cand.filter(c=>isAP(c.u)===(cat==="Đồ AP"));if(c3.length)cand=c3}
   const sc=c=>its.filter(i=>(UB[c.u]||[]).some(j=>j[0]===i[0])).length;const best=cand.slice().sort((a,b)=>sc(b)-sc(a))[0];
-  const r=(best&&sc(best)>0?best:null)||cand.find(c=>c.it&&c.it.includes(cat))||cand.find(c=>c.u===mem[cat])||cand[0];if(r)mem[cat]=r.u;return r?r.u:null};
+  const r=(best&&sc(best)>0?best:null)||cand.find(c=>c.it&&c.it.includes(cat))||cand.find(c=>c.u===mem[cat])||cand[0];if(r){mem[cat]=r.u;taken.add(r.u)}return r?r.u:null};
  const rows=[...H].slice(0,3).sort((a,b)=>b[1].tk-a[1].tk).map(([u,h])=>{const t=tmpFor(u,h.tk,h.its,h.cat);
   return `<div class="gpr">${pic(u)}${h.its.map(([f,v])=>`<img class="ic" src="${CDNI("items/"+f)}" alt="${esc(v)}" title="${esc(v)}" ${FBI}>`).join("")}${t&&COST[t]?`<span class="ar">⇐</span>${pic(t)}<small class="gtm">tạm</small>`:""}</div>`}).join("");
  return `<div class="gp"><b title="Mỗi món 1 cái, đồ chống chịu trước, không ghép trùng">Ghép đồ</b>${rows}</div>`};
