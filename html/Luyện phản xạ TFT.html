@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luyện phản xạ TFT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday drill, fast and game-like but calm enough to read in a second
+   IDEA a shop-roll moment: the question is the situation, four answers sit like shop slots, the timer burns like the round clock
+   PICTURE the live question card with a draining timer bar and four big answer slots
+   COLOUR deep board night, red timer, orange stars, green correct, comp hues on tags
+   TYPE Be Vietnam Pro
+   LAYOUT one column, card centred under a slim score row; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#10131a);--panel:light-dark(#ffffff,#1a1f2a);--ink:light-dark(#171a21,#eef0f4);--mute:light-dark(#5b6170,#9aa1b2);--edge:light-dark(#d9d3c6,#2a3140);--red:light-dark(#d23b2f,#ff5a4a);--ok:light-dark(#1f8a4c,#3fcf7a);--star:#ff9a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:32px;line-height:1.05;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.row label{font-size:14px;color:var(--mute);margin-right:2px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.pill{min-height:38px;padding:4px 14px;border-radius:19px;border:1.5px solid var(--edge);background:var(--panel);font-size:14px}
+.pill[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:600}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.score div{background:var(--panel);border:1.5px solid var(--edge);border-radius:12px;padding:8px 10px}
+.score b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.score span{font-size:13px;color:var(--mute)}
+.card{background:var(--panel);border:2.5px solid var(--edge);border-radius:16px;padding:18px;position:relative;overflow:hidden}
+.timer{position:absolute;left:0;top:0;height:6px;background:var(--red);width:100%;transform-origin:left}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;color:#fff;margin-bottom:8px}
+.q{font-size:22px;font-weight:800;line-height:1.25;margin:0 0 16px;text-wrap:balance}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ans button{min-height:64px;text-align:left;padding:10px 12px 10px 44px;border-radius:12px;border:2px solid var(--edge);background:var(--bg);font-size:15.5px;line-height:1.3;position:relative}
+.ans button::before{content:attr(data-k);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--edge);color:var(--ink)}
+.ans button:hover:not(:disabled){border-color:var(--red)}
+.ans button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--panel))}
+.ans button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--panel))}
+.why{margin-top:14px;font-size:15px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--star) 14%,var(--panel));border-left:4px solid var(--star)}
+.next{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.go{min-height:44px;padding:6px 20px;border-radius:22px;border:0;background:var(--red);color:#fff;font-weight:800}
+.hint{font-size:13px;color:var(--mute)}
+.weak{margin-top:20px}
+.weak h2{font-size:18px;margin:0 0 8px}
+.bars div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bars i{display:block;height:10px;border-radius:5px;background:var(--ok)}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.track{background:var(--edge);border-radius:5px}
+@media(max-width:600px){.ans{grid-template-columns:minmax(0,1fr)}.q{font-size:19px}.score b{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.timer{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Luyện phản xạ TFT Mùa 19</h1>
+<p class="sub">Câu hỏi lấy từ hướng dẫn lên cấp. Chọn tốc độ, hoặc "Không tính giờ" để học thong thả. Câu sai sẽ quay lại sau vài câu.</p>
+<div class="row"><label>Chủ đề</label><span id="cats"></span></div>
+<div class="row"><label>Tốc độ</label><span id="spd"></span></div>
+<div class="score"><div><b id="sc">0</b><span>Điểm</span></div><div><b id="st">0</b><span>Chuỗi đúng</span></div><div><b id="ac">–</b><span>Tỉ lệ đúng</span></div><div><b id="be">0</b><span>Chuỗi tốt nhất</span></div></div>
+<div class="card" id="card"><div class="timer" id="tm"></div><span class="tag" id="tag"></span><p class="q" id="q"></p><div class="ans" id="ans"></div><div id="fb"></div></div>
+<p class="hint">Phím tắt: 1–4 để chọn, Enter hoặc Space để sang câu tiếp.</p>
+<section class="weak"><h2>Đúng bao nhiêu theo chủ đề</h2><div class="bars" id="bars"></div></section>
+</main>
+<script>
+{
+const CAT={mk:["Mở khóa","#c98a12"],lv:["Lên cấp & vòng","#d23b2f"],kda:["K/DA Neeko","#e0458f"],hs:["Heartsteel AP","#c2185b"],cd:["Jhin Cổ Điển","#a8740c"],jx:["Jinx","#1a8fb0"],zr:["Zeri","#5c9414"],do:["Trang bị","#6b4fc4"]};
+// [cat, question, answer, wrong1, wrong2, wrong3, why]
+const Q=[
+["mk","Mở Tibbers cần gì?","Annie 2★ cầm 1 trang bị","Annie 3★ không cần đồ","3 Ionic Spark trên sân","Cấp 7 và 4 tướng Ionic Spark","Annie 2★ cầm 1 món bất kỳ là mở."],
+["mk","Mở Alune cần gì?","Cấp 7, 4 tướng Heartsteel/Phi Thường khác nhau trên sân","Cấp 8, Ahri 2★","4 tướng Heartsteel bất kỳ, cấp nào cũng được","1 tướng Heartsteel cầm 3 đồ","Phải đủ cấp 7 và 4 tướng khác nhau."],
+["mk","Mở Jinx cần gì?","Cấp 7, 1 tướng Ionic Spark/Hitmaker cầm đủ 3 đồ","Annie 2★ cầm 1 đồ","Cổ vũ 250 lần","Cấp 8, 3 Ionic Spark trên sân","Gắn đủ 3 đồ hoàn chỉnh cho 1 tướng Ionic Spark hoặc Hitmaker, thường là Yunara."],
+["mk","Mở Thresh cần gì?","Địch bị Mê Hoặc tổng 275 giây (MetaTFT ghi 250)","Renata 2★ cầm 3 đồ","Cấp 8, chỉ 1 tướng ở 2 hàng trước","4 tướng Cổ Điển khác nhau","Giữ Renata + Nasus trên sân từ sớm để tích Mê Hoặc."],
+["mk","Mở Gwen cần gì?","Fan Ionic Spark cổ vũ 250 lần","Jinx 2★","Cấp 9, 8 tộc/hệ","Địch bị Mê Hoặc 250 giây","Giữ 3 Ionic Spark trên sân để tích cổ vũ."],
+["mk","Mở Vladimir cần gì?","Từ cấp 8, 1 trận chỉ đặt 1 tướng ở 2 hàng trước","Thresh 2★","Cấp 9, 8 tộc/hệ không độc nhất","275 giây Mê Hoặc","Chọn 1 giao tranh ở cấp 8, chỉ để 1 tướng ở 2 hàng trước."],
+["mk","Mở Aphelios cần gì?","Có Alune hoặc Yone 2★","Ahri 3★","Cấp 9, Dr. Mundo 2★","4 tướng Heartsteel khác nhau","Alune hoặc Yone lên 2★ là mở."],
+["mk","Mở Smeech cần gì?","Cấp 9, kích 9 tộc/hệ không độc nhất trở lên","Cấp 8, 6 tộc/hệ","Zeri 2★ ngồi ô Spotlight","Cấp 10, 9 tộc/hệ độc nhất","tft.ninja và MetaTFT (bản 19.1) đều ghi 9."],
+["mk","Renata và Nasus có sẵn trong cửa hàng không?","Không, phải mở: cho tướng Cổ Điển cầm đồ","Có, từ đầu trận","Chỉ có ở cấp 5","Mở bằng Annie 2★","Cho Katarina (Cổ Điển) cầm đồ để mở Renata, Nasus."],
+["mk","Mở Galio cần gì?","Cấp 7, kích đủ tộc/hệ Bodyguard, Juggernaut hoặc Frontman","Có sẵn từ đầu","Leona 2★","Cấp 8, chỉ 1 tướng ở 2 hàng trước","Galio là tướng 3 vàng, phải mở."],
+["mk","Mở Evelynn cần gì?","3 tướng K/DA hoặc Renegade khác nhau","Neeko 3★","Cấp 7","Roll 4 lần trước vòng 2","Evelynn (3 vàng) phải mở."],
+["mk","Mở Seraphine cần gì?","Roll 4 lần trước băng chuyền vòng 2","3 tướng K/DA khác nhau","Lux 2★ cầm 1 đồ","Cấp 5","Muốn Seraphine thì roll 4 lần sớm."],
+["mk","Mở xong Jinx thì bao giờ mua được?","Từ lần làm mới cửa hàng kế tiếp","Phải chờ cấp 8","Phải chờ vòng sau","Chỉ ở băng chuyền","Mua Jinx, chuyển đồ AD sang Jinx, bán Yunara."],
+["mk","Có Jinx rồi thì Yunara cầm 3 đồ xử lý sao?","Chuyển đồ sang Jinx, bán Yunara","Giữ Yunara làm chủ lực","Cho Yunara cầm thêm đồ","Bán Jinx","Yunara chỉ cầm đồ hộ để mở Jinx."],
+["lv","Cấp 5–6 ra tướng 4–5 vàng của nhánh mình thì sao?","Mua giữ bench, có bản sao thì lên 2★ sớm","Bỏ qua","Bán ngay lấy tiền","Roll hết tiền tìm bản sao","Không phải nhánh mình thì bỏ qua, trừ khi đổi nhánh."],
+["lv","Galio giá mấy vàng?","3 vàng","4 vàng","2 vàng","5 vàng","Galio 3 vàng, phải mở khóa."],
+["lv","Braum giá mấy vàng?","3 vàng","4 vàng","2 vàng","5 vàng","Braum 3 vàng."],
+["mk","Tướng nào KHÔNG cần mở khóa?","Zeri","Smeech","Thresh","Alune","Zeri có sẵn trong cửa hàng (5 vàng)."],
+["lv","Thường lên cấp 4 ở vòng nào?","2-1","1-4","2-5","3-2","Cấp 3 và 4: lên 4 ở 2-1."],
+["lv","Nhánh Fast 8 lên cấp 6 ở vòng nào?","3-2","2-5","3-5","4-1","Cấp 6: vòng 3-2 → 3-4."],
+["lv","Lên cấp 8 thường ở vòng nào?","4-2","3-5","4-5","5-1","Giữ tiền ở cấp 7 để lên 8 ở 4-2."],
+["lv","Lên cấp 9 từ vòng nào?","5-1","4-2","4-5","3-5","Cấp 9: vòng 5-1 trở đi."],
+["lv","Cấp 1–2 có roll không?","Không roll, mua tướng 1 vàng dễ lên 2★","Roll tới khi có 2★","Roll 1–2 lượt","Roll hết tiền lấy chuỗi thắng","Đầu trận không roll."],
+["lv","Ở cấp 7 có xả tiền không?","Không, trừ khi máu rất thấp","Có, roll hết tiền","Roll 1–2 lượt mỗi vòng","Chỉ roll khi có 50 vàng","Giữ tiền để lên 8 ở 4-2."],
+["lv","Vừa lên cấp 8 (Fast 8) thì làm gì?","Roll chính của Fast 8, mở khóa xong rồi mới roll","Tích 50 vàng, không roll","Bán bench, lên thẳng 9","Chỉ roll nhẹ 1–2 lượt","Kiểm tra Alune, Thresh, Jinx đã mở trước khi roll."],
+["lv","Ở cấp 6 roll thế nào?","Chỉ 1–2 lượt nếu còn nhiều tướng 1★","Roll hết tiền","Không bao giờ","Roll tới khi có tướng 4 vàng","Lên 6 ở 3-2, roll nhẹ."],
+["lv","Ở cấp 1–2 nên ghép đồ ngay không?","Chưa, chờ Lõi ở 2-1","Ghép ngay món chống chịu","Ghép ngay đồ AD","Bán hết mảnh","Giữ mảnh, chờ xem Lõi 2-1 rồi chốt."],
+["lv","Nhiều Gậy, Nước Mắt thì đi nhánh nào?","Heartsteel AP","Jhin Cổ Điển","Jinx","Zeri","Mảnh AP → Heartsteel."],
+["lv","Nhiều Kiếm, Cung thì đi nhánh nào?","AD: Cổ Điển, Jinx hoặc Zeri","Heartsteel AP","K/DA Neeko","Chỉ Heartsteel","Mảnh AD → Jhin, Jinx, Zeri."],
+["kda","K/DA Neeko là lối chơi gì?","Reroll ở cấp 5","Fast 8","Fast 9","Reroll ở cấp 7","Dừng ở cấp 5 để dát 3★."],
+["kda","K/DA: 3 tướng cần 3★?","Neeko, Lillia, Gragas","Neeko, Evelynn, Kai'Sa","Ahri, Leona, Akali","Kayn, Sett, Neeko","Ba tướng rẻ lên 3★."],
+["kda","K/DA cấp 5 làm gì?","Giữ 50 vàng, roll tiền dư đến khi có 3★","Lên cấp 6 ngay","Không roll, tích tiền lên 8","Roll hết tiền","Slow roll ở cấp 5."],
+["kda","K/DA lên cấp 6 khi nào?","Khi đã có 3★ Neeko, Lillia, Gragas","Ở 3-2 dù chưa có 3★","Ở 2-5","Khi có Ahri","Chỉ lên 6 khi xong 3★."],
+["kda","K/DA cấp 6 thêm ai?","Evelynn, Kai'Sa","Ahri, Leona","Akali","K'Sante, Ekko","Cấp 6 thêm Evelynn, Kai'Sa."],
+["kda","K/DA cấp 9 thêm ai?","Akali","Smeech","Zeri","Gwen","Cấp 9 kẹp Akali 2★."],
+["hs","Heartsteel: chủ lực là ai?","Ahri và Alune","Jhin và Thresh","Jinx và Shyvana","Zeri và Vi","Fast 8 AP."],
+["cd","Cổ Điển cấp 1–2 mua ai (Renata, Nasus chưa mở)?","Katarina, Lucian","Renata, Nasus","Jhin, Mel","Elise, Yunara","Cho Katarina cầm đồ để mở Renata, Nasus."],
+["hs","Heartsteel cấp 1–2 mua ai?","Kayn, Sett, Neeko, Ezreal, Lux","Katarina, Lucian","Elise, Yunara, Annie","Sett, Jax, Lucian","Gom tướng Heartsteel/Phi Thường."],
+["hs","Heartsteel cấp 5 thêm ai?","K'Sante, Ekko, Malzahar","Samira, Lucian","Tibbers, Briar","Evelynn, Kai'Sa","Cấp 5 kẹp tướng 3 vàng."],
+["hs","Heartsteel cấp 7 thấy ai thì mua giữ?","Ahri, Garen, Leona, Yone","Jhin, Mel","Shyvana, Aurora","Galio, Bard","Tướng 4 vàng của nhánh."],
+["hs","Heartsteel cấp 9 thêm ai?","Dr. Mundo, Nidalee (hoặc Aphelios)","Vladimir, Smeech","Gwen, Miss Fortune","Akali","Kẹp 5 vàng lên 2★."],
+["cd","Cổ Điển: 2 tướng (sau khi mở) phải có trên sân để tích Mê Hoặc?","Renata và Nasus","Katarina và Lucian","Jhin và Mel","Samira và Lucian","Để tích Mê Hoặc mở Thresh."],
+["cd","Cổ Điển cấp 8 roll ai?","Jhin, Thresh, Mel, Lucian","Ahri, Alune, Garen","Jinx, Shyvana, Aurora","Galio, Leona, Bard","Thử mở Vladimir ở cấp này."],
+["cd","Cổ Điển cấp 9 thêm ai?","Vladimir, Smeech","Dr. Mundo, Nidalee","Gwen, Miss Fortune","Akali","Vladimir đã mở ở cấp 8."],
+["cd","Cổ Điển: ai cầm đồ AD hộ đầu trận?","Lucian (hoặc Samira)","Renata","Nasus","Katarina","Lucian/Samira cầm đồ AD hộ."],
+["jx","Jinx đầu trận mua ai?","Elise, Yunara, Annie, Lux","Kayn, Sett, Neeko","Katarina, Lucian","Sett, Jax, Lucian","Bật 3 Ionic Spark sớm."],
+["jx","Jinx cấp 8 có 2 biến thể nào?","Ionic Spark và Jazz","Heartsteel và Jazz","Cổ Điển và Ionic Spark","K/DA và Jazz","Chọn 1 trong 2 khung."],
+["jx","Jinx Ionic Spark cấp 9 thêm ai?","Gwen, Miss Fortune, Leona","Smeech","Vladimir","Dr. Mundo, Nidalee","Biến thể 7 Ionic Spark."],
+["jx","Jinx Jazz cấp 9 thêm ai?","Smeech","Gwen, Miss Fortune","Akali","Vladimir","Biến thể Jazz chốt Smeech."],
+["jx","Jinx cấp 7 phải làm gì?","Cho 1 tướng Ionic Spark/Hitmaker đủ 3 đồ để mở Jinx","Bán Annie","Roll hết tiền","Bỏ Ionic Spark","Mở Jinx ngay ở cấp 7."],
+["zr","Zeri là lối chơi gì?","Fast 9","Fast 8","Reroll cấp 5","Reroll cấp 7","Nine at the Disco."],
+["zr","Zeri đầu trận mua ai?","Sett, Ezreal, Jax, Lucian","Elise, Yunara, Annie","Kayn, Neeko, Lux","Katarina, Renata","Đánh chuỗi thắng."],
+["zr","Zeri cấp 8 làm gì?","Roll nhẹ cho ổn rồi giữ tiền lên 9","Roll hết tiền","Không lên cấp","Bán hết bench","Xả tiền ở cấp 9."],
+["zr","Zeri cấp 7 thấy ai thì mua giữ?","Galio, Leona","Ahri, Yone","Jhin, Mel","Shyvana, Aurora","Tướng 4 vàng của nhánh."],
+["zr","Zeri cấp 9: Zeri ngồi đâu?","Ô Spotlight của Quản Lý","Hàng trước giữa","Góc sau trái","Bench","Hợp Đồng Dr. Mundo: Zeri → Smeech → Nunu."],
+["zr","Hợp Đồng Dr. Mundo ưu tiên theo thứ tự nào?","Zeri → Smeech → Nunu","Smeech → Zeri → Nunu","Nunu → Zeri → Smeech","Vi → Zeri → Smeech","Zeri trước."],
+["do","Zeri cấp 9 cầm đồ gì?","Shojin, Vô Cực Kiếm, Chùy Đoản Côn","Warmog, Thú Tượng, Giáp Lửa","Trượng Hư Không, Morello, Găng Bảo Thạch","Giáp Tâm Linh, Vương Miện","Có thể thay bằng Cung Xanh, Guinsoo."],
+["do","Đầu trận nên ưu tiên mảnh nào?","Găng Đấu Tập, Nước Mắt, Đai Khổng Lồ, Cung Gỗ","Kiếm, Gậy, Áo Choàng Tím","Chỉ Kiếm và Cung","Không lấy mảnh","Mảnh đa dụng."],
+["do","Cấp 3–4 nên ghép sớm loại đồ nào?","1–2 món chống chịu","3 món AD cho chủ lực","Đồ AP cho Ahri","Không ghép gì","Giữ máu đầu trận."],
+["do","Món nào giảm giáp / kháng phép của địch?","Cung Xanh, Trượng Hư Không","Giáp Lửa, Morello","Warmog, Thú Tượng","Shojin, Guinsoo","Đồ phụ ở cấp 6."],
+["do","Món nào giảm hồi máu của địch?","Giáp Lửa, Quỷ Thư Morello","Cung Xanh, Trượng Hư Không","Vô Cực Kiếm, Guinsoo","Shojin, Găng Bảo Thạch","Đồ phụ ở cấp 6."],
+["do","Cấp 8 chuyển đồ AD nào cho Jhin / Jinx?","Guinsoo, Vô Cực Kiếm, Cung Xanh","Shojin, Găng Bảo Thạch, Morello","Warmog, Thú Tượng","Giáp Lửa, Vương Miện","Chuyển đồ AD ở cấp 8."]];
+const SP={tu:["Không tính giờ",0],de:["Dễ",14],th:["Thường",8],px:["Phản xạ",4]};
+let on=new Set(Object.keys(CAT)),spd="th",cur=null,deck=[],retry=[],timer=null,t0=0,done=false;
+let S={sc:0,st:0,ok:0,n:0,be:0,by:{}};
+try{const j=JSON.parse(localStorage.getItem("tftDrill")||"{}");if(j.be)S.be=j.be;if(j.spd&&SP[j.spd])spd=j.spd;if(Array.isArray(j.on)&&j.on.length)on=new Set(j.on.filter(k=>CAT[k]))}catch(_){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const save=()=>{try{localStorage.setItem("tftDrill",JSON.stringify({be:S.be,spd,on:[...on]}))}catch(_){}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pills=()=>{$("cats").innerHTML=Object.entries(CAT).map(([k,[l]])=>`<button class="pill" data-c="${k}" aria-pressed="${on.has(k)}">${esc(l)}</button>`).join(" ");
+ $("spd").innerHTML=Object.entries(SP).map(([k,[l,s]])=>`<button class="pill" data-s="${k}" aria-pressed="${k===spd}">${esc(l)}${s?` · ${s}s`:""}</button>`).join(" ")};
+const refill=()=>{deck=shuf(Q.filter(q=>on.has(q[0])))};
+const stats=()=>{$("sc").textContent=S.sc;$("st").textContent=S.st;$("be").textContent=S.be;$("ac").textContent=S.n?Math.round(100*S.ok/S.n)+"%":"–";
+ $("bars").innerHTML=Object.entries(CAT).map(([k,[l]])=>{const b=S.by[k]||[0,0];const p=b[1]?Math.round(100*b[0]/b[1]):0;return `<div><span>${esc(l)}</span><span class="track"><i style="width:${p}%"></i></span><em>${b[1]?b[0]+"/"+b[1]:"–"}</em></div>`}).join("")};
+const next=()=>{clearTimeout(timer);done=false;
+ const due=retry.findIndex(r=>r.at<=S.n);
+ if(due>=0){cur=retry.splice(due,1)[0].q}else{if(!deck.length)refill();cur=deck.pop()}
+ if(!cur){$("q").textContent="Chọn ít nhất một chủ đề.";$("ans").innerHTML="";$("fb").innerHTML="";$("tag").textContent="";return}
+ const [c,q,a,...rest]=cur;const why=rest.pop();const opts=shuf([a,...rest]);
+ $("tag").textContent=CAT[c][0];$("tag").style.background=CAT[c][1];$("q").textContent=q;
+ $("ans").innerHTML=opts.map((o,i)=>`<button data-k="${i+1}" data-v="${esc(o)}">${esc(o)}</button>`).join("");$("fb").innerHTML="";
+ const tm=$("tm"),sec=SP[spd][1];tm.style.transition="none";tm.style.transform="scaleX(1)";void tm.offsetWidth;tm.style.display=sec?"":"none";if(sec){tm.style.transition=`transform ${sec}s linear`;tm.style.transform="scaleX(0)"}
+ t0=performance.now();if(sec)timer=setTimeout(()=>answer(null),sec*1000)};
+const answer=v=>{if(done||!cur)return;done=true;clearTimeout(timer);const tm=$("tm");tm.style.transition="none";tm.style.transform=`scaleX(${getComputedStyle(tm).transform==="none"?0:new DOMMatrix(getComputedStyle(tm).transform).a})`;
+ const [c,,a,...rest]=cur;const why=rest[rest.length-1];const good=v===a;const ms=performance.now()-t0;
+ S.n++;S.by[c]=S.by[c]||[0,0];S.by[c][1]++;
+ if(good){S.ok++;S.by[c][0]++;S.st++;S.sc+=10+(SP[spd][1]?Math.max(0,Math.round(10*(1-ms/(SP[spd][1]*1000)))):0);if(S.st>S.be){S.be=S.st;save()}}else{S.st=0;retry.push({q:cur,at:S.n+3})}
+ $("ans").querySelectorAll("button").forEach(b=>{b.disabled=true;if(b.dataset.v===a)b.classList.add("ok");else if(b.dataset.v===v)b.classList.add("no")});
+ $("fb").innerHTML=`<div class="why"><b>${good?"Đúng":v===null?"Hết giờ":"Sai"}${good&&SP[spd][1]?` · ${(ms/1000).toFixed(1)}s`:""}.</b> ${esc(why)}${good?"":" Câu này sẽ quay lại sau 3 câu."}</div><div class="next"><span class="hint">Đáp án: ${esc(a)}</span><button class="go" id="nx">Câu tiếp</button></div>`;
+ $("nx").onclick=next;$("nx").focus({preventScroll:true});stats()};
+$("ans").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)answer(b.dataset.v)});
+addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest(".row"))return;const n=+e.key;if(n>=1&&n<=4&&!done){const b=$("ans").children[n-1];if(b)answer(b.dataset.v)}else if((e.key==="Enter"||e.key===" ")&&done){e.preventDefault();next()}});
+document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest(".pill");if(!b)return;
+ if(b.dataset.c){const k=b.dataset.c;on.has(k)?on.delete(k):on.add(k);deck=[];retry=retry.filter(r=>on.has(r.q[0]))}else{spd=b.dataset.s}
+ save();pills();next()});
+pills();stats();refill();next();
+}
+</script>
+</body>
+</html>

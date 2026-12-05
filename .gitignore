@@ -1,28 +1,14 @@
-# Riêng tư: ảnh chụp màn hình
+# Riêng tư: ảnh chụp màn hình (có tên người chơi khác)
+anh/
 captures/
 shots/
 backup/
-test/cap/
-test/doc_nham_*/
-test/*.png
-test/*.txt
-test/*.json
-test/*.jsonl
-# Có đường dẫn máy cá nhân
-test/all3.py
-test/dbg.py
-test/img8.py
-test/sell.py
-test/swap.py
 # Thư viện, phần mềm tải riêng
 /libs/
 /libs_cv/
 /tools/
 /dl/
-/data/tft_vi.json
-# Trạng thái lúc chạy
-/data/board.json
-/data/enemy.json
+/data/
 logs*
 __pycache__/
 *.tmp
