@@ -532,8 +532,10 @@ const trkWant=b=>{const fin=new Set(N.filter(n=>n.b===b&&n.row===6).flatMap(n=>n
  N.filter(n=>n.b===b).sort((x,y)=>x.row-y.row).forEach(n=>n.ch.forEach(c=>{if(!c[2]||c[3])return;const u=PICK[c[0]]||split(c[0])[0];if(!COST[u]||!fin.has(u)||M.has(u))return;
   const its=[];c[2].forEach(t=>{if(CATS.includes(t))(UB[u]||[]).slice(0,2).forEach(i=>its.push(i));else if(IVN[t])its.push([IVN[t],t])});if(its.length)M.set(u,{its,row:n.row,tk:c[2].includes("Đồ chống chịu")})}));
  // thứ tự ưu tiên: đồ 1 chủ lực, đồ 1 tank chính, đồ 2 chủ lực, đồ 2 tank, rồi tướng khác; tướng chưa mở để cuối
- const L=[];M.forEach((h,u)=>h.its.forEach(([f,v],k)=>{if(!REC[f])return;const cr=CARRY[b]===u;const pr=cr?2*k:h.tk?2*k+1:10+h.row+k/10+(locked(u)?20:0);L.push({u,f,v,row:h.row,tk:h.tk,pr,lv:cr||h.tk?0:locked(u)?2:1})}));return L.sort((a,c)=>a.pr-c.pr)};
+ const L=[];M.forEach((h,u)=>h.its.forEach(([f,v],k)=>{if(!REC[f])return;const cr=CARRY[b]===u;const tf=TANKFIRST[b],pr=cr?2*k+(tf?1:0):h.tk?2*k+(tf?0:1):10+h.row+k/10+(locked(u)?20:0);L.push({u,f,v,row:h.row,tk:h.tk,pr,lv:cr||h.tk?0:locked(u)?2:1})}));return L.sort((a,c)=>a.pr-c.pr)};
 const CARRY={cd:"Jhin",jx:"Jinx"};
+// nhánh Jhin: Thresh là linh hồn (Mê Hoặc kích Cổ Điển + hồi máu) nên đồ Thresh đi trước đồ Jhin
+const TANKFIRST={cd:true};
 const holder=u=>{if(HAVE[u])return null;const own=trkUnits(sel).filter(x=>HAVE[x]);return own.find(x=>RL[x]===RL[u])||own[0]||null};
 function trkPlan(){const left={...EARLY.c},want=trkWant(sel).filter(w=>!IH[w.u+"|"+w.f]),now=[],next=[],keep=[{},{},{}];
  // mảnh mà đồ ưu tiên cao hơn còn thiếu (chủ lực/tank > tướng phụ > tướng chưa mở) thì giữ lại cho nó
