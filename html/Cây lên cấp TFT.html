@@ -154,13 +154,35 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 .sw em{flex-basis:100%;font-style:normal;font-size:11.5px;color:var(--mute)}.sw em.ok{color:var(--bench);font-weight:700}.sw em.wt{color:var(--star);font-weight:600}
 .sell b.ad{background:var(--c,#2f8fe0)}
 @media(max-width:600px){.bar h1{width:100%}.now{margin-left:0}}
+#trk{position:fixed;z-index:6;width:310px;overflow:auto;background:var(--panel);border:2px solid var(--edge);border-radius:12px;padding:0 10px 10px;box-shadow:0 6px 24px rgb(0 0 0/.25);font-size:13px}
+#trk.sl{left:10px}#trk.sr{right:10px}#trk.min{width:auto;padding-bottom:0}
+#trk .th{display:flex;gap:6px;align-items:center;position:sticky;top:0;background:var(--panel);padding:8px 0 6px;z-index:1}
+#trk .th b{font-size:14px}#trk .th .gap{flex:1}
+#trk button{font:inherit;font-size:12px;padding:2px 8px;border-radius:12px;border:1.5px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+#trk h4{margin:8px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
+#trk .sm{font-size:12px;color:var(--mute)}
+#trk .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#trk .tf{display:flex;align-items:center;gap:4px;padding:2px 4px;border-radius:8px;border:1.5px solid var(--edge);cursor:pointer;opacity:.55;font-size:12px;overflow:hidden;white-space:nowrap}
+#trk .tf.on{opacity:1;border-color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent)}
+#trk .tf input{display:none}#trk .tf img{width:22px;height:22px;border-radius:5px;border:2px solid var(--k);flex:none}
+#trk .cp{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#trk .cc{position:relative;text-align:center}#trk .cc .ci{width:100%;padding:2px;border-radius:8px;opacity:.45}#trk .cc.on .ci{opacity:1;border-color:var(--itink)}
+#trk .cc img{width:30px;height:30px;display:block;margin:0 auto}#trk .cc b{position:absolute;top:-4px;right:-2px;background:var(--itink);color:#fff;border-radius:9px;font-size:11px;padding:0 5px}
+#trk .cc .cm{position:absolute;bottom:-4px;left:-2px;padding:0 5px;font-size:11px;line-height:16px}
+#trk .gj{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:5px 6px;margin:4px 0;border-radius:8px;background:var(--itbg)}
+#trk .gj img{width:24px;height:24px;border-radius:5px}#trk .gj .sp{width:24px;height:24px;border-radius:5px;border:2px solid;object-fit:cover}
+#trk .gj .go2{margin-left:auto;font-weight:700;color:var(--bench);border-color:var(--bench)}
+#trk .gj.need{background:none;border:1.5px dashed var(--edge)}#trk .gj s{opacity:.5}
+#trk .gj em{flex-basis:100%;font-style:normal;font-size:11.5px;color:var(--mute)}
+#trk details{margin-top:8px}#trk summary{cursor:pointer;font-size:12px;color:var(--mute)}
+#trk .ti{display:flex;align-items:center;gap:5px;padding:2px 0;cursor:pointer}#trk .ti img{width:20px;height:20px;border-radius:4px}#trk .ti.ok span{text-decoration:line-through;opacity:.6}
 </style>
 </head>
 <body>
 <div class="bar">
   <h1>Cây lên cấp TFT Mùa 19</h1>
   <span id="fl"></span>
-  <button id="zo" aria-label="Thu nhỏ">−</button><button id="zi" aria-label="Phóng to">+</button><button id="fit">Vừa màn hình</button><button id="home">Về đầu</button><button id="newg">Ván mới</button><button id="bEarly" hidden>Đầu trận: đồ &amp; tướng</button><button id="bAug">Tìm lõi</button>
+  <button id="zo" aria-label="Thu nhỏ">−</button><button id="zi" aria-label="Phóng to">+</button><button id="fit">Vừa màn hình</button><button id="home">Về đầu</button><button id="newg">Ván mới</button><button id="bEarly" hidden>Đầu trận: đồ &amp; tướng</button><button id="bAug">Tìm lõi</button><button id="bTrk">Bảng theo dõi</button>
   <span class="now" id="now">Cấp 1–2</span>
   <div class="hint">Giữ chuột giữa (hoặc chuột trái) rồi kéo để di chuyển · Lăn chuột để cuộn xuống · Ctrl + lăn để phóng to · Ô "A / B": bấm tên tướng bạn có · <span class="legend">Viền = giá tiền: <i style="border-color:#8a94a6"></i>1 <i style="border-color:#2fb36a"></i>2 <i style="border-color:#2f8fe0"></i>3 <i style="border-color:#a04be0"></i>4 <i style="border-color:#e0a21f"></i>5 <i style="border-color:#e0442f"></i>7 <i style="border-color:#8a94a6;border-style:dashed"></i>chưa rõ giá / ô tự chọn · <b style="color:var(--star)">★</b> = sao cần đạt · 2 ô đồ nhỏ = đồ bắt buộc (MetaTFT, dùng nhiều nhất), +1 = món thứ 3 tùy chọn</span></div>
 </div>
@@ -385,7 +407,7 @@ const fl=document.getElementById("fl");let sel="all";
 const keys=[["all","Tất cả","var(--ink)"],...Object.entries(BR).map(([k,v])=>[k,v[0],v[1]])];
 fl.innerHTML=keys.map(([k,l,c])=>`<button data-k="${k}" style="color:${c}" aria-pressed="${k==="all"}">${esc(l)}</button>`).join(" ");
 const pick=k=>{sel=k;fl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));w.querySelectorAll("[data-b]").forEach(el=>el.classList.toggle("dim",k!=="all"&&el.dataset.b!==k));
- if(k!=="all"){const e=els.find(x=>x.n.b===k);const cx=e.node.offsetLeft+NW/2;tx=innerWidth/2-cx*z;apply()}try{localStorage.setItem("tftBranch",k)}catch(_){}};
+ if(k!=="all"){const e=els.find(x=>x.n.b===k);const cx=e.node.offsetLeft+NW/2;tx=innerWidth/2-cx*z;apply()}try{localStorage.setItem("tftBranch",k)}catch(_){}try{renderTrk()}catch(_){}};
 fl.addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(b.dataset.k)});
 w.addEventListener("change",e=>{const hv=e.target.dataset&&e.target.dataset.have;if(hv){if(e.target.checked)HAVE[hv]=1;else delete HAVE[hv];try{localStorage.setItem("tftHave",JSON.stringify(HAVE))}catch(_){}w.querySelectorAll("[data-have]").forEach(c=>{if(c.dataset.have===hv)c.checked=e.target.checked});rerenderChips();root.innerHTML=rootHtml();rowY=[];layout();apply();return}
  const id=e.target.dataset&&e.target.dataset.task;if(!id)return;if(e.target.checked)DONE[id]=1;else delete DONE[id];try{localStorage.setItem("tftDone",JSON.stringify(DONE))}catch(_){}
@@ -495,6 +517,58 @@ root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)retur
  if(b.dataset.rclr){EARLY={c:{},u:{}};saveE();renderRoot();return}
  if(b.dataset.go){pick(b.dataset.go);root.querySelectorAll(".gob").forEach(x=>x.setAttribute("aria-pressed",x.dataset.go===sel))}});
 const ro=new ResizeObserver(()=>{if(W){rowY=[];layout();apply()}});ro.observe(document.body);
+
+// ===== Bảng theo dõi: luôn hiện, theo nhánh đã chọn. Tướng đang có + mảnh đồ đang có → ghép gì cho ai.
+// Công thức ghép theo TFT các mùa trước, nếu game đổi thì sửa ở đây.
+const REC={da_spearofshojin:["Kiếm B.F.","Nước Mắt"],da_gargoylestoneplate:["Giáp Lưới","Áo Choàng Bạc"],da_warmogsarmor:["Đai Khổng Lồ","Đai Khổng Lồ"],da_jeweledgauntlet:["Gậy Quá Khổ","Găng Đấu Tập"],da_spiritvisage:["Đai Khổng Lồ","Nước Mắt"],da_infinityedge:["Kiếm B.F.","Găng Đấu Tập"],da_guinsoosrageblade:["Gậy Quá Khổ","Cung Gỗ"],da_bloodthirster:["Kiếm B.F.","Áo Choàng Bạc"],da_handofjustice:["Nước Mắt","Găng Đấu Tập"],da_titansresolve:["Giáp Lưới","Cung Gỗ"],da_voidstaff:["Nước Mắt","Cung Gỗ"],da_lastwhisper:["Cung Gỗ","Găng Đấu Tập"],da_thiefsgloves:["Găng Đấu Tập","Găng Đấu Tập"],da_steraksgage:["Kiếm B.F.","Đai Khổng Lồ"],da_morellonomicon:["Gậy Quá Khổ","Đai Khổng Lồ"],da_bluebuff:["Nước Mắt","Nước Mắt"],da_krakensfury:["Cung Gỗ","Áo Choàng Bạc"],da_strikersflail:["Đai Khổng Lồ","Găng Đấu Tập"],da_hextechgunblade:["Kiếm B.F.","Gậy Quá Khổ"],da_deathblade:["Kiếm B.F.","Kiếm B.F."],da_sunfirecape:["Giáp Lưới","Đai Khổng Lồ"],da_rabadonsdeathcap:["Gậy Quá Khổ","Gậy Quá Khổ"],da_edgeofnight:["Kiếm B.F.","Giáp Lưới"],da_crownguard:["Gậy Quá Khổ","Giáp Lưới"],da_archangelsstaff:["Gậy Quá Khổ","Nước Mắt"],da_adaptivehelm:["Áo Choàng Bạc","Nước Mắt"]};
+var IH={};try{IH=JSON.parse(localStorage.getItem("tftItHave")||"{}")}catch(_){}
+var TRK={open:true,side:"l"};try{TRK=Object.assign(TRK,JSON.parse(localStorage.getItem("tftTrk")||"{}"))}catch(_){}
+var trk=document.createElement("aside");trk.id="trk";document.body.appendChild(trk);
+const saveT=()=>{try{localStorage.setItem("tftItHave",JSON.stringify(IH));localStorage.setItem("tftTrk",JSON.stringify(TRK))}catch(_){}};
+const trkUnits=b=>{const s=new Set(),put=x=>{if(COST[x])s.add(x)};N.filter(n=>n.b===b).forEach(n=>{n.ch.forEach(c=>split(c[0]).forEach(put));(n.bench||[]).forEach(put)});
+ Object.entries(GOI).forEach(([k,v])=>{if(k.startsWith(b))v.forEach(put)});TASKS.filter(t=>t.b===b&&t.u).forEach(t=>put(t.u));return [...s].sort((a,c)=>COST[a]-COST[c]||a.localeCompare(c))};
+// đồ nhánh cần: tướng ở đội cuối (cấp 9) có đồ; đồ chống chịu trước, rồi theo cấp tướng cần đồ
+const trkWant=b=>{const fin=new Set(N.filter(n=>n.b===b&&n.row===6).flatMap(n=>n.ch.flatMap(c=>split(c[0]))));const M=new Map();
+ N.filter(n=>n.b===b).sort((x,y)=>x.row-y.row).forEach(n=>n.ch.forEach(c=>{if(!c[2])return;const u=PICK[c[0]]||split(c[0])[0];if(!COST[u]||!fin.has(u)||M.has(u))return;
+  const its=[];c[2].forEach(t=>{if(CATS.includes(t))(UB[u]||[]).slice(0,2).forEach(i=>its.push(i));else if(IVN[t])its.push([IVN[t],t])});if(its.length)M.set(u,{its,row:n.row})}));
+ const L=[];M.forEach((h,u)=>h.its.forEach(([f,v])=>{if(REC[f])L.push({u,f,v,row:h.row,tk:RL[u]==="f"})}));return L.sort((a,c)=>(c.tk-a.tk)||a.row-c.row)};
+const holder=u=>{if(HAVE[u])return null;const own=trkUnits(sel).filter(x=>HAVE[x]);return own.find(x=>RL[x]===RL[u])||own[0]||null};
+function trkPlan(){const left={...EARLY.c},want=trkWant(sel).filter(w=>!IH[w.u+"|"+w.f]),now=[],next=[];
+ want.forEach(w=>{const [a,b]=REC[w.f];const ok=a===b?(left[a]||0)>=2:(left[a]||0)>=1&&(left[b]||0)>=1;
+  if(ok){left[a]--;left[b]--;now.push(w)}else next.push(w)});return {now,next,want}}
+const cIcon=c=>`<img src="${cimg(c)}" alt="${esc(c)}" title="${esc(c)}" ${FBI}>`;
+function renderTrk(){if(!trk)return;const top=document.querySelector(".bar").offsetHeight+8;trk.style.top=top+"px";trk.style.maxHeight=(innerHeight-top-10)+"px";
+ trk.className=(TRK.open?"":"min ")+"s"+TRK.side;document.getElementById("bTrk").setAttribute("aria-pressed",TRK.open);
+ const head=`<div class="th"><b>Bảng theo dõi</b>${sel!=="all"?`<span style="color:${BR[sel][1]};font-weight:700">${esc(BR[sel][0])}</span>`:""}<span class="gap"></span><button type="button" data-t="side" title="Đổi sang bên kia">⇄</button><button type="button" data-t="open">${TRK.open?"Thu gọn":"Mở"}</button></div>`;
+ if(!TRK.open){trk.innerHTML=head;return}
+ if(sel==="all"){trk.innerHTML=head+`<div class="sm">Chọn nhánh bạn đi:</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${Object.entries(BR).map(([k,v])=>`<button type="button" data-go="${k}" style="color:${v[1]}">${esc(v[0])}</button>`).join("")}</div>`;return}
+ const us=trkUnits(sel),P=trkPlan();
+ const tName=w=>{const h=holder(w.u);return HAVE[w.u]?`cho <b>${esc(w.u)}</b>`:h?`cho ${esc(h)} cầm tạm (chưa có ${esc(w.u)})`:`cho tướng đang gánh cầm tạm (chưa có ${esc(w.u)})`};
+ const gj=P.now.map(w=>`<div class="gj">${cIcon(REC[w.f][0])}+${cIcon(REC[w.f][1])}<span class="ar">→</span><img src="${CDNI("items/"+w.f)}" alt="" ${FBI}><b>${esc(w.v)}</b><button type="button" class="go2" data-built="${esc(w.u+"|"+w.f)}">Đã ghép</button><em>GHÉP ${esc(w.v)} ${tName(w)}</em></div>`).join("");
+ const nx=P.next.slice(0,3).map(w=>`<div class="gj need"><img src="${CDNI("items/"+w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span>${pic(w.u)}<em>Cần ${REC[w.f].map(c=>`${(EARLY.c[c]||0)?"":"<b>"}${esc(c)}${(EARLY.c[c]||0)?" (có)":"</b>"}`).join(" + ")}</em></div>`).join("");
+ const comps=CMP.filter(([n])=>n!=="Xẻng").map(([n])=>{const v=EARLY.c[n]||0;return `<div class="cc${v?" on":""}"><button type="button" class="ci" data-cp="${esc(n)}" data-d="1" title="Thêm ${esc(n)}">${cIcon(n)}</button>${v?`<b>${v}</b><button type="button" class="cm" data-cp="${esc(n)}" data-d="-1" title="Bớt ${esc(n)}">−</button>`:""}</div>`}).join("");
+ const all=P.want.length+Object.keys(IH).length?trkWant(sel).map(w=>{const k=w.u+"|"+w.f;return `<label class="ti${IH[k]?" ok":""}"><input type="checkbox" data-ih="${esc(k)}"${IH[k]?" checked":""}>${pic(w.u)}<img src="${CDNI("items/"+w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span></label>`}).join(""):"";
+ trk.innerHTML=head+`<h4>Tướng đang có <span style="text-transform:none">(bấm để tick, ${us.filter(x=>HAVE[x]).length}/${us.length})</span></h4>
+<div class="tg">${us.map(x=>`<label class="tf${HAVE[x]?" on":""}" style="--k:${KC[COST[x]]}" title="${esc(x)} · ${COST[x]} vàng"><input type="checkbox" data-th="${esc(x)}"${HAVE[x]?" checked":""}><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span></label>`).join("")}</div>
+<h4>Mảnh đồ đang có <span style="text-transform:none">(bấm hình = +1)</span></h4><div class="cp">${comps}</div>
+<h4>Ghép ngay</h4>${gj||`<div class="sm">${Object.values(EARLY.c).some(Boolean)?"Mảnh đang có chưa ghép được món nào nhánh cần. GIỮ mảnh, chờ thêm.":"Chưa nhập mảnh nào. Bấm hình mảnh đồ ở trên."}</div>`}
+${nx?`<h4>Cần tiếp</h4>${nx}`:P.want.length?"":`<div class="sm" style="margin-top:6px">Đủ hết đồ của nhánh.</div>`}
+<details><summary>Tất cả đồ của nhánh (${P.want.length} món còn thiếu)</summary>${all}</details>`}
+trk.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.t==="open"){TRK.open=!TRK.open;saveT();renderTrk();return}
+ if(b.dataset.t==="side"){TRK.side=TRK.side==="l"?"r":"l";saveT();renderTrk();return}
+ if(b.dataset.go){pick(b.dataset.go);return}
+ if(b.dataset.cp){const n=b.dataset.cp;EARLY.c[n]=Math.max(0,(EARLY.c[n]||0)+ +b.dataset.d);if(!EARLY.c[n])delete EARLY.c[n];saveE();renderRoot();renderTrk();return}
+ if(b.dataset.built){const k=b.dataset.built,f=k.split("|")[1];IH[k]=1;REC[f].forEach(c=>{EARLY.c[c]=Math.max(0,(EARLY.c[c]||0)-1);if(!EARLY.c[c])delete EARLY.c[c]});saveE();saveT();renderRoot();renderTrk()}});
+trk.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset.th){const x=t.dataset.th;if(t.checked)HAVE[x]=1;else delete HAVE[x];try{localStorage.setItem("tftHave",JSON.stringify(HAVE))}catch(_){}
+  w.querySelectorAll("[data-have]").forEach(c=>{if(c.dataset.have===x)c.checked=t.checked});rerenderChips();root.innerHTML=rootHtml();rowY=[];layout();apply();renderTrk();return}
+ if(t.dataset.ih){if(t.checked)IH[t.dataset.ih]=1;else delete IH[t.dataset.ih];saveT();renderTrk()}});
+document.getElementById("bTrk").onclick=()=>{TRK.open=!TRK.open;saveT();renderTrk()};
+document.getElementById("newg").addEventListener("click",()=>{IH={};saveT();renderTrk()});
+w.addEventListener("change",()=>renderTrk());root.addEventListener("click",()=>setTimeout(renderTrk));
+addEventListener("resize",renderTrk);
+renderTrk();
 }
 </script>
 </body>
