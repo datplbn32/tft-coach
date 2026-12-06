@@ -56,6 +56,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 .bench h3{margin:0 0 4px;font-size:14px;color:var(--bench)}
 .bench ul{margin:0;padding-left:16px;font-size:13px}
 .dim{opacity:.16}
+#ln .xt{font:700 14px sans-serif;fill:#d9467a;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.fork{margin:0 0 8px;padding:6px 8px;border:2px dashed var(--c);border-radius:8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}.fork>b{width:100%}.fork button{font-size:12px;padding:3px 7px}.fork button[aria-pressed=true]{background:var(--c);color:#fff}.fork small{width:100%;color:var(--mute)}.fork.on{border-style:solid}
 #drb .lo{display:flex;align-items:center;gap:6px}#drb .lo .ag{flex:1}#drb .lo .lb{display:flex;flex-direction:column;gap:3px;flex:none}#drb .lo .lb button{font-size:12px;padding:2px 6px}#drb .lo i{font-size:12px;color:var(--mute)}#drb details.loi{margin:6px 0;border:1px solid var(--edge);border-radius:8px;padding:6px}#drb details.loi summary{font-weight:700;cursor:pointer}
 .hid{display:none!important}
 .dim.sib{opacity:.6}
@@ -224,7 +226,7 @@ const N=[
 {b:"jx",c:1,row:2,ch:[["Elise",2],["Yunara",2,AD],["Annie",2],["Lux",2],["Tibbers / Briar",2]],bench:["Giữ 3 Ionic Spark trên sân"]},
 {b:"jx",c:1,row:3,ch:[["Elise",2],["Yunara",2],["Annie",2],["Lux",2],["Tibbers / Briar",2],["Lucian / Senna",2]]},
 {b:"jx",c:1,row:4,ch:[["Elise",2],["Yunara",2,["3 đồ hoàn chỉnh"]],["Annie",2],["Lux",2],["Tibbers / Briar",2],["Lucian / Senna",2]],bench:["Shyvana","Mel","Yuumi","Braum"],un:"Mở Jinx: cấp 7, 1 tướng Ionic Spark / Hitmaker cầm đủ 3 đồ. Jinx có trong cửa hàng từ lần làm mới kế tiếp: mua, chuyển đồ AD sang Jinx, bán Yunara."},
-{b:"jx",c:1,row:5,t:"Jinx Jazz",ch:[["Jinx",2,AD],["Shyvana",2,TK],["Annie",2],["Lucian",2],["Mel",2,AP],["Yuumi",2,AP],["Braum",2],["Galio",2]],note:"Đã bán Yunara, đồ AD nằm ở Jinx. Đồ chống chịu cho Shyvana (sửa theo dữ liệu game/MetaTFT 19.1b).",bench:["Gwen"]},
+{b:"jx",c:1,row:5,t:"Jinx Jazz",ch:[["Jinx",2,AD],["Shyvana",2,TK],["Annie",2],["Lucian",2],["Mel",2,AP],["Yuumi",2,AP],["Braum",2],["Galio",2]],note:"Chưa mở được Jinx mà roll ra Jhin 2★: rẽ sang nhánh Jhin, đồ AD giữ nguyên. Đã bán Yunara, đồ AD nằm ở Jinx. Đồ chống chịu cho Shyvana (sửa theo dữ liệu game/MetaTFT 19.1b).",bench:["Gwen"]},
 {b:"jx",c:1,row:6,t:"Jinx Jazz",ch:[["Jinx",2],["Shyvana",2],["Mel",2],["Yuumi",2],["Braum",2],["Smeech",2]]},
 {b:"ky",c:2,row:0,ch:[["Olaf",2],["Gnar",2],["Ziggs / Yunara",2]],bench:["Karthus","Jax","Bard"],note:"Gom tướng Pentakill / Swiftstriker rẻ: đủ 4 tướng khác nhau là mở Kayle."},
 {b:"ky",c:2,row:1,ch:[["Olaf",2,TK],["Gnar",2],["Karthus",2,AP],["Camille / Jax",2]],un:"Mở Kayle: có 4 tướng Pentakill / Swiftstriker khác nhau (Olaf, Gnar, Karthus, Ziggs, Yunara, Jax, Bard, Viego)."},
@@ -238,7 +240,7 @@ const N=[
 {b:"ah",c:3,row:2,ch:[["Neeko",2],["Lux",2],["Ezreal",2],["Malzahar",2,AP],["K'Sante",2,TK]],note:"Malzahar cầm hộ đồ AP cho Ahri."},
 {b:"ah",c:3,row:3,ch:[["Malzahar",2,AP],["K'Sante",2,TK],["Ekko",2],["Lux",2],["Galio",2],["Renata",2]]},
 {b:"ah",c:3,row:4,ch:[["Malzahar",2,AP],["K'Sante",2,TK],["Ekko",2],["Galio",2],["Renata",2],["Neeko",2],["Lux",2]],bench:["Ahri","Garen","Leona","Alune"]},
-{b:"ah",c:3,row:5,ch:[["Ahri",2,AP],["Garen",2,TK],["Alune",2,AP],["Leona",2],["Yone",2],["Malzahar",2],["K'Sante",2],["Galio",2]],note:"Có Ahri: chuyển đồ AP từ Malzahar sang Ahri. Roll ở 8 mà ra Kayle 2★ trước: đổi sang Kayle Jazz cũng được.",bench:["Viego (giữ cho cấp 9)"]},
+{b:"ah",c:3,row:5,ch:[["Ahri",2,AP],["Garen",2,TK],["Alune",2,AP],["Leona",2],["Yone",2],["Malzahar",2],["K'Sante",2],["Galio",2]],note:"Có Ahri: chuyển đồ AP từ Malzahar sang Ahri. Chỉ đổi sang Kayle nếu đã mở khóa Kayle và ra Kayle 2★ trước.",bench:["Viego (giữ cho cấp 9)"]},
 {b:"ah",c:3,row:6,ch:[["Ahri",2],["Garen",2],["Alune",2],["Dr. Mundo",2],["Leona",2],["Yone",2],["Malzahar",2],["K'Sante",2],["Nidalee",2]],note:"Đội op.gg 19.1b: Choreographer Ahri hạng TB 4.30 (nhiều người chơi)."}];
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -389,13 +391,21 @@ const ECO={
 kda:[["s","Không roll. Mua tướng 1 vàng dễ lên 2★."],["s","Không roll, không mua kinh nghiệm. Tích vàng."],["r","ROLL CHÍNH (reroll): giữ 50 vàng, chỉ roll phần trên 50 đến khi đủ 3★ Neeko, Lillia, Gragas."],["s","Đủ 3★ mới lên 6. Sau đó tích lại 50."],["s","Không xả tiền, giữ 50, lên cấp dần."],["s","Lên 8, mua Ahri, Leona khi thấy. Hướng dẫn không bảo roll mạnh."],["s","Mua Akali khi thấy."]],
 f8:[["s","Không roll. Mua tướng 1 vàng dễ lên 2★."],["s","Không roll. Lên cấp 4 ở 2-1, tích vàng."],["s","Không roll, tích lên 50 vàng (lãi tối đa)."],["s","Lên 6 ở 3-2. Chỉ roll 1–2 lượt nếu còn nhiều tướng 1★, giữ 50."],["s","Không roll (trừ khi máu rất thấp). Giữ tiền để lên 8 ở 4-2."],["r","ROLL CHÍNH ở 4-2: mở khóa xong rồi mới roll, tìm chủ lực 2★. Quy ước chung (không có trong hướng dẫn): máu còn cao thì dừng khi có 2★ chủ lực, máu thấp thì roll hết."],["s","Lên 9, roll tìm tướng 5 vàng 2★ khi dư tiền."]],
 zr:[["s","Không roll. Mua tướng 1 vàng dễ lên 2★."],["s","Mua kinh nghiệm lên 4 ở 2-1, đánh chuỗi thắng."],["s","Không roll, tích lên 50 vàng."],["s","Lên 6 ở 3-2. Chỉ roll 1–2 lượt nếu còn nhiều tướng 1★, giữ 50."],["s","Không roll, giữ 50 trở lên."],["s","Roll nhẹ 1 ít cho đội ổn, giữ phần lớn tiền để lên 9."],["r","ROLL CHÍNH ở 5-1: xả tiền tìm Zeri, Dr. Mundo, Vi, Nunu & Willump 2★."]]};
-const ecoHtml=n=>{const t=ECO[n.b==="kda"?"kda":n.b==="zr"?"zr":"f8"][n.row];return t?`<div class="eco ${t[0]==="r"?"roll":"save"}"><b>${t[0]==="r"?"Roll":"Tích vàng"}</b> ${esc(t[1])}</div>`:""};
+// Lõi 2 (3-2) rẽ nhánh: an = Ấn/Vương miện tộc, kt = kinh tế, do = đồ/chiến đấu. Lõi 3 (4-2) rẽ giống vậy. Theo quy ước chung TFT, chưa có số liệu riêng.
+let L2="";try{L2=localStorage.getItem("tftL2")||""}catch(_){}
+const L2N={an:"Ấn / Vương miện tộc",kt:"Kinh tế (vàng, XP, lãi)",do:"Đồ / Chiến đấu"};
+const ECOKT={4:["s","Lõi kinh tế: lên 8 sớm ở 4-1 nếu sau khi lên vẫn còn 30 vàng. Không roll."],5:["r","Roll ở 8 chỉ tới khi có chủ lực 2★, giữ 30 vàng trở lên để lên 9 ở 5-1."],6:["r","Lên 9 ở 5-1 rồi mới roll mạnh: tìm tướng 5 vàng, lên 2★ chủ lực."]};
+const EMB={cd:"Ấn Cổ Điển: gắn cho Mel hoặc Lucian để bật 6 Cổ Điển. Ấn Jazz: gắn cho Thresh.",jx:"Ấn Ionic Spark / Hitmaker: gắn cho tank (Shyvana, Braum). Ấn Jazz: gắn cho Shyvana.",ky:"Ấn Pentakill: gắn cho Mel hoặc Galio, cấp 9 thêm Mordekaiser. Ấn Tốc Kích: gắn cho Yorick. Ấn Jazz: gắn cho Yorick.",ah:"Ấn Biên Đạo: gắn cho Leona hoặc K'Sante. Ấn Heartsteel: gắn cho Garen."};
+const forkHtml=n=>{if(n.row===3)return `<div class="fork"><b>Rẽ theo lõi 2 (vòng 3-2)</b>${Object.entries(L2N).map(([k,v])=>`<button type="button" data-l2="${k}" aria-pressed="${L2===k}">${esc(v)}</button>`).join("")}<small>${L2?"Bấm lại để bỏ. Lõi 3 (4-2) ra loại khác thì bấm loại đó.":"Ra lõi loại nào thì bấm loại đó, các cấp sau đổi theo."}</small></div>`;
+ if(n.row<4||!L2)return"";const t=L2==="an"?EMB[n.b]:L2==="kt"?"Đã ghi đổi roll/lên cấp ở ô vàng trên.":"Đi tiếp như cũ, ghép đồ mạnh sớm để giữ máu.";return t&&(L2!=="an"||n.row<=5)?`<div class="fork on"><b>Lõi 2: ${esc(L2N[L2])}</b><small>${esc(t)}</small></div>`:""};
+const ecoHtml=n=>{const t=(L2==="kt"&&ECOKT[n.row])||ECO[n.b==="kda"?"kda":n.b==="zr"?"zr":"f8"][n.row];return t?`<div class="eco ${t[0]==="r"?"roll":"save"}"><b>${t[0]==="r"?"Roll":"Tích vàng"}</b> ${esc(t[1])}</div>`:""};
 // tướng phải mở khóa mới có: chưa tick mở (hoặc chưa có) thì ô đó dùng tướng tạm
 const LOCKU={cd:{Smeech:["smc","Senna"]}};
 N.forEach(n=>{n.ch0=n.ch});
 function applyLocks(){N.forEach(n=>{const L=LOCKU[n.b]||{};n.ch=n.ch0.map(c=>{const r=L[c[0]];return r&&!DONE[r[0]]&&!HAVE[c[0]]?[r[1],c[1]]:c})})}
 applyLocks();
-const els=N.map(n=>{const [bn,col,tag]=BR[n.b];const node=add("node",`<h2>${esc(n.t||bn)} <span style="font-size:12px;color:var(--mute);font-weight:400">${esc(tag)}</span></h2>${ecoHtml(n)}${board(n)}${n.note?`<div class="note">${esc(n.note)}</div>`:""}${taskHtml(n)}`,{b:n.b});node.style.cssText+=`--c:${col};width:${NW}px`;let bench=null;const bh=benchHtml(n);if(bh){bench=add("bench",bh,{b:n.b});bench.style.width=BW+"px"}return{n,node,bench}});
+const nodeHtml=n=>{const [bn,col,tag]=BR[n.b];return `<h2>${esc(n.t||bn)} <span style="font-size:12px;color:var(--mute);font-weight:400">${esc(tag)}</span></h2>${ecoHtml(n)}${forkHtml(n)}${board(n)}${n.note?`<div class="note">${esc(n.note)}</div>`:""}${taskHtml(n)}`};
+const els=N.map(n=>{const [bn,col,tag]=BR[n.b];const node=add("node",nodeHtml(n),{b:n.b});node.style.cssText+=`--c:${col};width:${NW}px`;let bench=null;const bh=benchHtml(n);if(bh){bench=add("bench",bh,{b:n.b});bench.style.width=BW+"px"}return{n,node,bench}});
 let W=0,H=0,rowY=[];
 let STG=0,ALL=false;try{STG=Math.min(6,+localStorage.getItem("tftStg")||0);ALL=localStorage.getItem("tftAll")==="1"}catch(_){}
 // hiện dần: chỉ hiện giai đoạn đang chơi + giai đoạn kế; đã chọn nhánh thì chỉ hiện nhánh đó (từ cấp 7 hiện thêm nhánh cùng nhóm đồ để đổi chủ lực)
@@ -416,7 +426,10 @@ const draw=()=>{const P=[],bot=el=>[el.offsetLeft+el.offsetWidth/2,el.offsetTop+
  V.filter(e=>e.n.row===r0).forEach(e=>cur(bot(root),top(e.node),e.n.b));
  V.forEach(e=>{const nxt=V.filter(f=>f.n.b===e.n.b&&f.n.row===e.n.row+1&&(Math.abs(f.n.c-e.n.c)<1));nxt.forEach(f=>cur(bot(e.node),top(f.node),e.n.b));
   if(e.bench){const y=e.bench.offsetTop+28;P.push(`<path class="bl" d="M${e.bench.offsetLeft+BW} ${y}H${e.node.offsetLeft}" data-b="${e.n.b}"/>`)}});
- svg.innerHTML=`<g fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round">${P.join("")}</g>`;svg.querySelectorAll(".bl").forEach(p=>p.setAttribute("stroke","var(--bench)"))};
+ // cấp 8 đổi chủ lực cùng nhóm đồ: đường chéo nét đứt (chỉ chiều làm được: Jinx, Kayle phải mở khóa mới có)
+ const T=[];[["jx","cd","Chưa mở Jinx, ra Jhin 2★: rẽ"],["ky","ah","Chưa ra Kayle 2★, ra Ahri 2★: rẽ"]].forEach(([a,b,t])=>{const A=V.find(e=>e.n.b===a&&e.n.row===5),B=V.find(e=>e.n.b===b&&e.n.row===6);if(!A||!B)return;const p=bot(A.node),q=top(B.node),m=(p[1]+q[1])/2;
+  P.push(`<path class="xp" d="M${p[0]} ${p[1]}C${p[0]} ${m},${q[0]} ${m},${q[0]} ${q[1]}" data-b="${b}"/>`);T.push(`<text x="${(p[0]+q[0])/2}" y="${m-8}" text-anchor="middle" class="xt" data-b="${b}">${esc(t)}</text>`)});
+ svg.innerHTML=`<g fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round">${P.join("")}</g>${T.join("")}`;svg.querySelectorAll(".xp").forEach(p=>{p.setAttribute("stroke-dasharray","10 8");p.setAttribute("stroke","#d9467a")});svg.querySelectorAll(".bl").forEach(p=>p.setAttribute("stroke","var(--bench)"))};
 // view
 let tx=0,ty=70,z=1;const TOP=()=>document.querySelector(".bar").offsetHeight+10;
 const apply=()=>{w.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;const cy=(innerHeight/2-ty)/z;const r=rowY.find(([a,b])=>cy>=a&&cy<=b);document.getElementById("now").textContent=r?`${ROWS[r[2]].l} · ${ROWS[r[2]].r}`:"Bắt đầu trận"};
@@ -448,8 +461,9 @@ stg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dis
 w.addEventListener("change",e=>{const hv=e.target.dataset&&e.target.dataset.have;if(hv){if(e.target.checked)HAVE[hv]=1;else delete HAVE[hv];try{localStorage.setItem("tftHave",JSON.stringify(HAVE))}catch(_){}w.querySelectorAll("[data-have]").forEach(c=>{if(c.dataset.have===hv)c.checked=e.target.checked});rerenderChips();root.innerHTML=rootHtml();rowY=[];layout();apply();return}
  const id=e.target.dataset&&e.target.dataset.task;if(!id)return;if(e.target.checked)DONE[id]=1;else delete DONE[id];try{localStorage.setItem("tftDone",JSON.stringify(DONE))}catch(_){}
  rerenderChips();els.forEach(x=>{const tk=x.node.querySelectorAll(".task");tk.forEach(l=>l.remove());x.node.insertAdjacentHTML("beforeend",taskHtml(x.n))});rowY=[];layout();apply()});
-document.getElementById("newg").onclick=()=>{STG=0;try{localStorage.setItem("tftStg",0)}catch(_){}stg.innerHTML=stgHtml();DONE={};PICK={};HAVE={};EARLY={c:{},u:{}};saveE();renderRoot();if(DR)openDr(DR);try{localStorage.removeItem("tftDone");localStorage.removeItem("tftPick");localStorage.removeItem("tftHave")}catch(_){}w.querySelectorAll("[data-have]").forEach(c=>c.checked=false);rerenderChips();els.forEach(x=>{x.node.querySelectorAll(".task").forEach(l=>l.remove());x.node.insertAdjacentHTML("beforeend",taskHtml(x.n))});rowY=[];layout();apply()};
+document.getElementById("newg").onclick=()=>{STG=0;L2="";try{localStorage.setItem("tftL2","")}catch(_){}els.forEach(x=>{x.node.innerHTML=nodeHtml(x.n)});try{localStorage.setItem("tftStg",0)}catch(_){}stg.innerHTML=stgHtml();DONE={};PICK={};HAVE={};EARLY={c:{},u:{}};saveE();renderRoot();if(DR)openDr(DR);try{localStorage.removeItem("tftDone");localStorage.removeItem("tftPick");localStorage.removeItem("tftHave")}catch(_){}w.querySelectorAll("[data-have]").forEach(c=>c.checked=false);rerenderChips();els.forEach(x=>{x.node.querySelectorAll(".task").forEach(l=>l.remove());x.node.insertAdjacentHTML("beforeend",taskHtml(x.n))});rowY=[];layout();apply()};
 const rerenderChips=()=>{applyLocks();els.forEach(x=>{const box=x.node.querySelector(".chips");if(box){const tmp=document.createElement("div");tmp.innerHTML=board(x.n);x.node.querySelectorAll(".cap,.chips,.sell,.mv,.gp").forEach(el=>el.remove());(x.node.querySelector(".eco")||x.node.querySelector("h2")).insertAdjacentHTML("afterend",tmp.innerHTML)}})};
+w.addEventListener("click",e=>{const f=e.target.closest("[data-l2]");if(f){L2=L2===f.dataset.l2?"":f.dataset.l2;try{localStorage.setItem("tftL2",L2)}catch(_){}els.forEach(x=>{x.node.innerHTML=nodeHtml(x.n)});rowY=[];layout();apply();return}});
 w.addEventListener("click",e=>{const b=e.target.closest(".alt");if(!b)return;const key=b.dataset.alt,v=b.dataset.v;if(PICK[key]===v)delete PICK[key];else{PICK[key]=v;if(AUTO[v])DONE[AUTO[v]]=1}
  try{localStorage.setItem("tftPick",JSON.stringify(PICK));localStorage.setItem("tftDone",JSON.stringify(DONE))}catch(_){}
  rerenderChips();els.forEach(x=>{x.node.querySelectorAll(".task").forEach(l=>l.remove());x.node.insertAdjacentHTML("beforeend",taskHtml(x.n))});rowY=[];layout();apply()});
