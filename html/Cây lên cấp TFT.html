@@ -183,15 +183,40 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 #trk .gj em.rc{flex-basis:auto;display:flex;align-items:center;gap:3px;font-weight:700}#trk .rc i{position:relative;display:inline-flex;border-radius:6px;border:2px solid}#trk .rc i.hv{border-color:#2f9e44}#trk .rc i.hv::after{content:"✓";position:absolute;right:-5px;bottom:-6px;font-size:11px;color:#fff;background:#2f9e44;border-radius:50%;width:13px;height:13px;line-height:13px;text-align:center;font-style:normal}#trk .rc i.ms{border-color:#e03131;border-style:dashed}#trk .rc i.ms img{opacity:.55}
 #trk details{margin-top:8px}#trk summary{cursor:pointer;font-size:12px;color:var(--mute)}
 #trk .ti{display:flex;align-items:center;gap:5px;padding:2px 0;cursor:pointer}#trk .ti img{width:20px;height:20px;border-radius:4px}#trk .ti.ok span{text-decoration:line-through;opacity:.6}
+#trk .nowbox{margin:4px 0 8px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--bench) 12%,var(--panel));border-left:3.5px solid var(--bench)}
+#trk .nowbox b{display:block;font-size:12.5px;color:var(--bench);margin-bottom:3px}
+#trk .nowbox ul{margin:0;padding-left:16px;font-size:12px;line-height:1.4}
+#trk .nowbox li+li{margin-top:2px}
+#trk .slam{background:color-mix(in srgb,var(--star) 15%,var(--panel));border:1.5px solid color-mix(in srgb,var(--star) 55%,transparent)}
+#trk .warn{margin:4px 0;padding:5px 7px;border-radius:8px;font-size:11.5px;background:color-mix(in srgb,var(--line) 12%,var(--panel));color:var(--ink);border-left:3px solid var(--line)}
+#trk .chk{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px;font-size:11.5px}
+#trk .chk span{padding:2px 7px;border-radius:10px;border:1.5px solid var(--edge);color:var(--mute)}
+#trk .chk span.ok{border-color:var(--bench);color:var(--bench);font-weight:700}
+#trk .pos{margin:6px 0;padding:6px 8px;border-radius:9px;background:var(--bg);border:1.5px solid var(--edge);font-size:12px}
+#trk .pos .pr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 0}
+#trk .pos .plb{font-size:10.5px;font-weight:800;min-width:62px;color:var(--mute)}
+#trk .pos .pu{padding:1px 6px;border-radius:6px;background:var(--panel);border:1.5px solid var(--edge);font-weight:600;font-size:11.5px}
+#trk .pos .pu.bk{border-color:var(--itink);color:var(--itink)}
+#trk .pos small{display:block;color:var(--mute);margin-top:4px;line-height:1.35}
+#trk .nbg{margin:4px 0 8px;padding:8px 9px;border-radius:9px;background:color-mix(in srgb,var(--itink) 12%,var(--panel));border:1.5px solid var(--itink);font-size:12px;line-height:1.4}
+#trk .nbg .nbh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#trk .nbg ol{margin:0;padding-left:18px}
+.bpick{display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px}
+.bpick button{text-align:left;padding:6px 9px;border-radius:10px;border-width:2px;display:flex;flex-direction:column;gap:1px}
+.bpick button small{font-size:11px;color:var(--mute);font-weight:400}
+.bar .key{font-size:10.5px;opacity:.65;margin-left:3px}
+.help-card{padding:8px 10px;border-radius:9px;background:var(--bg);border:1.5px solid var(--edge);margin:6px 0;font-size:13px;line-height:1.45}
+.help-card b{color:var(--line)}
+.help-card ul{margin:4px 0 0;padding-left:18px}
+.help-card li+li{margin-top:4px}
 </style>
 </head>
 <body>
 <div class="bar">
-  <h1>Cây lên cấp TFT Mùa 19</h1>
+  <h1>TFT Mùa 19</h1>
   <span id="fl"></span><span id="stg"></span>
-  <button id="zo" aria-label="Thu nhỏ">−</button><button id="zi" aria-label="Phóng to">+</button><button id="fit">Vừa màn hình</button><button id="home">Về đầu</button><button id="newg">Ván mới</button><button id="bEarly" hidden>Đầu trận: đồ &amp; tướng</button><button id="bAug">Tìm lõi</button><button id="bTrk">Bảng theo dõi</button>
+  <button id="zo" aria-label="Thu nhỏ" title="Thu nhỏ">−</button><button id="zi" aria-label="Phóng to" title="Phóng to">+</button><button id="fit" title="Phím F">Vừa màn hình</button><button id="home">Về đầu</button><button id="newg">Ván mới</button><button id="bAug" title="Phím A">Chọn Lõi</button><button id="bTrk" title="Phím T">Bảng theo dõi</button><button id="bHelp" title="Phím H">? Hướng dẫn</button>
   <span class="now" id="now">Cấp 1–2</span>
-  <div class="hint">Giữ chuột giữa (hoặc chuột trái) rồi kéo để di chuyển · Lăn chuột để cuộn xuống · Ctrl + lăn để phóng to · Ô "A / B": bấm tên tướng bạn có · <span class="legend">Viền = giá tiền: <i style="border-color:#8a94a6"></i>1 <i style="border-color:#2fb36a"></i>2 <i style="border-color:#2f8fe0"></i>3 <i style="border-color:#a04be0"></i>4 <i style="border-color:#e0a21f"></i>5 <i style="border-color:#e0442f"></i>7 <i style="border-color:#8a94a6;border-style:dashed"></i>chưa rõ giá / ô tự chọn · <b style="color:var(--star)">★</b> = sao cần đạt · 2 ô đồ nhỏ = đồ bắt buộc (MetaTFT, dùng nhiều nhất), +1 = món thứ 3 tùy chọn</span></div>
 </div>
 <aside id="dr" hidden aria-live="polite"><div class="drh"><b id="drt"></b><button id="drx">Đóng ✕</button></div><div id="drb"></div></aside>
 <div id="vp"><div id="w"><svg id="ln"></svg></div></div>
@@ -199,7 +224,24 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 {
 const COST={Viego:3,Neeko:1,Lillia:1,Gragas:2,Kayn:1,Sett:1,Ezreal:2,Lux:2,Katarina:1,Renata:2,Nasus:2,Lucian:2,Elise:1,Yunara:1,Annie:2,Jax:2,"K'Sante":3,Ekko:3,Malzahar:3,Tibbers:3,Briar:3,Bard:3,Evelynn:3,Seraphine:2,Ahri:4,Garen:4,Leona:4,Yone:4,Alune:4,Jhin:4,Mel:4,Thresh:4,Jinx:4,Shyvana:4,Aurora:4,Yuumi:4,Braum:3,Galio:3,Senna:3,"Kai'Sa":3,Ziggs:1,Samira:2,Tristana:2,"Dr. Mundo":5,Nidalee:5,Aphelios:5,Gwen:5,"Miss Fortune":5,Zeri:5,Vi:5,"Nunu & Willump":5,Vladimir:5,Akali:5,Smeech:7,Rakan:7,Kayle:4,Yorick:4,Swain:3,Camille:2,Olaf:1,Gnar:1,Karthus:2,Mordekaiser:5,Locke:4,Ashe:2,Lulu:2,Syndra:3,Janna:5,Varus:1,Kennen:1,Renekton:2,Taric:1,Zoe:1,Zac:4,Graves:4,Taliyah:5,Xayah:4,Wukong:4,"Lee Sin":5,Vayne:4,Pyke:5,Illaoi:2};
 const KC={1:"#8a94a6",2:"#2fb36a",3:"#2f8fe0",4:"#a04be0",5:"#e0a21f",7:"#e0442f"};
-const BR={cd:["Jhin Cổ Điển","#c98a12","Fast 8 · đồ AD"],gf:["Cổ Phong Tempo","#0d9488","Fast 8/9 · đồ AD"],ky:["Kayle Jazz","#8e5bd6","Fast 8 · đồ AP"],rk:["Rock–Pentakill (Locke)","#e0442f","Fast 8 · đồ AP/Tốc đánh"],bp:["Bãi Biển Bất Tử","#0284c7","Fast 8 · Flex AD/AP"],ah:["Ahri Biên Đạo","#d9467a","Fast 8 · đồ AP"]};
+const BR={cd:["Jhin Cổ Điển","#c98a12","Lên cấp 8 · Đồ Vật lý (AD)","Ổn định, bắn xa cực đau"],gf:["Cổ Phong Tempo","#0d9488","Lên cấp 8–9 · Đồ Vật lý (AD)","Đánh chuỗi thắng, mở 4 Cổ Phong"],ky:["Kayle Jazz","#8e5bd6","Lên cấp 8 · Đồ Phép (AP)","★ Mạnh nhất & ít người tranh"],rk:["Rock–Pentakill","#e0442f","Lên cấp 8 · Đồ Phép / Tốc đánh","★ Dễ chơi · Giữ máu cực khỏe"],bp:["Bãi Biển Bất Tử","#0284c7","Lên cấp 8 · Đồ nào cũng chơi","★ Rất trâu · Dễ cho người mới"],ah:["Ahri Biên Đạo","#d9467a","Lên cấp 8 · Đồ Phép (AP)","Mạnh nhưng hay bị tranh bài"]};
+const POS={
+ rk:{f:["Yorick","Swain","Olaf","Tượng Rock"],b:["Kayle","Bard","Locke"],tip:"Đặt Locke góc đối diện chủ lực địch để nhảy ra ám sát; Kayle đứng góc an toàn xả sát thương."},
+ bp:{f:["Zac","Yorick","Taric","Olaf"],b:["Ashe","Kayle","Locke"],tip:"Đặt 4 tướng Đỡ đòn sát ô nhạc cụ hồi máu; đặt Kayle/Ashe sát ô nhạc cụ tốc đánh ở hàng cuối."},
+ ky:{f:["Yorick","Swain","Galio","Olaf"],b:["Kayle","Mel","Bard"],tip:"Đặt Kayle ở góc hàng cuối, cho Bard đứng cạnh che sát thủ."},
+ cd:{f:["Thresh","Nasus","K'Sante","Galio"],b:["Jhin","Mel","Lucian"],tip:"Jhin đứng góc hàng cuối bắn xuyên sân. Cấp 8 mở Vladimir: 1 trận chỉ đặt ĐÚNG 1 tướng ở 2 hàng đầu."},
+ gf:{f:["Wukong","Braum","Galio","Lee Sin"],b:["Xayah","Janna","Lucian"],tip:"Đặt Xayah góc sau thật an toàn để bắn lâu (tích 25.000 sát thương mở Wukong)."},
+ ah:{f:["Garen","Leona","K'Sante","Yone"],b:["Ahri","Alune","Malzahar"],tip:"Tách Ahri và Alune ra 2 góc hàng cuối để không bị dính chiêu diện rộng cùng lúc."}
+};
+const NOW_TIPS=[
+ ["Đánh quái nhặt đồ, KHÔNG bấm Đổi Shop (D)", "Mua tướng 1 vàng dễ ghép 3 con giống nhau thành 2★", "Bấm hình mảnh đồ nhặt được bên dưới → tool tự chọn bài dễ nhất"],
+ ["Bấm Mua XP (F) lên cấp 4 ở vòng 2-1, KHÔNG đổi shop", "Ghép sớm 1 món đồ Đỡ đòn thả lên tướng hàng đầu để giữ máu", "Giữ tiền tích lãi, không tiêu sạch vàng"],
+ ["KHÔNG bấm Đổi Shop (D) — tích đủ 50 vàng để nhận +5 vàng lãi/vòng", "Ghép 1–2 món sát thương thả lên tướng cầm tạm để thắng nhiều vòng hơn", "Thấy tướng trong danh sách bên dưới thì mua và tick lại"],
+ ["Bấm Mua XP (F) lên cấp 6 ở vòng 3-2", "Nếu đội còn quá nhiều tướng 1★ thì đổi shop 1–2 lần, vẫn giữ trên 40 vàng", "Ra Lõi vòng 3-2 thì bấm nút 'Chọn Lõi' ở góc trên để tra"],
+ ["KHÔNG xả tiền tìm tướng tím (4 vàng) ở cấp 7 (tỉ lệ chỉ 10%)", "Máu trên 50: giữ tiền chờ vòng 4-2 lên 8 · Máu dưới 50: đổi shop nhẹ tới 30 vàng", "Làm xong nhiệm vụ mở khóa (🔒) để lên 8 là mua được chủ lực ngay"],
+ ["Bấm Mua XP lên cấp 8 ở vòng 4-2 → Bấm Đổi Shop (D) tìm chủ lực tím 2★!", "Có chủ lực 2★ (hoặc còn 10 vàng) thì DỪNG, tích lại tiền", "Nếu đen không ra chủ lực chính mà ra chủ lực bài khác 2★ → xoay bài luôn!"],
+ ["Cấp 8 còn trên 50 vàng thì lên cấp 9 ngay (đừng ôm tiền)", "Mua tướng 5 vàng / 7 vàng kẹp vào và xếp lại vị trí né đối thủ", "Ghép đủ đồ cho chủ lực + đỡ đòn chính để tranh Top 1"]
+];
 // nhóm đồ: chốt ở 3-2 theo mảnh đồ (AD → Jhin/Cổ Phong, AP/Tốc đánh → Rock–Pentakill/Kayle/Bãi Biển/Ahri); trong nhóm đổi chủ lực được ở cấp 8
 const GRP={cd:"ad",gf:"ad",ky:"ap",rk:"ap",bp:"ap",ah:"ap"};
 const AP=["Đồ AP"],AD=["Đồ AD"],TK=["Đồ chống chịu"];
@@ -274,7 +316,7 @@ const HOLD={cd:{Lucian:"Jhin",Samira:"Jhin"},gf:{Lucian:"Xayah",Galio:"Wukong",O
 const itemIcons=(name,it,hf)=>{if(!it)return"";const b=UB[hf||name];const cat=it.filter(x=>CATS.includes(x)),txt=it.filter(x=>!CATS.includes(x));
  const ic=cat.length&&b?`<div class="must">${b.slice(0,2).map(([f,v])=>`<img src="${CDNI("items/"+f)}" alt="${esc(v)}" title="Bắt buộc: ${esc(v)}" ${FBI}>`).join("")}<span title="Món thứ 3 tùy chọn (${esc(cat.join(", "))})">+1</span></div>`:"";
  return ic+(hf&&ic?`<div class="it"><span>cầm hộ ${esc(hf)}</span></div>`:"")+((txt.length||(cat.length&&!b))?`<div class="it">${(b?txt:it).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")};
-const LOCKT={Seraphine:["sera"],Evelynn:["eve"],Akali:["akali"],Alune:["alune"],Aphelios:["aph"],Rakan:["rakan"],Samira:["sam"],Thresh:["thr"],Vladimir:["vla"],Tibbers:["tib"],Jinx:["jinx"],Gwen:["gwen"],Smeech:["smz","smc","smk","smr"],Kayle:["kay","kayr","kayb"],Ashe:["ashe"],Zac:["zac"],Wukong:["wuk"],Janna:["jan"],"Lee Sin":["lee"]};
+const LOCKT={Alune:["alune"],Samira:["sam"],Thresh:["thr"],Vladimir:["vla"],Smeech:["smc","smk","smr"],Kayle:["kay","kayr","kayb"],Ashe:["ashe"],Zac:["zac"],Wukong:["wuk"],Janna:["jan"],"Lee Sin":["lee"]};
 const locked=u=>!!LOCKT[u]&&!LOCKT[u].some(i=>DONE[i])&&!HAVE[u];
 const LHINT={Wukong:"đội gây 25.000 sát thương khi có Xayah",Janna:"ăn 20 vàng lãi khi có Xayah","Lee Sin":"thắng vòng đấu khi có Xayah"};
 const lockTag=u=>locked(u)?`<div class="it lk"><span>🔒 chưa mở</span></div>`:"";
@@ -407,9 +449,7 @@ const benchHtml=n=>{const same=q=>q.b===n.b&&(!n.t||q.t===n.t);const on=new Set(
  const L=[...names].sort((a,b)=>COST[a]-COST[b]||a.localeCompare(b));
  return `<h3>Bench</h3>${notes.length?`<ul>${notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${L.length?`<div class="bcap">Cả trận còn cần (thấy trong shop là mua, rồi tick):</div>${L.map(x=>`<label class="hv"><input type="checkbox" data-have="${esc(x)}"${HAVE[x]?" checked":""}><img class="bf" style="border-color:${KC[COST[x]]}" src="${face(x)}" alt="" ${FBI}><span>${esc(x)}${locked(x)?" 🔒":""}${LHINT[x]&&locked(x)?`<small class="lh">${LHINT[x]}</small>`:""}</span><em>${COST[x]}</em></label>`).join("")}`:""}`};
 const ECO={
-kda:[["s","Không roll. Mua tướng 1 vàng dễ lên 2★."],["s","Không roll, không mua kinh nghiệm. Tích vàng."],["r","ROLL CHÍNH (reroll): giữ 50 vàng, chỉ roll phần trên 50 đến khi đủ 3★ Neeko, Lillia, Gragas."],["s","Đủ 3★ mới lên 6. Sau đó tích lại 50."],["s","Không xả tiền, giữ 50, lên cấp dần."],["s","Lên 8, mua Ahri, Leona khi thấy. Hướng dẫn không bảo roll mạnh."],["s","Mua Akali khi thấy."]],
-f8:[["s","Không roll. Mua tướng 1 vàng dễ lên 2★."],["s","Không roll. Lên cấp 4 ở 2-1, tích vàng."],["s","Không roll, tích lên 50 vàng (lãi tối đa)."],["s","Lên 6 ở 3-2. Chỉ roll 1–2 lượt nếu còn nhiều tướng 1★, giữ 50."],["s","Không roll (trừ khi máu rất thấp). Giữ tiền để lên 8 ở 4-2."],["r","ROLL CHÍNH ở 4-2: mở khóa xong rồi mới roll, tìm chủ lực 2★. Quy ước chung (không có trong hướng dẫn): máu còn cao thì dừng khi có 2★ chủ lực, máu thấp thì roll hết."],["s","Lên 9, roll tìm tướng 5 vàng 2★ khi dư tiền."]],
-zr:[["s","Không roll. Mua tướng 1 vàng dễ lên 2★."],["s","Mua kinh nghiệm lên 4 ở 2-1, đánh chuỗi thắng."],["s","Không roll, tích lên 50 vàng."],["s","Lên 6 ở 3-2. Chỉ roll 1–2 lượt nếu còn nhiều tướng 1★, giữ 50."],["s","Không roll, giữ 50 trở lên."],["s","Roll nhẹ 1 ít cho đội ổn, giữ phần lớn tiền để lên 9."],["r","ROLL CHÍNH ở 5-1: xả tiền tìm Zeri, Dr. Mundo, Vi, Nunu & Willump 2★."]]};
+f8:[["s","KHÔNG bấm Đổi Shop (D). Mua tướng 1 vàng dễ ghép 3 con thành 2★."],["s","KHÔNG đổi shop. Bấm Mua XP (F) lên cấp 4 ở vòng 2-1, tích vàng."],["s","KHÔNG đổi shop, tích lên 50 vàng để nhận lãi tối đa (+5 vàng/vòng)."],["s","Lên cấp 6 ở vòng 3-2. Chỉ đổi shop 1–2 lần nếu đội còn nhiều 1★, giữ 40–50 vàng."],["s","KHÔNG xả tiền (trừ khi máu dưới 50). Giữ tiền lên cấp 8 ở vòng 4-2."],["r","ĐỔI SHOP CHÍNH ở vòng 4-2 (cấp 8): làm xong mở khóa rồi roll tìm chủ lực 2★. Máu cao thì dừng khi có chủ lực 2★, máu thấp thì roll hết."],["s","Trên 50 vàng thì lên cấp 9 ngay, tìm tướng 5–7 vàng 2★."]]};
 // Lõi 2 (3-2) rẽ nhánh: an = Ấn/Vương miện tộc, kt = kinh tế, do = đồ/chiến đấu. Lõi 3 (4-2) rẽ giống vậy. Theo quy ước chung TFT, chưa có số liệu riêng.
 let L2="";try{L2=localStorage.getItem("tftL2")||""}catch(_){}
 const L2N={an:"Ấn / Vương miện tộc",kt:"Kinh tế (vàng, XP, lãi)",do:"Đồ / Chiến đấu"};
@@ -417,7 +457,7 @@ const ECOKT={4:["s","Lõi kinh tế: lên 8 sớm ở 4-1 nếu sau khi lên v�
 const EMB={cd:"Ấn Cổ Điển: gắn cho Mel hoặc Lucian để bật 6 Cổ Điển. Ấn Jazz: gắn cho Thresh.",gf:"Ấn Hitmaker: gắn cho Wukong hoặc Lee Sin. Ấn Jazz: gắn cho Wukong.",ky:"Ấn Pentakill: gắn cho Mel hoặc Galio, cấp 9 thêm Mordekaiser. Ấn Tốc Kích: gắn cho Yorick. Ấn Jazz: gắn cho Yorick.",rk:"Ấn Rock: gắn cho Yorick hoặc Kayle (mốc 5 Rock Tượng Địa Ngục bắn chùm cực đau!). Ấn Pentakill: gắn cho Locke hoặc Swain. Ấn Jazz: gắn cho Yorick.",bp:"Ấn Beach Pop: gắn cho Yorick hoặc Kayle (thêm ô nhạc cụ). Ấn Dũng Sĩ: gắn cho Renekton hoặc Swain. Ấn Tốc Kích: gắn cho Zac.",ah:"Ấn Biên Đạo: gắn cho Leona hoặc K'Sante. Ấn Heartsteel: gắn cho Garen."};
 const forkHtml=n=>{if(n.row===3)return `<div class="fork"><b>Rẽ theo lõi 2 (vòng 3-2)</b>${Object.entries(L2N).map(([k,v])=>`<button type="button" data-l2="${k}" aria-pressed="${L2===k}">${esc(v)}</button>`).join("")}<small>${L2?"Bấm lại để bỏ. Lõi 3 (4-2) ra loại khác thì bấm loại đó.":"Ra lõi loại nào thì bấm loại đó, các cấp sau đổi theo."}</small></div>`;
  if(n.row<4||!L2)return"";const t=L2==="an"?EMB[n.b]:L2==="kt"?"Đã ghi đổi roll/lên cấp ở ô vàng trên.":"Đi tiếp như cũ, ghép đồ mạnh sớm để giữ máu.";return t&&(L2!=="an"||n.row<=5)?`<div class="fork on"><b>Lõi 2: ${esc(L2N[L2])}</b><small>${esc(t)}</small></div>`:""};
-const ecoHtml=n=>{const t=(L2==="kt"&&ECOKT[n.row])||ECO[n.b==="kda"?"kda":n.b==="zr"?"zr":"f8"][n.row];return t?`<div class="eco ${t[0]==="r"?"roll":"save"}"><b>${t[0]==="r"?"Roll":"Tích vàng"}</b> ${esc(t[1])}</div>`:""};
+const ecoHtml=n=>{const t=(L2==="kt"&&ECOKT[n.row])||ECO.f8[n.row];return t?`<div class="eco ${t[0]==="r"?"roll":"save"}"><b>${t[0]==="r"?"Đổi shop":"Tích vàng"}</b> ${esc(t[1])}</div>`:""};
 // tướng phải mở khóa mới có: chưa tick mở (hoặc chưa có) thì ô đó dùng tướng tạm
 const LOCKU={cd:{Smeech:["smc","Senna"]}};
 N.forEach(n=>{n.ch0=n.ch});
@@ -459,7 +499,16 @@ vp.addEventListener("pointerdown",e=>{if(e.button!==0&&e.button!==1)return;if(e.
 vp.addEventListener("pointermove",e=>{if(!drag)return;tx=drag.tx+e.clientX-drag.x;ty=drag.ty+e.clientY-drag.y;apply()});
 const end=()=>{drag=null;vp.classList.remove("drag")};vp.addEventListener("pointerup",end);vp.addEventListener("pointercancel",end);
 vp.addEventListener("auxclick",e=>e.preventDefault());vp.addEventListener("mousedown",e=>{if(e.button===1)e.preventDefault()});
-addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea"))return;const s=80;if(e.key==="ArrowDown")ty-=s;else if(e.key==="ArrowUp")ty+=s;else if(e.key==="ArrowLeft")tx+=s;else if(e.key==="ArrowRight")tx-=s;else return;apply()});
+addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea"))return;
+ if(e.code==="Space"&&!ALL){e.preventDefault();if(STG<ROWS.length-1){STG++;goStg()}return}
+ if(e.key==="0"){pick("all");return}
+ const bks=Object.keys(BR);if(/^[1-9]$/.test(e.key)&&+e.key<=bks.length){pick(bks[+e.key-1]);return}
+ const lk=e.key.toLowerCase();
+ if(lk==="f"){fit();return}
+ if(lk==="t"){TRK.open=!TRK.open;saveT();renderTrk();return}
+ if(lk==="a"){DR==="aug"?closeDr():openDr("aug");return}
+ if(lk==="h"){DR==="help"?closeDr():openDr("help");return}
+ const s=80;if(e.key==="ArrowDown")ty-=s;else if(e.key==="ArrowUp")ty+=s;else if(e.key==="ArrowLeft")tx+=s;else if(e.key==="ArrowRight")tx-=s;else return;apply()});
 const fit=()=>{z=Math.max(.25,Math.min(1,(innerWidth-20)/W));tx=10;ty=TOP();apply()};
 document.getElementById("zi").onclick=()=>zoomAt(1.15,innerWidth/2,innerHeight/2);
 document.getElementById("zo").onclick=()=>zoomAt(1/1.15,innerWidth/2,innerHeight/2);
@@ -467,20 +516,21 @@ document.getElementById("fit").onclick=fit;
 document.getElementById("home").onclick=()=>{ty=TOP();apply()};
 // branch filter
 const fl=document.getElementById("fl");let sel="all";
-const keys=[["all","Tất cả","var(--ink)"],...Object.entries(BR).map(([k,v])=>[k,v[0],v[1]])];
-fl.innerHTML=keys.map(([k,l,c])=>`<button data-k="${k}" style="color:${c}" aria-pressed="${k==="all"}">${esc(l)}</button>`).join(" ");
+const keys=[["all","Tất cả","var(--ink)","0"],...Object.entries(BR).map(([k,v],i)=>[k,v[0],v[1],String(i+1)])];
+fl.innerHTML=keys.map(([k,l,c,hk])=>`<button data-k="${k}" style="color:${c}" aria-pressed="${k==="all"}" title="Phím ${hk}${BR[k]?" · "+BR[k][3]:""}">${esc(l)}<span class="key">${hk}</span></button>`).join(" ");
 const pick=k=>{sel=k;fl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));w.querySelectorAll("[data-b]").forEach(el=>el.classList.toggle("dim",k!=="all"&&el.dataset.b!==k));
  if(W){rowY=[];layout()}if(k!=="all"){const e=els.find(x=>x.n.b===k&&!x.node.classList.contains("hid"))||els.find(x=>x.n.b===k);const cx=e.node.offsetLeft+NW/2;tx=innerWidth/2-cx*z;apply()}try{localStorage.setItem("tftBranch",k)}catch(_){}try{renderTrk()}catch(_){}};
 fl.addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(b.dataset.k)});
 const stg=document.getElementById("stg");
-const stgHtml=()=>`<button id="stP" title="Lùi 1 giai đoạn"${ALL||STG<=0?" disabled":""}>◀</button><button id="stN" class="stn" title="Bấm khi sang giai đoạn mới"${ALL||STG>=ROWS.length-1?" disabled":""}>Qua giai đoạn ▶</button><button id="stA" aria-pressed="${ALL}" title="Hiện cả cây hoặc chỉ giai đoạn đang chơi">Cả cây</button>`;
-const goStg=()=>{try{localStorage.setItem("tftStg",STG);localStorage.setItem("tftAll",ALL?"1":"0")}catch(_){}stg.innerHTML=stgHtml();rowY=[];layout();const r=rowY.find(x=>x[2]===STG);ty=r&&!ALL&&STG>0?TOP()-(r[0]+10)*z:TOP();if(sel!=="all")pick(sel);else apply()};
+const stgHtml=()=>`<button id="stP" title="Lùi 1 giai đoạn"${ALL||STG<=0?" disabled":""}>◀</button><button id="stN" class="stn" title="Bấm (hoặc phím Space) khi bạn vừa lên cấp mới"${ALL||STG>=ROWS.length-1?" disabled":""}>Sang cấp tiếp ▶</button><button id="stA" aria-pressed="${ALL}" title="Hiện cả cây từ cấp 1 đến 9">Cả cây</button>`;
+const goStg=()=>{try{localStorage.setItem("tftStg",STG);localStorage.setItem("tftAll",ALL?"1":"0")}catch(_){}stg.innerHTML=stgHtml();rowY=[];layout();const r=rowY.find(x=>x[2]===STG);ty=r&&!ALL&&STG>0?TOP()-(r[0]+10)*z:TOP();if(sel!=="all")pick(sel);else{apply();try{renderTrk()}catch(_){}}};
 stg.innerHTML=stgHtml();
 stg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.id==="stN")STG=Math.min(ROWS.length-1,STG+1);else if(b.id==="stP")STG=Math.max(0,STG-1);else if(b.id==="stA")ALL=!ALL;goStg()});
-w.addEventListener("change",e=>{const hv=e.target.dataset&&e.target.dataset.have;if(hv){if(e.target.checked)HAVE[hv]=1;else delete HAVE[hv];try{localStorage.setItem("tftHave",JSON.stringify(HAVE))}catch(_){}w.querySelectorAll("[data-have]").forEach(c=>{if(c.dataset.have===hv)c.checked=e.target.checked});rerenderChips();root.innerHTML=rootHtml();rowY=[];layout();apply();return}
+function syncHave(u,on){if(on){HAVE[u]=1;if(!EARLY.u[u])EARLY.u[u]=1}else{delete HAVE[u];delete EARLY.u[u]}try{localStorage.setItem("tftHave",JSON.stringify(HAVE))}catch(_){}saveE();w.querySelectorAll("[data-have]").forEach(c=>{if(c.dataset.have===u)c.checked=!!on})}
+w.addEventListener("change",e=>{const hv=e.target.dataset&&e.target.dataset.have;if(hv){syncHave(hv,e.target.checked);rerenderChips();root.innerHTML=rootHtml();rowY=[];layout();apply();renderTrk();return}
  const id=e.target.dataset&&e.target.dataset.task;if(!id)return;if(e.target.checked)DONE[id]=1;else delete DONE[id];try{localStorage.setItem("tftDone",JSON.stringify(DONE))}catch(_){}
  rerenderChips();els.forEach(x=>{const tk=x.node.querySelectorAll(".task");tk.forEach(l=>l.remove());x.node.insertAdjacentHTML("beforeend",taskHtml(x.n))});rowY=[];layout();apply()});
-document.getElementById("newg").onclick=()=>{STG=0;L2="";try{localStorage.setItem("tftL2","")}catch(_){}els.forEach(x=>{x.node.innerHTML=nodeHtml(x.n)});try{localStorage.setItem("tftStg",0)}catch(_){}stg.innerHTML=stgHtml();DONE={};PICK={};HAVE={};EARLY={c:{},u:{}};saveE();renderRoot();if(DR)openDr(DR);try{localStorage.removeItem("tftDone");localStorage.removeItem("tftPick");localStorage.removeItem("tftHave")}catch(_){}w.querySelectorAll("[data-have]").forEach(c=>c.checked=false);rerenderChips();els.forEach(x=>{x.node.querySelectorAll(".task").forEach(l=>l.remove());x.node.insertAdjacentHTML("beforeend",taskHtml(x.n))});rowY=[];layout();apply()};
+document.getElementById("newg").onclick=()=>{STG=0;L2="";try{localStorage.setItem("tftL2","")}catch(_){}els.forEach(x=>{x.node.innerHTML=nodeHtml(x.n)});try{localStorage.setItem("tftStg",0)}catch(_){}stg.innerHTML=stgHtml();DONE={};PICK={};HAVE={};EARLY={c:{},u:{}};IH={};BUILT={};saveE();saveT();renderRoot();if(DR)openDr(DR);try{localStorage.removeItem("tftDone");localStorage.removeItem("tftPick");localStorage.removeItem("tftHave")}catch(_){}w.querySelectorAll("[data-have]").forEach(c=>c.checked=false);rerenderChips();els.forEach(x=>{x.node.querySelectorAll(".task").forEach(l=>l.remove());x.node.insertAdjacentHTML("beforeend",taskHtml(x.n))});rowY=[];layout();apply();renderTrk()};
 const rerenderChips=()=>{applyLocks();els.forEach(x=>{const box=x.node.querySelector(".chips");if(box){const tmp=document.createElement("div");tmp.innerHTML=board(x.n);x.node.querySelectorAll(".cap,.chips,.sell,.mv,.gp").forEach(el=>el.remove());(x.node.querySelector(".eco")||x.node.querySelector("h2")).insertAdjacentHTML("afterend",tmp.innerHTML)}})};
 w.addEventListener("click",e=>{const f=e.target.closest("[data-l2]");if(f){L2=L2===f.dataset.l2?"":f.dataset.l2;try{localStorage.setItem("tftL2",L2)}catch(_){}els.forEach(x=>{x.node.innerHTML=nodeHtml(x.n)});rowY=[];layout();apply();return}});
 w.addEventListener("click",e=>{const b=e.target.closest(".alt");if(!b)return;const key=b.dataset.alt,v=b.dataset.v;if(PICK[key]===v)delete PICK[key];else{PICK[key]=v;if(AUTO[v])DONE[AUTO[v]]=1}
@@ -499,16 +549,26 @@ const EU=[...new Set(Object.values(EARLYU).flatMap(s=>[...s]))].sort((a,b)=>COST
 const META={cd:4.23,gf:4.15,ky:4.08,rk:4.05,bp:4.04,ah:4.30};
 const uPts=(b,uc)=>Math.round(uc*40/EARLYU[b].size)/10;
 const IR={cd:["Kiếm B.F.","Cung Gỗ"],gf:["Kiếm B.F.","Cung Gỗ"],ky:["Gậy Quá Khổ","Cung Gỗ"],rk:["Gậy Quá Khổ","Cung Gỗ"],bp:["Đai Khổng Lồ","Cung Gỗ"],ah:["Gậy Quá Khổ","Nước Mắt"]};
-const cnt=(kind,name,v,col)=>`<div class="cnt${v?" on":""}">${col?`<i style="background:${col}"></i>`:""}<span title="${esc(name)}">${esc(name)}</span><button type="button" data-k="${kind}" data-n="${esc(name)}" data-d="-1" aria-label="Bớt ${esc(name)}">−</button><b>${v||0}</b><button type="button" data-k="${kind}" data-n="${esc(name)}" data-d="1" aria-label="Thêm ${esc(name)}">+</button></div>`;
-function earlyHtml(){
- const rank=Object.keys(BR).map(b=>{const us=[...EARLYU[b]].filter(x=>EARLY.u[x]);const uc=us.reduce((a,x)=>a+EARLY.u[x],0);const ic=IR[b].reduce((a,x)=>a+(EARLY.c[x]||0),0);return {b,us,uc,ic,up:uPts(b,uc),t:Math.round((uPts(b,uc)+ic)*10)/10}}).sort((a,b)=>b.t-a.t||META[a.b]-META[b.b]);
- const any=rank[0].t>0;
- return `<div class="sm">Dùng ở 3 vòng đầu (1-1 → 2-1): bấm + cho mỗi mảnh đồ và mỗi bản tướng bạn đang có. Tự lưu.</div>
-<h4>Mảnh đồ đang có</h4><div class="cnts">${CMP.map(([n,t])=>cnt("c",n+(t?` (${t})`:""),EARLY.c[n],"")).join("")}</div>
-<h4>Tướng đang có (chỉ tướng 1–3 vàng của 2 nhánh)</h4><div class="cnts">${EU.map(x=>cnt("u",x,EARLY.u[x],KC[COST[x]])).join("")}</div>
-<h4>Nhánh hợp nhất</h4>${any?rank.map((r,i)=>{const [bn,col]=BR[r.b];return `<div class="rk" style="--c:${col}"><div><b>${i+1}. ${esc(bn)}</b> · ${r.t} điểm<br><span class="sm">${r.uc?`${r.uc} bản tướng (${r.us.map(x=>esc(x)+(EARLY.u[x]>1?"×"+EARLY.u[x]:"")).join(", ")})`:"chưa có tướng của nhánh"}${IR[r.b].length?` · ${r.ic} mảnh AD`:""}</span></div><button type="button" class="go" data-go="${r.b}">Đi nhánh này</button></div>`}).join(""):`<div class="sm">Chưa có gì. Bấm + ở trên.</div>`}
-<div class="sm" style="margin-top:6px">Cách tính: mỗi bản tướng rẻ của nhánh cộng điểm, Kiếm và Cung cộng cho cả hai. Bằng điểm thì chọn nhánh hạng TB tốt hơn.</div>
-<button type="button" class="go" style="--c:var(--mute);margin-top:8px" data-clr="1">Xóa đồ &amp; tướng đã nhập</button>`}
+function helpHtml(){return `<div class="help-card"><b>Cách dùng nhanh trong 3 bước (cho người mới)</b>
+<ul>
+<li><b>Bước 1 (Vòng 1):</b> Nhặt được mảnh đồ gì thì bấm vào hình mảnh đồ đó ở <b>Bảng theo dõi</b> → tool tự chọn bài dễ nhất cho bạn (mới chơi nên chọn <b>Rock–Pentakill</b> hoặc <b>Bãi Biển Bất Tử</b>).</li>
+<li><b>Bước 2 (Mỗi khi lên cấp):</b> Bấm nút <b>Sang cấp tiếp ▶</b> (hoặc phím <code>Space</code>) → đọc 3 dòng trong khung xanh <b>Làm gì ngay lúc này</b> rồi làm theo y hệt.</li>
+<li><b>Bước 3 (Ghép đồ &amp; Xếp đội):</b> Khi mục <b>Ghép ngay</b> hiện món đồ → trong game kéo 2 mảnh đó ghép lại rồi thả lên đầu tướng được chỉ định. Xong bấm <b>Đã ghép</b>.</li>
+</ul></div>
+<div class="help-card"><b>6 kiến thức TFT cơ bản cần nhớ</b>
+<ul>
+<li><b>Lên sao (★):</b> Mua <b>3 con giống nhau</b> sẽ tự gộp thành <b>2★</b> (mạnh gần gấp đôi).</li>
+<li><b>Lãi 50 vàng:</b> Cứ giữ đủ <b>50 vàng</b>, mỗi vòng game thưởng thêm <b>+5 vàng</b>. Đầu trận <b>KHÔNG bấm Đổi Shop (D)</b> kẻo hết tiền!</li>
+<li><b>Viền màu = giá tướng:</b> <span class="legend"><i style="border-color:#8a94a6"></i>1v <i style="border-color:#2fb36a"></i>2v <i style="border-color:#2f8fe0"></i>3v <i style="border-color:#a04be0"></i>4v <i style="border-color:#e0a21f"></i>5v <i style="border-color:#e0442f"></i>7v</span>. Tướng đắt tiền hơn thường mạnh hơn.</li>
+<li><b>3 loại đồ:</b> <b>Đỡ đòn</b> (thả tướng đứng hàng đầu) · <b>Phép / AP</b> (Gậy, Nước Mắt — cho tướng tung chiêu) · <b>Vật lý / AD</b> (Kiếm, Cung — cho tướng bắn tay).</li>
+<li><b>Biểu tượng khóa 🔒:</b> Tướng này chưa có sẵn trong shop — làm xong nhiệm vụ màu cam trong bảng là shop tự bán.</li>
+<li><b>Mở khóa &amp; Chống chịu:</b> Luôn ghép 1 món <b>Đỡ đòn</b> sớm ở vòng 2 để ít mất máu, và cố có 1 món <b>Đốt máu / Giảm hồi máu</b> (Áo Choàng Lửa / Quỷ Thư).</li>
+</ul></div>
+<div class="help-card"><b>Phím tắt &amp; điều khiển</b>
+<ul>
+<li><b>Kéo chuột trái/giữa:</b> di chuyển bảng · <b>Lăn chuột:</b> cuộn · <b>Ctrl + lăn:</b> phóng to/nhỏ.</li>
+<li><code>Space</code>: Sang cấp tiếp · <code>1–6</code>: chọn nhanh bài · <code>0</code>: xem tất cả · <code>T</code>: ẩn/hiện Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>F</code>: Vừa màn hình · <code>H</code>: mở hướng dẫn này.</li>
+</ul></div>`}
 
 const AUG="Branching Out~S~S~Items+Traits\nPandora's Bench~S~S~Econ\nRolling For Days~S~S~Econ\nThe Drop~S~S~Combat\nTwin Guardians~S~S~Combat\nCalculated Loss~S~G~Econ\nEpic Rolldown~S~G~Econ+Scaling\nMagic Roll~S~G~Econ+Strategic\nStar Power~S~G~Econ+Traits\nThe Drop II~S~G~Combat\nBaron's Lair~S~P~Combat+Items\nHold the Line~S~P~Combat\nMad Science~S~P~Combat\nPrismatic Ticket~S~P~Econ\nTactician's Kitchen~S~P~Items+Traits\nThe Trait Tree~S~P~Items+Econ+Traits\nThe Trait Tree+~S~P~Items+Econ+Traits\n3/4 Time~A~S~Econ\nBeltsmith~A~S~Items\nBoxing Lessons~A~S~Combat\nBranching Out+~A~S~Items+Traits\nCaretaker's Ally~A~S~Econ+Scaling\nCarve a Path~A~S~Items+Scaling\nCaster Apprentice~A~S~Items\nChamp Delivery+~A~S~Econ\nChamp Delivery++~A~S~Econ\nCheat Code~A~S~Strategic\nComponent Buffet~A~S~Items\nCrit Rune+~A~S~Combat+Econ\nExpedition~A~S~Econ+Strategic\nFeeling Lucky+~A~S~Econ+Strategic\nFlowing Tears~A~S~Items+Scaling\nFocused Fire~A~S~Combat\nGlass Cannon~A~S~Combat\nIron Assets~A~S~Items+Econ\nItem Grab Bag~A~S~Items\nKick Start~A~S~Econ\nKnowledge Download~A~S~Econ\nMissed Connections~A~S~Econ\nPandora's Items~A~S~Items\nPatience Is A Virtue~A~S~Econ\nSilver Destiny+~A~S~Econ+Strategic\nSilver Destiny++~A~S~Econ+Strategic\nSlice of Life~A~S~Econ+Scaling\nSlightly Magic Roll~A~S~Econ+Strategic\nSmall Grab Bag~A~S~Items\nStaffsmith~A~S~Items\nStand United~A~S~Combat+Traits\nSwordsmith~A~S~Items\nTank Apprentice~A~S~Items\nWorld Tour~A~S~Items\nAll That Shimmers~A~G~Items+Econ\nAll That Shimmers+~A~G~Items+Econ\nBackline Blueprint~A~G~Items+Econ+Traits\nBig Grab Bag~A~G~Items\nBirthday Reunion~A~G~Items+Econ+Scaling\nBlind Box II~A~G~Strategic\nBodyguard Training~A~G~Combat\nBooster Pack~A~G~Econ\nBooster Pack+~A~G~Econ\nBooster Pack++~A~G~Econ\nChalice of Power~A~G~Combat+Items\nCheat Code II~A~G~Strategic\nCluttered Mind~A~G~Econ\nCybernetic Implants~A~G~Combat+Items\nCybernetic Uplink~A~G~Combat+Items\nDeath by a Thousand Cuts~A~G~Items+Econ+Traits\nDuo Queue~A~G~Items+Econ\nEarly Learnings~A~G~Combat+Scaling+Strategic\nExclusive Customization~A~G~Items+Econ\nExplosive Growth~A~G~Econ\nExplosive Growth+~A~G~Econ\nForever Burning Brighter~A~G~Combat+Traits+Scaling\nGilded Steel~A~G~Combat+Econ\nGlass Cannon II~A~G~Combat\nHeroic Grab Bag~A~G~Econ\nHeroic Grab Bag+~A~G~Econ\nHeroic Grab Bag++~A~G~Econ\nHigh Rolling~A~G~Econ+Traits\nImmortalized in Theater~A~G~Combat+Traits\nKnowledge Download II~A~G~Econ\nLegion Of Threes~A~G~Combat+Items+Traits\nLifeguard on Duty~A~G~Combat\nLight up the Sky~A~G~Combat+Traits\nPatient Study~A~G~Econ\nPortable Forge~A~G~Items\nReplication~A~G~Items\nreroll.exe~A~G~Econ+Traits+Scaling\nSalvage Bin~A~G~Items\nSalvage Bin+~A~G~Items\nSlammin'+~A~G~Items+Econ\nSolo Leveling~A~G~Combat+Econ+Strategic\nSolo Plate~A~G~Combat+Items\nSpirit Of Redemption~A~G~Combat+Items\nSpreading Roots~A~G~Items+Traits\nSpreading Roots+~A~G~Items+Econ+Traits\nStaffsmith II~A~G~Items\nStakeholder Management~A~G~Combat+Traits\nStakeholder Management+~A~G~Combat+Traits\nSubmit to the Pit~A~G~Combat\nSwordsmith II~A~G~Items\nTime Skip~A~G~Econ+Strategic\nTrade Sector~A~G~Econ\nWoven Magic~A~G~Items+Scaling\nZeke's Herald~A~G~Combat+Items\nZz'Rot Portal~A~G~Combat+Items\nBeach Pop Crown~A~P~Items+Traits\nBelt Overflow~A~P~Combat+Items\nBuried Treasures III~A~P~Items\nCall To Chaos~A~P~Strategic\nCommerce Core~A~P~Econ\nDuplicator Deal~A~P~Econ+Strategic\nExpected Unexpectedness~A~P~Econ+Strategic\nGolden Gamble~A~P~Items+Econ+Strategic\nGolden Gamble+~A~P~Items+Econ+Strategic\nGolden Gamble++~A~P~Items+Econ+Strategic\nInvested++~A~P~Econ\nNesting Anvils~A~P~Items+Econ\nNesting Anvils+~A~P~Items+Econ\nOne Buff Two Buff~A~P~Combat+Items\nPrismatic Destiny+~A~P~Econ+Strategic\nStar of the Show~A~P~Items+Econ+Traits\nSword Overflow~A~P~Combat+Items\nTONS of Stats!~A~P~Combat\nWand Overflow~A~P~Combat+Items\n4/4 Time~B~S~Econ\nAugmented Power~B~S~Strategic\nAxe Crescendo~B~S~Combat\nBackup Bows~B~S~Items+Scaling\nBand of Thieves~B~S~Items\nBlind Box~B~S~Strategic\nBundle o' Shrooms~B~S~Econ\nCapital Gains~B~S~Econ\nCelestial Blessing~B~S~Combat\nChamp Delivery~B~S~Econ\nCognitive Tax~B~S~Econ\nCognitive Tax+~B~S~Econ\nCrafted Crafting~B~S~Econ\nDummify~B~S~Combat+Strategic\nElectrocharge~B~S~Combat\nExtra Buckles~B~S~Items+Scaling\nFighter Apprentice~B~S~Items\nFighter Flight~B~S~Combat\nFind Your Center~B~S~Combat\nForge A Friend~B~S~Econ+Strategic\nFuture Focused~B~S~Econ+Strategic\nGood For Something~B~S~Econ\nGroup Hug~B~S~Combat\nHe's Electric~B~S~Combat+Scaling\nHealing Orbs~B~S~Combat\nKeeping Tempo~B~S~Econ\nKingslayer~B~S~Econ\nLate Game Specialist~B~S~Econ+Scaling\nLatent Forge~B~S~Items\nLoaded Dice~B~S~Econ+Strategic\nMakeshift Armor~B~S~Combat\nMarksman Apprentice~B~S~Items\nOne, Two, Five!~B~S~Items+Econ\nPartial Ascension~B~S~Combat\nPunch Line~B~S~Combat\nQuick Streaks~B~S~Econ\nRecombobulator~B~S~Econ+Strategic\nReunion Show~B~S~Econ\nSilver Destiny~B~S~Econ+Strategic\nSilver Spoon~B~S~Econ\nStats On Stats~B~S~Combat+Scaling\nStrange Duet~B~S~Combat\nTeam Building~B~S~Econ\nThe Tower~B~S~Combat\nVerticality~B~S~Combat+Traits\nYoung and Wild and Free~B~S~Econ+Strategic\nAdvanced Loan~B~G~Econ+Strategic\nAdvanced Loan+~B~G~Econ+Strategic\nAim High~B~G~Items\nArcane Viktor-y~B~G~Combat\nArmed and Generous~B~G~Combat+Items\nArmor Stand~B~G~Combat+Items\nAscension~B~G~Combat\nBattle of the Bands~B~G~Combat+Traits\nBeltsmith II~B~G~Items\nBig Solo~B~G~Combat+Traits\nBonus Gifts~B~G~Econ\nBonus Gifts+~B~G~Econ\nBronze For Life~B~G~Combat\nCapital Gains II~B~G~Econ\nCaretaker's Favor~B~G~Items+Scaling\nCelestial Blessing II~B~G~Combat\nChallenger's Grace~B~G~Combat\nChampion Airdrop~B~G~Econ+Scaling\nCognitive Overload~B~G~Econ\nConstruct a Companion~B~G~Econ+Strategic\nCooking Pot~B~G~Combat+Items+Scaling\nDeathbringer~B~G~Combat+Traits+Scaling\nDig on This~B~G~Combat+Traits\nDouble Trouble~B~G~Combat+Strategic\nElectrocharge II~B~G~Combat\nEpoch~B~G~Econ\nEpoch+~B~G~Econ\nFighter Flight II~B~G~Combat\nFOURcing~B~G~Combat+Econ\nFrontline Foundation~B~G~Items+Econ+Traits\nGathering Storm~B~G~Combat+Traits+Scaling\nGold Destiny+~B~G~Econ+Strategic\nGood FOURtune~B~G~Econ\nGroup Hug II~B~G~Combat\nHard Bargain~B~G~Econ+Strategic\nHealing Orbs II~B~G~Combat\nHeart of Steel~B~G~Combat+Items+Scaling\nInfinity Protection~B~G~Combat+Items\nIt's Me, Baby~B~G~Combat+Econ\nJeweled Lotus~B~G~Combat\nKnow Your Enemy~B~G~Combat\nLate Game Scaling~B~G~Combat+Econ+Scaling\nMakeshift Armor II~B~G~Combat\nMalicious Monetization~B~G~Econ\nMax Build~B~G~Econ+Scaling\nMoney Hungry~B~G~Econ\nMoney Hungry+~B~G~Econ\nNO SCOUT NO PIVOT~B~G~Combat+Scaling+Strategic\nOur Hearts Aligned~B~G~Combat+Traits\nPandora's Items II~B~G~Items\nPandora's Items II+~B~G~Items\nPandora's Items II++~B~G~Items\nPlot Armor~B~G~Combat\nPromised Protection~B~G~Combat+Items\nRanduin's Omen~B~G~Combat+Items\nRare Collection~B~G~Combat\nReunion Show II~B~G~Econ\nRock All Nite~B~G~Combat+Traits\nRunning Wild~B~G~Combat+Traits\nSacrificial Dummy~B~G~Combat\nSeraphim's Staff~B~G~Combat+Items\nSlammin'~B~G~Items+Econ\nSmall Squad~B~G~Combat+Traits\nSpeedy Double Kill~B~G~Items+Econ\nStrange Duet II~B~G~Combat\nThe Golden Dragon~B~G~Items+Econ+Strategic\nTibbers! I Can't See the Stage~B~G~Combat\nTons of Stats!~B~G~Combat\nTrade Sector+~B~G~Econ\nU.R.F~B~G~Combat+Items\nVerticality II~B~G~Combat+Traits\nWarpath~B~G~Items+Econ+Scaling\nWeight The Worth~B~G~Econ+Strategic\nWorth the Wait~B~G~Econ+Scaling\nArcanist Crown~B~P~Items+Traits\nBand of Thieves II+~B~P~Items\nBand of Thieves II++~B~P~Items\nBeach Pop Circlet~B~P~Items+Traits\nBirthday Present~B~P~Econ+Scaling\nBooster Box~B~P~Econ\nBronze For Life II~B~P~Combat\nCheat Code III~B~P~Strategic\nClassical Crown~B~P~Items+Traits\nComeback Story~B~P~Combat+Scaling\nComponent Quest~B~P~Items+Econ\nCursed Crown~B~P~Combat+Strategic\nDeadlier Blades~B~P~Items+Scaling\nDeadlier Caps~B~P~Items+Scaling\nFlexible~B~P~Items+Traits+Scaling\nGiant and Mighty~B~P~Combat\nHedge Fund~B~P~Econ\nHitmaker Crown~B~P~Items+Traits\nIllbeats Crown~B~P~Items+Traits\nInvested+~B~P~Econ\nJazz Crown~B~P~Items+Traits\nJeweled Lotus II~B~P~Combat\nLevel Up!~B~P~Econ\nLiving Forge~B~P~Items+Scaling\nLucky Gloves~B~P~Items\nLucky Gloves+~B~P~Items\nMin-Max~B~P~Items\nMoney Monsoon~B~P~Econ+Scaling\nPain into Passion~B~P~Combat+Econ+Traits\nPandora's Box~B~P~Items+Econ+Strategic\nPandora's Items III~B~P~Items\nPrismatic Destiny~B~P~Econ+Strategic\nPyramid Scheme~B~P~Econ+Scaling+Strategic\nRadiant Relics~B~P~Items\nRenegade Circlet~B~P~Items+Traits\nRenegade Crown~B~P~Items+Traits\nRetribution~B~P~Combat+Items\nRock Crown~B~P~Items+Traits\nRoyalties~B~P~Items+Econ+Scaling\nShopping Spree~B~P~Econ+Scaling\nSlayer Crown~B~P~Items+Traits\nSoul Awakening~B~P~Combat\nStrange Duet III~B~P~Combat\nSweet Treats~B~P~Combat+Items\nSwiftstriker Crown~B~P~Items+Traits\nThree Steps Ahead~B~P~Items+Econ\nTrait Ladder~B~P~Items+Traits+Strategic\nTrue Damage Crown~B~P~Items+Traits\nUnearthed Treasure~B~P~Econ+Traits\nUpward Mobility~B~P~Econ\nUrf's Grab Bag~B~P~Items+Econ\nVerticality III~B~P~Combat+Traits\nWe Stick Together~B~P~Combat+Items+Traits\nWorth the Wait II~B~P~Econ+Scaling\nBite Marks~C~S~Combat\nBlind Box~C~S~Strategic\nCalled Shot~C~S~Econ\nCorrosion~C~S~Combat\nDancin' n' Prancin'~C~S~Combat\nOne Twos Three~C~S~Econ\nClear Mind~C~G~Econ\nClockwork Accelerator~C~G~Combat\nCry Me A River~C~G~Combat+Items\nDance Party~C~G~Econ+Traits\nEspresso~C~G~Combat+Items\nGold Destiny~C~G~Econ+Strategic\nHustler~C~G~Econ\nInvestment Strategy~C~G~Combat+Econ+Scaling\nPilfer~C~G~Econ\nPiñata~C~G~Items+Econ\nStats On Stats II~C~G~Combat+Scaling\nArcanist Circlet~C~P~Items+Traits\nBand of Thieves II~C~P~Items\nBuild A Bud~C~P~Econ\nCelestial Blessing III~C~P~Combat\nChoreographer Circlet~C~P~Items+Traits\nChoreographer Crown~C~P~Items+Traits\nClassical Circlet~C~P~Items+Traits\nCloning~C~P~Econ+Scaling\nForged In Strength~C~P~Items\nGoing Long~C~P~Econ+Strategic\nHeartsteel Circlet~C~P~Items+Traits\nHeartsteel Crown~C~P~Items+Traits\nHitmaker Circlet~C~P~Items+Traits\nIllbeats Circlet~C~P~Items+Traits\nInvestment Strategy II~C~P~Combat+Econ+Scaling\nIonic Spark Circlet~C~P~Items+Traits\nIonic Spark Crown~C~P~Items+Traits\nJazz Circlet~C~P~Items+Traits\nK/DA Circlet~C~P~Items+Traits\nK/DA Crown~C~P~Items+Traits\nK/DA Prismatic Tour~C~P~Traits+Strategic\nK/DA Prismatic Tour+~C~P~Traits+Strategic\nLuxury Subscription~C~P~Econ+Scaling\nManagement Track~C~P~Items+Econ+Traits\nManagement Track+~C~P~Items+Econ+Traits\nPentakill Circlet~C~P~Items+Traits\nPentakill Crown~C~P~Items+Traits\nRadiant Rascal~C~P~Items\nRock Circlet~C~P~Items+Traits\nShimmerscale Essence~C~P~Items+Econ\nSlayer Circlet~C~P~Items+Traits\nSwiftstriker Circlet~C~P~Items+Traits\nThe Golden Egg~C~P~Items+Econ+Scaling\nTrue Damage Circlet~C~P~Items+Traits\nTrue Damage Prismatic Tour~C~P~Traits+Strategic\nHeartsteel Prismatic Tour~D~P~Traits+Strategic\nHeartsteel Prismatic Tour+~D~P~Traits+Strategic\nIonic Spark Prismatic Tour~D~P~Traits+Strategic\nIonic Spark Prismatic Tour+~D~P~Traits+Strategic\nPentakill Prismatic Tour~D~P~Traits+Strategic\nPentakill Prismatic Tour+~D~P~Traits+Strategic\nThe Immortal Journey~D~P~Items+Traits".split("\n").map(l=>{const [n,t,r,ty]=l.split("~");return {n,t,r,ty:ty.split("+")}}).filter((a,i,arr)=>arr.findIndex(b=>b.n===a.n)===i);
 const TYV={Combat:"Chiến đấu",Econ:"Kinh tế",Items:"Trang bị",Traits:"Tộc/hệ",Scaling:"Cuối trận",Strategic:"Chiến thuật"};
@@ -558,31 +618,26 @@ function augHtml(){if(!AUGB||!BR[AUGB])AUGB=sel!=="all"?sel:"rk";const C=AB[AUGB
 <div id="agl">${augList()}</div>
 <div class="sm" style="margin-top:10px">Lưu ý: chưa trang nào công khai tỉ lệ thắng của từng lõi theo đội hình ở bản 19.1b (đã xem MetaTFT, tactics.tools, op.gg). Bậc S/A/B/C/D là bảng xếp hạng lõi chung do đội chuyên gia MetaTFT duy trì (cập nhật 5/12/2026). Số hạng TB và % thắng ở trên là của cả đội hình, không phải của lõi. Tên lõi tiếng Việt lấy từ dữ liệu bản Việt của game (qua MetaTFT), tên tiếng Anh ghi nhỏ bên dưới.</div>`}
 const dr=document.getElementById("dr"),drb=document.getElementById("drb");var DR=null;
-function openDr(k){DR=k;dr.hidden=false;dr.style.top=document.querySelector(".bar").offsetHeight+"px";document.getElementById("drt").textContent=k==="early"?"Đầu trận: đồ & tướng":"Tìm lõi theo nhánh";drb.innerHTML=k==="early"?earlyHtml():augHtml();
- document.getElementById("bEarly").setAttribute("aria-pressed",k==="early");document.getElementById("bAug").setAttribute("aria-pressed",k==="aug")}
-function closeDr(){DR=null;dr.hidden=true;document.getElementById("bEarly").setAttribute("aria-pressed",false);document.getElementById("bAug").setAttribute("aria-pressed",false)}
-document.getElementById("bEarly").onclick=()=>DR==="early"?closeDr():openDr("early");
+function openDr(k){DR=k;dr.hidden=false;dr.style.top=document.querySelector(".bar").offsetHeight+"px";document.getElementById("drt").textContent=k==="help"?"Hướng dẫn cho người mới":"Chọn Lõi theo bài";drb.innerHTML=k==="help"?helpHtml():augHtml();
+ document.getElementById("bAug").setAttribute("aria-pressed",k==="aug");document.getElementById("bHelp").setAttribute("aria-pressed",k==="help")}
+function closeDr(){DR=null;dr.hidden=true;document.getElementById("bAug").setAttribute("aria-pressed",false);document.getElementById("bHelp").setAttribute("aria-pressed",false)}
 document.getElementById("bAug").onclick=()=>DR==="aug"?closeDr():openDr("aug");
+document.getElementById("bHelp").onclick=()=>DR==="help"?closeDr():openDr("help");
 document.getElementById("drx").onclick=closeDr;
 dr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.d){const box=b.dataset.k==="c"?EARLY.c:EARLY.u;const n=b.dataset.k==="c"?b.dataset.n.replace(/ \((AD|AP)\)$/,""):b.dataset.n;box[n]=Math.max(0,(box[n]||0)+ +b.dataset.d);if(!box[n])delete box[n];saveE();const st=dr.scrollTop;drb.innerHTML=earlyHtml();dr.scrollTop=st;return}
- if(b.dataset.clr){EARLY={c:{},u:{}};saveE();drb.innerHTML=earlyHtml();return}
  if(b.dataset.lk!==undefined){EARLY.lk=b.dataset.lk||undefined;if(!EARLY.lk)delete EARLY.lk;saveE();if(EARLY.lk){AUGB=EARLY.lk;pick(EARLY.lk)}renderRoot();const st=dr.scrollTop;openDr("aug");dr.scrollTop=st;const d=dr.querySelector("details.loi");if(d)d.open=true;return}
-  if(b.dataset.go){pick(b.dataset.go);AUGB=b.dataset.go;return}
+ if(b.dataset.go){pick(b.dataset.go);AUGB=b.dataset.go;return}
  if(b.dataset.ab!==undefined){AUGB=b.dataset.ab;openDr("aug");return}
  if(b.dataset.ar!==undefined){AUGR=b.dataset.ar;dr.querySelectorAll("[data-ar]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.ar===AUGR));document.getElementById("agl").innerHTML=augList();return}});
 dr.addEventListener("input",e=>{if(e.target.id==="aq"){AUGQ=e.target.value;document.getElementById("agl").innerHTML=augList()}});
 
 // ===== root: marking tools
-const UIMG={Renata:"da_renataglasc19","Nunu & Willump":"da_nunu19",Akali:"da_akalikda19",Seraphine:"da_seraphine19_indie",Ahri:"da_19_ahri"};
-const CDN=f=>`https://cdn.metatft.com/cdn-cgi/image/width=96,height=96,format=auto/https://cdn.metatft.com/file/metatft/${f}.png`;
-const uimg=n=>CDN("champions/"+(UIMG[n]||"da_"+n.toLowerCase().replace(/[^a-z]/g,"")+"19"));
+const uimg=face;
 const CIMG={"Kiếm B.F.":"bfsword","Cung Gỗ":"recurvebow","Gậy Quá Khổ":"needlesslylargerod","Nước Mắt":"tearofthegoddess","Giáp Lưới":"chainvest","Áo Choàng Bạc":"negatroncloak","Đai Khổng Lồ":"giantsbelt","Găng Đấu Tập":"sparringgloves","Xẻng":"spatula"};
-const cimg=n=>CDN("items/da_component_"+CIMG[n]);
+const cimg=n=>CDNI("items/da_component_"+CIMG[n]);
 const FB=`onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'fb',textContent:this.alt}))"`;
 const ERLY45=["Jhin","Xayah","Locke","Mel","Yorick"].filter(x=>COST[x]);
 const tile=(kind,name,col,src,tag)=>{const v=(kind==="c"?EARLY.c:EARLY.u)[name]||0;return `<div class="tl${v?"":" off"}" style="--k:${col}"><button type="button" class="tp" data-rk="${kind}" data-n="${esc(name)}" data-d="1" title="${esc(name)}" aria-label="Thêm ${esc(name)}"><img src="${src}" alt="${esc(name)}" loading="lazy" ${FB}>${tag?`<span class="tg">${tag}</span>`:""}</button>${v?`<span class="nb">${v}</span><button type="button" class="mn" data-rk="${kind}" data-n="${esc(name)}" data-d="-1" aria-label="Bớt ${esc(name)}">−</button>`:""}<small>${esc(name)}</small></div>`};
-const pl=(kind,name,lab,col)=>{const v=(kind==="c"?EARLY.c:EARLY.u)[name]||0;return `<span class="pl${v?" on":""}" style="--k:${col}"><button type="button" data-rk="${kind}" data-n="${esc(name)}" data-d="1">${esc(lab)}${v?`<b>${v}</b>`:""}</button>${v?`<button type="button" class="mn" data-rk="${kind}" data-n="${esc(name)}" data-d="-1" aria-label="Bớt">−</button>`:""}</span>`};
 // Luật chốt nhánh tự động ở đầu trận → 3-2
 const ROCKS=["Olaf","Varus","Camille","Swain","Locke"],BEACH=["Taric","Zoe","Renekton","Ashe","Braum"];
 const PKS=["Olaf","Gnar","Karthus","Ziggs","Yunara","Jax","Bard","Viego"],HSP=["Kayn","Sett","Neeko","Ezreal","Lux","Ekko","Malzahar","K'Sante"];
@@ -597,47 +652,84 @@ function chot(){if(EARLY.lk&&BR[EARLY.lk])return {b:EARLY.lk,why:"chốt theo l�
  const hit=has(["Lucian","Senna","Galio","Braum"]);const w=ad?`đồ AD (${ad} Kiếm)`:"chưa nhiều Gậy/Nước Mắt";
  return hit.length>=2&&!has(["Renata","Nasus"]).length?{b:"gf",why:`${w}, sẵn khung ${hit.join(", ")} đánh chuỗi thắng Cổ Phong`}:{b:"cd",why:`${w}${hit.length?", giữ khung Cổ Điển tích Thresh":""}`}}
 function rootHtml(){
- const rank=Object.keys(BR).map(b=>{const uc=[...EARLYU[b]].reduce((a,x)=>a+(EARLY.u[x]||0),0);const ic=IR[b].reduce((a,x)=>a+(EARLY.c[x]||0),0);return {b,t:uPts(b,uc)+ic}}).filter(r=>r.t>0).sort((a,b)=>b.t-a.t||META[a.b]-META[b.b]);
  const ICOL={AP:"#c2185b",AD:"#2f8fe0"};
- return `<h2>Bắt đầu trận</h2>
+ const c=chot();
+ return `<h2>Bắt đầu trận <span style="font-size:12.5px;font-weight:400;color:var(--mute)">(bấm mảnh đồ &amp; tướng bạn nhặt được → tool tự chọn bài)</span></h2>
 <div class="rs"><span class="rl">Mảnh đồ</span><div class="pc big">${CMP.map(([n,t])=>tile("c",n,ICOL[t]||"var(--edge)",cimg(n),t)).join("")}</div></div>
 <div class="rs"><span class="rl">Tướng có</span><div class="pc big">${EU.map(x=>tile("u",x,KC[COST[x]],uimg(x),"")).join("")}</div></div>
-<div class="rs"><span class="rl">Chốt</span><div class="pc">${(()=>{const c=chot();return `<button type="button" class="gob" style="--c:${BR[c.b][1]}" data-go="${c.b}" aria-pressed="${sel===c.b}"><b>ĐI ${esc(BR[c.b][0])}</b></button><span class="sm" style="padding-top:6px">${esc(c.why)} · tự đổi theo mảnh đồ tới vòng 3-2 (cấp 6), sau đó giữ. Cấp 8 roll ra chủ lực cùng nhóm đồ trước thì đổi được.</span>`})()}</div></div>
-<div class="rs"><span class="rl">Ra 4–5 vàng sớm (bấm = đã mua)</span><div class="pc big">${ERLY45.map(x=>`<div class="tl${HAVE[x]?"":" off"}" style="--k:${KC[COST[x]]}"><label class="tp" style="position:relative;width:48px;height:48px;border:2.5px solid var(--k);border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--panel)" title="${esc(x)}"><input type="checkbox" data-have="${esc(x)}"${HAVE[x]?" checked":""}><img src="${uimg(x)}" alt="${esc(x)}" loading="lazy" ${FB}></label>${HAVE[x]?`<span class="nb" style="background:var(--bench)">✓</span>`:""}<small>${esc(x)}</small></div>`).join("")}</div></div>
+<div class="rs"><span class="rl">Gợi ý bài</span><div class="pc"><button type="button" class="gob" style="--c:${BR[c.b][1]}" data-go="${c.b}" aria-pressed="${sel===c.b}"><b>ĐI ${esc(BR[c.b][0])}</b></button><span class="sm" style="padding-top:6px">${esc(c.why)} · ${esc(BR[c.b][3])}</span></div></div>
+<div class="rs"><span class="rl">Ra tướng 4 vàng sớm</span><div class="pc big">${ERLY45.map(x=>`<div class="tl${HAVE[x]?"":" off"}" style="--k:${KC[COST[x]]}"><label class="tp" style="position:relative;width:48px;height:48px;border:2.5px solid var(--k);border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--panel)" title="${esc(x)}"><input type="checkbox" data-have="${esc(x)}"${HAVE[x]?" checked":""}><img src="${uimg(x)}" alt="${esc(x)}" loading="lazy" ${FB}></label>${HAVE[x]?`<span class="nb" style="background:var(--bench)">✓</span>`:""}<small>${esc(x)}</small></div>`).join("")}</div></div>
 <button type="button" class="clr" data-rclr="1">Xóa đồ &amp; tướng đã bấm</button>`}
 function renderRoot(){root.innerHTML=rootHtml();if(W){rowY=[];layout();apply()}}
 root.style.textAlign="left";root.innerHTML=rootHtml();
 root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.rk){const box=b.dataset.rk==="c"?EARLY.c:EARLY.u,n=b.dataset.n;box[n]=Math.max(0,(box[n]||0)+ +b.dataset.d);if(!box[n])delete box[n];saveE();const c=chot().b;if(STG<=3&&sel!==c)pick(c);renderRoot();return}
- if(b.dataset.rclr){EARLY={c:{},u:{}};saveE();renderRoot();return}
+ if(b.dataset.rk){const isU=b.dataset.rk==="u",box=isU?EARLY.u:EARLY.c,n=b.dataset.n;box[n]=Math.max(0,(box[n]||0)+ +b.dataset.d);if(!box[n])delete box[n];
+  if(isU){if(box[n])HAVE[n]=1;else delete HAVE[n];try{localStorage.setItem("tftHave",JSON.stringify(HAVE))}catch(_){}w.querySelectorAll("[data-have]").forEach(c=>{if(c.dataset.have===n)c.checked=!!box[n]});rerenderChips()}
+  saveE();const c=chot().b;if(STG<=3&&sel==="all")pick(c);renderRoot();renderTrk();return}
+ if(b.dataset.rclr){EARLY={c:{},u:{}};HAVE={};try{localStorage.removeItem("tftHave")}catch(_){}w.querySelectorAll("[data-have]").forEach(c=>c.checked=false);saveE();rerenderChips();renderRoot();renderTrk();return}
  if(b.dataset.go){pick(b.dataset.go);root.querySelectorAll(".gob").forEach(x=>x.setAttribute("aria-pressed",x.dataset.go===sel))}});
 const ro=new ResizeObserver(()=>{if(W){rowY=[];layout();apply()}});ro.observe(document.body);
 
 // ===== Bảng theo dõi: luôn hiện, theo nhánh đã chọn. Tướng đang có + mảnh đồ đang có → ghép gì cho ai.
 // Công thức ghép theo TFT các mùa trước, nếu game đổi thì sửa ở đây.
 const REC={da_spearofshojin:["Kiếm B.F.","Nước Mắt"],da_gargoylestoneplate:["Giáp Lưới","Áo Choàng Bạc"],da_warmogsarmor:["Đai Khổng Lồ","Đai Khổng Lồ"],da_jeweledgauntlet:["Gậy Quá Khổ","Găng Đấu Tập"],da_spiritvisage:["Đai Khổng Lồ","Nước Mắt"],da_infinityedge:["Kiếm B.F.","Găng Đấu Tập"],da_guinsoosrageblade:["Gậy Quá Khổ","Cung Gỗ"],da_bloodthirster:["Kiếm B.F.","Áo Choàng Bạc"],da_handofjustice:["Nước Mắt","Găng Đấu Tập"],da_titansresolve:["Giáp Lưới","Cung Gỗ"],da_voidstaff:["Nước Mắt","Cung Gỗ"],da_lastwhisper:["Cung Gỗ","Găng Đấu Tập"],da_thiefsgloves:["Găng Đấu Tập","Găng Đấu Tập"],da_steraksgage:["Kiếm B.F.","Đai Khổng Lồ"],da_morellonomicon:["Gậy Quá Khổ","Đai Khổng Lồ"],da_bluebuff:["Nước Mắt","Nước Mắt"],da_krakensfury:["Cung Gỗ","Áo Choàng Bạc"],da_strikersflail:["Đai Khổng Lồ","Găng Đấu Tập"],da_hextechgunblade:["Kiếm B.F.","Gậy Quá Khổ"],da_deathblade:["Kiếm B.F.","Kiếm B.F."],da_sunfirecape:["Giáp Lưới","Đai Khổng Lồ"],da_rabadonsdeathcap:["Gậy Quá Khổ","Gậy Quá Khổ"],da_edgeofnight:["Kiếm B.F.","Giáp Lưới"],da_crownguard:["Gậy Quá Khổ","Giáp Lưới"],da_archangelsstaff:["Gậy Quá Khổ","Nước Mắt"],da_adaptivehelm:["Áo Choàng Bạc","Nước Mắt"]};
+const INM=Object.fromEntries(Object.values(UB).flat().map(([f,v])=>[f,v]));
+// Đồ ghép tạm giữ máu sớm (khi chưa ra đúng đồ chuẩn của nhánh)
+const FLEX=[
+ ["da_sunfirecape","f","all","Đốt máu + Giảm hồi máu — giữ máu đầu trận số 1"],
+ ["da_morellonomicon","c","ap","Đốt máu + Giảm hồi máu cho tướng phép"],
+ ["da_gargoylestoneplate","f","all","Siêu trâu khi đặt 1 mình hàng đầu"],
+ ["da_spiritvisage","f","all","Hồi máu liên tục cho tướng đỡ đòn"],
+ ["da_crownguard","f","all","Tạo lá chắn dày cho hàng trước"],
+ ["da_warmogsarmor","f","all","Cộng nhiều máu, giữ chuỗi thắng rất tốt"],
+ ["da_lastwhisper","c","ad","Giảm giáp địch — cần cho đội vật lý"],
+ ["da_voidstaff","c","ap","Giảm kháng phép địch — cần cho đội phép"],
+ ["da_strikersflail","c","all","Tăng sát thương đều cho cả AD lẫn AP"],
+ ["da_handofjustice","c","all","Vừa hồi máu vừa tăng sát thương"],
+ ["da_spearofshojin","c","all","Hồi năng lượng nhanh, tung chiêu liên tục"],
+ ["da_steraksgage","f","ad","Tăng máu & lá chắn cho đấu sĩ/đỡ đòn"],
+ ["da_bloodthirster","f","all","Hút máu + lá chắn cho đấu sĩ"],
+ ["da_adaptivehelm","f","all","Đa dụng: hàng đầu tăng chống chịu, hàng sau tăng mana"]
+];
 var IH={};try{IH=JSON.parse(localStorage.getItem("tftItHave")||"{}")}catch(_){}
-var TRK={open:true,side:"l"};try{TRK=Object.assign(TRK,JSON.parse(localStorage.getItem("tftTrk")||"{}"))}catch(_){}
+var BUILT={};try{BUILT=JSON.parse(localStorage.getItem("tftBuilt")||"{}")}catch(_){}
+// Đồng bộ BUILT từ IH cũ nếu người dùng có dữ liệu cũ
+if(!Object.keys(BUILT).length&&Object.keys(IH).length){Object.keys(IH).forEach(k=>{const f=k.split("|")[1];if(f)BUILT[f]=(BUILT[f]||0)+1})}
+var TRK={open:true,side:"l",seen:false};try{TRK=Object.assign(TRK,JSON.parse(localStorage.getItem("tftTrk")||"{}"))}catch(_){}
 var trk=document.createElement("aside");trk.id="trk";document.body.appendChild(trk);
-const saveT=()=>{try{localStorage.setItem("tftItHave",JSON.stringify(IH));localStorage.setItem("tftTrk",JSON.stringify(TRK))}catch(_){}};
+const saveT=()=>{try{localStorage.setItem("tftItHave",JSON.stringify(IH));localStorage.setItem("tftBuilt",JSON.stringify(BUILT));localStorage.setItem("tftTrk",JSON.stringify(TRK))}catch(_){}};
 const trkUnits=b=>{const s=new Set(),put=x=>{if(COST[x])s.add(x)};N.filter(n=>n.b===b).forEach(n=>{n.ch.forEach(c=>split(c[0]).forEach(put));(n.bench||[]).forEach(put)});
  Object.entries(GOI).forEach(([k,v])=>{if(k.startsWith(b))v.forEach(put)});TASKS.filter(t=>t.b===b&&t.u).forEach(t=>put(t.u));return [...s].sort((a,c)=>COST[a]-COST[c]||a.localeCompare(c))};
 // đồ nhánh cần: tướng ở đội cuối (cấp 9) có đồ; đồ chống chịu trước, rồi theo cấp tướng cần đồ
 const trkWant=b=>{const fin=new Set(N.filter(n=>n.b===b&&n.row===6).flatMap(n=>n.ch.flatMap(c=>split(c[0]))));const M=new Map();
  N.filter(n=>n.b===b).sort((x,y)=>x.row-y.row).forEach(n=>n.ch.forEach(c=>{if(!c[2]||c[3])return;const u=PICK[c[0]]||split(c[0])[0];if(!COST[u]||!fin.has(u)||M.has(u))return;
   const its=[];c[2].forEach(t=>{if(CATS.includes(t))(UB[u]||[]).slice(0,2).forEach(i=>its.push(i));else if(IVN[t])its.push([IVN[t],t])});if(its.length)M.set(u,{its,row:n.row,tk:c[2].includes("Đồ chống chịu")})}));
- // thứ tự ưu tiên: đồ 1 chủ lực, đồ 1 tank chính, đồ 2 chủ lực, đồ 2 tank, rồi tướng khác; tướng chưa mở để cuối
+ // thứ tự ưu tiên: đồ 1 tank/chủ lực xen kẽ, rồi tướng phụ; tướng chưa mở để cuối
  const L=[];M.forEach((h,u)=>h.its.forEach(([f,v],k)=>{if(!REC[f])return;const cr=CARRY[b]===u;const tf=TANKFIRST[b],pr=cr?2*k+(tf?1:0):h.tk?2*k+(tf?0:1):10+h.row+k/10+(locked(u)?20:0);L.push({u,f,v,row:h.row,tk:h.tk,pr,lv:cr||h.tk?0:locked(u)?2:1})}));return L.sort((a,c)=>a.pr-c.pr)};
 const CARRY={cd:"Jhin",gf:"Xayah",ky:"Kayle",rk:"Locke",bp:"Kayle",ah:"Ahri"};
 // ưu tiên ghép đồ tank trước để def máu mạnh đầu-giữa trận
 const TANKFIRST={cd:true,gf:true,ky:true,rk:true,bp:true,ah:true};
 const holder=u=>{if(HAVE[u])return null;const own=trkUnits(sel).filter(x=>HAVE[x]);return own.find(x=>RL[x]===RL[u])||own[0]||null};
-function trkPlan(){const left={...EARLY.c},want=trkWant(sel).filter(w=>!IH[w.u+"|"+w.f]),now=[],next=[],keep=[{},{},{}];
- // mảnh mà đồ ưu tiên cao hơn còn thiếu (chủ lực/tank > tướng phụ > tướng chưa mở) thì giữ lại cho nó
+const holderByRole=rl=>{const own=trkUnits(sel).filter(x=>HAVE[x]);return own.find(x=>RL[x]===rl)||own[0]||null};
+function markDoneList(allWant){const usedB={};const doneSet=new Set();
+ allWant.forEach(w=>{const k=w.u+"|"+w.f;if(IH[k]){doneSet.add(k);usedB[w.f]=(usedB[w.f]||0)+1}});
+ allWant.forEach(w=>{const k=w.u+"|"+w.f;if(doneSet.has(k))return;if((BUILT[w.f]||0)>(usedB[w.f]||0)){doneSet.add(k);usedB[w.f]=(usedB[w.f]||0)+1}});
+ return doneSet}
+function trkPlan(){const allWant=trkWant(sel),doneSet=markDoneList(allWant);
+ const left={...EARLY.c},want=allWant.filter(w=>!doneSet.has(w.u+"|"+w.f)),now=[],next=[],keep=[{},{},{}];
  const kept=(lv,x)=>{let n=0;for(let i=0;i<lv;i++)n+=keep[i][x]||0;return n};
  want.forEach(w=>{const [a,b]=REC[w.f];const ok=a===b?(left[a]||0)>=2:(left[a]||0)>=1&&(left[b]||0)>=1;
   const held=[a,b].some(x=>{const k=kept(w.lv,x);return k&&(left[x]||0)<=k});
-  if(ok&&!held){left[a]--;left[b]--;now.push(w)}else{next.push(w);[a,b].forEach(x=>{if(left[x])keep[w.lv][x]=(keep[w.lv][x]||0)+1})}});return {now,next,want}}
+  if(ok&&!held){left[a]--;left[b]--;now.push(w)}else{next.push(w);[a,b].forEach(x=>{if(left[x])keep[w.lv][x]=(keep[w.lv][x]||0)+1})}});
+ // Nếu không ghép được đồ chuẩn nhưng có mảnh ghép được đồ giữ máu sớm (Flex Slam)
+ const slams=[];const grp=GRP[sel]||"ap";
+ const leftCnt=Object.values(left).reduce((a,b)=>a+b,0);
+ if(!now.length&&leftCnt>=2){
+  FLEX.forEach(([f,rl,g,why])=>{if(slams.length>=2||(BUILT[f]||0)>0)return;if(g!=="all"&&g!==grp)return;
+   const [a,b]=REC[f];const ok=a===b?(left[a]||0)>=2:(left[a]||0)>=1&&(left[b]||0)>=1;
+   if(ok)slams.push({f,v:INM[f]||f,rl,why})});
+ }
+ return {now,next,want,allWant,doneSet,slams,leftCnt}}
 const cIcon=c=>`<img src="${cimg(c)}" alt="${esc(c)}" title="${esc(c)}" ${FBI}>`;
 // ===== Nhật ký: mỗi lần đổi (nhánh, tướng, mảnh đồ, đồ đã ghép, việc mở khóa) ghi 1 dòng có giờ.
 // Gửi cho chup.py (đang chạy) để lưu cạnh ảnh trận; luôn giữ thêm bản trong trình duyệt (tftLog).
@@ -655,37 +747,53 @@ function logState(){const S=snap();if(!LAST){LAST=S;return}if(JSON.stringify(S)=
  LAST=S;const line=JSON.stringify(e);
  try{const L=JSON.parse(localStorage.getItem("tftLog")||"[]");L.push(e);localStorage.setItem("tftLog",JSON.stringify(L.slice(-3000)))}catch(_){}
  try{fetch("http://127.0.0.1:8765/log",{method:"POST",mode:"no-cors",body:line}).catch(()=>{})}catch(_){}}
+const recPills=slug=>{const rem={...EARLY.c};return REC[slug].map(c=>{const has=(rem[c]||0)>0;if(has)rem[c]--;return `<i class="${has?"hv":"ms"}">${cIcon(c)}</i>`}).join("+")};
 function renderTrk(){if(!trk)return;try{logState()}catch(_){}const sc=trk.scrollTop;const top=document.querySelector(".bar").offsetHeight+8;trk.style.top=top+"px";trk.style.maxHeight=(innerHeight-top-10)+"px";
  trk.className=(TRK.open?"":"min ")+"s"+TRK.side;document.getElementById("bTrk").setAttribute("aria-pressed",TRK.open);
  const head=`<div class="th"><b>Bảng theo dõi</b>${sel!=="all"?`<span style="color:${BR[sel][1]};font-weight:700">${esc(BR[sel][0])}</span>`:""}<span class="gap"></span><button type="button" data-t="side" title="Đổi sang bên kia">⇄</button><button type="button" data-t="open">${TRK.open?"Thu gọn":"Mở"}</button></div>`;
  if(!TRK.open){trk.innerHTML=head;return}
- if(sel==="all"){trk.innerHTML=head+`<div class="sm">Chọn nhánh bạn đi:</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${Object.entries(BR).map(([k,v])=>`<button type="button" data-go="${k}" style="color:${v[1]}">${esc(v[0])}</button>`).join("")}</div>`;return}
+ const nbg=!TRK.seen?`<div class="nbg"><div class="nbh"><b>Mới chơi TFT? Chỉ làm 3 bước:</b><span style="flex:1"></span><button type="button" data-t="seen">Đã hiểu ✕</button></div><ol><li>Chọn 1 bài bên dưới (hoặc bấm mảnh đồ nhặt được).</li><li>Mỗi khi lên cấp, bấm <b>Sang cấp tiếp ▶</b> (<code>Space</code>).</li><li>Làm đúng khung xanh <b>Làm gì ngay lúc này</b> &amp; ghép đồ theo mục <b>Ghép ngay</b>.</li></ol></div>`:"";
+ if(sel==="all"){trk.innerHTML=head+nbg+`<div class="sm">Chọn 1 bài để bắt đầu (có dấu ★ là dễ chơi, giữ máu khỏe nhất):</div><div class="bpick">${Object.entries(BR).map(([k,v])=>`<button type="button" data-go="${k}" style="border-color:${v[1]};color:${v[1]}"><b>${esc(v[0])}</b><small>${esc(v[3])} · ${esc(v[2])}</small></button>`).join("")}</div>`;return}
  const us=trkUnits(sel),P=trkPlan();
- const tName=w=>{const h=holder(w.u);return HAVE[w.u]?`cho <b>${esc(w.u)}</b>`:h?`cho ${esc(h)} cầm tạm (chưa có ${esc(w.u)})`:`cho tướng đang gánh cầm tạm (chưa có ${esc(w.u)})`};
- const gj=P.now.map(w=>`<div class="gj">${cIcon(REC[w.f][0])}+${cIcon(REC[w.f][1])}<span class="ar">→</span><img src="${CDNI("items/"+w.f)}" alt="" ${FBI}><b>${esc(w.v)}</b><button type="button" class="go2" data-built="${esc(w.u+"|"+w.f)}">Đã ghép</button><em>GHÉP ${esc(w.v)} ${tName(w)}</em></div>`).join("");
- const nx=(P.next.some(w=>w.lv===0)?P.next.filter(w=>w.lv===0):P.next).slice(0,3).map(w=>`<div class="gj need"><img src="${CDNI("items/"+w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span>${pic(w.u)}<em class="rc">= ${REC[w.f].map(c=>`<i class="${(EARLY.c[c]||0)?"hv":"ms"}">${cIcon(c)}</i>`).join("+")}</em><button type="button" class="go2" data-hasit="${esc(w.u+"|"+w.f)}" title="Đã có đồ hoàn chỉnh này (từ vòng chọn đồ, lõi...)">Có rồi</button></div>`).join("");
+ const curR=ROWS[STG]||ROWS[0];
+ const actTasks=TASKS.filter(t=>t.b===sel&&STG>=t.a&&STG<=t.z&&!DONE[t.id]&&(!t.u||!HAVE[t.u]));
+ const tips=[...(NOW_TIPS[STG]||[]),...actTasks.slice(0,1).map(t=>"🔒 "+t.t.split("\n")[0])];
+ const nowBox=`<div class="nowbox"><b>Làm gì ngay lúc này (${esc(curR.l)} · ${esc(curR.r)})</b><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+ const tName=w=>{const h=holder(w.u);return HAVE[w.u]?`thả lên <b>${esc(w.u)}</b>`:h?`thả tạm lên <b>${esc(h)}</b> (chưa có ${esc(w.u)})`:`thả lên tướng ${w.tk?"đứng hàng đầu":"bắn chính"} (chưa có ${esc(w.u)})`};
+ const gj=P.now.map(w=>`<div class="gj">${cIcon(REC[w.f][0])}+${cIcon(REC[w.f][1])}<span class="ar">→</span><img src="${CDNI("items/"+w.f)}" alt="" ${FBI}><b>${esc(w.v)}</b><button type="button" class="go2" data-built="${esc(w.u+"|"+w.f)}">Đã ghép</button><em>KÉO ghép ${esc(w.v)} → ${tName(w)}</em></div>`).join("");
+ const slm=P.slams.map(s=>{const h=holderByRole(s.rl);const who=h?`<b>${esc(h)}</b>`:(s.rl==="f"?"tướng đứng hàng đầu":"tướng sát thương chính");
+  return `<div class="gj slam">${cIcon(REC[s.f][0])}+${cIcon(REC[s.f][1])}<span class="ar">→</span><img src="${CDNI("items/"+s.f)}" alt="" ${FBI}><b>${esc(s.v)}</b><button type="button" class="go2" data-slam="${esc(s.f)}">Đã ghép</button><em>Ghép tạm giữ máu → thả lên ${who} (${esc(s.why)})</em></div>`}).join("");
+ const warn=P.leftCnt>=4&&!P.now.length?`<div class="warn">Bạn đang ôm ${P.leftCnt} mảnh đồ lẻ — nên ghép ngay 1 món giữ máu để đỡ thua liên tục!</div>`:"";
+ const nx=(P.next.some(w=>w.lv===0)?P.next.filter(w=>w.lv===0):P.next).slice(0,3).map(w=>`<div class="gj need"><img src="${CDNI("items/"+w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span>${pic(w.u)}<em class="rc">= ${recPills(w.f)}</em><button type="button" class="go2" data-hasit="${esc(w.u+"|"+w.f)}" title="Bấm nếu đã nhặt được món hoàn chỉnh này">Có rồi</button></div>`).join("");
+ const hasBurn=(BUILT.da_sunfirecape||0)>0||(BUILT.da_morellonomicon||0)>0;
+ const isAd=GRP[sel]==="ad";
+ const hasShred=isAd?(BUILT.da_lastwhisper||0)>0:(BUILT.da_voidstaff||0)>0;
+ const chk=`<div class="chk"><span class="${hasBurn?"ok":""}" title="Giảm hồi máu địch: Áo Choàng Lửa hoặc Quỷ Thư">${hasBurn?"✓ Đủ Đốt máu":"○ Thiếu Đốt máu (Giáp Lửa/Quỷ Thư)"}</span><span class="${hasShred?"ok":""}" title="Giảm chống chịu địch: ${isAd?"Cung Xanh":"Trượng Hư Vô"}">${hasShred?"✓ Đủ Xuyên giáp/phép":"○ Thiếu "+(isAd?"Cung Xanh":"Trượng Hư Vô")}</span></div>`;
+ const pos=POS[sel];
+ const posHtml=pos?`<h4>Cách xếp đội hình</h4><div class="pos"><div class="pr"><span class="plb">Hàng đầu</span>${pos.f.map(u=>`<span class="pu">${esc(u)}</span>`).join("")}</div><div class="pr"><span class="plb">Hàng cuối</span>${pos.b.map(u=>`<span class="pu bk">${esc(u)}</span>`).join("")}</div><small>${esc(pos.tip)}</small></div>`:"";
  const comps=CMP.filter(([n])=>n!=="Xẻng").map(([n])=>{const v=EARLY.c[n]||0;return `<div class="cc${v?" on":""}"><button type="button" class="ci" data-cp="${esc(n)}" data-d="1" title="Thêm ${esc(n)}">${cIcon(n)}</button>${v?`<b>${v}</b><button type="button" class="cm" data-cp="${esc(n)}" data-d="-1" title="Bớt ${esc(n)}">−</button>`:""}</div>`}).join("");
- const all=P.want.length+Object.keys(IH).length?trkWant(sel).map(w=>{const k=w.u+"|"+w.f;return `<label class="ti${IH[k]?" ok":""}"><input type="checkbox" data-ih="${esc(k)}"${IH[k]?" checked":""}>${pic(w.u)}<img src="${CDNI("items/"+w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span></label>`}).join(""):"";
- trk.innerHTML=head+`<h4>Tướng đang có <span style="text-transform:none">(bấm để tick, ${us.filter(x=>HAVE[x]).length}/${us.length})</span></h4>
+ const all=P.allWant.length?P.allWant.map(w=>{const k=w.u+"|"+w.f,ok=P.doneSet.has(k);return `<label class="ti${ok?" ok":""}"><input type="checkbox" data-ih="${esc(k)}"${ok?" checked":""}>${pic(w.u)}<img src="${CDNI("items/"+w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span></label>`}).join(""):"";
+ trk.innerHTML=head+nbg+nowBox+`<h4>Mảnh đồ đang có <span style="text-transform:none">(bấm hình = +1)</span></h4><div class="cp">${comps}</div>
+<h4>Ghép đồ ngay</h4>${warn}${gj||slm||`<div class="sm">${Object.values(EARLY.c).some(Boolean)?"Chưa đủ 2 mảnh để ghép món nào. Chờ nhặt thêm mảnh đồ.":"Bấm hình mảnh đồ bạn vừa nhặt ở trên — tool sẽ chỉ cách ghép."}</div>`}${chk}
+${nx?`<h4>Đồ cần ghép tiếp</h4>${nx}`:P.want.length?"":`<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính của bài!</div>`}
+<h4>Tướng trong bài <span style="text-transform:none">(mua được con nào thì bấm, ${us.filter(x=>HAVE[x]).length}/${us.length})</span></h4>
 <div class="tg">${us.map(x=>`<label class="tf${HAVE[x]?" on":""}" style="--k:${KC[COST[x]]}" title="${esc(x)} · ${COST[x]} vàng"><input type="checkbox" data-th="${esc(x)}"${HAVE[x]?" checked":""}><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span></label>`).join("")}</div>
-<h4>Mảnh đồ đang có <span style="text-transform:none">(bấm hình = +1)</span></h4><div class="cp">${comps}</div>
-<h4>Ghép ngay</h4>${gj||`<div class="sm">${Object.values(EARLY.c).some(Boolean)?"Mảnh đang có chưa ghép được món nào nhánh cần. GIỮ mảnh, chờ thêm.":"Chưa nhập mảnh nào. Bấm hình mảnh đồ ở trên."}</div>`}
-${nx?`<h4>Cần tiếp</h4>${nx}`:P.want.length?"":`<div class="sm" style="margin-top:6px">Đủ hết đồ của nhánh.</div>`}
-<details${TRK.det?" open":""}><summary>Tất cả đồ của nhánh (${P.want.length} món còn thiếu)</summary>${all}</details>`;trk.scrollTop=sc}
+${posHtml}
+<details${TRK.det?" open":""}><summary>Danh sách toàn bộ đồ của bài (còn thiếu ${P.want.length} món)</summary>${all}</details>`;trk.scrollTop=sc}
 trk.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.t==="open"){TRK.open=!TRK.open;saveT();renderTrk();return}
  if(b.dataset.t==="side"){TRK.side=TRK.side==="l"?"r":"l";saveT();renderTrk();return}
+ if(b.dataset.t==="seen"){TRK.seen=true;saveT();renderTrk();return}
  if(b.dataset.go){pick(b.dataset.go);return}
  if(b.dataset.cp){const n=b.dataset.cp;EARLY.c[n]=Math.max(0,(EARLY.c[n]||0)+ +b.dataset.d);if(!EARLY.c[n])delete EARLY.c[n];saveE();renderRoot();renderTrk();return}
- if(b.dataset.hasit){IH[b.dataset.hasit]=1;saveT();renderTrk();return}
- if(b.dataset.built){const k=b.dataset.built,f=k.split("|")[1];IH[k]=1;REC[f].forEach(c=>{EARLY.c[c]=Math.max(0,(EARLY.c[c]||0)-1);if(!EARLY.c[c])delete EARLY.c[c]});saveE();saveT();renderRoot();renderTrk()}});
+ if(b.dataset.hasit){const k=b.dataset.hasit,f=k.split("|")[1];IH[k]=1;BUILT[f]=(BUILT[f]||0)+1;saveT();renderTrk();return}
+ if(b.dataset.built){const k=b.dataset.built,f=k.split("|")[1];IH[k]=1;BUILT[f]=(BUILT[f]||0)+1;REC[f].forEach(c=>{EARLY.c[c]=Math.max(0,(EARLY.c[c]||0)-1);if(!EARLY.c[c])delete EARLY.c[c]});saveE();saveT();renderRoot();renderTrk();return}
+ if(b.dataset.slam){const f=b.dataset.slam;IH["Flex|"+f]=1;BUILT[f]=(BUILT[f]||0)+1;REC[f].forEach(c=>{EARLY.c[c]=Math.max(0,(EARLY.c[c]||0)-1);if(!EARLY.c[c])delete EARLY.c[c]});saveE();saveT();renderRoot();renderTrk()}});
 trk.addEventListener("change",e=>{const t=e.target;
- if(t.dataset.th){const x=t.dataset.th;if(t.checked)HAVE[x]=1;else delete HAVE[x];try{localStorage.setItem("tftHave",JSON.stringify(HAVE))}catch(_){}
-  w.querySelectorAll("[data-have]").forEach(c=>{if(c.dataset.have===x)c.checked=t.checked});rerenderChips();root.innerHTML=rootHtml();rowY=[];layout();apply();renderTrk();return}
- if(t.dataset.ih){if(t.checked)IH[t.dataset.ih]=1;else delete IH[t.dataset.ih];saveT();renderTrk()}});
+ if(t.dataset.th){syncHave(t.dataset.th,t.checked);rerenderChips();root.innerHTML=rootHtml();rowY=[];layout();apply();renderTrk();return}
+ if(t.dataset.ih){const k=t.dataset.ih,f=k.split("|")[1];if(t.checked){IH[k]=1;BUILT[f]=(BUILT[f]||0)+1}else{delete IH[k];if(BUILT[f]){BUILT[f]--;if(!BUILT[f])delete BUILT[f]}}saveT();renderTrk()}});
 trk.addEventListener("toggle",e=>{if(e.target.tagName==="DETAILS"){TRK.det=e.target.open;saveT()}},true);
 document.getElementById("bTrk").onclick=()=>{TRK.open=!TRK.open;saveT();renderTrk()};
-document.getElementById("newg").addEventListener("click",()=>{IH={};saveT();renderTrk()});
 w.addEventListener("change",()=>renderTrk());root.addEventListener("click",()=>setTimeout(renderTrk));
 addEventListener("resize",renderTrk);dr.addEventListener("click",()=>setTimeout(renderTrk));
 renderTrk();
