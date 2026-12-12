@@ -100,6 +100,11 @@ def log_file():
     return d / (datetime.now().strftime("%Y-%m-%d") + ".jsonl")
 
 
+# Trạng thái tool (bài đã chốt, cấp, tướng đã có, đồ...) dùng CHUNG cho mọi trang đang mở (máy tính + điện thoại).
+# Trang nào đổi gì thì gửi lên đây; trang khác thấy "rev" đổi sẽ tải về → 2 nơi luôn giống nhau, máy quét không bị 2 trang giành nhau.
+chung = {"rev": 0, "by": "", "seq": 0, "data": None}
+
+
 class NhatKy(BaseHTTPRequestHandler):
     def _cors(self, code, ctype=None):
         self.send_response(code)
@@ -139,6 +144,8 @@ class NhatKy(BaseHTTPRequestHandler):
                     "lan": live["lan"],
                     "gold": live["gold"],       # số vàng / máu của mình đọc từ màn hình (None = chưa đọc được)
                     "hp": live["hp"],
+                    "state_rev": chung["rev"],  # trạng thái dùng chung: số hiệu + trang vừa gửi
+                    "state_by": chung["by"],
                 }
                 if "since" in q:
                     # Trang mới: mỗi trang (máy tính / điện thoại) tự nhớ đã nhận tới lượt mua nào → mở 2 nơi không mất lượt
@@ -151,6 +158,12 @@ class NhatKy(BaseHTTPRequestHandler):
                     payload["bought"] = list(live["bought"])
                     live["bought"].clear()
             data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self._cors(200, "application/json; charset=utf-8")
+            self.wfile.write(data)
+            return
+        if url.path == "/state":
+            with live_lock:
+                data = json.dumps(chung, ensure_ascii=False).encode("utf-8")
             self._cors(200, "application/json; charset=utf-8")
             self.wfile.write(data)
             return
@@ -188,6 +201,24 @@ class NhatKy(BaseHTTPRequestHandler):
             except Exception as ex:
                 print("Lỗi nhật ký html:", ex)
             self._cors(204)
+            return
+        if self.path == "/state":
+            try:
+                d = json.loads(body.decode("utf-8"))
+                if not isinstance(d.get("data"), str):
+                    raise ValueError("thiếu data")
+                with live_lock:
+                    chung["rev"] += 1
+                    chung["by"] = str(d.get("by") or "")[:32]
+                    chung["seq"] = int(d.get("seq") or 0)
+                    chung["data"] = d["data"]
+                    rev = chung["rev"]
+            except Exception as ex:
+                print("Lỗi trạng thái chung:", ex)
+                self._cors(400)
+                return
+            self._cors(200, "application/json; charset=utf-8")
+            self.wfile.write(json.dumps({"rev": rev}).encode("utf-8"))
             return
         if self.path == "/sync":
             try:
@@ -271,8 +302,9 @@ def log_quet(res, cur_ctx, nho, seen=None):
             e["vang"] = vang
         ghi_log(e)
     a = res.get("augments")
-    if a is not None and a is not nho.get("aug"):
-        nho["aug"] = a
+    sig = a and (a.get("pick"), bai, tuple((c.get("name"), c.get("action")) for c in a.get("cards", [])))
+    if a is not None and sig != nho.get("aug"):
+        nho["aug"] = sig
         ghi_log({
             "nguon": "quet", "bai": bai, "giai_doan": aug.get("stage"), "luot_loi": a.get("pick"), "vang": vang, "mau": mau,
             "da_chon": [x.get("en") for x in aug.get("chosen") or []], "do": aug.get("items"),

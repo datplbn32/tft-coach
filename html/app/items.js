@@ -20,10 +20,15 @@ function vmLoi() {
   const lai = g < 0 ? 0 : Math.min(5, Math.floor(g / 10));
   const eL = sel !== "all" && (ECO[sel] || [])[STG];
   const xa = !!(eL && eL[0] === "r");          // cấp này bài bảo đổi shop → không nhắc "đừng tiêu lẻ"
+  // Bài reroll ở cấp đổi shop chậm (Cấp 5–6): chỉ đổi shop bằng phần vàng TRÊN 50
+  const cham = sel !== "all" && AB[sel] && AB[sel].kieu === "reroll" && (STG === 2 || STG === 3);
   let loi = "", cls = "";
   if (mauThap()) {
     cls = "nguy";
     loi = `Máu còn ${h}: NGUY HIỂM. Dùng vàng để mạnh lên NGAY (đổi shop lên 2★ hoặc lên cấp), ghép hết đồ. Đừng giữ vàng lấy lãi nữa.`;
+  } else if (cham && g >= 0 && g < 50) {
+    cls = "giu";
+    loi = `Bài reroll: chỉ đổi shop bằng phần vàng TRÊN 50. Đang có ${g}v → CHƯA đổi shop, còn thiếu ${50 - g}v.`;
   } else if (g > 50) {
     loi = `Đủ 50v (lãi tối đa +5 mỗi vòng). Dư ${g - 50}v: chỉ tiêu phần dư này${xa ? " để đổi shop" : " (lên cấp / đổi shop theo ô của cấp đang chơi)"}.`;
   } else if (g === 50) {
@@ -152,12 +157,12 @@ function xtraLoi(k, cap, P) {
   if (k === "rf") {
     const sai = l.filter(x => x.sai);
     return sai.length
-      ? `Đập <b>${esc(sai.map(x => itTen(x.f)).join(", "))}</b> (không hợp bài): món đó đổi ngẫu nhiên sang món khác cùng loại. Cách làm: gắn món muốn đổi lên 1 tướng <b>không cầm đồ nào khác</b> rồi thả Đập đồ vào tướng đó (nó đập hết đồ trên tướng). Đừng đập tướng đang cầm đồ chuẩn.`
+      ? `Đập <b>${esc(sai.map(x => itTen(x.f)).join(", "))}</b> (không hợp bài): món đó đổi ngẫu nhiên sang món khác cùng loại. Cách làm: gắn món muốn đổi lên 1 tướng <b>không cầm đồ nào khác</b> rồi thả Búa Rèn vào tướng đó (nó đổi hết đồ trên tướng). Đừng đập tướng đang cầm đồ chuẩn.`
       : `Chưa có món nào sai bài → giữ lại. Dùng khi nhặt phải món không hợp, hoặc để đổi 1 mảnh lẻ thừa (gắn mảnh lên tướng trống rồi đập → ra mảnh khác). Đừng đập tướng đang cầm đồ chuẩn.`;
   }
   const ho = l.filter(x => x.hoCho && x.to);
   return ho.length
-    ? `Khi mua được <b>${esc(ho[0].hoCho)}</b>: thả Hút đồ vào <b>${esc(ho[0].to)}</b> (đang cầm hộ) để lấy đồ về, rồi gắn cho ${esc(ho[0].hoCho)}. Không cần bán ${esc(ho[0].to)}.`
+    ? `Khi mua được <b>${esc(ho[0].hoCho)}</b>: thả Nam Châm Ma Thuật vào <b>${esc(ho[0].to)}</b> (đang cầm hộ) để lấy đồ về, rồi gắn cho ${esc(ho[0].hoCho)}. Không cần bán ${esc(ho[0].to)}.`
     : `Dùng để lấy lại đồ từ tướng cầm hộ khi mua được chủ lực (không phải bán tướng cầm hộ), hoặc gỡ món gắn nhầm. Chưa cần thì giữ.`;
 }
 function xtraHtml(P) {

@@ -238,6 +238,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 .lb-vm{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--edge) 22%,var(--panel));font-size:12px;line-height:1.35;margin-bottom:4px}
 .lb-vm b{font-size:13px;white-space:nowrap}
 .lb-vm span{flex:1 1 180px}
+.lb-vm.giu{background:color-mix(in srgb,var(--bench) 14%,var(--panel));border-left:3.5px solid var(--bench);font-weight:600}
 .lb-vm.nguy{background:color-mix(in srgb,var(--line) 16%,var(--panel));border-left:3.5px solid var(--line);font-weight:600}
 .lb-buy{padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--bench) 16%,var(--panel));border-left:3.5px solid var(--bench);font-size:12px;margin-bottom:4px}
 .lb-aug{padding:7px 8px;border-radius:9px;background:color-mix(in srgb,var(--itink) 12%,var(--panel));border:1.5px solid var(--itink);font-size:12px}

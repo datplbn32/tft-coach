@@ -683,6 +683,13 @@ class ScreenScanner:
                 self.hp = h
             self._hp_tam = h
 
+        # 1c. Bài reroll đang ở cấp đổi shop chậm (Cấp 5–6) mà CHƯA đủ 50 vàng → khoanh nút "Đổi lại" để nhắc đừng đổi shop.
+        #     (Trận 11/12/2026: người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không lần nào chạm 50v.) Máu ≤ 40 thì thôi nhắc.
+        aug_k = ctx.get("aug") or {}
+        if (shop_now is not None and aug_k.get("kieu") == "reroll" and aug_k.get("stage") in (2, 3)
+                and self.gold is not None and self.gold < 50 and not (self.hp is not None and self.hp <= 40)):
+            boxes.append((240 + dx, 1004, 436 + dx, 1073, "#f97316", f"CHƯA ĐỦ 50v ({self.gold}v): đừng đổi shop"))
+
         # 2. Quét màn hình chọn Lõi theo nhịp (0.5s khi shop ẩn, 1.2s khi shop mở) để không làm chậm roll
         now = time.time()
         aug_gap = 0.5 if shop_now is None else 1.2

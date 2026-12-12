@@ -15,11 +15,15 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 - **Shop hay ra:** `chup.py` đếm số lượt mỗi tướng hiện ở shop (`seen`). Tướng phải mở khóa thì bỏ lượt hiện đầu tiên.
 - **Đội giữ máu tạm:** qua 2-1 chưa chốt được thì tool xếp một đội tạm từ tướng đang có + shop hay ra; chốt xong thì hiện "Bắt đầu xoay" (giữ ai, bán dần ai).
 - **Lõi:** chấm theo lượt (2-1 / 3-2 / 4-2), theo bài, theo lõi đã chọn và số đồ đang có. Số liệu ở `html/app/data-augfit.js` (xem mục "Số liệu lõi").
-- **Đồ** (`html/app/items.js`): món nào ghép ngay, mảnh nào giữ, đồ nhặt được gắn cho ai, đồ dùng 1 lần (nhân bản nhỏ / vừa / lớn, đập đồ, hút đồ), mẹo xếp theo tộc (Aatrox của Rock, nhạc cụ của Beach Pop).
+- **Đồ** (`html/app/items.js`): món nào ghép ngay, mảnh nào giữ, đồ nhặt được gắn cho ai, đồ dùng 1 lần (Máy Sao Chép Tướng Tí Hon / Cỡ Nhỏ / thường, Búa Rèn = đập đồ, Nam Châm Ma Thuật = hút đồ; tên lấy từ bản dịch trong game), mẹo xếp theo tộc (Aatrox của Rock, nhạc cụ của Beach Pop).
 - **Vàng và máu:** `quet.py` đọc số vàng (cạnh đồng vàng trên shop) và máu của mình (bảng xếp hạng bên phải) ngay trên màn hình. Nút trạng thái hiện `💰 vàng · ❤ máu`; đầu `Bảng theo dõi` có 1 câu nên làm gì; máu ≤ 40 thì tool bảo ghép hết đồ, không giữ lãi.
 - **Xem trên điện thoại:** điện thoại cùng Wi-Fi mở Safari / Chrome, gõ địa chỉ `http://192.168.x.x:18765` hiện trong cửa sổ TFT Coach (và trên nút trạng thái xanh của trang). Lần đầu Windows hỏi tường lửa thì người dùng tự bấm Cho phép (mạng riêng). **Không** gửi file `.html` sang điện thoại: iPhone chỉ hiện chữ.
+- **Bài reroll chưa đủ 50 vàng (12/12/2026):** bài có `AB[k].kieu === "reroll"` (Neeko) ở Cấp 5–6 mà vàng dưới 50 và máu trên 40 → `Bảng theo dõi` ghi "CHƯA đổi shop, còn thiếu Nv", và `quet.py` khoanh cam nút **Đổi lại** trong game. Lý do: trận 11/12 người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không chạm 50v.
+- **Máy tính và điện thoại dùng chung dữ liệu (12/12/2026):** mọi trang đang mở gửi trạng thái (bài, cấp, tướng, đồ, lõi…) lên `chup.py` (`POST /state`) và tải về khi trang khác đổi (`/live` có `state_rev`, `state_by`; `GET /state`). Code ở cuối `html/app/live.js` (`stSnap`, `stApply`, `stPush`). Trạng thái chỉ nằm trong bộ nhớ của `chup.py`: đóng TFT Coach thì mỗi máy quay về bản lưu riêng của nó. Riêng việc bảng mở / đóng, nằm trái / phải (`TRK`) là của từng máy.
 - **Thử không cần `chup.py`:** thêm `?nolive=1` vào địa chỉ trang. Trang không gọi cổng `18765`, không ghi log; dữ liệu giả đặt ở `window.LIVE_MOCK`, log thử nằm ở `window.TEST_LOG`. **Luôn dùng chế độ này khi thử**, để không làm bẩn log trận thật của người dùng.
+- **Thử phần cần máy chủ** (đồng bộ 2 trang, mua tướng): đừng dùng cổng thật. Chạy một máy chủ giả ở cổng khác (ví dụ `chup.MayChu(("127.0.0.1", 18797), chup.NhatKy)` trong một script riêng, **thay `chup.log_file` bằng đường dẫn tạm** để không ghi vào `anh/`), rồi mở trang kèm `?liveport=18797`.
 - Sau khi sửa `chup.py` / `quet.py`, người dùng phải **đóng rồi mở lại TFT Coach** mới chạy bản mới.
+- **Đừng cập nhật tool khi người dùng đang trong trận** nếu không thật cần: trang đang mở vẫn là bản cũ, và bản mới của `chup.py` chưa chạy.
 
 ---
 
@@ -97,7 +101,8 @@ Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết đị
 ## D. Bắt trình duyệt tải bản mới
 
 - `html/Cây lên cấp TFT.html`: đổi mọi `?v=...` sang mã mới (9 chỗ). Lệnh nhanh, chạy trong `html/app/`: `sed -i 's/MÃ_CŨ/MÃ_MỚI/g' tree.js "../Cây lên cấp TFT.html"`.
-- `html/app/tree.js` → `COMP_VER`: đổi giá trị mới để xóa lựa chọn cũ đã lưu (bài đã chốt, cấp, đồ). **Bắt buộc khi thêm hoặc bỏ bài**, nếu không người dùng có thể kẹt ở mã bài đã bị xóa.
+- `html/app/tree.js` → `COMP_VER`: đổi cùng mã đó. Mã này ghi vào mỗi dòng log (`phien_ban`).
+- **Dữ liệu người dùng đã lưu** (bài đã chốt, cấp, tướng, đồ): từ 12/12/2026 chỉ bị xóa khi **danh sách mã bài đổi** (`Object.keys(BR)` khác `tftCompKeys` đã lưu), tức là khi thêm / bỏ bài. Đổi `COMP_VER` đơn thuần **không** xóa nữa (trước đây mỗi lần cập nhật giữa trận là người dùng mất hết ô đã tick). Nếu đổi **cấu trúc** dữ liệu lưu (không phải thêm / bỏ bài) thì phải tự viết đoạn chuyển đổi hoặc xóa khóa đó.
 
 ## E. Python (quét shop)
 
@@ -110,7 +115,7 @@ Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết đị
 Mọi thứ ghi chung vào `anh/<trận>/html_log.jsonl` (ngoài trận: `anh/html_log/<ngày>.jsonl`). Mỗi dòng là 1 JSON:
 - Từ HTML (`tracker.js` → `logState`): `mo_tool`, `phien_ban` (= `COMP_VER`), `doi_nhanh`, `doi_cap`, `goi_y_chot`, `toc` (tộc người chơi bấm), `nen_di` (bài tool khuyên đi), `loi_mo_bai`, `them_tuong`/`bo_tuong`, `manh`, `da_ghep`, `xong`, `van_moi`, `loi_tool` (lỗi JS).
   - Thêm từ 12/12/2026: `thieu_du_kien` (dữ kiện chốt bài còn thiếu), `shop_hay_ra`, `doi_tam` (đội giữ máu tạm), `da_chon_loi` (lõi người chơi bấm đã chọn), `do_nhat` (đồ nhặt được), `do_dung_1_lan`, và `vang` / `mau` lúc bấm (khi quét được).
-- Từ máy quét (`chup.py` → `log_quet`, có `"nguon":"quet"`): `shop` + `khoanh` (tướng được khoanh), `mua`, `loi` (3 lõi: tên, hạng, điểm, CHỌN/ĐỔI/TRÁNH, lý do) + `khuyen`.
+- Từ máy quét (`chup.py` → `log_quet`, có `"nguon":"quet"`): `shop` + `khoanh` (tướng được khoanh), `mua`, `loi` (3 lõi: tên, hạng, điểm, CHỌN/ĐỔI/TRÁNH, lý do) + `khuyen`. Dòng `loi` chỉ ghi lại khi **bộ 3 lõi, lời khuyên hoặc bài đổi** (trước 12/12/2026 một màn chọn lõi ghi lặp hơn 10 dòng).
   - Thêm từ 12/12/2026: `dem` (số lượt mỗi tướng đã hiện ở shop), `luot_loi` (1 = 2-1, 2 = 3-2, 3 = 4-2), `da_chon`, `do`, `vang`, `mau`. Mỗi lần **máu đổi** có 1 dòng riêng `{"mau": mới, "mau_truoc": cũ, "vang": …}`: đọc các dòng này là biết thua vòng nào, mất bao nhiêu máu.
 
 Khi thêm bài mới: **đổi `COMP_VER`** để log phân biệt được bản cũ / mới. Khi thêm loại thông tin mới, ghi thêm khóa mới, **đừng đổi tên khóa cũ**.
@@ -146,3 +151,4 @@ Phải biết khi dùng:
 6. Bấm từng phím `1…n`: cây hiện đúng cột, bàn cờ và hộp xanh có nội dung, tab Chọn Lõi đúng bài.
 7. Nếu thêm bài có tộc mới: chọn bài đó, xem lõi của tộc đó **không** bị báo "sai bài".
 8. Nếu sửa `quet.py` phần vàng / máu: chạy `read_gold` / `read_hp` trên ảnh của 1 trận trong `anh/<trận>/` theo thứ tự giờ. Máu phải bắt đầu ở 100 và **chỉ giảm**, không có số lạ.
+9. Nếu sửa phần đồng bộ (`/state`, `stApply`, `stPush`): mở trang với `?liveport=<cổng máy chủ giả>`, gửi `POST /state` với `by` khác (giả làm điện thoại) → trang phải đổi theo trong 1–2 giây; trang tự đổi → `GET /state` phải có bản mới; lượt mua do máy quét báo không bị tính 2 lần.

@@ -245,7 +245,39 @@ renderTrk = function () {
   _origRenderTrk();
   renderLiveBox();
   pushSync(false);
+  stPush();
 };
+
+// ===== Trạng thái dùng CHUNG giữa các trang đang mở (máy tính + điện thoại), giữ ở chup.py =====
+// Trang nào đổi gì (chốt bài, đổi cấp, tick tướng, ghép đồ...) thì gửi lên; trang kia thấy số hiệu đổi sẽ tải về.
+// Nhờ vậy 2 nơi luôn giống nhau và máy quét không bị 2 trang gửi 2 bài khác nhau (lỗi thấy trong log trận 11/12/2026).
+const PAGE_ID = Math.random().toString(36).slice(2, 10);
+let _stSent = "";    // trạng thái (JSON) đã gửi lên / vừa nhận về gần nhất
+let _stRev = -1;     // số hiệu trạng thái trên chup.py mà trang này đã biết (-1 = chưa nối được lần nào)
+const stSnap = () => JSON.stringify({ b: sel, pick: PICK, done: DONE, have: HAVE, l2: L2, stg: STG, all: ALL, early: EARLY, ih: IH, built: BUILT });
+function stApply(o) {
+  PICK = o.pick || {}; DONE = o.done || {}; HAVE = o.have || {};
+  L2 = o.l2 || ""; STG = Math.max(0, Math.min(ROWS.length - 1, +o.stg || 0)); ALL = !!o.all;
+  EARLY = Object.assign({ c: {}, u: {}, t: {} }, o.early || {});
+  IH = o.ih || {}; BUILT = o.built || {};
+  sel = o.b === "all" || BR[o.b] ? o.b : "all";
+  saveJSON("tftPick", PICK); saveJSON("tftDone", DONE); saveJSON("tftHave", HAVE);
+  try { localStorage.setItem("tftL2", L2); localStorage.setItem("tftBranch", sel); } catch (_) {}
+  saveE(); saveT();
+  _stSent = stSnap();
+  if (typeof snapLog === "function" && LAST_LOG) LAST_LOG = snapLog();   // trang kia đã ghi nhật ký rồi, không ghi lặp
+  refreshUI();
+  goStg();
+}
+function stPush() {
+  if (NOLIVE || _stRev < 0) return;      // chưa nối được chup.py lần nào: chưa biết bên nào mới hơn, khoan gửi
+  const s = stSnap();
+  if (s === _stSent) return;
+  _stSent = s;
+  fetch(LIVE_URL + "/state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: PAGE_ID, seq: LIVE_STATE.seq || 0, data: s }) })
+    .then(r => r.json()).then(j => { if (j && typeof j.rev === "number" && j.rev > _stRev) _stRev = j.rev; })
+    .catch(() => { _stSent = ""; });
+}
 
 async function pollLive() {
   try {
@@ -262,6 +294,27 @@ async function pollLive() {
     }
     LIVE_STATE.seq = typeof d.seq === "number" ? d.seq : null;
     LIVE_STATE.lan = d.lan || "";
+    // Trạng thái dùng chung: trang khác vừa đổi (hoặc trang này vừa mở mà chup.py đã có sẵn) → lấy về cho giống nhau
+    if (!NOLIVE && typeof d.state_rev === "number" && d.state_rev !== _stRev) {
+      const cuaMinh = d.state_by === PAGE_ID;
+      if (!cuaMinh && d.state_rev > 0) {
+        const j = await (await fetch(LIVE_URL + "/state", { cache: "no-store" })).json();
+        _stRev = j.rev;
+        let o = null;
+        if (typeof j.data === "string" && j.data && j.data !== stSnap()) { try { o = JSON.parse(j.data); } catch (_) {} }
+        if (o) {
+          LIVE_STATE.ok = true;
+          LIVE_STATE.in_game = !!d.in_game;
+          if (typeof j.seq === "number") LIVE_STATE.seq = j.seq;    // lượt mua SAU mốc của trang kia sẽ nhận ở lần hỏi kế tiếp
+          stApply(o);
+          return;
+        }
+        _stSent = stSnap();     // đã giống nhau → không cần gửi lại
+      } else {
+        _stRev = d.state_rev;   // của chính trang này, hoặc chup.py vừa mở lại (chưa có gì) → trang này gửi lên ở cuối hàm
+        if (!cuaMinh) _stSent = "";
+      }
+    }
     const wasOff = !LIVE_STATE.ok;
     LIVE_STATE.ok = true;
     LIVE_STATE.in_game = !!d.in_game;
@@ -308,6 +361,7 @@ async function pollLive() {
     }
     if ((seenDoi && sel === "all") || a1Doi || wasOff || thapDoi) { refreshUI(); return; }
     renderLiveBox();
+    stPush();
   } catch (_) {
     LIVE_STATE.ok = false;
     LIVE_STATE.in_game = false;

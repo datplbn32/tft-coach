@@ -25,18 +25,20 @@ function helpHtml() {
 <ul>
 <li><b>Bảng theo dõi</b> chia rõ: <b>Ghép đồ ngay</b> (đủ mảnh, ghép để giữ máu) và <b>Giữ lại</b> (mảnh đang chờ mảnh kia để ra đồ chính).</li>
 <li>Nhặt được đồ hoàn chỉnh → mở <b>+ Thêm đồ nhặt được</b>, bấm món đó. Mục <b>Đồ đang có → gắn cho ai</b> chỉ chỗ gắn, món sai loại thì báo để <b>Đập đồ</b>.</li>
-<li>Có <b>Nhân bản nhỏ / vừa / lớn</b>, <b>Đập đồ</b>, <b>Hút đồ</b> → bấm số lượng ở <b>Đồ dùng 1 lần</b>, tool chỉ nên dùng cho ai.</li>
+<li>Có <b>Máy Sao Chép Tướng</b> (Tí Hon / Cỡ Nhỏ / thường), <b>Búa Rèn</b> (đập đồ), <b>Nam Châm Ma Thuật</b> (hút đồ) → bấm số lượng ở <b>Đồ dùng 1 lần</b>, tool chỉ nên dùng cho ai.</li>
 <li>Chưa chốt bài: hộp <b>Bắt đầu trận</b> có dòng <b>Đồ lúc chưa chốt</b> (món nào ghép luôn cũng không phí).</li>
 </ul></div>
 <div class="help-card"><b>Vàng và máu (tool tự đọc trên màn hình)</b>
 <ul>
 <li>Ô xanh trên thanh công cụ hiện <b>💰 vàng · ❤ máu</b> của bạn. Đầu <b>Bảng theo dõi</b> có 1 câu nên làm gì với số vàng đó.</li>
 <li><b>Máu ≤ 40</b>: tool chuyển sang báo đỏ: dùng vàng mạnh lên ngay, <b>ghép hết đồ</b>, không giữ lãi nữa.</li>
+<li><b>Bài reroll (Neeko) ở Cấp 5–6</b>: chưa đủ 50v thì tool khoanh cam nút <b>Đổi lại</b> trong game: <b>đừng đổi shop</b>, chỉ tiêu phần vàng trên 50.</li>
 <li>Không thấy số? Shop hoặc bảng xếp hạng bên phải đang bị che, hoặc màn hình không phải 1920×1080.</li>
 </ul></div>
 <div class="help-card"><b>Xem trên điện thoại</b>
 <ul>
 <li>Mở <b>TFT Coach</b> trên máy tính. Điện thoại <b>cùng Wi-Fi</b> mở Safari / Chrome, gõ địa chỉ hiện ở cửa sổ TFT Coach và ở ô xanh trên thanh công cụ (dạng <code>192.168.x.x:18765</code>).</li>
+<li>Máy tính và điện thoại <b>dùng chung dữ liệu</b>: tick ở đâu, bên kia tự đổi theo.</li>
 <li>Không mở file <code>.html</code> trực tiếp trên điện thoại (chỉ ra chữ). Lần đầu Windows hỏi cho Python dùng mạng → chọn <b>Riêng tư (Private)</b> → Allow.</li>
 </ul></div>
 <div class="help-card"><b>Tool Chọn Lõi &amp; Quét Shop tự đổi theo bài</b>

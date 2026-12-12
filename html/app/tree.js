@@ -13,10 +13,15 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_8d_vm";
+const COMP_VER = "top1_8f";
+// Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
+// trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
+const COMP_KEYS = Object.keys(BR).join(",");
 try {
   if (localStorage.getItem("tftCompVer") !== COMP_VER) {
-    ["tftBranch", "tftPick", "tftDone", "tftHave", "tftL2", "tftStg", "tftAll", "tftEarly", "tftItHave", "tftBuilt"].forEach(k => localStorage.removeItem(k));
+    if (localStorage.getItem("tftCompKeys") !== COMP_KEYS)
+      ["tftBranch", "tftPick", "tftDone", "tftHave", "tftL2", "tftStg", "tftAll", "tftEarly", "tftItHave", "tftBuilt"].forEach(k => localStorage.removeItem(k));
+    localStorage.setItem("tftCompKeys", COMP_KEYS);
     localStorage.setItem("tftCompVer", COMP_VER);
   }
 } catch (_) {}
@@ -27,7 +32,10 @@ const NOLIVE = /[?&]nolive=1\b/.test(location.search);
 // mở bằng file trên máy tính thì nối 127.0.0.1.
 // Màn hình hẹp (điện thoại): xếp dọc 1 cột, Bảng theo dõi rộng hết màn hình
 const MOBI = () => innerWidth <= 700;
-const LIVE_URL = location.protocol === "http:" && location.port === "18765" ? location.origin : "http://127.0.0.1:18765";
+// ?liveport=<cổng>: chỉ để thử với một chup.py giả ở cổng khác (không đụng chup.py thật của người chơi).
+const _LIVE_PORT = (location.search.match(/[?&]liveport=(\d{4,5})\b/) || [])[1];
+const LIVE_URL = _LIVE_PORT ? "http://127.0.0.1:" + _LIVE_PORT
+  : location.protocol === "http:" && location.port === "18765" ? location.origin : "http://127.0.0.1:18765";
 
 let PICK = loadJSON("tftPick", {});
 let DONE = loadJSON("tftDone", {});

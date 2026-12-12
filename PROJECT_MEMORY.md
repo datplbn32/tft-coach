@@ -59,13 +59,21 @@
 - **Shop:** khoanh tướng nên mua, tự tick tướng vừa mua, đếm số lượt mỗi tướng hiện ở shop (`seen`) để gợi ý bài và xếp đội giữ máu tạm.
 - **Lõi:** `rank_augments` chấm theo lượt (`pick` 1/2/3 = 2-1/3-2/4-2), bậc theo lượt (`AUGST`), lõi hợp bài (`AUGFIT`), loại lõi nên lấy từng lượt (`AUGSETUP`), lõi đã chọn (đã có 2 lõi kinh tế thì trừ điểm), số đồ đang có (đủ đồ thì lõi trang bị kém đi). Hai luật cuối là suy luận của AI, không phải từ nguồn.
 - **Vàng + máu (12/12/2026):** `read_gold` đọc số cạnh đồng vàng trên shop, `read_hp` đọc số máu to của mình ở bảng xếp hạng bên phải (tìm hàng của mình nhờ vòng vàng quanh ảnh đại diện). So mẫu chữ số, không dùng tesseract, khoảng 1 ms. Đã thử trên ảnh 5 trận cũ: máu luôn bắt đầu 100 và chỉ giảm. Máu ≤ 40 → tool bảo ghép hết đồ, đừng giữ lãi (ngưỡng 40 là AI chọn).
-- **Điện thoại:** `chup.py` nhận kết nối trong mạng Wi-Fi nhà, in địa chỉ `http://192.168.x.x:18765` ra cửa sổ.
+- **Điện thoại:** `chup.py` nhận kết nối trong mạng Wi-Fi nhà, in địa chỉ `http://192.168.x.x:18765` ra cửa sổ. Máy tính và điện thoại dùng chung một trạng thái giữ ở `chup.py` (`/state`).
+- **Nhắc bài reroll:** Neeko ở Cấp 5–6, vàng dưới 50, máu trên 40 → khoanh cam nút Đổi lại + dòng "CHƯA đổi shop".
+
+## 4b. Bài học từ trận `anh/2026-12-11_1612` (Neeko, hạng 6–7, xem lại ngày 12/12/2026)
+- Người chơi lên **Cấp 5 ở 2-3** (guide: 3-2), **đổi shop ở 3-2 từ 42v xuống 6v** và ở 4-1 từ 30v xuống 1v, từ 4-2 đến 4-6 gần như 0 vàng. Cả trận **không lần nào có 50v**. Thua liên tục từ 2-7 (máu 92 → 13 ở 5-1), đến 5-1 vẫn Cấp 6, K/DA mới 10★/13.
+- **Ấn Beach Pop và Ấn Tốc Kích không dùng cả trận**; Cung Gỗ, Kiếm B.F., 2 máy sao chép tướng nằm trong kho nhiều vòng.
+- Lỗi của tool (đã sửa 12/12): AI đổi `COMP_VER` giữa trận làm mất hết ô đã tick 2 lần; 2 trang cùng mở gửi 2 bài khác nhau cho máy quét; lúc đó tool hiện mốc lên cấp chung cho Neeko; log lõi lặp.
+- Điều người chơi cần nhớ nhất: **bài reroll chỉ tiêu phần vàng trên 50**, và **Ấn / mảnh đồ phải dùng ngay** khi đang thua.
 
 ## 5. Việc còn dở / chưa chắc (12/12/2026)
 - Chưa thử trong **trận thật** các phần mới: quét vàng / máu, đội giữ máu tạm, hỏi "bạn vừa chọn lõi nào", phần đồ. Chưa thử trên **iPhone thật**.
 - Quét vàng / máu mới thử ở màn hình **1920×1080**. Độ phân giải khác có thể không đọc được (khi đó tool chỉ không hiện số, không báo sai).
-- Tên tiếng Việt của đồ dùng 1 lần (nhân bản nhỏ / vừa / lớn, đập đồ, hút đồ) là tên mô tả, chưa đối chiếu tên trong game.
-- Chưa biết mốc kích hoạt tộc Beach Pop (mẹo nhạc cụ hiện khi có 2 tướng hoặc khi người chơi bấm tộc).
-- Aatrox trên bàn cờ bài Kayle được thêm theo số tướng Rock, chưa đối chiếu với ảnh guide.
+- Chưa biết mốc kích hoạt tộc Beach Pop: dữ liệu MetaTFT chỉ có chỗ giữ chỗ (mẹo nhạc cụ hiện khi có 2 tướng hoặc khi người chơi bấm tộc).
+- Aatrox trên bàn cờ bài Kayle được thêm theo số tướng Rock. Ảnh guide Blitz **không vẽ Aatrox** nên không đối chiếu được; ô đang đặt (hàng 2, giữa) không trùng tướng nào trong guide.
+- Phần đồng bộ máy tính ↔ điện thoại và khung cam "chưa đủ 50v" mới thử bằng máy chủ giả và ảnh trận cũ, chưa thử trong trận thật / trên iPhone thật.
+- Tool **chưa tự đọc vòng (3-2) và cấp** trên màn hình: người chơi vẫn phải bấm cấp. Đọc được 2 số này thì tool tự theo cấp và nhắc được "lên cấp / đổi shop sai lúc" (việc nên làm tiếp).
 - Đồ món thứ 3 của Kayle: guide Kayle gợi ý `Đai + Găng`, ô đồ vẫn là `Trượng Hư Vô` (dùng chung với bài Morde).
 - Hai lõi có tên tiếng Việt trùng nhau (`Nhân Bản`, `Cộng Mệt Nghỉ`) chưa phân biệt được khi quét.
