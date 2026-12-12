@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_8f";
+const COMP_VER = "top1_9b_vongcap";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");

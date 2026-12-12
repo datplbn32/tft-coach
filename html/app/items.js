@@ -14,14 +14,52 @@ const mauThap = () => { const h = mauHienTai(); return h > 0 && h <= 40; };
 
 // ----- Vàng / máu đang có → 1 câu nên làm gì (hiện ở đầu Bảng theo dõi, tự đổi theo màn hình game) -----
 // Lãi: cứ 10v giữ được cuối vòng = +1 vàng, tối đa +5 ở 50v. Máu ≤ 40 = hết giữ lãi, phải mạnh lên ngay.
+// ----- Vòng + cấp (TFT Coach đọc trên màn hình: thanh vòng trên cùng, chữ "Cấp n" trên nút Mua XP) -----
+const HANG_CAP = [2, 4, 5, 6, 7, 8, 9, 10];                                                 // ô (hàng) của cây → cấp cần có ở ô đó
+const capHang = c => [0, 0, 0, 1, 1, 2, 3, 4, 5, 6, 7][Math.max(1, Math.min(10, c | 0))];   // cấp → ô của cây
+const capHienTai = () => (typeof LIVE_STATE !== "undefined" && +LIVE_STATE.level) || 0;
+const vongHienTai = () => { const m = typeof LIVE_STATE !== "undefined" && /^(\d)-(\d)$/.exec(LIVE_STATE.round || ""); return m ? [+m[1], +m[2]] : null; };
+const hangNow = () => (capHienTai() ? capHang(capHienTai()) : STG);     // ô đang THẬT SỰ chơi: theo cấp quét được, không có thì theo ô đang bấm
+const vongThu = v => (v[0] <= 1 ? v[1] : 4 + (v[0] - 2) * 7 + v[1]);   // vòng thứ mấy tính từ đầu trận (giai đoạn 1 có 4 vòng, sau đó mỗi giai đoạn 7 vòng)
+// Mốc lên cấp của bài b, rút từ dòng mốc của từng ô (RT[b], không có thì ROWS): [{cap, som, muon, dk}]
+//  som / muon = vòng sớm nhất / muộn nhất ghi ở đầu dòng ("4-7 / 5-1" → 4-7 và 5-1).
+//  dk = có điều kiện: bài reroll chỉ lên Cấp 7 trở đi khi chủ lực đã đủ 3★.
+function capMoc(b) {
+  const out = [];
+  for (let i = 1; i < ROWS.length; i++) {
+    const ms = [...String(rowR(b, i) || "").split(/→|\(/)[0].matchAll(/(\d)-(\d)/g)].map(m => [+m[1], +m[2]]);
+    if (ms.length) out.push({ cap: HANG_CAP[i], som: ms[0], muon: ms[ms.length - 1], dk: !!(AB[b] && AB[b].kieu === "reroll" && i >= 4) });
+  }
+  return out;
+}
+// Lời khuyên lên cấp theo vòng + cấp quét được. null nếu chưa quét được cả hai.
+// Luật "Cấp 7 trở lên chỉ giục khi đã có 50v hoặc máu thấp" là do AI đặt cho rank thấp, không lấy từ guide.
+function capLoi() {
+  const cap = capHienTai(), v = vongHienTai();
+  if (!cap || !v) return null;
+  const moc = capMoc(sel), g = vangHienTai(), ten = x => x[0] + "-" + x[1], n = vongThu(v);
+  const qua = moc.filter(m => m.cap > cap && vongThu(m.muon) <= n);          // các mốc đã tới mà chưa có cấp đó
+  const tre = qua.filter(m => !m.dk).pop() || qua[0];
+  if (tre) {
+    if (tre.dk) return { cls: "", loi: `Mốc của bài: Cấp ${tre.cap} ở ${ten(tre.muon)}, nhưng CHỈ lên khi chủ lực đã đủ 3★. Chưa đủ thì đổi shop tiếp (máu thấp thì lên cấp luôn).` };
+    if (tre.cap <= 6 || mauThap() || g >= 50) return { cls: "len", loi: `ĐẾN LÚC LÊN CẤP ${tre.cap} (mốc ${ten(tre.muon)}): mua XP.` };
+    return { cls: "", loi: `Bài đã tới mốc Cấp ${tre.cap} (${ten(tre.muon)})${g >= 0 ? `, bạn đang có ${g}v` : ""}: tích đủ 50v rồi lên cấp (máu thấp thì lên luôn).` };
+  }
+  const cua = moc.find(m => m.cap === cap);
+  if (cua && vongThu(cua.som) - n >= 2) return { cls: "", loi: `Bạn đã lên Cấp ${cap} sớm hơn mốc của bài (${ten(cua.som)}). Từ giờ đừng mua XP nữa, giữ vàng lấy lãi.` };
+  const sau = moc.find(m => m.cap > cap);
+  return sau ? { cls: "", loi: `Cấp tiếp theo: Cấp ${sau.cap} ở ${ten(sau.som)}${sau.dk ? " (khi chủ lực đã đủ 3★)" : ""}. Trước mốc đó chưa cần mua XP.` } : null;
+}
 function vmLoi() {
   const g = vangHienTai(), h = mauHienTai();
-  if (g < 0 && !h) return null;
+  const cl = capLoi();
+  if (g < 0 && !h && !capHienTai() && !vongHienTai()) return null;
   const lai = g < 0 ? 0 : Math.min(5, Math.floor(g / 10));
-  const eL = sel !== "all" && (ECO[sel] || [])[STG];
+  const hang = hangNow();
+  const eL = sel !== "all" && (ECO[sel] || [])[hang];
   const xa = !!(eL && eL[0] === "r");          // cấp này bài bảo đổi shop → không nhắc "đừng tiêu lẻ"
   // Bài reroll ở cấp đổi shop chậm (Cấp 5–6): chỉ đổi shop bằng phần vàng TRÊN 50
-  const cham = sel !== "all" && AB[sel] && AB[sel].kieu === "reroll" && (STG === 2 || STG === 3);
+  const cham = sel !== "all" && AB[sel] && AB[sel].kieu === "reroll" && (hang === 2 || hang === 3);
   let loi = "", cls = "";
   if (mauThap()) {
     cls = "nguy";
@@ -39,12 +77,14 @@ function vmLoi() {
       ? `Thêm ${thieu}v nữa là lên mốc ${moc}v (lãi +${lai + 1} mỗi vòng): đừng tiêu lẻ lúc này.`
       : `Lãi đang nhận: +${lai} vàng mỗi vòng (cứ 10v được +1, tối đa +5 ở 50v).`;
   }
-  return { g, h, lai, loi, cls };
+  return { g, h, lai, loi, cls, cl };
 }
 function vmHtml() {
   const v = vmLoi();
   if (!v) return "";
-  return `<div class="lb-vm ${v.cls}"><b title="Vàng đang có (TFT Coach đọc trên màn hình)">💰 ${v.g >= 0 ? v.g + "v" : "?"}</b><b title="Máu của bạn (TFT Coach đọc ở bảng xếp hạng bên phải)">❤ ${v.h || "?"}</b>${v.loi ? `<span>${esc(v.loi)}</span>` : ""}</div>`;
+  const vg = vongHienTai(), cap = capHienTai();
+  const vc = (vg ? `<b title="Vòng đang chơi (TFT Coach đọc ở thanh trên cùng màn hình)">🕐 ${vg[0]}-${vg[1]}</b>` : "") + (cap ? `<b title="Cấp của bạn (TFT Coach đọc trên nút Mua XP)">Cấp ${cap}</b>` : "");
+  return `<div class="lb-vm ${v.cls}">${vc}<b title="Vàng đang có (TFT Coach đọc trên màn hình)">💰 ${v.g >= 0 ? v.g + "v" : "?"}</b><b title="Máu của bạn (TFT Coach đọc ở bảng xếp hạng bên phải)">❤ ${v.h || "?"}</b>${v.loi ? `<span>${esc(v.loi)}</span>` : ""}${v.cl ? `<span class="cl ${v.cl.cls}">${esc(v.cl.loi)}</span>` : ""}</div>`;
 }
 
 // ----- Mảnh nào PHẢI GIỮ (chờ mảnh còn lại để ghép đồ chính), mảnh nào đang lẻ -----

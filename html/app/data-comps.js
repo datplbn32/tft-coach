@@ -248,6 +248,7 @@ const GRP={ky:"ap",jh:"ad",nk:"ap",sm:"ad",mk:"ap",vn:"ad"};
 const AP=["Đồ AP"],AD=["Đồ AD"],TK=["Đồ chống chịu"];
 // Mốc giai đoạn RIÊNG từng bài (ghi đè ROWS[i].r khi đang chọn bài đó). Bài reroll lên cấp chậm hơn mốc chung!
 const RT={
+ vn:[null,"2-3 → 2-7 (lên 4 ở 2-3)","3-1 (lên 5 ở 3-1)",null,null,null,null,null],
  jh:[null,null,null,null,"3-6 → 4-1 (Thresh thay Katarina)","4-2 → 4-7 (roll Jhin + Thresh 2★ rồi DỪNG)","5-1 / sớm nhất có thể",null],
  nk:["1-1 → 1-4","2-3 → 3-1 (lên 4 ở 2-3)","3-2 → 4-1 (Cấp 5: roll ~64v, giữ trên 50v)","4-2 → 4-7 (Cấp 6: roll ~80v tới khi 3★)","5-1 (sau khi đủ 3★)","5-2 → 5-5 (tích 50v rồi lên)","6-1+","6-3+"]
 };

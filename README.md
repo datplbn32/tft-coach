@@ -18,6 +18,13 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 - **Đồ** (`html/app/items.js`): món nào ghép ngay, mảnh nào giữ, đồ nhặt được gắn cho ai, đồ dùng 1 lần (Máy Sao Chép Tướng Tí Hon / Cỡ Nhỏ / thường, Búa Rèn = đập đồ, Nam Châm Ma Thuật = hút đồ; tên lấy từ bản dịch trong game), mẹo xếp theo tộc (Aatrox của Rock, nhạc cụ của Beach Pop).
 - **Vàng và máu:** `quet.py` đọc số vàng (cạnh đồng vàng trên shop) và máu của mình (bảng xếp hạng bên phải) ngay trên màn hình. Nút trạng thái hiện `💰 vàng · ❤ máu`; đầu `Bảng theo dõi` có 1 câu nên làm gì; máu ≤ 40 thì tool bảo ghép hết đồ, không giữ lãi.
 - **Xem trên điện thoại:** điện thoại cùng Wi-Fi mở Safari / Chrome, gõ địa chỉ `http://192.168.x.x:18765` hiện trong cửa sổ TFT Coach (và trên nút trạng thái xanh của trang). Lần đầu Windows hỏi tường lửa thì người dùng tự bấm Cho phép (mạng riêng). **Không** gửi file `.html` sang điện thoại: iPhone chỉ hiện chữ.
+- **Vòng + cấp (12/12/2026):** `quet.py` đọc vòng đang chơi (thanh trên cùng, ví dụ `3-2`) và cấp của mình (chữ `Cấp n` trên nút Mua XP). Từ đó:
+  - trang **tự chuyển sang ô của cấp** vừa lên (người chơi không phải bấm cấp; bấm xem trước ô khác vẫn được, tool chỉ kéo về khi cấp trong game đổi lần nữa);
+  - dòng đầu `Bảng theo dõi` ghi **cấp tiếp theo lên ở vòng nào**, "ĐẾN LÚC LÊN CẤP n" khi đã qua mốc, hoặc "lên cấp sớm hơn mốc" (sớm từ 2 vòng trở lên);
+  - `quet.py` khoanh xanh nút **Mua XP** khi đã qua mốc mà cấp còn thấp. Cấp 7 trở lên chỉ khoanh khi đã có 50v hoặc máu ≤ 40; bài reroll không giục lên Cấp 7+ (chỉ lên khi đủ 3★). **Hai luật này do AI đặt cho rank thấp, không lấy từ guide**;
+  - lượt chọn lõi (2-1 / 3-2 / 4-2) lấy theo vòng đọc được, không còn đoán theo cấp;
+  - luật "bài reroll chưa đủ 50v" dùng cấp thật, không phụ thuộc ô người chơi đang bấm.
+  - Mốc lên cấp lấy từ chữ đầu dòng của `RT[k][i]` (không có thì `ROWS[i].r`), hàm `capMoc` trong `html/app/items.js`.
 - **Bài reroll chưa đủ 50 vàng (12/12/2026):** bài có `AB[k].kieu === "reroll"` (Neeko) ở Cấp 5–6 mà vàng dưới 50 và máu trên 40 → `Bảng theo dõi` ghi "CHƯA đổi shop, còn thiếu Nv", và `quet.py` khoanh cam nút **Đổi lại** trong game. Lý do: trận 11/12 người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không chạm 50v.
 - **Máy tính và điện thoại dùng chung dữ liệu (12/12/2026):** mọi trang đang mở gửi trạng thái (bài, cấp, tướng, đồ, lõi…) lên `chup.py` (`POST /state`) và tải về khi trang khác đổi (`/live` có `state_rev`, `state_by`; `GET /state`). Code ở cuối `html/app/live.js` (`stSnap`, `stApply`, `stPush`). Trạng thái chỉ nằm trong bộ nhớ của `chup.py`: đóng TFT Coach thì mỗi máy quay về bản lưu riêng của nó. Riêng việc bảng mở / đóng, nằm trái / phải (`TRK`) là của từng máy.
 - **Thử không cần `chup.py`:** thêm `?nolive=1` vào địa chỉ trang. Trang không gọi cổng `18765`, không ghi log; dữ liệu giả đặt ở `window.LIVE_MOCK`, log thử nằm ở `window.TEST_LOG`. **Luôn dùng chế độ này khi thử**, để không làm bẩn log trận thật của người dùng.
@@ -61,7 +68,7 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `RL` | Vai trò tướng: `f` tuyến trước / `c` tuyến sau | Theo tên tướng |
 | `ECO`, `ECOKT` | Kinh tế / lên cấp / roll từng cấp | `ECO[k]` đủ 8 dòng; `ECOKT` khi có lõi kinh tế |
 | `CAP10` | Gợi ý thêm tướng ở Cấp 10+ (`c10`, `c11`, `c12`, `sp`) | |
-| `RT` | Mốc giai đoạn RIÊNG từng cấp (8 ô, `null` = dùng mốc chung `ROWS[i].r`). **Bắt buộc đối chiếu với mục "Lên Cấp" trong ảnh guide**, nhất là bài reroll (lên cấp chậm hơn mốc chung) | Neeko từng bị hiện "Cấp 6 · 3-2" trong khi guide là 4-2 |
+| `RT` | Mốc giai đoạn RIÊNG từng cấp (8 ô, `null` = dùng mốc chung `ROWS[i].r`). **Bắt buộc đối chiếu với mục "Lên Cấp" trong ảnh guide**, nhất là bài reroll (lên cấp chậm hơn mốc chung). **Mỗi ô phải BẮT ĐẦU bằng vòng lên cấp đó, dạng `3-2 → …` hoặc `5-1 (…)`**: tool đọc vòng đầu tiên này để tự nhắc lên cấp (`capMoc`). Mốc của bài khác mốc chung mà chỉ ghi trong chữ của `ROWS` thì tool sẽ nhắc sai | Neeko từng bị hiện "Cấp 6 · 3-2" trong khi guide là 4-2 |
 | `EMB` | Ấn tộc nên dùng | |
 | `META` | Hạng trung bình | |
 | `IR` | Mảnh đồ mở bài | |
@@ -108,6 +115,7 @@ Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết đị
 
 - `quet.py` không ghi tên bài, mọi thứ đến từ HTML qua cổng `18765`.
 - `data/cards.npz`: mẫu chữ tên tướng. Tướng mới chỉ cần có trong `COST` là `quet.py` **tự học** sau vài lần thấy trên shop. Không cần sửa tay.
+- Vòng / cấp (`read_round`, `read_level` trong `quet.py`): dùng chung bộ mẫu chữ số `_SO_HEX`. Vòng: tìm mẫu `số - gạch - số` trong `VONG_BOX` (giai đoạn 1 chữ nằm lệch phải vì thanh ngắn hơn; số 1 nhận theo bề rộng 5–6 điểm). Cấp: số ngay sau 3 chữ `Cấp` (`CAP_CHU`, `CAP_BOX`, cộng độ lệch `dx` của shop) nên **chỉ đúng với game tiếng Việt**. Thanh vòng mờ đi lúc chọn lõi / đi chợ: khi đó giữ số cũ. Khung khoanh nút Mua XP / Đổi lại (`NUT_XP`, `NUT_DOI`) không vẽ khi nút bị bảng bán tướng che (`_nut_hien`).
 - Vàng / máu (`read_gold`, `read_hp` trong `quet.py`) không theo bài. Cách đọc: so từng chữ số với mẫu 10×14 trong `_SO_HEX` (học từ ảnh 1920×1080 của 14 trận), không dùng tesseract. Hàng của mình trong bảng xếp hạng nhận ra nhờ **vòng vàng** quanh ảnh đại diện. Chỉ nhận số khi 2 khung liền nhau đọc giống nhau. Game đổi phông / vị trí thì đọc ra `None` (tool chỉ mất phần vàng / máu, không báo sai).
 
 ## F. Nhật ký (log) để cải thiện tool
@@ -117,6 +125,8 @@ Mọi thứ ghi chung vào `anh/<trận>/html_log.jsonl` (ngoài trận: `anh/ht
   - Thêm từ 12/12/2026: `thieu_du_kien` (dữ kiện chốt bài còn thiếu), `shop_hay_ra`, `doi_tam` (đội giữ máu tạm), `da_chon_loi` (lõi người chơi bấm đã chọn), `do_nhat` (đồ nhặt được), `do_dung_1_lan`, và `vang` / `mau` lúc bấm (khi quét được).
 - Từ máy quét (`chup.py` → `log_quet`, có `"nguon":"quet"`): `shop` + `khoanh` (tướng được khoanh), `mua`, `loi` (3 lõi: tên, hạng, điểm, CHỌN/ĐỔI/TRÁNH, lý do) + `khuyen`. Dòng `loi` chỉ ghi lại khi **bộ 3 lõi, lời khuyên hoặc bài đổi** (trước 12/12/2026 một màn chọn lõi ghi lặp hơn 10 dòng).
   - Thêm từ 12/12/2026: `dem` (số lượt mỗi tướng đã hiện ở shop), `luot_loi` (1 = 2-1, 2 = 3-2, 3 = 4-2), `da_chon`, `do`, `vang`, `mau`. Mỗi lần **máu đổi** có 1 dòng riêng `{"mau": mới, "mau_truoc": cũ, "vang": …}`: đọc các dòng này là biết thua vòng nào, mất bao nhiêu máu.
+
+  - Thêm vòng + cấp (12/12/2026): mỗi lần **sang vòng mới** có 1 dòng mốc `{"vong": "3-2", "cap": 5, "vang": …, "mau": …}`; mỗi lần **lên cấp** có 1 dòng `{"len_cap": 6, "cap_truoc": 5, "vong": "3-6", "vang": …}`. Dòng máu và dòng lõi có thêm `vong` (dòng lõi thêm `cap`). Dòng từ HTML có thêm `vong` và `cap_quet` (cấp đọc từ màn hình; `doi_cap` vẫn là ô đang hiện trên trang). Xem lại trận: lọc các dòng có `vong` là ra bảng "vòng nào, cấp mấy, bao nhiêu vàng, còn bao nhiêu máu".
 
 Khi thêm bài mới: **đổi `COMP_VER`** để log phân biệt được bản cũ / mới. Khi thêm loại thông tin mới, ghi thêm khóa mới, **đừng đổi tên khóa cũ**.
 
@@ -152,3 +162,4 @@ Phải biết khi dùng:
 7. Nếu thêm bài có tộc mới: chọn bài đó, xem lõi của tộc đó **không** bị báo "sai bài".
 8. Nếu sửa `quet.py` phần vàng / máu: chạy `read_gold` / `read_hp` trên ảnh của 1 trận trong `anh/<trận>/` theo thứ tự giờ. Máu phải bắt đầu ở 100 và **chỉ giảm**, không có số lạ.
 9. Nếu sửa phần đồng bộ (`/state`, `stApply`, `stPush`): mở trang với `?liveport=<cổng máy chủ giả>`, gửi `POST /state` với `by` khác (giả làm điện thoại) → trang phải đổi theo trong 1–2 giây; trang tự đổi → `GET /state` phải có bản mới; lượt mua do máy quét báo không bị tính 2 lần.
+10. Nếu sửa `quet.py` phần vòng / cấp, hoặc đổi `RT` / `ROWS[i].r`: chạy `ScreenScanner.step` trên ảnh của vài trận theo thứ tự giờ. Vòng phải **chỉ tiến lên** (1-1, 1-2, … không nhảy lùi), cấp **chỉ tăng**. Trên trang (`?nolive=1`), đặt `window.LIVE_MOCK = {in_game:true, round:"4-2", level:5, gold:30, hp:71, …}` rồi gọi `pollLive()`: trang phải tự sang ô Cấp 5 và hiện lời khuyên lên cấp đúng mốc của bài (xem `LAST_SYNC.aug.lv_moc` sau `pushSync(true)`).

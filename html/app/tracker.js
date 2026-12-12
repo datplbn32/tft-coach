@@ -152,6 +152,7 @@ function logState() {
   if (S.nhanh !== LAST_LOG.nhanh) e.doi_nhanh = LAST_LOG.nhanh + " -> " + S.nhanh;
   e.phien_ban = COMP_VER;
   if (typeof vangHienTai === "function") { const g = vangHienTai(), h = mauHienTai(); if (g >= 0) e.vang = g; if (h) e.mau = h; }
+  if (typeof capHienTai === "function") { const c = capHienTai(), v = vongHienTai(); if (c) e.cap_quet = c; if (v) e.vong = v[0] + "-" + v[1]; }
   if (S.cap !== LAST_LOG.cap) e.doi_cap = LAST_LOG.cap + " -> " + S.cap;
   if (S.goiy !== LAST_LOG.goiy) e.goi_y_chot = S.goiy || "(chưa đủ dữ kiện)";
   if (S.loi_mo !== LAST_LOG.loi_mo) e.loi_mo_bai = S.loi_mo;

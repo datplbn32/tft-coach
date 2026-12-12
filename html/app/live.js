@@ -173,6 +173,8 @@ function pushSync(force) {
       adv_early: C.advEarly || "",
       adv_late: C.advLate || "",
       stage: STG,
+      // Mốc lên cấp của bài: [cấp, vòng, lượt, có điều kiện?]. Máy quét đọc được vòng + cấp thì khoanh nút Mua XP khi đã qua mốc
+      lv_moc: typeof capMoc === "function" ? capMoc(sel).map(m => [m.cap, m.muon[0], m.muon[1], m.dk ? 1 : 0]) : [],
       // Lượt chọn lõi thứ mấy (1 = 2-1 · 2 = 3-2 · 3 = 4-2): theo số lõi đã bấm "đã chọn", không thì đoán theo cấp
       pick: Math.min(3, Math.max(ag.length + 1, augPickTheoCap())),
       chosen: ag.map(a => ({ en: a.en, types: a.ty || [] })),
@@ -201,7 +203,7 @@ function renderLiveBox() {
     el.textContent = !LIVE_STATE.ok
       ? "● Quét Shop/Lõi: CHƯA BẬT"
       : LIVE_STATE.in_game
-        ? "● Đang quét TFT" + (LIVE_STATE.gold != null ? " · 💰" + LIVE_STATE.gold : "") + (LIVE_STATE.hp ? " · ❤" + LIVE_STATE.hp : "") + dt
+        ? "● Đang quét TFT" + (LIVE_STATE.round ? " · " + LIVE_STATE.round : "") + (LIVE_STATE.level ? " · Cấp " + LIVE_STATE.level : "") + (LIVE_STATE.gold != null ? " · 💰" + LIVE_STATE.gold : "") + (LIVE_STATE.hp ? " · ❤" + LIVE_STATE.hp : "") + dt
         : "● Quét Shop/Lõi: ĐANG CHẠY" + dt;
     if (dt) el.title = "Xem trên điện thoại (cùng Wi-Fi): mở Safari / Chrome, gõ " + LIVE_STATE.lan;
   }
@@ -331,6 +333,18 @@ async function pollLive() {
     LIVE_STATE.gold = typeof d.gold === "number" ? d.gold : null;
     LIVE_STATE.hp = typeof d.hp === "number" ? d.hp : null;
     const thapDoi = typeof mauThap === "function" && mauThap() !== thapTruoc;
+    // Vòng ("3-2") + cấp đọc từ màn hình. Cấp vừa đổi → tool TỰ chuyển sang ô của cấp đó (người chơi không phải bấm cấp nữa;
+    // muốn xem trước ô khác vẫn bấm được, tool chỉ kéo về khi cấp trong game đổi lần nữa)
+
+    LIVE_STATE.round = typeof d.round === "string" && /^\d-\d$/.test(d.round) ? d.round : null;
+    LIVE_STATE.level = typeof d.level === "number" && d.level >= 1 && d.level <= 10 ? d.level : null;
+
+    let capDoi = false;
+    if (LIVE_STATE.level && LIVE_STATE.level !== LIVE_STATE.capTheo && typeof capHang === "function") {
+      LIVE_STATE.capTheo = LIVE_STATE.level;
+      const hg = capHang(LIVE_STATE.level);
+      if (hg !== STG) { STG = hg; capDoi = true; goStg(); }
+    }
     // Vừa chọn xong lõi (màn chọn lõi biến mất) → tự tick dữ kiện "Lõi 2-1"
     let a1Doi = false;
     if (hadAug && !LIVE_STATE.augments && !EARLY.a1) { EARLY.a1 = 1; saveE(); a1Doi = true; }
@@ -359,14 +373,14 @@ async function pollLive() {
         return;
       }
     }
-    if ((seenDoi && sel === "all") || a1Doi || wasOff || thapDoi) { refreshUI(); return; }
+    if ((seenDoi && sel === "all") || a1Doi || wasOff || thapDoi || capDoi) { refreshUI(); return; }
     renderLiveBox();
     stPush();
   } catch (_) {
     LIVE_STATE.ok = false;
     LIVE_STATE.in_game = false;
     LIVE_STATE.augments = null;
-    LIVE_STATE.gold = LIVE_STATE.hp = null;
+    LIVE_STATE.gold = LIVE_STATE.hp = LIVE_STATE.round = LIVE_STATE.level = null;
     renderLiveBox();
   }
 }
@@ -374,8 +388,8 @@ async function pollLive() {
 // Bấm "Ván mới": báo chup.py đếm shop lại từ đầu
 function vanMoiLive() {
   LIVE_STATE.seen = {};
-  LIVE_STATE.gold = LIVE_STATE.hp = null;
-  if (NOLIVE) { if (window.LIVE_MOCK) window.LIVE_MOCK.seen = {}; return; }
+  LIVE_STATE.gold = LIVE_STATE.hp = LIVE_STATE.round = LIVE_STATE.level = LIVE_STATE.capTheo = null;
+  if (NOLIVE) { if (window.LIVE_MOCK) { window.LIVE_MOCK.seen = {}; window.LIVE_MOCK.round = window.LIVE_MOCK.level = null; } return; }
   fetch(LIVE_URL + "/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ van_moi: true }) }).catch(() => {});
 }
 
