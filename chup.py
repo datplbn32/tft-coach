@@ -68,7 +68,7 @@ class MayChu(ThreadingHTTPServer):
 
 live_lock = threading.Lock()
 ctx = {"roster": [], "wanted": [], "have": [], "costs": {}, "aug": {}}
-live = {"in_game": False, "shop": None, "augments": None, "bought": [], "seq": 0, "seen": {}, "events": [], "lan": ""}  # seen: tướng → số lượt đã hiện ở shop trong trận
+live = {"in_game": False, "shop": None, "augments": None, "bought": [], "seq": 0, "seen": {}, "events": [], "lan": "", "gold": None, "hp": None}  # seen: tướng → số lượt đã hiện ở shop trong trận
 overlay = vien.VienOverlay()
 
 
@@ -137,6 +137,8 @@ class NhatKy(BaseHTTPRequestHandler):
                     "seq": live["seq"],
                     "seen": dict(live["seen"]),
                     "lan": live["lan"],
+                    "gold": live["gold"],       # số vàng / máu của mình đọc từ màn hình (None = chưa đọc được)
+                    "hp": live["hp"],
                 }
                 if "since" in q:
                     # Trang mới: mỗi trang (máy tính / điện thoại) tự nhớ đã nhận tới lượt mua nào → mở 2 nơi không mất lượt
@@ -193,6 +195,8 @@ class NhatKy(BaseHTTPRequestHandler):
                 with live_lock:
                     if data.get("van_moi"):
                         live["seen"].clear()      # bấm "Ván mới" trên web → đếm shop lại từ đầu
+                        live["gold"] = live["hp"] = None
+                        live["van_moi"] = True    # vòng quét thấy cờ này sẽ quên vàng / máu trận trước
                     if "roster" in data:
                         ctx["roster"] = data["roster"]
                     if "wanted" in data:
@@ -233,11 +237,21 @@ def ghi_log(e):
 
 
 def log_quet(res, cur_ctx, nho, seen=None):
-    """Ghi lại những gì tool quét được & khuyên (shop, lõi, mua) để cải thiện tool về sau."""
+    """Ghi lại những gì tool quét được & khuyên (shop, lõi, mua, vàng, máu) để cải thiện tool về sau."""
     aug = cur_ctx.get("aug") or {}
     seen = seen or {}
     bai = aug.get("comp_name") or "(chưa chốt)"
     shop = res.get("shop")
+    vang, mau = res.get("gold"), res.get("hp")
+    # Máu đổi (vừa thua 1 vòng / trận mới) → ghi 1 dòng riêng: biết mất bao nhiêu máu, lúc đó còn bao nhiêu vàng
+    if mau is not None and mau != nho.get("mau"):
+        e = {"nguon": "quet", "mau": mau, "bai": bai}
+        if nho.get("mau") is not None:
+            e["mau_truoc"] = nho["mau"]
+        if vang is not None:
+            e["vang"] = vang
+        nho["mau"] = mau
+        ghi_log(e)
     # Chỉ ghi khi shop KHÁC lần ghi trước (shop bị che rồi hiện lại không ghi lặp)
     if shop is not None and any(shop) and tuple(shop) != nho.get("shop"):
         nho["shop"] = tuple(shop)
@@ -246,14 +260,21 @@ def log_quet(res, cur_ctx, nho, seen=None):
         dem = {n: seen.get(n, 0) for n in shop if n}
         if dem:
             e["dem"] = dem      # số lượt mỗi tướng đã hiện ở shop từ đầu trận
+        if vang is not None:
+            e["vang"] = vang
+        if mau is not None:
+            e["mau"] = mau
         ghi_log(e)
     if res.get("bought"):
-        ghi_log({"nguon": "quet", "mua": res["bought"], "bai": bai})
+        e = {"nguon": "quet", "mua": res["bought"], "bai": bai}
+        if vang is not None:
+            e["vang"] = vang
+        ghi_log(e)
     a = res.get("augments")
     if a is not None and a is not nho.get("aug"):
         nho["aug"] = a
         ghi_log({
-            "nguon": "quet", "bai": bai, "giai_doan": aug.get("stage"), "luot_loi": a.get("pick"),
+            "nguon": "quet", "bai": bai, "giai_doan": aug.get("stage"), "luot_loi": a.get("pick"), "vang": vang, "mau": mau,
             "da_chon": [x.get("en") for x in aug.get("chosen") or []], "do": aug.get("items"),
             "loi": [{"ten": c.get("name"), "en": c.get("en"), "hang": c.get("tier"), "diem": c.get("score"),
                      "lam": c.get("action"), "ly_do": c.get("why")} for c in a.get("cards", [])],
@@ -275,12 +296,18 @@ def vong_quet():
             img = ImageGrab.grab().convert("RGB")
             with live_lock:
                 cur_ctx = {"roster": list(ctx["roster"]), "wanted": list(ctx["wanted"]), "have": list(ctx["have"]), "costs": dict(ctx["costs"]), "aug": dict(ctx["aug"])}
+            # Trận mới (thư mục ảnh đổi) → đếm shop lại từ đầu, quên vàng / máu của trận trước
+            thu_muc = tran["thu_muc"]
+            tran_moi = thu_muc is not None and nho.get("tran") is not None and thu_muc != nho["tran"]
+            with live_lock:
+                van_moi = live.pop("van_moi", False)
+            if tran_moi or van_moi:
+                scanner.gold = scanner.hp = scanner._gold_tam = scanner._hp_tam = None
+                nho.pop("mau", None)
             res = scanner.step(img, cur_ctx)
             overlay.update(res["boxes"], True)
-            # Trận mới (thư mục ảnh đổi) → đếm shop lại từ đầu
-            thu_muc = tran["thu_muc"]
             with live_lock:
-                if thu_muc is not None and nho.get("tran") is not None and thu_muc != nho["tran"]:
+                if tran_moi:
                     live["seen"].clear()
                 if thu_muc is not None:
                     nho["tran"] = thu_muc
@@ -292,6 +319,8 @@ def vong_quet():
                 live["in_game"] = True
                 live["shop"] = res["shop"]
                 live["augments"] = res["augments"]
+                live["gold"] = res.get("gold")
+                live["hp"] = res.get("hp")
                 if res["bought"]:
                     live["bought"].extend(res["bought"])
                     del live["bought"][:-50]

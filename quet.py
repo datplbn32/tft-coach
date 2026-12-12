@@ -452,6 +452,138 @@ def rank_augments(cards, aug_ctx):
         "pick": pick,
     }
 
+# ===== Đọc SỐ VÀNG và SỐ MÁU trên màn hình (không dùng tesseract: so mẫu chữ số, ~1 ms) =====
+# Mẫu 10×14 của từng chữ số, học từ 2.281 chữ số trong ảnh chụp 14 trận (1920×1080). Vàng và máu dùng chung 1 phông.
+SO_W, SO_H = 10, 14
+_SO_HEX = [
+    ("1", "0e0783e1b80e0380e0380e0380e0380e03c"),
+    ("0", "0c0fc63986c1b06c1f07c1b866198c3f030"),
+    ("2", "0c1fce3b06e1b860300c06030180c07fffe"),
+    ("5", "3fdff60180601f07f81f00c0340f877f878"),
+    ("3", "7fdfe0181c0e0301f01e01c0340f877f878"),
+    ("9", "1e0fe61f03c0f03c0d837fc730181c0e0f0"),
+    ("4", "0703c0f06c130cc2318cc33ffffc0c0301c"),
+    ("6", "07038180c0601987fb86c1f03e09867f030"),
+    ("8", "0c0fc619866198c3e0fc61b07c1f867f070"),
+    ("7", "fffff018060300c060180c0301c060180e0"),
+    ("0", "0e0fe61d83c0f03c0f03c0f8360de63f838"),
+    ("9", "1c0fc63b06c1b07c19867f846030180c0e0"),
+]
+_SO_MAU = [(ch, np.array([c == "1" for c in bin(int(hx, 16))[2:].zfill(SO_W * SO_H)], dtype=bool).reshape(SO_H, SO_W)) for ch, hx in _SO_HEX]
+GOLD_BOX = (909, 884, 969, 914)     # + dx (cùng độ lệch với thanh shop): ngay bên phải biểu tượng đồng vàng
+HP_X = (1788, 1830)                 # cột chứa số máu TO của chính mình trong bảng xếp hạng bên phải
+
+
+def _tach_so(img, box, th=185, cao=(9, 18)):
+    """Tách từng chữ số sáng trong hộp → list mặt nạ SO_H×SO_W. [] nếu không giống 1 dòng số (cao sai cỡ chữ)."""
+    a = np.asarray(img.crop(box).convert("RGB")).min(2) > th
+    ys = np.where(a.any(1))[0]
+    if len(ys) == 0:
+        return []
+    a = a[ys.min():ys.max() + 1]
+    if not cao[0] <= a.shape[0] <= cao[1]:
+        return []
+    cols = a.any(0)
+    out, x = [], 0
+    while x < len(cols):
+        if not cols[x]:
+            x += 1
+            continue
+        x0 = x
+        while x < len(cols) and cols[x]:
+            x += 1
+        g = a[:, x0:x]
+        if g.sum() < 8:
+            continue
+        h, w = g.shape
+        cw = max(w, int(round(h * 0.62)))       # đệm ngang để số "1" không bị kéo giãn
+        c = np.zeros((h, cw), bool)
+        o = (cw - w) // 2
+        c[:, o:o + w] = g
+        out.append(np.asarray(Image.fromarray((c * 255).astype("uint8")).resize((SO_W, SO_H), Image.BILINEAR)) > 110)
+    return out
+
+
+def doc_so(img, box, toi_da=3, cao=(9, 18)):
+    """Đọc 1 số nguyên (1–3 chữ số) trong hộp. None nếu không chắc."""
+    gs = _tach_so(img, box, cao=cao)
+    if not gs or len(gs) > toi_da:
+        return None
+    s = ""
+    for g in gs:
+        best, ch = 0.0, ""
+        for c, t in _SO_MAU:
+            u = (g | t).sum()
+            iou = (g & t).sum() / u if u else 0.0
+            if iou > best:
+                best, ch = iou, c
+        if best < 0.62:
+            return None
+        s += ch
+    return int(s)
+
+
+def read_gold(img, dx):
+    """Số vàng đang có (cạnh biểu tượng đồng vàng, phía trên shop). Chỉ đọc được khi shop đang mở."""
+    if dx is None:
+        return None
+    x0, y0, x1, y1 = GOLD_BOX
+    v = doc_so(img, (x0 + dx, y0, x1 + dx, y1))
+    return v if v is not None and 0 <= v <= 999 else None
+
+
+def _cung_vang(rgb, x0):
+    """Các đoạn cung VÀNG (vòng quanh ảnh đại diện của CHÍNH MÌNH) cắt qua cột x0..x0+5: [(y đầu, y cuối)]."""
+    s = rgb[:, x0:x0 + 6]
+    yl = (s[:, :, 0] > 170) & (s[:, :, 1] > 130) & (s[:, :, 2] < 120) & (s[:, :, 0] - s[:, :, 2] > 80)
+    rows = yl.sum(1) >= 2
+    runs, y, n = [], 0, len(rows)
+    while y < n:
+        if rows[y]:
+            y0 = y
+            while y < n and (rows[y] or (y + 1 < n and rows[y + 1])):
+                y += 1
+            if 6 <= y - y0 <= 30:
+                runs.append((150 + y0, 150 + y))
+        else:
+            y += 1
+    return runs
+
+
+def find_my_rows(img):
+    """Các tọa độ y có thể là GIỮA hàng của chính mình trong bảng xếp hạng bên phải (chắc nhất đứng trước).
+    Nhận ra nhờ vòng VÀNG quanh ảnh đại diện (người khác vòng đỏ). Lúc đang đánh vòng này phát sáng nên dày hơn."""
+    rgb = np.asarray(img.crop((1832, 150, 1850, 800)).convert("RGB")).astype(np.int16)
+    r32, r38, r44 = _cung_vang(rgb, 0), _cung_vang(rgb, 6), _cung_vang(rgb, 12)
+    ung = []
+    # Cách 1: thấy cả cung trên lẫn cung dưới ở cột ngoài cùng → tâm vòng = điểm giữa
+    for i, (t0, _) in enumerate(r44):
+        for _, b1 in r44[i + 1:]:
+            if 52 <= b1 - t0 <= 86:
+                ung.append((t0 + b1) // 2)
+    # Cách 2: chỉ thấy 1 cung (cung kia bị che) → suy từ hướng nghiêng của cung
+    for y, y1 in r38:
+        if y1 - y > 16:
+            continue
+        gan = [t for t, t1 in r32 if abs(t - y) <= 12 and t1 - t <= 16]
+        if gan:
+            ung.append(y - 15 if y > gan[0] else y + 27)    # cung dưới đi xuống khi sang phải; cung trên đi lên
+    ra = []
+    for c in ung:
+        if all(abs(c - k) > 4 for k in ra):
+            ra.append(c)
+    return ra
+
+
+def read_hp(img):
+    """Máu của chính mình (số TO trong bảng xếp hạng). None nếu bảng bị che / không chắc."""
+    for c in find_my_rows(img):
+        v = doc_so(img, (HP_X[0], c - 11, HP_X[1], c + 11), cao=(12, 16))
+        if v is not None and 0 <= v <= 150:
+            return v
+    return None
+
+
 
 class ScreenScanner:
     """Theo dõi shop & lõi liên tục, phát hiện tướng vừa mua và tạo danh sách khung cần vẽ."""
@@ -465,6 +597,10 @@ class ScreenScanner:
         self.prev_aug_sig = None
         self.last_aug = None
         self.last_aug_time = 0.0
+        self.gold = None            # số vàng / máu đã xác nhận (đọc trùng 2 khung liên tiếp mới nhận, tránh nháy sai)
+        self.hp = None
+        self._gold_tam = None
+        self._hp_tam = None
 
     def step(self, img, ctx):
         if img.size != (1920, 1080):
@@ -535,6 +671,18 @@ class ScreenScanner:
         else:
             self.pending_buy = []
 
+        # 1b. Đọc vàng (khi shop mở) và máu của mình (bảng xếp hạng bên phải): chỉ nhận khi 2 khung liền nhau đọc giống nhau
+        g = read_gold(img, dx) if shop_now is not None else None
+        if g is not None:
+            if g == self._gold_tam:
+                self.gold = g
+            self._gold_tam = g
+        h = read_hp(img)
+        if h is not None:
+            if h == self._hp_tam:
+                self.hp = h
+            self._hp_tam = h
+
         # 2. Quét màn hình chọn Lõi theo nhịp (0.5s khi shop ẩn, 1.2s khi shop mở) để không làm chậm roll
         now = time.time()
         aug_gap = 0.5 if shop_now is None else 1.2
@@ -572,4 +720,6 @@ class ScreenScanner:
             "moi": moi,
             "augments": self.last_aug,
             "boxes": boxes,
+            "gold": self.gold,
+            "hp": self.hp,
         }

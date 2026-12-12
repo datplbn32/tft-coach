@@ -1,4 +1,4 @@
-# Bộ nhớ dự án TFT Coach (Cập nhật: 11/12/2026)
+# Bộ nhớ dự án TFT Coach (Cập nhật: 12/12/2026)
 
 ## 1. Bản cập nhật game hiện tại
 - **TFT Mùa 19 (Prismatic Tour) — Patch 19.1c** (≈8–9/12/2026). Người chơi đang ở **rank Bạc**.
@@ -8,7 +8,8 @@
 
 ## 2. Thói quen & Yêu cầu của người chơi
 - Người mới chơi, không phải lập trình viên, **lười đọc chữ dài** → mọi hướng dẫn trên tool phải **siêu ngắn gọn (1 dòng/ý)**, chỉ rõ từng bước.
-- Chơi linh hoạt bộ **4 bài săn Top 1 (Blitz 19.1b)**, chốt bài trong `Bắt đầu trận` khi thỏa điều kiện **When to play** (lõi mở bài, tướng đầu trận, mảnh đồ).
+- Chơi linh hoạt bộ **6 bài** (mục 3), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
+- Người chơi **rất khó chịu khi AI đọc sai ảnh guide hoặc nói bừa**: trước khi sửa số liệu của một bài phải mở lại ảnh guide và đối chiếu từng chi tiết (mốc lên cấp, số vàng roll, số sao, đồ). Không chắc thì nói rõ là chưa chắc.
 - Bố cục giao diện:
   - Bên phải mỗi cấp: bàn cờ **lục giác 4×7 (`Xếp đội hình`)** kèm hộp xanh **`Làm gì ngay lúc này`** ngay phía dưới.
   - Bên trái (`Bảng theo dõi`): thu gọn chỉ còn Mảnh đồ, Ghép đồ, Tướng trong bài và Toàn bộ đồ bài (**đã bỏ `Xếp đội hình` và `Làm gì ngay lúc này`** khỏi bảng theo dõi).
@@ -47,13 +48,24 @@
 6. **`jh` — Jhin Cổ Điển (Jhin's Fourth Movement · Fast 9 · Bậc S · TB 3.90 · Top 4 60.3% · C9 2.12 / C10 1.67)** — thêm 11/12/2026.
    - **When to play**: không cần lõi; mở 3–4 Cổ Điển (`Katarina · Nasus · Renata · Samira`) + `Kiếm B.F.`. Lõi tốt: `Lưu Danh Nhà Hát` (Immortalized in Theater), `Khiên Đơn Đấu` (Solo Plate), `May Mắn Nhân Bốn`.
    - **Mở khóa**: `Samira` (2 đồ trên tướng Cổ Điển — Katarina cầm), `Thresh` (địch bị Cổ Điển Mê Hoặc tổng 275 giây → đặt đủ 4 Cổ Điển từ đầu), `Vladimir` (Cấp 8, 2 hàng đầu chỉ 1 tướng = Thresh), `Smeech` (9 hệ, thêm Senna/Xayah).
-   - **Đồ chuẩn (OP.GG 19.1c)**: `Jhin` (`Kiếm Tử Thần` + `Vô Cực` + `Cung Xanh`), `Thresh` (`Thú Tượng` + `Giáp Tâm Linh` + `Vương Miện Hộ Vệ`), `Vladimir` (`Quỷ Thư Morello` + `Bùa Xanh` + `Mũ Thích Nghi`).
+   - **Đồ chuẩn (OP.GG 19.1c)**: `Jhin` (`Kiếm Tử Thần` + `Vô Cực` + `Cung Xanh`), `Thresh` (`Thú Tượng` + `Giáp Tâm Linh` + `Vương Miện Hộ Vệ`), `Vladimir` (`Quỷ Thư Morello` + `Găng Bảo Thạch` + `Ngọn Giáo Shojin`, theo ảnh guide Blitz).
 7. **`ky` — Kayle Pentakill Rock (Kayle's Stairway to Hell · Fast 9 · Bậc S · TB 4.04 · Top 4 59.7% · C9 2.58 / C10 1.95)** — thêm 11/12/2026.
    - **When to play**: không cần lõi; mở giống Morde (`Karthus · Olaf · Gnar`). **Có lõi Pentakill → Morde; không có → Kayle.** Đồ `Gậy + Cung` (Cuồng Đao), đi chợ ưu tiên `Đai x5`. Lõi Blitz gợi ý: `Lò Rèn Thần Thoại`.
    - **Lên cấp**: 4 ở 2-1 (Annie/Taric), 5 ở 2-5 (Varus + Camille), 6 ở 3-2 (Bard), 7 ở 3-5 (Kayle thay Gnar, + Galio, Swain), 8 ở 4-2 xả ~60v (Yorick + Mel, bỏ Karthus), 9 Viego → Smeech.
    - **Mở khóa**: `Kayle` (Cấp 7: 4 tướng Pentakill/Tốc Kích khác nhau = Karthus + Olaf + Gnar + Bard), `Smeech` (9 hệ, Viego 2 Đồ Tể với Camille).
 
-## 4. Shop & Augment Scanner
-- 100% tướng của cả 4 bài đều có sẵn trong `data/cards.npz` (0 thiếu).
-- `live.js` gửi `rec`, `rec_why`, `traits`, `my_spec`, `avoid`, `pri`, `adv_early`, `adv_late` và `loi` (lõi mở bài) sang `chup.py` (`quet.py`).
-- Khi chưa chọn bài (2-1): `quet.py` ưu tiên mạnh các lõi mở bài của 4 đội hình và báo `ĐỔI (sai bài)` với các lõi tộc ngoài 4 bài (như `K/DA`, `True Damage`, `Beach Pop`, `Biên Đạo`, `Cổ Điển`, lõi tướng).
+## 4. Quét màn hình (shop, lõi, vàng, máu)
+- `chup.py` (cổng `18765`) + `quet.py`. Tướng của cả 6 bài đều tự học vào `data/cards.npz`.
+- **Shop:** khoanh tướng nên mua, tự tick tướng vừa mua, đếm số lượt mỗi tướng hiện ở shop (`seen`) để gợi ý bài và xếp đội giữ máu tạm.
+- **Lõi:** `rank_augments` chấm theo lượt (`pick` 1/2/3 = 2-1/3-2/4-2), bậc theo lượt (`AUGST`), lõi hợp bài (`AUGFIT`), loại lõi nên lấy từng lượt (`AUGSETUP`), lõi đã chọn (đã có 2 lõi kinh tế thì trừ điểm), số đồ đang có (đủ đồ thì lõi trang bị kém đi). Hai luật cuối là suy luận của AI, không phải từ nguồn.
+- **Vàng + máu (12/12/2026):** `read_gold` đọc số cạnh đồng vàng trên shop, `read_hp` đọc số máu to của mình ở bảng xếp hạng bên phải (tìm hàng của mình nhờ vòng vàng quanh ảnh đại diện). So mẫu chữ số, không dùng tesseract, khoảng 1 ms. Đã thử trên ảnh 5 trận cũ: máu luôn bắt đầu 100 và chỉ giảm. Máu ≤ 40 → tool bảo ghép hết đồ, đừng giữ lãi (ngưỡng 40 là AI chọn).
+- **Điện thoại:** `chup.py` nhận kết nối trong mạng Wi-Fi nhà, in địa chỉ `http://192.168.x.x:18765` ra cửa sổ.
+
+## 5. Việc còn dở / chưa chắc (12/12/2026)
+- Chưa thử trong **trận thật** các phần mới: quét vàng / máu, đội giữ máu tạm, hỏi "bạn vừa chọn lõi nào", phần đồ. Chưa thử trên **iPhone thật**.
+- Quét vàng / máu mới thử ở màn hình **1920×1080**. Độ phân giải khác có thể không đọc được (khi đó tool chỉ không hiện số, không báo sai).
+- Tên tiếng Việt của đồ dùng 1 lần (nhân bản nhỏ / vừa / lớn, đập đồ, hút đồ) là tên mô tả, chưa đối chiếu tên trong game.
+- Chưa biết mốc kích hoạt tộc Beach Pop (mẹo nhạc cụ hiện khi có 2 tướng hoặc khi người chơi bấm tộc).
+- Aatrox trên bàn cờ bài Kayle được thêm theo số tướng Rock, chưa đối chiếu với ảnh guide.
+- Đồ món thứ 3 của Kayle: guide Kayle gợi ý `Đai + Găng`, ô đồ vẫn là `Trượng Hư Vô` (dùng chung với bài Morde).
+- Hai lõi có tên tiếng Việt trùng nhau (`Nhân Bản`, `Cộng Mệt Nghỉ`) chưa phân biệt được khi quét.

@@ -93,7 +93,7 @@ function trkPlan() {
   want.forEach(w => {
     const [a, b] = REC[w.f];
     const canCraft = a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1;
-    const reserved = [a, b].some(x => { const k = keptBefore(w.lv, x); return k && (left[x] || 0) <= k; });
+    const reserved = !(typeof mauThap === "function" && mauThap()) && [a, b].some(x => { const k = keptBefore(w.lv, x); return k && (left[x] || 0) <= k; });
     if (canCraft && !reserved) {
       left[a]--; left[b]--;
       now.push(w);
@@ -132,7 +132,7 @@ const snapLog = () => {
     shopRa = typeof shopN === "function" ? Object.keys(shopSeen()).map(u => [u, shopN(u)]).filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0] + "×" + x[1]).join(" ") : "";
   } catch (_) {}
   return {
-    thieu, shopRa, tam,
+    thieu, shopRa, tam, nhat: { ...(EARLY.g || {}) }, dung1: { ...(EARLY.x || {}) },
     nen, toc: { ...(EARLY.t || {}) },
     nhanh: sel === "all" ? "" : BR[sel][0], cap: ROWS[STG] ? ROWS[STG].l : "", goiy, loi_mo: EARLY.lk || "",
     tuong: Object.keys(HAVE).sort(), manh: { ...EARLY.c }, ghep: Object.keys(IH).sort(), xong: Object.keys(DONE).sort()
@@ -151,6 +151,7 @@ function logState() {
   const e = { gio: new Date().toLocaleString("sv-SE"), nhanh: S.nhanh };
   if (S.nhanh !== LAST_LOG.nhanh) e.doi_nhanh = LAST_LOG.nhanh + " -> " + S.nhanh;
   e.phien_ban = COMP_VER;
+  if (typeof vangHienTai === "function") { const g = vangHienTai(), h = mauHienTai(); if (g >= 0) e.vang = g; if (h) e.mau = h; }
   if (S.cap !== LAST_LOG.cap) e.doi_cap = LAST_LOG.cap + " -> " + S.cap;
   if (S.goiy !== LAST_LOG.goiy) e.goi_y_chot = S.goiy || "(chưa đủ dữ kiện)";
   if (S.loi_mo !== LAST_LOG.loi_mo) e.loi_mo_bai = S.loi_mo;
@@ -158,6 +159,8 @@ function logState() {
   if (S.nen !== LAST_LOG.nen) e.nen_di = S.nen;
   if (S.thieu !== LAST_LOG.thieu) e.thieu_du_kien = S.thieu || "(đủ)";
   if (S.tam !== LAST_LOG.tam) e.doi_tam = S.tam || "(hết: đã chốt / đã chọn bài)";
+  if (JSON.stringify(S.nhat) !== JSON.stringify(LAST_LOG.nhat)) e.do_nhat = S.nhat;
+  if (JSON.stringify(S.dung1) !== JSON.stringify(LAST_LOG.dung1)) e.do_dung_1_lan = S.dung1;
   if (S.nen !== LAST_LOG.nen || S.goiy !== LAST_LOG.goiy) { if (S.shopRa) e.shop_hay_ra = S.shopRa; }
   const [t1, t0] = diffArr(LAST_LOG.tuong, S.tuong);
   if (t1.length) e.them_tuong = t1;
@@ -290,7 +293,7 @@ function renderTrk() {
   const craftBox = (warn || gj || slm) ? `<h4>Ghép đồ ngay</h4>${warn}${gj || slm}` : "";
   trk.innerHTML = head + recBox + sellBox + pivBox
     + `<h4>Mảnh đồ đang có</h4><div class="cp">${comps}</div>`
-    + craftBox + chk
+    + craftBox + giuHtml(P) + chk
     + (nx ? `<h4>Đồ cần ghép tiếp</h4>${nx}` : P.want.length ? "" : `<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính!</div>`)
     + `<h4>Tướng trong bài <span style="text-transform:none">(${us.filter(x => HAVE[x]).length}/${us.length} · bấm lần 2 = 2★)</span></h4>`
     + `<div class="tg">${us.map(x => {
@@ -298,7 +301,8 @@ function renderTrk() {
       const tip = st >= 2 ? `${x} (đã 2★ — bấm để bỏ)` : st === 1 ? `${x} (1★ — bấm đánh dấu 2★)` : `${x} (${COST[x]}v — bấm nếu đã có)`;
       return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" title="${esc(tip)}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>2★</b>` : ""}</button>`;
     }).join("")}</div>`
-    + `<details${TRK.det ? " open" : ""}><summary>Toàn bộ đồ bài (thiếu ${P.want.length} món)</summary>${allIt}</details>`;
+    + `<details${TRK.det ? " open" : ""}><summary>Toàn bộ đồ bài (thiếu ${P.want.length} món)</summary>${allIt}</details>`
+    + gotHtml() + choAiHtml(P) + xtraHtml(P);
   trk.scrollTop = sc;
 }
 
@@ -321,6 +325,25 @@ trk.addEventListener("click", e => {
     if (!EARLY.c[n]) delete EARLY.c[n];
     saveE();
     refreshUI();
+    return;
+  }
+  if (b.dataset.got || b.dataset.gotx) {          // đồ hoàn chỉnh nhặt được: thêm / bỏ
+    const f = b.dataset.got || b.dataset.gotx, d = b.dataset.got ? 1 : -1;
+    if (!EARLY.g) EARLY.g = {};
+    if (d < 0 && !(EARLY.g[f] > 0)) return;
+    EARLY.g[f] = (EARLY.g[f] || 0) + d;
+    if (!EARLY.g[f]) delete EARLY.g[f];
+    BUILT[f] = Math.max(0, (BUILT[f] || 0) + d);
+    if (!BUILT[f]) delete BUILT[f];
+    saveE(); saveT(); refreshUI();
+    return;
+  }
+  if (b.dataset.xt) {                             // đồ dùng 1 lần đang có
+    if (!EARLY.x) EARLY.x = {};
+    const k = b.dataset.xt;
+    EARLY.x[k] = Math.max(0, (EARLY.x[k] || 0) + +b.dataset.d);
+    if (!EARLY.x[k]) delete EARLY.x[k];
+    saveE(); refreshUI();
     return;
   }
   if (b.dataset.hasit) {
@@ -350,7 +373,7 @@ trk.addEventListener("change", e => {
   }
 });
 
-trk.addEventListener("toggle", e => { if (e.target.tagName === "DETAILS") { TRK.det = e.target.open; saveT(); } }, true);
+trk.addEventListener("toggle", e => { if (e.target.tagName === "DETAILS") { TRK[e.target.dataset.dk || "det"] = e.target.open; saveT(); } }, true);
 document.getElementById("bTrk").onclick = () => { TRK.open = !TRK.open; saveT(); renderTrk(); };
 addEventListener("resize", renderTrk);
 renderTrk();

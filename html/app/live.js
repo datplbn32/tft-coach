@@ -201,7 +201,7 @@ function renderLiveBox() {
     el.textContent = !LIVE_STATE.ok
       ? "● Quét Shop/Lõi: CHƯA BẬT"
       : LIVE_STATE.in_game
-        ? "● Đang quét TFT" + dt
+        ? "● Đang quét TFT" + (LIVE_STATE.gold != null ? " · 💰" + LIVE_STATE.gold : "") + (LIVE_STATE.hp ? " · ❤" + LIVE_STATE.hp : "") + dt
         : "● Quét Shop/Lõi: ĐANG CHẠY" + dt;
     if (dt) el.title = "Xem trên điện thoại (cùng Wi-Fi): mở Safari / Chrome, gõ " + LIVE_STATE.lan;
   }
@@ -211,7 +211,8 @@ function renderLiveBox() {
   const aug = LIVE_STATE.augments;
   const buyTxt = Date.now() - LIVE_STATE.lastBuyAt < 5000 ? LIVE_STATE.lastBuy : "";
   const dsLoi = augChonHtml();
-  if (!aug && !buyTxt && !dsLoi) {
+  const vm = LIVE_STATE.in_game && typeof vmHtml === "function" ? vmHtml() : "";
+  if (!aug && !buyTxt && !dsLoi && !vm) {
     if (box) box.remove();
     return;
   }
@@ -222,7 +223,7 @@ function renderLiveBox() {
     if (th) th.insertAdjacentElement("afterend", box);
     else trk.prepend(box);
   }
-  let html = dsLoi;
+  let html = vm + dsLoi;
   if (buyTxt) {
     html += `<div class="lb-buy">✓ Vừa tự tick từ shop: <b>${esc(buyTxt)}</b></div>`;
   }
@@ -272,6 +273,11 @@ async function pollLive() {
     const seenSig = JSON.stringify(d.seen || {});
     const seenDoi = seenSig !== JSON.stringify(LIVE_STATE.seen || {});
     if (seenDoi) LIVE_STATE.seen = d.seen || {};
+    // Vàng / máu đọc từ màn hình. Máu vừa xuống ≤ 40 (hoặc hồi lại) → vẽ lại để lời khuyên đồ đổi theo
+    const thapTruoc = typeof mauThap === "function" && mauThap();
+    LIVE_STATE.gold = typeof d.gold === "number" ? d.gold : null;
+    LIVE_STATE.hp = typeof d.hp === "number" ? d.hp : null;
+    const thapDoi = typeof mauThap === "function" && mauThap() !== thapTruoc;
     // Vừa chọn xong lõi (màn chọn lõi biến mất) → tự tick dữ kiện "Lõi 2-1"
     let a1Doi = false;
     if (hadAug && !LIVE_STATE.augments && !EARLY.a1) { EARLY.a1 = 1; saveE(); a1Doi = true; }
@@ -300,12 +306,13 @@ async function pollLive() {
         return;
       }
     }
-    if ((seenDoi && sel === "all") || a1Doi || wasOff) { refreshUI(); return; }
+    if ((seenDoi && sel === "all") || a1Doi || wasOff || thapDoi) { refreshUI(); return; }
     renderLiveBox();
   } catch (_) {
     LIVE_STATE.ok = false;
     LIVE_STATE.in_game = false;
     LIVE_STATE.augments = null;
+    LIVE_STATE.gold = LIVE_STATE.hp = null;
     renderLiveBox();
   }
 }
@@ -313,6 +320,7 @@ async function pollLive() {
 // Bấm "Ván mới": báo chup.py đếm shop lại từ đầu
 function vanMoiLive() {
   LIVE_STATE.seen = {};
+  LIVE_STATE.gold = LIVE_STATE.hp = null;
   if (NOLIVE) { if (window.LIVE_MOCK) window.LIVE_MOCK.seen = {}; return; }
   fetch(LIVE_URL + "/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ van_moi: true }) }).catch(() => {});
 }

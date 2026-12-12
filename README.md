@@ -9,6 +9,18 @@
 
 Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 
+## Tool làm được gì (tóm tắt)
+
+- **Chốt bài khi đủ dữ kiện:** hộp `Bắt đầu trận` hiện dòng "Dữ kiện chốt bài" (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra). Chưa đủ thì tool chỉ nói "nghiêng về", chưa bảo chốt.
+- **Shop hay ra:** `chup.py` đếm số lượt mỗi tướng hiện ở shop (`seen`). Tướng phải mở khóa thì bỏ lượt hiện đầu tiên.
+- **Đội giữ máu tạm:** qua 2-1 chưa chốt được thì tool xếp một đội tạm từ tướng đang có + shop hay ra; chốt xong thì hiện "Bắt đầu xoay" (giữ ai, bán dần ai).
+- **Lõi:** chấm theo lượt (2-1 / 3-2 / 4-2), theo bài, theo lõi đã chọn và số đồ đang có. Số liệu ở `html/app/data-augfit.js` (xem mục "Số liệu lõi").
+- **Đồ** (`html/app/items.js`): món nào ghép ngay, mảnh nào giữ, đồ nhặt được gắn cho ai, đồ dùng 1 lần (nhân bản nhỏ / vừa / lớn, đập đồ, hút đồ), mẹo xếp theo tộc (Aatrox của Rock, nhạc cụ của Beach Pop).
+- **Vàng và máu:** `quet.py` đọc số vàng (cạnh đồng vàng trên shop) và máu của mình (bảng xếp hạng bên phải) ngay trên màn hình. Nút trạng thái hiện `💰 vàng · ❤ máu`; đầu `Bảng theo dõi` có 1 câu nên làm gì; máu ≤ 40 thì tool bảo ghép hết đồ, không giữ lãi.
+- **Xem trên điện thoại:** điện thoại cùng Wi-Fi mở Safari / Chrome, gõ địa chỉ `http://192.168.x.x:18765` hiện trong cửa sổ TFT Coach (và trên nút trạng thái xanh của trang). Lần đầu Windows hỏi tường lửa thì người dùng tự bấm Cho phép (mạng riêng). **Không** gửi file `.html` sang điện thoại: iPhone chỉ hiện chữ.
+- **Thử không cần `chup.py`:** thêm `?nolive=1` vào địa chỉ trang. Trang không gọi cổng `18765`, không ghi log; dữ liệu giả đặt ở `window.LIVE_MOCK`, log thử nằm ở `window.TEST_LOG`. **Luôn dùng chế độ này khi thử**, để không làm bẩn log trận thật của người dùng.
+- Sau khi sửa `chup.py` / `quet.py`, người dùng phải **đóng rồi mở lại TFT Coach** mới chạy bản mới.
+
 ---
 
 # Checklist thêm / bỏ đội hình (dành cho AI)
@@ -30,7 +42,10 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `WTP` | When to play: `augs`, `units`, `minU`, `items`, `needAug`, `note` | |
 | `POS` | Mẹo xếp vị trí đội hình cuối | |
 | `SUMMON` | Tướng triệu hồi (nếu bài có) | Chỉ khi cần |
-| `HEX` | Bàn cờ lục giác 4×7 theo từng cấp | |
+| `HEX` | Bàn cờ lục giác 4×7 theo từng cấp | Cấp nào có **3 tướng Rock trở lên** thì phải vẽ thêm `Aatrox` (ô `[1,3]`, hàng 2 sau tướng đỡ đòn) |
+| `UTR`, `UFRONT` | Tộc của từng tướng; tướng nào đứng hàng đầu | **Tướng mới phải có trong `UTR`**, nếu không: đội giữ máu tạm và mẹo xếp theo tộc không tính tướng đó |
+| `TBP`, `TVI0`, `TIPTOC` | Mốc kích hoạt tộc; tên tộc tiếng Việt; mẹo xếp theo tộc | Chỉ thêm khi bài có tộc mới |
+| `ITALL`, `XTRA` | Mọi món ghép được (tên Việt, 2 mảnh, loại AD/AP/tank); đồ dùng 1 lần | Không theo bài. Chỉ sửa khi game đổi đồ |
 | `NOW_TIPS` | Hộp xanh "Làm gì ngay lúc này" theo cấp | |
 | `GRP` | `ad` / `ap` | |
 | `ROWS` | Lời dặn chung từng cấp | Có nhắc tên bài: sửa chữ |
@@ -60,6 +75,17 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `TRB` | Tộc → các bài dùng tộc đó | |
 | `TRAIT_SPEC` | Lõi đặc thù tộc → tộc | Thêm lõi của tộc mới nếu thiếu |
 
+Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết định lõi lên cấp nhanh có bị trừ điểm không).
+
+### B2. `html/app/data-augfit.js`: số liệu lõi theo bài
+
+| Bảng | Nội dung | Ghi chú |
+|---|---|---|
+| `AUGFIT[k]` | Lõi hợp bài `k`: `[điểm cộng, lý do có tên nguồn]` | **Thêm bài: phải thêm khóa `k`** (tải lại theo mục "Số liệu lõi"). Bỏ bài: xóa khóa |
+| `AUGSETUP[k]` | Loại lõi nên lấy ở lượt 1, 2, 3 | Như trên |
+| `AUGSRC[k]` | Bài tương ứng ở từng trang nguồn | Như trên |
+| `AUGST` | Bậc của từng lõi ở 2-1 / 3-2 / 4-2 | Không theo bài |
+
 ## C. Chỗ ghi chữ cứng
 
 - `html/app/drawer.js` → `helpHtml()`: danh sách "Nguyên tắc vàng" đánh số 1., 2., … (đánh lại số) và "phím **1–n**".
@@ -70,21 +96,40 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 
 ## D. Bắt trình duyệt tải bản mới
 
-- `html/Cây lên cấp TFT.html`: đổi mọi `?v=...` sang mã mới (7 chỗ).
+- `html/Cây lên cấp TFT.html`: đổi mọi `?v=...` sang mã mới (9 chỗ). Lệnh nhanh, chạy trong `html/app/`: `sed -i 's/MÃ_CŨ/MÃ_MỚI/g' tree.js "../Cây lên cấp TFT.html"`.
 - `html/app/tree.js` → `COMP_VER`: đổi giá trị mới để xóa lựa chọn cũ đã lưu (bài đã chốt, cấp, đồ). **Bắt buộc khi thêm hoặc bỏ bài**, nếu không người dùng có thể kẹt ở mã bài đã bị xóa.
 
 ## E. Python (quét shop)
 
 - `quet.py` không ghi tên bài, mọi thứ đến từ HTML qua cổng `18765`.
 - `data/cards.npz`: mẫu chữ tên tướng. Tướng mới chỉ cần có trong `COST` là `quet.py` **tự học** sau vài lần thấy trên shop. Không cần sửa tay.
+- Vàng / máu (`read_gold`, `read_hp` trong `quet.py`) không theo bài. Cách đọc: so từng chữ số với mẫu 10×14 trong `_SO_HEX` (học từ ảnh 1920×1080 của 14 trận), không dùng tesseract. Hàng của mình trong bảng xếp hạng nhận ra nhờ **vòng vàng** quanh ảnh đại diện. Chỉ nhận số khi 2 khung liền nhau đọc giống nhau. Game đổi phông / vị trí thì đọc ra `None` (tool chỉ mất phần vàng / máu, không báo sai).
 
 ## F. Nhật ký (log) để cải thiện tool
 
 Mọi thứ ghi chung vào `anh/<trận>/html_log.jsonl` (ngoài trận: `anh/html_log/<ngày>.jsonl`). Mỗi dòng là 1 JSON:
 - Từ HTML (`tracker.js` → `logState`): `mo_tool`, `phien_ban` (= `COMP_VER`), `doi_nhanh`, `doi_cap`, `goi_y_chot`, `toc` (tộc người chơi bấm), `nen_di` (bài tool khuyên đi), `loi_mo_bai`, `them_tuong`/`bo_tuong`, `manh`, `da_ghep`, `xong`, `van_moi`, `loi_tool` (lỗi JS).
+  - Thêm từ 12/12/2026: `thieu_du_kien` (dữ kiện chốt bài còn thiếu), `shop_hay_ra`, `doi_tam` (đội giữ máu tạm), `da_chon_loi` (lõi người chơi bấm đã chọn), `do_nhat` (đồ nhặt được), `do_dung_1_lan`, và `vang` / `mau` lúc bấm (khi quét được).
 - Từ máy quét (`chup.py` → `log_quet`, có `"nguon":"quet"`): `shop` + `khoanh` (tướng được khoanh), `mua`, `loi` (3 lõi: tên, hạng, điểm, CHỌN/ĐỔI/TRÁNH, lý do) + `khuyen`.
+  - Thêm từ 12/12/2026: `dem` (số lượt mỗi tướng đã hiện ở shop), `luot_loi` (1 = 2-1, 2 = 3-2, 3 = 4-2), `da_chon`, `do`, `vang`, `mau`. Mỗi lần **máu đổi** có 1 dòng riêng `{"mau": mới, "mau_truoc": cũ, "vang": …}`: đọc các dòng này là biết thua vòng nào, mất bao nhiêu máu.
 
 Khi thêm bài mới: **đổi `COMP_VER`** để log phân biệt được bản cũ / mới. Khi thêm loại thông tin mới, ghi thêm khóa mới, **đừng đổi tên khóa cũ**.
+
+## Số liệu lõi (`html/app/data-augfit.js`): tải lại khi đổi patch hoặc thêm bài
+
+File do AI tổng hợp ngày 12/12/2026 (patch 19.1c), **không sửa tay từng dòng**. Nguồn (đều là JSON / HTML công khai, không cần đăng nhập):
+- **TFTAcademy:** `https://tftacademy.com/api/tierlist/augments?set=19` (bậc S/A/B/C riêng cho 2-1, 3-2, 4-2 → `AUGST`) và `https://tftacademy.com/api/tierlist/comps?set=19` (lõi khuyên theo bài).
+- **TFT Flow:** `https://tftflow.com/composition/set19/<bài>` (lõi làm bài lên bậc + "Augment Setup" → `AUGSETUP`).
+- **Blitz:** trang guide từng bài và "đội hình hàng đầu" của từng lõi.
+- **MetaTFT:** `https://api-hc.metatft.com/tft-stat-api/augments_tiers` và `…/tft-comps-api/comp_augment_tiers?cluster_id=…`.
+
+Cách tính điểm cộng trong `AUGFIT`: TFT Flow 1.5 + 0.7 × số bậc bài tăng; guide TFTAcademy 2.0; guide Blitz 2.0; số liệu bài Blitz 1.5; MetaTFT S/A/B = 2.0/1.4/0.7; lấy nguồn cao nhất + 0.4 cho mỗi nguồn thêm, tối đa 4.0.
+
+Phải biết khi dùng:
+- Không trang nào có **hạng trung bình của lõi theo từng lượt**. Bậc theo lượt là đánh giá của người chơi giỏi (TFTAcademy), không phải thống kê.
+- Bài ở các trang nguồn **không trùng hẳn** bài trong tool (xem `AUGSRC`, nhất là Kayle).
+- Hai luật "đã có 2 lõi kinh tế thì trừ điểm" và "đủ đồ rồi thì lõi trang bị kém đi" trong `quet.py` là **suy luận của AI**, không lấy từ nguồn.
+- Dữ liệu tải về là dữ liệu lạ: để thư mục riêng, đọc bằng `python -I`.
 
 ## G. Ghi chú dự án
 
@@ -95,8 +140,9 @@ Khi thêm bài mới: **đổi `COMP_VER`** để log phân biệt được bả
 
 1. `grep -n '\b<mã_bài_bỏ>\b' html/app/*.js`: **không còn kết quả** nào (khi bỏ bài).
 2. `python -c "import ast;ast.parse(open('chup.py',encoding='utf-8').read())"` (và `quet.py`) nếu có sửa Python.
-3. Chạy máy chủ tạm: `python -m http.server 8799 --directory html` (hoặc cấu hình `tft-html` trong `.claude/launch.json`), mở trang.
-4. Trong console: `Object.keys(BR)`, và với mỗi mã `k` kiểm tra có đủ `AB[k]`, `WTP[k]`, `HEX[k]`, `NOW_TIPS[k]`, `ECO[k]`, `N.filter(n=>n.b===k).length === 8`.
+3. Chạy máy chủ tạm: `python -m http.server 8799 --directory html` (hoặc cấu hình `tft-html` trong `.claude/launch.json`), mở trang **kèm `?nolive=1`** để không ghi vào log trận thật.
+4. Trong console: `Object.keys(BR)`, và với mỗi mã `k` kiểm tra có đủ `AB[k]` (có `kieu`), `WTP[k]`, `HEX[k]`, `NOW_TIPS[k]`, `ECO[k]`, `AUGFIT[k]`, `AUGSETUP[k]`, `N.filter(n=>n.b===k).length === 8`; mọi tướng trong `COST` có trong `UTR`.
 5. Không có lỗi đỏ trong console (lỗi `ERR_CONNECTION_REFUSED` tới `18765` là bình thường khi `chup.py` chưa bật).
 6. Bấm từng phím `1…n`: cây hiện đúng cột, bàn cờ và hộp xanh có nội dung, tab Chọn Lõi đúng bài.
 7. Nếu thêm bài có tộc mới: chọn bài đó, xem lõi của tộc đó **không** bị báo "sai bài".
+8. Nếu sửa `quet.py` phần vàng / máu: chạy `read_gold` / `read_hp` trên ảnh của 1 trận trong `anh/<trận>/` theo thứ tự giờ. Máu phải bắt đầu ở 100 và **chỉ giảm**, không có số lạ.

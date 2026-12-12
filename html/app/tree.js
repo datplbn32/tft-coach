@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_7d";
+const COMP_VER = "top1_8d_vm";
 try {
   if (localStorage.getItem("tftCompVer") !== COMP_VER) {
     ["tftBranch", "tftPick", "tftDone", "tftHave", "tftL2", "tftStg", "tftAll", "tftEarly", "tftItHave", "tftBuilt"].forEach(k => localStorage.removeItem(k));
@@ -689,12 +689,14 @@ function hexBoxHtml(n) {
   const actTasks = activeUnlockTasks(n.b, n.row);
   const tipList = Array.isArray(NOW_TIPS) ? (NOW_TIPS[n.row] || []) : ((NOW_TIPS[n.b] && NOW_TIPS[n.b][n.row]) || []);
   const tips = [...tipList, ...actTasks.slice(0, 1).map(t => "🔒 " + t.t.split("\n")[0])];
+  if (n.row === STG && typeof mauThap === "function" && mauThap()) tips.unshift(`⚠ Máu còn ${mauHienTai()}: dùng vàng để mạnh lên NGAY, ghép hết đồ, đừng giữ lãi.`);
   const nowBox = tips.length
     ? `<div class="nowbox"><b>Làm gì ngay lúc này (${esc(curR.l)} · ${esc(rowR(n.b, n.row))})</b><ul>${tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`
     : "";
   return `<h3>Xếp đội hình · ${esc(curR.l)} <small>Hàng 1 trên · Hàng 4 dưới</small></h3>
     ${hexGridHtml(n)}
     ${hd.tip ? `<div class="hxtip">${esc(hd.tip)}</div>` : ""}
+    ${typeof tipTocHtml === "function" ? tipTocHtml(hd.u.flatMap(x => split(x[2]).slice(0, 1))) : ""}
     ${nowBox}`;
 }
 

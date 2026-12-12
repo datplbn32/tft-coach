@@ -21,6 +21,19 @@ function helpHtml() {
 <li>Tool chấm theo: <b>hợp bài</b> → <b>giai đoạn</b> (2-1 kinh tế / đồ, 4-2 chiến đấu) → <b>lõi đã chọn</b> (đã 1–2 lõi kinh tế thì thôi) → <b>đồ đang có</b> (đủ đồ rồi thì không lấy lõi trang bị).</li>
 <li>Chọn lõi xong, tool hỏi <b>"Bạn vừa chọn lõi nào?"</b> → bấm để tool nhớ. Nhớ bấm <b>Mảnh đồ đang có</b> / <b>Đã ghép</b> để tool biết bạn đủ đồ chưa.</li>
 </ul></div>
+<div class="help-card"><b>Đồ: giữ hay ghép ngay</b>
+<ul>
+<li><b>Bảng theo dõi</b> chia rõ: <b>Ghép đồ ngay</b> (đủ mảnh, ghép để giữ máu) và <b>Giữ lại</b> (mảnh đang chờ mảnh kia để ra đồ chính).</li>
+<li>Nhặt được đồ hoàn chỉnh → mở <b>+ Thêm đồ nhặt được</b>, bấm món đó. Mục <b>Đồ đang có → gắn cho ai</b> chỉ chỗ gắn, món sai loại thì báo để <b>Đập đồ</b>.</li>
+<li>Có <b>Nhân bản nhỏ / vừa / lớn</b>, <b>Đập đồ</b>, <b>Hút đồ</b> → bấm số lượng ở <b>Đồ dùng 1 lần</b>, tool chỉ nên dùng cho ai.</li>
+<li>Chưa chốt bài: hộp <b>Bắt đầu trận</b> có dòng <b>Đồ lúc chưa chốt</b> (món nào ghép luôn cũng không phí).</li>
+</ul></div>
+<div class="help-card"><b>Vàng và máu (tool tự đọc trên màn hình)</b>
+<ul>
+<li>Ô xanh trên thanh công cụ hiện <b>💰 vàng · ❤ máu</b> của bạn. Đầu <b>Bảng theo dõi</b> có 1 câu nên làm gì với số vàng đó.</li>
+<li><b>Máu ≤ 40</b>: tool chuyển sang báo đỏ: dùng vàng mạnh lên ngay, <b>ghép hết đồ</b>, không giữ lãi nữa.</li>
+<li>Không thấy số? Shop hoặc bảng xếp hạng bên phải đang bị che, hoặc màn hình không phải 1920×1080.</li>
+</ul></div>
 <div class="help-card"><b>Xem trên điện thoại</b>
 <ul>
 <li>Mở <b>TFT Coach</b> trên máy tính. Điện thoại <b>cùng Wi-Fi</b> mở Safari / Chrome, gõ địa chỉ hiện ở cửa sổ TFT Coach và ở ô xanh trên thanh công cụ (dạng <code>192.168.x.x:18765</code>).</li>
@@ -382,8 +395,11 @@ function doiTamTinh() {
     cand = cand.concat(them);
   }
   if (cand.length < 2) return null;
-  cand = cand.sort((a, b) => base(b) - base(a)).slice(0, 14);
-  const k = Math.min(cap, cand.length);
+  // Tướng thật (đang có / shop đã ra) luôn được ưu tiên; tướng "bù" chỉ lấp chỗ còn trống
+  const that = cand.filter(u => !them.includes(u)).sort((a, b) => base(b) - base(a)).slice(0, 14);
+  const co = that.length >= cap ? [] : that;      // chưa đủ người: giữ hết tướng thật, chỉ chọn thêm tướng bù
+  cand = that.length >= cap ? that : them.sort((a, b) => base(b) - base(a)).slice(0, 12);
+  const k = Math.min(cap, that.length + (that.length >= cap ? 0 : them.length));
   const cham = team => {
     let s = 0;
     const cnt = {};
@@ -407,7 +423,7 @@ function doiTamTinh() {
     }
     for (let j = i; j <= cand.length - (k - team.length); j++) { team.push(cand[j]); thu(j + 1, team); team.pop(); }
   };
-  thu(0, []);
+  thu(0, co.slice());
   if (!best) return null;
   const team = best.team.sort((a, b) => (UFRONT.has(b) - UFRONT.has(a)) || ((HAVE[b] || 0) - (HAVE[a] || 0)) || (COST[b] - COST[a]));
   return { team, act: best.act, k, lean, bu: team.filter(u => them.includes(u)), keep: team.filter(u => leanU.has(u)) };
@@ -423,6 +439,7 @@ function doiTamHtml() {
     <div class="pc big">${d.team.map(u => tile("u", u, KC[COST[u]], uimg(u), tag(u))).join("")}</div>
     <div class="sm">${fr.length ? `<b>Tuyến trước:</b> ${esc(fr.join(", "))}` : `<b style="color:var(--line)">Chưa có tướng đỡ đòn</b>: gặp tướng tuyến trước 1–2 vàng thì mua`}${bk.length ? ` · <b>Tuyến sau:</b> ${esc(bk.join(", "))}` : ""}${d.act.length ? ` · <b>Kích tộc:</b> ${esc(d.act.map(a => a.n + " " + (TVI[a.t] || a.t)).join(", "))}` : ""}</div>
     <div class="sm">Gặp là mua, có <b>đôi</b> thì giữ để lên 2★ · ghép đồ dùng chung gắn cho ${esc(fr[0] || d.team[0])} · vẫn tích vàng, <b>chưa roll</b>.${d.bu.length ? ` (${esc(d.bu.join(", "))}: tool chưa đủ số liệu shop nên bù bằng tướng mở đầu của bài đang nghiêng.)` : ""}${dem ? "" : " TFT Coach chưa đếm được shop: bấm Tướng có để tool xếp sát hơn."}</div>
+    ${tipTocHtml(d.team)}
     <div class="sm">Khi tool báo <b style="color:var(--bench)">✓ CHỐT ĐƯỢC</b> mới bắt đầu xoay${d.keep.length && d.lean ? `: nếu chốt ${esc(BR[d.lean][0])} thì giữ được <b>${esc(d.keep.join(", "))}</b>, bán dần phần còn lại` : ""}.</div>
   </div></div>`;
 }
@@ -470,7 +487,7 @@ ${typeof augChonHtml === "function" && augChonHtml() ? `<div class="rs"><span cl
 ${shopHtml()}
 ${duKienHtml()}
 ${nghiengHtml()}
-${!c && sel === "all" && Object.keys(BR).length > 1 ? doiTamHtml() : ""}
+${!c && sel === "all" && Object.keys(BR).length > 1 ? doiTamHtml() + doTamHtml(doiTam()) : ""}
 ${c ? `<div class="rs"><span class="rl">Chốt bài</span><div class="pc"><button type="button" class="gob" style="--c:${BR[c.b][1]}" data-go="${c.b}" aria-pressed="${sel === c.b}"><b>CHỐT ${esc(BR[c.b][0])}</b></button><span class="sm" style="padding-top:6px">${esc(c.why)}</span></div></div>` : ""}
 ${xoayHtml(sel !== "all" ? sel : c ? c.b : "")}
 ${wtpHtml()}
@@ -507,6 +524,14 @@ root.addEventListener("click", e => {
     return;
   }
   if (b.dataset.agx != null) { (EARLY.ag || []).splice(+b.dataset.agx, 1); saveE(); refreshUI(); return; }
+  if (b.dataset.rslam) {                          // đã ghép món dùng chung lúc chưa chốt bài
+    const f = b.dataset.rslam;
+    IH["Flex|" + f] = 1;
+    BUILT[f] = (BUILT[f] || 0) + 1;
+    REC[f].forEach(c => { EARLY.c[c] = Math.max(0, (EARLY.c[c] || 0) - 1); if (!EARLY.c[c]) delete EARLY.c[c]; });
+    saveE(); saveT(); refreshUI();
+    return;
+  }
   if (b.dataset.a1) {
     if (EARLY.a1) delete EARLY.a1; else EARLY.a1 = 1;
     saveE();
