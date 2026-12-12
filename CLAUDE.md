@@ -1,15 +1,19 @@
-# TFT: hướng dẫn cho Claude
+# TFT: hướng dẫn cho AI
 
-Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Việt dễ hiểu.
+Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Việt dễ hiểu. Đọc thêm [PROJECT_MEMORY.md](PROJECT_MEMORY.md).
 
 ## Hiện tại
-Người dùng chơi theo 2 file trong `html/` (Cây lên cấp, Luyện phản xạ). Từ 06/12 có 4 nhánh, rẽ 2 lần: 3-2 theo mảnh đồ (Kiếm → Jhin Cổ Điển / Jinx khi có 3 Ionic Spark; Gậy, Nước Mắt → Kayle Jazz / Ahri Biên Đạo), cấp 8 đổi chủ lực trong cùng nhóm đồ nếu ra trước. Cây hiện dần: chỉ hiện giai đoạn đang chơi + giai đoạn kế (nút "Qua giai đoạn", "Cả cây"). Đã bỏ K/DA, Heartsteel, Zeri (meta 19.1b yếu hoặc khó); Annie cần đúng lõi anh hùng nên không thêm.
-Html gửi nhật ký thao tác về `chup.py` (cổng 8765), lưu `html_log.jsonl` trong thư mục trận. Tool coach cũ đã bỏ (còn trong lịch sử git, trước commit "Bỏ tool coach").
-`chup.py` (mở bằng `chup.bat`) chỉ chụp màn hình vào `anh/<trận>/`: tự chụp mỗi 15 giây, Ctrl+Alt+S chụp tay (`_HOI`), Ctrl+Alt+Q tắt.
+- Người dùng chơi linh hoạt **6 bài (Patch 19.1c, rank Bạc)** trong `html/Cây lên cấp TFT.html`: theo thứ tự ưu tiên **`Mordekaiser Pentakill` (`mk`, 19.1c mạnh lên)**, **`Neeko K/DA Reroll` (`nk`, dễ nhất)**, **`Jhin Cổ Điển` (`jh`, Fast 9)**, **`Kayle Pentakill Rock` (`ky`, Fast 9, mở giống Morde)**, **`Smeech Session` (`sm`)**, **`Vayne 7 Rock` (`vn`)** (đã bỏ Zeri Vi `zv` ngày 11/12/2026: khó, bị giảm ở 19.1c), chốt bài theo bảng **When to play** trong `Bắt đầu trận`.
+- Mỗi cấp có bàn cờ lục giác 4×7 (`Xếp đội hình`) bên phải kèm hộp xanh **`Làm gì ngay lúc này`** ngay phía dưới; `Bảng theo dõi` bên trái đã bỏ `Xếp đội hình` và `Làm gì ngay lúc này` cho gọn.
+- Trang HTML kết nối `chup.py` qua cổng **`18765`** để đồng bộ quét shop, khoanh tướng (`1★ đủ` cho 4–5v phụ, `2★` cho chủ lực), tư vấn & khoanh Lõi (2-1 nhận diện lõi mở bài; sau khi chọn nhánh lọc sạch lõi sai tộc), và ghi nhật ký `anh/<trận>/html_log.jsonl` (thao tác HTML + kết quả quét shop/lõi, xem README mục F). Khi người dùng gửi trận, đọc file này cùng ảnh.
+- `chup.py` (mở bằng shortcut `TFT Coach` hoặc `chup.bat`) chụp màn hình mỗi 15 giây vào `anh/<trận>/` (`Ctrl+Alt+S` chụp tay `_HOI`, `Ctrl+Alt+O` tắt/bật khung, `Ctrl+Alt+Q` tắt).
 
 ## Khi người dùng gửi trận
-Xem ảnh trong `anh/<trận>/` theo giờ. Chỉ ra chỗ làm sai so với html: giữ máu, lên cấp, đổi shop, đội hình, đồ. Ảnh `_HOI` là chỗ người dùng muốn hỏi.
-Nếu cách chơi trong html chưa rõ hay sai, sửa thẳng file html cho dễ làm theo.
+- Xem ảnh trong `anh/<trận>/` theo giờ. Chỉ ra chỗ làm sai so với `html/Cây lên cấp TFT.html`: điều kiện chốt bài (When to play), giữ máu, lên cấp, đổi shop, đội hình, đồ. Ảnh `_HOI` là chỗ người dùng muốn hỏi.
+- Nếu cách chơi trong tool chưa rõ hay sai, sửa thẳng file trong `html/app/` cho dễ làm theo.
+
+## Khi thêm / bỏ đội hình
+- **Bắt buộc** làm đủ checklist trong [README.md](README.md) (mục "Checklist thêm / bỏ đội hình"), kể cả bước Kiểm tra.
 
 ## Giới hạn
 - Chỉ chụp khi TFT ở trước màn hình. Không đọc bộ nhớ game, không bấm hộ.

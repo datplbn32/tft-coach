@@ -1,13 +1,11 @@
-"""Chụp màn hình TFT để gửi Claude xem lại.
-
-- Tự chụp mỗi 15 giây khi cửa sổ TFT đang ở trước.
-- Ctrl+Alt+S: chụp ngay (có tiếng bíp), dùng lúc muốn hỏi riêng.
-- Ctrl+Alt+Q: thoát.
-Ảnh lưu vào anh/<ngày_giờ bắt đầu trận>/. Rời TFT quá 3 phút thì lần sau là trận mới.
-- Nhận nhật ký từ html (Cây lên cấp) qua http://127.0.0.1:8765/log, ghi vào html_log.jsonl
-  của trận đang chụp (chưa có trận thì anh/html_log/<ngày>.jsonl).
+"""Chụp màn hình & quét trực tiếp TFT (chạy bằng chup.bat):
+- Tự chụp ảnh mỗi 15 giây khi TFT ở trước màn hình (Ctrl+Alt+S chụp tay, Ctrl+Alt+Q thoát).
+- Quét 5 ô Shop + 3 thẻ Lõi nâng cấp liên tục (~0.4 giây/lần) khi TFT đang mở:
+  + Khoanh xanh tướng nên mua trong shop & khoanh Lõi nên chọn/đổi trực tiếp trên màn hình (Ctrl+Alt+O tắt/bật khung).
+  + Tự gửi tướng bạn vừa mua và gợi ý Lõi về trang Cây lên cấp TFT.html qua cổng 18765.
+- Phát luôn trang tool qua Wi-Fi nhà: điện thoại (cùng Wi-Fi) mở http://<IP máy tính>:18765 là xem được.
 """
-import ctypes, json, sys, threading, time, winsound
+import ctypes, ipaddress, json, socket, sys, threading, time, urllib.parse, winsound
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ctypes import wintypes
 from datetime import datetime
@@ -16,25 +14,69 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ctypes.windll.kernel32.SetConsoleOutputCP(65001)
 ROOT = Path(__file__).resolve().parent
-sys.path[:0] = [str(ROOT / "libs")]
+sys.path[:0] = [str(ROOT / "libs"), str(ROOT / "libs_cv")]
 from PIL import ImageGrab
 
+import quet, vien
+
+PORT = 18765        # dùng 18765 để không đụng cổng 8765 của Windows HTTP.sys
 TU_DONG = 15        # giây giữa 2 ảnh tự chụp
 TRAN_MOI = 180      # rời TFT lâu hơn chừng này giây thì tính là trận mới
+QUET_MOI = 0.08     # giây giữa 2 lần quét shop (~12 lần/giây để khoanh tức thì khi roll)
 u32 = ctypes.windll.user32
+
+try:
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)
+except Exception:
+    try:
+        u32.SetProcessDPIAware()
+    except Exception:
+        pass
+
 
 def in_game():
     b = ctypes.create_unicode_buffer(64)
     u32.GetWindowTextW(u32.GetForegroundWindow(), b, 64)
     return b.value.strip() == "TFT"
 
+
 lock = threading.Lock()
 tran = {"thu_muc": None, "lan_cuoi": 0.0}
+
+HTML_DIR = (ROOT / "html").resolve()
+TRANG = "Cây lên cấp TFT.html"
+MIME = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+        ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon"}
+
+
+def ip_lan():
+    """Địa chỉ của máy tính trong mạng Wi-Fi nhà (không gửi gói tin nào ra ngoài)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))
+        return s.getsockname()[0]
+    except OSError:
+        return ""
+    finally:
+        s.close()
+
+
+class MayChu(ThreadingHTTPServer):
+    allow_reuse_address = False     # Windows: để mở lần 2 thì báo trùng cổng, không chạy 2 bản cùng lúc
+    daemon_threads = True
+
+
+live_lock = threading.Lock()
+ctx = {"roster": [], "wanted": [], "have": [], "costs": {}, "aug": {}}
+live = {"in_game": False, "shop": None, "augments": None, "bought": [], "seq": 0, "seen": {}, "events": [], "lan": ""}  # seen: tướng → số lượt đã hiện ở shop trong trận
+overlay = vien.VienOverlay()
+
 
 def chup(tay=False):
     with lock:
         if not in_game():
-            if tay: print("Không chụp: TFT không ở trước màn hình.")
+            if tay:
+                print("Không chụp: TFT không ở trước màn hình.")
             return
         now = time.time()
         if tran["thu_muc"] is None or now - tran["lan_cuoi"] > TRAN_MOI:
@@ -48,57 +90,282 @@ def chup(tay=False):
         winsound.Beep(1200, 120)
         print(f"Đã chụp: {ten}")
 
+
 def log_file():
     with lock:
         if tran["thu_muc"] and time.time() - tran["lan_cuoi"] <= TRAN_MOI:
             return tran["thu_muc"] / "html_log.jsonl"
-    d = ROOT / "anh" / "html_log"; d.mkdir(parents=True, exist_ok=True)
+    d = ROOT / "anh" / "html_log"
+    d.mkdir(parents=True, exist_ok=True)
     return d / (datetime.now().strftime("%Y-%m-%d") + ".jsonl")
 
+
 class NhatKy(BaseHTTPRequestHandler):
-    def _cors(self, code):
+    def _cors(self, code, ctype=None):
         self.send_response(code)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        if ctype:
+            self.send_header("Content-Type", ctype)
         self.end_headers()
-    def do_OPTIONS(self): self._cors(204)
-    def do_POST(self):
-        if self.path != "/log": return self._cors(404)
-        body = self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 100_000))
-        try:
-            e = json.loads(body.decode("utf-8"))
-            with open(log_file(), "a", encoding="utf-8") as f:
-                f.write(json.dumps(e, ensure_ascii=False) + "\n")
-            print("Html:", " ".join(f"{k}={v}" for k, v in e.items() if k != "gio"))
-        except Exception as ex:
-            print("Lỗi nhật ký html:", ex)
-        self._cors(204)
-    def log_message(self, *a): pass
 
-def nhan_nhat_ky():
-    try: ThreadingHTTPServer(("127.0.0.1", 8765), NhatKy).serve_forever()
-    except OSError as e: print("Không mở được cổng nhật ký 8765:", e)
+    def _noi_bo(self):
+        """Chỉ nhận máy này và thiết bị trong mạng nhà (điện thoại cùng Wi-Fi); máy ngoài Internet bị từ chối."""
+        try:
+            ip = ipaddress.ip_address(self.client_address[0])
+            return ip.is_loopback or ip.is_private
+        except ValueError:
+            return False
+
+    def do_OPTIONS(self):
+        self._cors(204 if self._noi_bo() else 403)
+
+    def do_GET(self):
+        if not self._noi_bo():
+            self._cors(403)
+            return
+        url = urllib.parse.urlsplit(self.path)
+        if url.path == "/live":
+            q = urllib.parse.parse_qs(url.query)
+            with live_lock:
+                payload = {
+                    "in_game": live["in_game"],
+                    "shop": live["shop"],
+                    "augments": live["augments"],
+                    "seq": live["seq"],
+                    "seen": dict(live["seen"]),
+                    "lan": live["lan"],
+                }
+                if "since" in q:
+                    # Trang mới: mỗi trang (máy tính / điện thoại) tự nhớ đã nhận tới lượt mua nào → mở 2 nơi không mất lượt
+                    try:
+                        since = int(q["since"][0])
+                    except ValueError:
+                        since = live["seq"]
+                    payload["bought"] = [n for i, n in live["events"] if i > since] if since >= 0 else []
+                else:
+                    payload["bought"] = list(live["bought"])
+                    live["bought"].clear()
+            data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self._cors(200, "application/json; charset=utf-8")
+            self.wfile.write(data)
+            return
+        # Phát trang tool (thư mục html/) để điện thoại cùng Wi-Fi mở được
+        path = urllib.parse.unquote(url.path)
+        if path in ("", "/"):
+            self.send_response(302)
+            self.send_header("Location", "/" + urllib.parse.quote(TRANG))
+            self.end_headers()
+            return
+        f = (HTML_DIR / path.lstrip("/")).resolve()
+        if HTML_DIR in f.parents and f.is_file() and f.suffix.lower() in MIME:
+            data = f.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", MIME[f.suffix.lower()])
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        self._cors(404)
+
+    def do_POST(self):
+        if not self._noi_bo():
+            self._cors(403)
+            return
+        length = min(int(self.headers.get("Content-Length") or 0), 500_000)
+        body = self.rfile.read(length)
+        if self.path == "/log":
+            try:
+                e = json.loads(body.decode("utf-8"))
+                with open(log_file(), "a", encoding="utf-8") as f:
+                    f.write(json.dumps(e, ensure_ascii=False) + "\n")
+                print("Html:", " ".join(f"{k}={v}" for k, v in e.items() if k != "gio"))
+            except Exception as ex:
+                print("Lỗi nhật ký html:", ex)
+            self._cors(204)
+            return
+        if self.path == "/sync":
+            try:
+                data = json.loads(body.decode("utf-8"))
+                with live_lock:
+                    if data.get("van_moi"):
+                        live["seen"].clear()      # bấm "Ván mới" trên web → đếm shop lại từ đầu
+                    if "roster" in data:
+                        ctx["roster"] = data["roster"]
+                    if "wanted" in data:
+                        ctx["wanted"] = data["wanted"]
+                    if "have" in data:
+                        ctx["have"] = data["have"]
+                    if "costs" in data:
+                        ctx["costs"] = data["costs"]
+                    if "aug" in data:
+                        ctx["aug"] = data["aug"]
+            except Exception as ex:
+                print("Lỗi đồng bộ html:", ex)
+            self._cors(204)
+            return
+        self._cors(404)
+
+    def log_message(self, *a):
+        pass
+
 
 def tu_dong():
     while True:
         time.sleep(TU_DONG)
-        try: chup()
-        except Exception as e: print("Lỗi chụp:", e)
+        try:
+            chup()
+        except Exception as e:
+            print("Lỗi chụp:", e)
+
+
+def ghi_log(e):
+    """Ghi 1 dòng nhật ký vào cùng file với log HTML (anh/<trận>/html_log.jsonl)."""
+    try:
+        e = {"gio": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), **e}
+        with open(log_file(), "a", encoding="utf-8") as f:
+            f.write(json.dumps(e, ensure_ascii=False) + "\n")
+    except Exception as ex:
+        print("Lỗi ghi nhật ký quét:", ex)
+
+
+def log_quet(res, cur_ctx, nho, seen=None):
+    """Ghi lại những gì tool quét được & khuyên (shop, lõi, mua) để cải thiện tool về sau."""
+    aug = cur_ctx.get("aug") or {}
+    seen = seen or {}
+    bai = aug.get("comp_name") or "(chưa chốt)"
+    shop = res.get("shop")
+    # Chỉ ghi khi shop KHÁC lần ghi trước (shop bị che rồi hiện lại không ghi lặp)
+    if shop is not None and any(shop) and tuple(shop) != nho.get("shop"):
+        nho["shop"] = tuple(shop)
+        muon = set(cur_ctx.get("wanted") or [])
+        e = {"nguon": "quet", "shop": shop, "khoanh": [n for n in shop if n and n in muon], "bai": bai}
+        dem = {n: seen.get(n, 0) for n in shop if n}
+        if dem:
+            e["dem"] = dem      # số lượt mỗi tướng đã hiện ở shop từ đầu trận
+        ghi_log(e)
+    if res.get("bought"):
+        ghi_log({"nguon": "quet", "mua": res["bought"], "bai": bai})
+    a = res.get("augments")
+    if a is not None and a is not nho.get("aug"):
+        nho["aug"] = a
+        ghi_log({
+            "nguon": "quet", "bai": bai, "giai_doan": aug.get("stage"), "luot_loi": a.get("pick"),
+            "da_chon": [x.get("en") for x in aug.get("chosen") or []], "do": aug.get("items"),
+            "loi": [{"ten": c.get("name"), "en": c.get("en"), "hang": c.get("tier"), "diem": c.get("score"),
+                     "lam": c.get("action"), "ly_do": c.get("why")} for c in a.get("cards", [])],
+            "khuyen": a.get("advice"),
+        })
+
+
+def vong_quet():
+    scanner = quet.ScreenScanner()
+    nho = {}
+    while True:
+        time.sleep(QUET_MOI)
+        if not in_game():
+            overlay.update([], False)
+            with live_lock:
+                live["in_game"] = False
+            continue
+        try:
+            img = ImageGrab.grab().convert("RGB")
+            with live_lock:
+                cur_ctx = {"roster": list(ctx["roster"]), "wanted": list(ctx["wanted"]), "have": list(ctx["have"]), "costs": dict(ctx["costs"]), "aug": dict(ctx["aug"])}
+            res = scanner.step(img, cur_ctx)
+            overlay.update(res["boxes"], True)
+            # Trận mới (thư mục ảnh đổi) → đếm shop lại từ đầu
+            thu_muc = tran["thu_muc"]
+            with live_lock:
+                if thu_muc is not None and nho.get("tran") is not None and thu_muc != nho["tran"]:
+                    live["seen"].clear()
+                if thu_muc is not None:
+                    nho["tran"] = thu_muc
+                for n in res.get("moi") or []:
+                    live["seen"][n] = live["seen"].get(n, 0) + 1
+                seen = dict(live["seen"])
+            log_quet(res, cur_ctx, nho, seen)
+            with live_lock:
+                live["in_game"] = True
+                live["shop"] = res["shop"]
+                live["augments"] = res["augments"]
+                if res["bought"]:
+                    live["bought"].extend(res["bought"])
+                    del live["bought"][:-50]
+                    for n in res["bought"]:
+                        live["seq"] += 1
+                        live["events"].append((live["seq"], n))
+                    del live["events"][:-200]
+                    print("Mua tướng:", ", ".join(res["bought"]))
+        except Exception as e:
+            print("Lỗi quét màn hình:", e)
+
 
 def main():
+    ctypes.windll.kernel32.SetConsoleTitleW("TFT Coach — ĐANG CHẠY (quét Shop & Lõi)")
+    # Chỉ cho chạy 1 bản: khóa tên riêng của Windows (mở lần 2 sẽ thấy khóa đã có)
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW(None, False, "TFTCoach_chup_py_1_ban")
+    da_chay = ctypes.get_last_error() == 183        # ERROR_ALREADY_EXISTS
+    srv = None
+    if not da_chay:
+        # 0.0.0.0 = nhận cả điện thoại cùng Wi-Fi; không được thì chỉ nhận máy này
+        for host in ("0.0.0.0", "127.0.0.1"):
+            try:
+                srv = MayChu((host, PORT), NhatKy)
+                break
+            except OSError:
+                continue
+    if srv is None:
+        print("TFT Coach đang chạy sẵn rồi! (Đóng cửa sổ này sau 2 giây...)")
+        time.sleep(2)
+        return
+    ip = ip_lan() if srv.server_address[0] == "0.0.0.0" else ""
+    if ip and ipaddress.ip_address(ip).is_private:
+        live["lan"] = f"http://{ip}:{PORT}"
     MOD = 0x0001 | 0x0002 | 0x4000          # Alt + Ctrl, không lặp khi giữ phím
-    if not u32.RegisterHotKey(None, 1, MOD, ord("S")) or not u32.RegisterHotKey(None, 2, MOD, ord("Q")):
-        print("Không đăng ký được phím tắt (có thể tool đang mở ở cửa sổ khác)."); input(); return
+    hk_s = bool(u32.RegisterHotKey(None, 1, MOD, ord("S")))
+    hk_q = bool(u32.RegisterHotKey(None, 2, MOD, ord("Q")))
+    hk_o = bool(u32.RegisterHotKey(None, 3, MOD, ord("O")))
+    hk_any = hk_s or hk_q or hk_o
+    if not (hk_s and hk_q and hk_o):
+        print("Lưu ý: có phím tắt bị cửa sổ khác dùng, vẫn quét shop & nối web bình thường.")
+    overlay.start()
     threading.Thread(target=tu_dong, daemon=True).start()
-    threading.Thread(target=nhan_nhat_ky, daemon=True).start()
-    print("Đang chạy. Tự chụp mỗi 15 giây khi chơi TFT. Ctrl+Alt+S chụp ngay, Ctrl+Alt+Q thoát.")
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=vong_quet, daemon=True).start()
+    print("=== TFT COACH ĐANG CHẠY ===")
+    print("Quét shop tức thì (~1ms) + khoanh tướng + đọc Lõi + tự chụp 15s.")
+    print("Phím tắt: Ctrl+Alt+S chụp tay | Ctrl+Alt+O tắt/bật khung khoanh | Ctrl+Alt+Q thoát.")
+    if live["lan"]:
+        print(f"Xem trên ĐIỆN THOẠI (cùng Wi-Fi): mở Safari / Chrome, gõ  {live['lan']}")
+        print("  (Lần đầu Windows hỏi 'Cho phép Python truy cập mạng' → chọn mạng Riêng tư (Private) → Allow.)")
+    if not hk_any:
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            overlay.stop()
+            return
     msg = wintypes.MSG()
     while u32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
         if msg.message == 0x0312:            # WM_HOTKEY
-            if msg.wParam == 2: break
-            try: chup(tay=True)
-            except Exception as e: print("Lỗi chụp:", e)
+            if msg.wParam == 2:
+                overlay.stop()
+                break
+            if msg.wParam == 3:
+                on = overlay.toggle()
+                winsound.Beep(900 if on else 500, 100)
+                print("Khung khoanh:", "BẬT" if on else "TẮT")
+                continue
+            try:
+                chup(tay=True)
+            except Exception as e:
+                print("Lỗi chụp:", e)
+
 
 if __name__ == "__main__":
     main()

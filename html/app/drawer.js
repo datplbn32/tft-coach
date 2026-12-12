@@ -1,0 +1,531 @@
+// ===== Ngăn kéo Chọn Lõi, Hướng dẫn người mới & Hộp Bắt đầu trận =====
+
+function helpHtml() {
+  return `<div class="help-card"><b>Nguyên tắc vàng: Chốt 1 bài khi ĐỦ dữ kiện + khớp "When to play"</b>
+<ul>
+<li><b>1. Mordekaiser Pentakill (7 Pentakill):</b> Mở <code>3 Pentakill</code> (<code>Olaf · Gnar · Karthus</code>) hoặc ra <code>Cuồng Phong Tích Tụ / Nhạc Hội Pentakill</code> + <code>Gậy/Cung/Đai</code>. Lên 2★ <code>Olaf + Gnar + Karthus</code> đạt 9★ mở Morde ở 7! <b>19.1c: mạnh lên — ưu tiên số 1!</b></li>
+<li><b>2. Neeko K/DA Reroll (dễ nhất cho rank thấp):</b> Mở <code>Lillia · Neeko · Gragas</code> hoặc ra <code>Sức Mạnh Siêu Sao / Tả Xung Hữu Đột / Vòng Tròn K/DA</code> + <code>Đai/Nước Mắt/Gậy</code>. Lên 5 ở 3-2 rồi <b>roll tiền dư trên 50v</b> tới khi đủ 3★ cả 3 con!</li>
+<li><b>3. Jhin Cổ Điển (Fast 9):</b> Không cần lõi. Mở <code>Katarina · Nasus · Renata · Samira</code> (4 Cổ Điển, đặt đủ từ đầu để mở Thresh) + <code>Kiếm B.F.</code>. Katarina cầm 2 đồ mở Samira; Cấp 8 để <b>Thresh đứng một mình hàng đầu</b> mở Vladimir!</li>
+<li><b>4. Kayle Pentakill Rock (Fast 9):</b> Mở giống Morde (<code>Karthus · Olaf · Gnar</code>) nhưng <b>KHÔNG có lõi Pentakill</b>. Thêm Bard ở Cấp 6 → Cấp 7 mở Kayle; Cấp 8 xả ~60v roll Kayle · Yorick · Mel 2★.</li>
+<li><b>5. Smeech Session (Jazz Jinx · Fast 9):</b> Lõi <code>Tận Hưởng Nào / Song Sát Tốc Hành</code>, mở <code>3 Ionic Spark</code> hoặc đồ <code>Cung/Đai/Nước Mắt</code> (bài dự phòng khỏe nhất nếu không có lõi đặc thù 3 bài kia).</li>
+<li><b>6. Vayne 7 Rock (Devil Horns):</b> Mở <code>4 Rock</code> sớm (<code>Olaf · Varus · Camille · Swain</code>) hoặc ra <code>Rock Xuyên Màn Đêm / Tử Thần / Vòng Tròn Rock</code> + <code>Cung/Kiếm/Áo Choàng</code>. Cấp 7 tích <b>85v 1 vòng mở Pyke</b>; đặt <b>TF sát cạnh Vayne</b>!</li>
+</ul></div>
+<div class="help-card"><b>Khi nào chốt bài? Khi ĐỦ dữ kiện</b>
+<ul>
+<li>Hộp <b>Bắt đầu trận</b> có hàng <b>Dữ kiện chốt bài</b>: <code>Lõi 2-1</code> · <code>Tướng 3/3</code> · <code>Mảnh đồ 2/2</code> · <code>Shop 6/6 lượt</code>. Chưa đủ thì tool ghi <b>CHƯA CHỐT</b> và chỉ nói đang nghiêng bài nào.</li>
+<li>Đủ hết (thường sau vòng đi chợ 2-4) → tool ghi <b>CHỐT ĐƯỢC</b>. Hạn chót là lên Cấp 5 (≈ 3-2). Ra <b>lõi mở bài</b> thì chốt luôn.</li>
+<li><b>Shop hay ra:</b> TFT Coach tự đếm tướng hiện ở shop. Tướng hiện sớm / hiện nhiều thì sau này roll dễ ra, nên bài có tướng đó được cộng điểm. Tướng phải mở khóa: không tính lần hiện đầu tiên.</li>
+</ul></div>
+<div class="help-card"><b>Chọn lõi: không chỉ nhìn bậc S</b>
+<ul>
+<li>Tool chấm theo: <b>hợp bài</b> → <b>giai đoạn</b> (2-1 kinh tế / đồ, 4-2 chiến đấu) → <b>lõi đã chọn</b> (đã 1–2 lõi kinh tế thì thôi) → <b>đồ đang có</b> (đủ đồ rồi thì không lấy lõi trang bị).</li>
+<li>Chọn lõi xong, tool hỏi <b>"Bạn vừa chọn lõi nào?"</b> → bấm để tool nhớ. Nhớ bấm <b>Mảnh đồ đang có</b> / <b>Đã ghép</b> để tool biết bạn đủ đồ chưa.</li>
+</ul></div>
+<div class="help-card"><b>Xem trên điện thoại</b>
+<ul>
+<li>Mở <b>TFT Coach</b> trên máy tính. Điện thoại <b>cùng Wi-Fi</b> mở Safari / Chrome, gõ địa chỉ hiện ở cửa sổ TFT Coach và ở ô xanh trên thanh công cụ (dạng <code>192.168.x.x:18765</code>).</li>
+<li>Không mở file <code>.html</code> trực tiếp trên điện thoại (chỉ ra chữ). Lần đầu Windows hỏi cho Python dùng mạng → chọn <b>Riêng tư (Private)</b> → Allow.</li>
+</ul></div>
+<div class="help-card"><b>Tool Chọn Lõi &amp; Quét Shop tự đổi theo bài</b>
+<ul>
+<li>Ở vòng 2-1 (chưa chọn bài): quét màn hình Lõi tự báo <b>Lõi nào mở thẳng bài nào</b>!</li>
+<li>Bấm chốt 1 bài (hoặc phím <code>1–6</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
+</ul></div>
+<div class="help-card"><b>Phím tắt</b>
+<ul>
+<li><code>1–6</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
+</ul></div>`;
+}
+
+// ----- Chọn Lõi (Drawer) -----
+function loiAll() {
+  const fromHero = LOIH.map(([n, bs, why]) => [AUG.find(a => a.n === n), bs, why]);
+  const fromTrait = AUG
+    .filter(a => / (Crown|Circlet|Prismatic Tour\+?)$/.test(a.n) && Object.keys(TRB).some(t => a.n.startsWith(t + " ")))
+    .map(a => {
+      const t = Object.keys(TRB).find(k => a.n.startsWith(k + " "));
+      return [a, TRB[t], `Lõi tộc ${t}`];
+    });
+  return [...fromHero, ...fromTrait].filter(x => x[0]);
+}
+
+// Bậc của lõi theo lượt chọn (TFTAcademy): "2-1 S · 3-2 A"
+function augGd(n) {
+  const g = typeof AUGST !== "undefined" ? AUGST[n] : "";
+  if (!g) return "";
+  return ["2-1", "3-2", "4-2"].map((l, i) => g[i] && g[i] !== "-" ? `${l} <b>${g[i]}</b>` : "").filter(Boolean).join(" · ");
+}
+function agRow(a, tag) {
+  const v = AV[a.n];
+  const img = v && v[1] ? `<img class="ai" src="https://cdn.metatft.com/file/metatft/augments/${v[1]}.png" alt="" onerror="this.remove()">` : "";
+  return `<div class="ag">${img}<span class="tr t-${a.t}">${a.t}</span><div><b>${esc(v ? v[0] : a.n)}</b>${tag ? `<em>${esc(tag)}</em>` : ""}<small>${RV[a.r] || "?"} · ${a.ty.map(x => TYV[x] || x).join(", ")}${v ? " · " + esc(a.n) : ""}${augGd(a.n) ? `<br>Theo lượt: ${augGd(a.n)}` : ""}</small></div></div>`;
+}
+
+function loiHtml(ok) {
+  if (Object.keys(BR).length <= 1) return "";
+  const list = loiAll().filter(x => ok(x[0]));
+  if (!list.length) return "";
+  const lockedNote = EARLY.lk && BR[EARLY.lk]
+    ? ` Đang chốt theo lõi: <b style="color:${BR[EARLY.lk][1]}">${esc(BR[EARLY.lk][0])}</b> <button type="button" data-lk="">Bỏ chốt</button>`
+    : "";
+  const rows = list.map(([a, bs, why]) =>
+    `<div class="lo">${agRow(a, why)}<span class="lb">${bs.map(b =>
+      `<button type="button" data-lk="${b}" style="color:${BR[b][1]}" aria-pressed="${EARLY.lk === b}">${esc(BR[b][0])}</button>`
+    ).join("") || "<i>bỏ qua</i>"}</span></div>`
+  ).join("");
+  return `<details class="loi"${AUGQ ? " open" : ""}><summary>Ra lõi này thì đi bài nào (${list.length} lõi)</summary><div class="sm">Bấm tên bài = chốt theo lõi.${lockedNote}</div>${rows}</details>`;
+}
+
+function augList() {
+  const C = AB[AUGB];
+  const q = AUGQ.trim().toLowerCase();
+  const ok = a => (!AUGR || a.r === AUGR) && (!q || a.n.toLowerCase().includes(q) || (AV[a.n] && AV[a.n][0].toLowerCase().includes(q)));
+  const recNames = new Set(C.rec.map(x => x[0]));
+  const avoidSet = new Set(C.avoid || []);
+  const myTrSet = new Set(C.tr || []);
+  const spec = typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {};
+  const otherTr = typeof ALL_TRAITS !== "undefined" ? ALL_TRAITS.filter(t => !myTrSet.has(t)) : [];
+  const isMyTr = a => C.tr.some(t => a.n.startsWith(t + " ")) || (spec[a.n] && myTrSet.has(spec[a.n]));
+  const isBad = a => !recNames.has(a.n) && (avoidSet.has(a.n) || (spec[a.n] && !myTrSet.has(spec[a.n])) || otherTr.some(t => a.n.startsWith(t + " ")));
+
+  const rec = C.rec.map(([n, tag]) => [AUG.find(a => a.n === n), tag]).filter(([a]) => a && ok(a));
+  const trait = AUG.filter(a => !recNames.has(a.n) && isMyTr(a) && ok(a)).sort((a, b) => TR[a.t] - TR[b.t]);
+  const bad = AUG.filter(a => isBad(a) && ok(a)).sort((a, b) => TR[a.t] - TR[b.t] || a.n.localeCompare(b.n));
+  const priOf = a => Math.min(...a.ty.map(x => { const i = C.pri.indexOf(x); return i < 0 ? 9 : i; }));
+  const rest = AUG.filter(a => !recNames.has(a.n) && !trait.includes(a) && !bad.includes(a) && ok(a)).sort((a, b) => TR[a.t] - TR[b.t] || priOf(a) - priOf(b) || a.n.localeCompare(b.n));
+  const lim = q ? rest.length : 60;
+  return `${loiHtml(ok)}
+    ${rec.length ? `<h4>★ Khuyên dùng cho bài này (${rec.length})</h4>${rec.map(([a, tag]) => agRow(a, tag)).join("")}` : ""}
+    ${trait.length ? `<h4>Lõi tộc/hệ của bài (${trait.length})</h4>${trait.map(a => agRow(a, "Đúng tộc/hệ")).join("")}` : ""}
+    <h4>Lõi chung hợp bài (xếp theo bậc MetaTFT)</h4>${rest.slice(0, lim).map(a => agRow(a, "")).join("") || '<div class="sm">Không tìm thấy.</div>'}
+    ${rest.length > lim ? `<div class="sm">…còn ${rest.length - lim} lõi, gõ tên để tìm.</div>` : ""}
+    ${bad.length ? `<details class="loi" style="margin-top:10px"${q ? " open" : ""}><summary>✗ Lõi sai tộc/hệ — bỏ qua / đổi ngay (${bad.length})</summary>${bad.map(a => agRow(a, "Sai bài — ĐỔI")).join("")}</details>` : ""}`;
+}
+
+function augHtml() {
+  if (!AUGB || !BR[AUGB]) AUGB = sel !== "all" ? sel : Object.keys(BR)[0];
+  const C = AB[AUGB];
+  const brBtns = Object.keys(BR).length > 1
+    ? `<div class="seg" id="agb">${Object.entries(BR).map(([k, v]) =>
+        `<button type="button" data-ab="${k}" style="color:${v[1]}" aria-pressed="${k === AUGB}">${esc(v[0])}</button>`
+      ).join("")}</div>`
+    : "";
+  const rarBtns = [["", "Mọi bậc"], ["S", "Bạc"], ["G", "Vàng"], ["P", "Lăng kính"]].map(([k, l]) =>
+    `<button type="button" data-ar="${k}" aria-pressed="${k === AUGR}">${l}</button>`
+  ).join("");
+  return `${brBtns}
+    <div class="sm" style="margin:6px 0">${esc(C.stat)}<br>${esc(C.txt)}</div>
+    <input id="aq" type="search" placeholder="Gõ tên lõi, ví dụ: thăng cấp, xúc xắc..." value="${esc(AUGQ)}" autocomplete="off">
+    <div class="seg" id="agr">${rarBtns}</div>
+    <div id="agl">${augList()}</div>`;
+}
+
+const dr = document.getElementById("dr");
+const drb = document.getElementById("drb");
+var DR = null;
+
+function openDr(kind) {
+  DR = kind;
+  dr.hidden = false;
+  dr.style.top = document.querySelector(".bar").offsetHeight + "px";
+  document.getElementById("drt").textContent = kind === "help" ? "Hướng dẫn nhanh" : "Chọn Lõi theo bài";
+  drb.innerHTML = kind === "help" ? helpHtml() : augHtml();
+  document.getElementById("bAug").setAttribute("aria-pressed", kind === "aug");
+  document.getElementById("bHelp").setAttribute("aria-pressed", kind === "help");
+}
+
+function closeDr() {
+  DR = null;
+  dr.hidden = true;
+  document.getElementById("bAug").setAttribute("aria-pressed", false);
+  document.getElementById("bHelp").setAttribute("aria-pressed", false);
+}
+
+document.getElementById("bAug").onclick = () => DR === "aug" ? closeDr() : openDr("aug");
+document.getElementById("bHelp").onclick = () => DR === "help" ? closeDr() : openDr("help");
+document.getElementById("drx").onclick = closeDr;
+
+dr.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.lk !== undefined) {
+    if (b.dataset.lk) EARLY.lk = b.dataset.lk; else delete EARLY.lk;
+    saveE();
+    if (EARLY.lk) { AUGB = EARLY.lk; pick(EARLY.lk); }
+    renderRoot();
+    const st = dr.scrollTop;
+    openDr("aug");
+    dr.scrollTop = st;
+    const d = dr.querySelector("details.loi");
+    if (d) d.open = true;
+    return;
+  }
+  if (b.dataset.go) { pick(b.dataset.go); AUGB = b.dataset.go; return; }
+  if (b.dataset.ab !== undefined) {
+    AUGB = b.dataset.ab;
+    if (BR[AUGB] && sel !== AUGB) pick(AUGB);
+    else openDr("aug");
+    return;
+  }
+  if (b.dataset.ar !== undefined) {
+    AUGR = b.dataset.ar;
+    dr.querySelectorAll("[data-ar]").forEach(x => x.setAttribute("aria-pressed", x.dataset.ar === AUGR));
+    document.getElementById("agl").innerHTML = augList();
+  }
+});
+dr.addEventListener("input", e => {
+  if (e.target.id === "aq") { AUGQ = e.target.value; document.getElementById("agl").innerHTML = augList(); }
+});
+
+// ----- Hộp Bắt đầu trận (root) & gợi ý bài -----
+function tile(kind, name, col, src, tag) {
+  const v = (kind === "c" ? EARLY.c : EARLY.u)[name] || 0;
+  return `<div class="tl${v ? "" : " off"}" style="--k:${col}">
+    <button type="button" class="tp" data-rk="${kind}" data-n="${esc(name)}" data-d="1" title="${esc(name)}" aria-label="Thêm ${esc(name)}"><img src="${src}" alt="${esc(name)}" loading="lazy" ${FB}>${tag ? `<span class="tg">${tag}</span>` : ""}</button>
+    ${v ? `<span class="nb">${v}</span><button type="button" class="mn" data-rk="${kind}" data-n="${esc(name)}" data-d="-1" aria-label="Bớt ${esc(name)}">−</button>` : ""}
+    <small>${esc(name)}</small>
+  </div>`;
+}
+
+// Tộc nhìn thấy trong bảng tộc của game (bấm = +1 tướng có tộc đó)
+// Tên tiếng Việt game đang hiện (thêm khi biết)
+const TVI = { ...(typeof TVI0 !== "undefined" ? TVI0 : {}), Classical: "Cổ Điển", Frontman: "Hát Chính", Swiftstriker: "Tốc Kích", Slayer: "Đồ Tể", Arcanist: "Pháp Sư", Marksman: "Xạ Thuật Sư", Bodyguard: "Vệ Sĩ" };
+const tocTen = t => TVI[t] ? `${TVI[t]} (${t})` : t;
+// Tộc của các bài trong tool trước (tộc chính đứng đầu), sau đó các tộc khác của game
+const TOC = (() => {
+  const seen = [];
+  for (let i = 0; i < 9; i++) Object.keys(BR).forEach(b => {
+    const t = AB[b] && AB[b].tr[i];
+    if (t && !seen.includes(t)) seen.push(t);
+  });
+  return seen;
+})();
+const TOC_KHAC = [...new Set(Object.values(typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {}))].filter(t => t && !TOC.includes(t)).sort();
+// Trọng số: tộc chính của bài (vị trí 1) nặng nhất, tộc phụ nhẹ dần
+function tocHit(b) {
+  const tr = (AB[b] && AB[b].tr) || [];
+  return Object.entries(EARLY.t || {}).filter(([t, n]) => n && tr.includes(t)).map(([t, n]) => {
+    const i = tr.indexOf(t);
+    return { t, n, w: i === 0 ? 3 : i === 1 ? 1 : 0.6 };
+  });
+}
+// Luôn trả lời "Nên đi bài nào" (kể cả khi chưa đủ điều kiện chốt)
+function nghieng() {
+  const ks = Object.keys(BR);
+  if (ks.length <= 1) return null;
+  const empty = !Object.keys(EARLY.u).length && !Object.keys(EARLY.c).length
+    && !Object.values(EARLY.t || {}).some(Boolean) && !Object.keys(HAVE).length && !EARLY.lk
+    && !ks.some(b => shopHit(b).some(x => x.n >= 2));
+  if (empty) return { empty: true };
+  const list = ks.map(wtpEval).filter(Boolean)
+    .map(x => ({ ...x, s2: x.score + (x.ready ? 5 : 0) - ks.indexOf(x.b) * 0.05 }))
+    .sort((a, b) => b.s2 - a.s2);
+  const why = x => [
+    x.augOk ? "đúng lõi mở bài" : "",
+    x.tHit.length ? x.tHit.map(h => h.n + " " + tocTen(h.t)).join(", ") : "",
+    x.uHit.length ? "có " + x.uHit.join(", ") : "",
+    x.iHit ? x.iHit + " mảnh đồ hợp" : "",
+    x.sHit.length ? "shop hay ra " + x.sHit.map(h => h.u + " ×" + h.n).join(", ") : ""
+  ].filter(Boolean).join(" · ") || "chưa khớp gì";
+  const le = Object.entries(EARLY.t || {}).filter(([t, n]) => n && !TOC.includes(t)).map(([t]) => tocTen(t));
+  return { top: list[0], alt: list[1], why, le };
+}
+function nghiengHtml() {
+  const g = nghieng();
+  if (!g) return "";
+  if (g.empty) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa có dữ kiện. Đầu trận cứ <b>mua tướng mạnh giữ máu</b>; bấm tộc / tướng / mảnh đồ đang có để tool chọn bài. Chưa rõ thì nghiêng <b>Neeko</b> (dễ nhất).</span></div></div>`;
+  const t = g.top, a = g.alt;
+  const thieu = duKien().filter(x => !x.ok);
+  const du = !!EARLY.lk || !thieu.length || hetHan();
+  const tt = du
+    ? `<b style="color:var(--bench)">✓ CHỐT ĐƯỢC${EARLY.lk ? " (lõi mở bài)" : thieu.length ? " (hết hạn chờ)" : " (đủ dữ kiện)"}:</b>`
+    : `<b style="color:#b45309">⏳ CHƯA CHỐT</b> <small>còn thiếu ${esc(thieu.map(x => x.t).join(" · "))}. Tạm nghiêng:</small>`;
+  const btn = x => `<button type="button" class="gob" style="--c:${BR[x.b][1]}" data-go="${x.b}" aria-pressed="${sel === x.b}"><b>${esc(BR[x.b][0])}</b></button>`;
+  return `<div class="rs"><span class="rl">Nên đi</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:4px">
+    <div>${tt} ${btn(t)} <span class="sm">${esc(g.why(t))}${t.ready ? " · <b>khớp điều kiện mở bài</b>" : ""}</span></div>
+    ${a && a.s2 > 0 ? `<div style="opacity:.8"><small>Dự phòng:</small> ${btn(a)} <span class="sm">${esc(g.why(a))}</span></div>` : ""}
+    ${g.le.length ? `<small class="sm">${esc(g.le.join(", "))}: không thuộc bài nào trong tool → Ấn này gắn tạm cho ai cũng được, không quyết định bài.</small>` : ""}
+    <small class="sm">${esc(t.r.note)}</small>
+  </div></div>`;
+}
+function tocChip(t) {
+  const n = (EARLY.t || {})[t] || 0;
+  const owners = Object.keys(BR).filter(b => AB[b].tr[0] === t);
+  const col = owners.length ? BR[owners[0]][1] : TOC.includes(t) ? "var(--ink, #888)" : "var(--edge)";
+  // Dùng kiểu "viên thuốc" (.pl): rộng theo chữ, không đè lên nhau
+  return `<span class="pl${n ? " on" : ""}" style="--k:${col}"><button type="button" data-rk="t" data-n="${esc(t)}" data-d="1" title="Bấm thêm 1 tướng / Ấn ${esc(t)}">${esc(tocTen(t))}${n ? `<b>${n}</b>` : ""}</button>${n ? `<button type="button" class="mn" data-rk="t" data-n="${esc(t)}" data-d="-1" aria-label="Bớt ${esc(t)}">−</button>` : ""}</span>`;
+}
+
+// ----- Tướng hay ra ở shop (chup.py tự đếm từng thẻ mới hiện ở shop) -----
+// Tướng hiện sớm / hiện nhiều = sau này roll rất dễ ra → cũng là 1 dữ kiện để chốt bài.
+// Tướng phải MỞ KHÓA: lần ĐẦU hiện ở shop là do vừa mở khóa (vô tình) → không tính; các lần sau tính như tướng thường.
+const KHOA = new Set([...Object.keys(typeof LHINT !== "undefined" ? LHINT : {}), ...(typeof TASKS !== "undefined" ? TASKS.map(t => t.u) : [])]);
+const shopSeen = () => (typeof LIVE_STATE !== "undefined" && LIVE_STATE.seen) || {};
+const shopN = u => { const n = shopSeen()[u] || 0; return KHOA.has(u) ? Math.max(0, n - 1) : n; };
+const shopTotal = () => Object.values(shopSeen()).reduce((s, n) => s + n, 0);
+function shopHit(b) {
+  const r = typeof WTP !== "undefined" && WTP[b];
+  return r ? r.units.map(u => ({ u, n: shopN(u) })).filter(x => x.n) : [];
+}
+function shopHtml() {
+  const on = typeof LIVE_STATE !== "undefined" && LIVE_STATE.ok;
+  const list = Object.keys(shopSeen()).filter(u => COST[u]).map(u => ({ u, n: shopN(u) })).filter(x => x.n >= 2)
+    .sort((a, b) => b.n - a.n || COST[a.u] - COST[b.u]).slice(0, 10);
+  const own = u => Object.keys(BR).find(b => WTP[b] && WTP[b].units.includes(u));
+  const body = list.length
+    ? list.map(x => { const b = own(x.u); return `<span class="shc" style="--c:${b ? BR[b][1] : "var(--edge)"}" title="${b ? "Tướng mở bài " + esc(BR[b][0]) : "Không phải tướng mở bài nào"}">${esc(x.u)} <b>×${x.n}</b></span>`; }).join("")
+      + `<small class="sm" style="width:100%">Hiện ở shop nhiều = sau này roll dễ ra. Viền màu = tướng mở bài của bài đó. (Tướng mở khóa: bỏ lần hiện đầu tiên.)</small>`
+    : `<span class="sm" style="padding-top:6px">${on || shopTotal() ? "Chưa có tướng nào hiện ≥ 2 lần." : "Bật <b>TFT Coach</b> (icon chữ T) để tool tự đếm tướng hiện ở shop."}</span>`;
+  return `<div class="rs"><span class="rl">Shop hay ra</span><div class="pc">${body}</div></div>`;
+}
+
+// ----- Dữ kiện để chốt bài: ĐỦ HẾT mới chốt (hạn chót: lên Cấp 5, khoảng vòng 3-2) -----
+function duKien() {
+  const nU = Object.keys(HAVE).filter(u => HAVE[u] && COST[u]).length;
+  const nC = Object.values(EARLY.c).reduce((s, n) => s + n, 0);
+  const nS = shopTotal();
+  const L = [
+    { k: "loi", ok: !!(EARLY.lk || EARLY.a1), t: "Lõi 2-1", tip: "Chọn xong lõi đầu (vòng 2-1) thì bấm ô này. TFT Coach quét được lõi thì tự tick." },
+    { k: "tuong", ok: nU >= 3, t: `Tướng ${Math.min(nU, 3)}/3`, tip: "Bấm tướng đang có ở hàng Tướng có (TFT Coach tự tick khi bạn mua)." },
+    { k: "do", ok: nC >= 2, t: `Mảnh đồ ${Math.min(nC, 2)}/2`, tip: "Bấm mảnh đồ đang có. Nên chờ sau vòng đi chợ 2-4." }
+  ];
+  if (nS > 0 || (typeof LIVE_STATE !== "undefined" && LIVE_STATE.ok))
+    L.push({ k: "shop", ok: nS >= 30, t: `Shop ${Math.min(6, Math.floor(nS / 5))}/6 lượt`, tip: "TFT Coach tự đếm tướng hiện ở shop (đủ 6 lượt là khoảng vòng 2-3)." });
+  return L;
+}
+const hetHan = () => STG >= 2;   // đã lên Cấp 5 (~3-2): hết hạn chờ, phải chốt
+function duKienHtml() {
+  if (Object.keys(BR).length <= 1) return "";
+  const L = duKien(), thieu = L.filter(x => !x.ok);
+  const chips = L.map(x => x.k === "loi"
+    ? `<button type="button" class="${x.ok ? "ok" : ""}" data-a1="1" title="${esc(x.tip)}">${x.ok ? "✓" : "○"} ${esc(x.t)}</button>`
+    : `<span class="${x.ok ? "ok" : ""}" title="${esc(x.tip)}">${x.ok ? "✓" : "○"} ${esc(x.t)}</span>`).join("");
+  const kl = EARLY.lk ? "Đã ra lõi mở bài → chốt luôn."
+    : !thieu.length ? "<b>ĐỦ dữ kiện → chốt bài được rồi.</b>"
+    : hetHan() ? "<b>Hết hạn chờ (đã Cấp 5 / 3-2) → chốt bài đang nghiêng nhất.</b>"
+    : "Chưa đủ → <b>CHƯA chốt</b>, cứ mua tướng mạnh giữ máu. Hạn chót: lên Cấp 5 (≈ 3-2).";
+  return `<div class="rs"><span class="rl">Dữ kiện chốt bài</span><div class="pc dk">${chips}<small class="sm" style="width:100%">${kl}</small></div></div>`;
+}
+
+function wtpEval(b) {
+  const r = typeof WTP !== "undefined" && WTP[b];
+  if (!r) return null;
+  const augOk = EARLY.lk === b;
+  const uHit = r.units.filter(u => HAVE[u] || EARLY.u[u]);
+  const iHit = r.items.reduce((s, c) => s + (EARLY.c[c] || 0), 0);
+  const unitOk = uHit.length >= r.minU;
+  const itemOk = iHit >= 2;
+  const ready = augOk || (!r.needAug && unitOk) || (!r.needAug && uHit.length >= 2 && itemOk);
+  const tHit = tocHit(b);
+  const tScore = tHit.reduce((s, x) => s + x.w * x.n, 0);
+  // Tướng mở bài hay ra ở shop: tối đa +6 điểm (mỗi tướng tính tối đa 4 lượt), chia đều theo số tướng mở bài
+  const sHit = shopHit(b);
+  const sScore = r.units.length ? 6 * sHit.reduce((s, x) => s + Math.min(x.n, 4), 0) / (4 * r.units.length) : 0;
+  const score = (augOk ? 10 : 0) + uHit.length * 2.2 + iHit * 1.3 + tScore + sScore - (r.needAug && !augOk ? 3 : 0);
+  return { b, r, augOk, uHit, iHit, tHit, sHit, sScore, unitOk, itemOk, ready, score };
+}
+
+function wtpHtml() {
+  if (typeof WTP === "undefined" || Object.keys(BR).length <= 1) return "";
+  const cards = Object.keys(BR).map(wtpEval).filter(Boolean).sort((a, b) => (b.ready - a.ready) || (b.score - a.score));
+  return `<div class="wtp-wrap"><div class="wtp-hd"><b>Điều kiện chốt bài (When to play)</b><small>Đủ <b>dữ kiện</b> rồi mới chốt bài khớp nhất (ra lõi mở bài thì bấm trong <b>Chọn Lõi</b> để chốt luôn!)</small></div>
+  <div class="wtp-grid">${cards.map(x => {
+    const [nm, col] = BR[x.b];
+    const stBadge = x.augOk
+      ? `<span class="wtp-st ok">★ ĐÚNG LÕI MỞ BÀI!</span>`
+      : x.ready
+        ? `<span class="wtp-st ok">✓ KHỚP ĐIỀU KIỆN MỞ BÀI</span>`
+        : (x.r.needAug ? `<span class="wtp-st warn">Cần Lõi Kinh Tế / 5v</span>` : `<span class="wtp-st">Chưa đủ</span>`);
+    return `<div class="wtp-c${x.ready ? " rdy" : ""}${sel === x.b ? " on" : ""}" style="--c:${col}">
+      <div class="wtp-top"><b>${esc(nm)}</b>${stBadge}</div>
+      <div class="wtp-l"><i class="${x.augOk ? "ok" : ""}">Lõi:</i> ${esc(x.r.augTxt)}</div>
+      <div class="wtp-l"><i class="${x.unitOk ? "ok" : ""}">Tướng (${x.uHit.length}/${x.r.minU}):</i> ${esc(x.r.unitTxt)}</div>
+      <div class="wtp-l"><i class="${x.itemOk ? "ok" : ""}">Đồ (${x.iHit} mảnh):</i> ${esc(x.r.itemTxt)}</div>
+      ${x.sHit.length ? `<div class="wtp-l"><i class="ok">Shop hay ra:</i> ${esc(x.sHit.map(h => h.u + " ×" + h.n).join(" · "))}</div>` : ""}
+      <div class="wtp-ft"><small>${esc(x.r.note)}</small><button type="button" class="gob" style="--c:${col}" data-go="${x.b}" aria-pressed="${sel === x.b}">${sel === x.b ? "Đang chọn ✓" : "Chốt bài này ▶"}</button></div>
+    </div>`;
+  }).join("")}</div></div>`;
+}
+
+// ----- Đội giữ máu tạm -----
+// CHƯA chốt được bài (kể cả đã qua 2-1) thì KHÔNG ngồi chờ mất máu: đánh tạm đội ghép từ tướng ĐANG CÓ
+// + tướng SHOP HAY RA (dễ gặp đôi → lên 2★ sớm). Khi chốt được bài mới bắt đầu xoay: giữ tướng bài dùng, bán dần phần còn lại.
+const compU = b => new Set(typeof trkUnits === "function" ? trkUnits(b) : [...(EARLYU[b] || [])]);
+var _DT = { k: "", v: null };
+function doiTam() {
+  if (typeof UTR === "undefined") return null;
+  const key = [STG, JSON.stringify(HAVE), JSON.stringify(shopSeen()), JSON.stringify(EARLY.t || {}), EARLY.lk || "", JSON.stringify(EARLY.c), JSON.stringify(EARLY.u)].join("|");
+  if (_DT.k === key) return _DT.v;
+  _DT.k = key;
+  return (_DT.v = doiTamTinh());
+}
+function doiTamTinh() {
+  const cap = STG >= 2 ? 5 : 4;                 // Cấp 4 (≈ 2-3) đánh 4 con · Cấp 5 (≈ 3-2) đánh 5 con
+  const maxCost = STG >= 2 ? 4 : 3;
+  const g = nghieng();
+  const lean = g && g.top ? g.top.b : null;
+  const leanU = lean ? compU(lean) : new Set();
+  const anyU = new Set(Object.keys(BR).flatMap(b => [...compU(b)]));
+  const ok = u => UTR[u] && COST[u] <= maxCost;
+  const base = u => {
+    const h = HAVE[u] || 0, n = shopN(u);
+    return (h >= 2 ? 9 : h ? 5 : 0)             // đang có (2★ đầu trận rất khỏe)
+      + Math.min(n, 6) * 1.1                    // shop hay ra → dễ gặp đôi, lên 2★
+      + (COST[u] - 1) * 0.6                     // tướng đắt hơn thì khỏe hơn
+      + (leanU.has(u) ? 1.5 : anyU.has(u) ? 0.5 : 0);   // bài đang nghiêng cũng dùng → lúc xoay không phải bán
+  };
+  let cand = Object.keys(COST).filter(u => ok(u) && ((HAVE[u] || 0) > 0 || shopN(u) >= 2));
+  if (cand.length < cap) cand = cand.concat(Object.keys(COST).filter(u => ok(u) && !cand.includes(u) && shopN(u) === 1));
+  let them = [];
+  if (cand.length < cap && lean) {              // thiếu dữ liệu shop: bù bằng tướng mở đầu của bài đang nghiêng
+    them = [...(EARLYU[lean] || [])].filter(u => ok(u) && !cand.includes(u));
+    cand = cand.concat(them);
+  }
+  if (cand.length < 2) return null;
+  cand = cand.sort((a, b) => base(b) - base(a)).slice(0, 14);
+  const k = Math.min(cap, cand.length);
+  const cham = team => {
+    let s = 0;
+    const cnt = {};
+    team.forEach(u => { s += base(u); UTR[u].forEach(t => { cnt[t] = (cnt[t] || 0) + 1; }); });
+    const act = [];
+    Object.entries(cnt).forEach(([t, n]) => {
+      const lv = (TBP[t] || []).filter(x => x <= n).length;
+      if (lv) { s += 2.5 + (lv - 1) * 1.5; act.push({ t, n: TBP[t][lv - 1] }); }
+    });
+    const fr = team.filter(u => UFRONT.has(u)).length;
+    s += fr >= 2 ? 1.5 : fr === 1 ? 0 : -3;     // cần ít nhất 1–2 tướng đỡ đòn
+    if (fr === team.length) s -= 2;             // toàn đỡ đòn thì không có sát thương
+    return { s, act };
+  };
+  let best = null;
+  const thu = (i, team) => {
+    if (team.length === k) {
+      const r = cham(team);
+      if (!best || r.s > best.s) best = { s: r.s, act: r.act, team: team.slice() };
+      return;
+    }
+    for (let j = i; j <= cand.length - (k - team.length); j++) { team.push(cand[j]); thu(j + 1, team); team.pop(); }
+  };
+  thu(0, []);
+  if (!best) return null;
+  const team = best.team.sort((a, b) => (UFRONT.has(b) - UFRONT.has(a)) || ((HAVE[b] || 0) - (HAVE[a] || 0)) || (COST[b] - COST[a]));
+  return { team, act: best.act, k, lean, bu: team.filter(u => them.includes(u)), keep: team.filter(u => leanU.has(u)) };
+}
+function doiTamHtml() {
+  const d = doiTam();
+  if (!d) return `<div class="rs"><span class="rl">Đội giữ máu tạm</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa chốt bài thì vẫn phải <b>giữ máu</b>: bấm <b>Tướng có</b> hoặc bật TFT Coach (tool tự đếm shop) để tool xếp đội tạm cho bạn.</span></div></div>`;
+  const fr = d.team.filter(u => UFRONT.has(u)), bk = d.team.filter(u => !UFRONT.has(u));
+  const tag = u => (HAVE[u] || 0) >= 2 ? "2★" : HAVE[u] ? "có" : shopN(u) ? "×" + shopN(u) : "mua";
+  const dem = shopTotal();
+  return `<div class="rs"><span class="rl">Đội giữ máu tạm</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:4px">
+    <div class="sm"><b style="color:#b45309">Chưa chốt được bài → đánh tạm ${d.k} con này để giữ máu</b> (tướng đang có + tướng shop hay ra, dễ lên 2★).</div>
+    <div class="pc big">${d.team.map(u => tile("u", u, KC[COST[u]], uimg(u), tag(u))).join("")}</div>
+    <div class="sm">${fr.length ? `<b>Tuyến trước:</b> ${esc(fr.join(", "))}` : `<b style="color:var(--line)">Chưa có tướng đỡ đòn</b>: gặp tướng tuyến trước 1–2 vàng thì mua`}${bk.length ? ` · <b>Tuyến sau:</b> ${esc(bk.join(", "))}` : ""}${d.act.length ? ` · <b>Kích tộc:</b> ${esc(d.act.map(a => a.n + " " + (TVI[a.t] || a.t)).join(", "))}` : ""}</div>
+    <div class="sm">Gặp là mua, có <b>đôi</b> thì giữ để lên 2★ · ghép đồ dùng chung gắn cho ${esc(fr[0] || d.team[0])} · vẫn tích vàng, <b>chưa roll</b>.${d.bu.length ? ` (${esc(d.bu.join(", "))}: tool chưa đủ số liệu shop nên bù bằng tướng mở đầu của bài đang nghiêng.)` : ""}${dem ? "" : " TFT Coach chưa đếm được shop: bấm Tướng có để tool xếp sát hơn."}</div>
+    <div class="sm">Khi tool báo <b style="color:var(--bench)">✓ CHỐT ĐƯỢC</b> mới bắt đầu xoay${d.keep.length && d.lean ? `: nếu chốt ${esc(BR[d.lean][0])} thì giữ được <b>${esc(d.keep.join(", "))}</b>, bán dần phần còn lại` : ""}.</div>
+  </div></div>`;
+}
+// Đã chốt được (hoặc đã bấm chọn bài): chỉ cách xoay từ đội tạm sang bài
+function xoayHtml(b) {
+  if (!b || !BR[b] || STG > 3) return "";
+  const cu = compU(b);
+  const own = Object.keys(HAVE).filter(u => HAVE[u] && COST[u] && COST[u] < 5);
+  const ban = own.filter(u => !cu.has(u)), giu = own.filter(u => cu.has(u));
+  if (!ban.length) return "";
+  return `<div class="rs"><span class="rl">Bắt đầu xoay</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:3px">
+    <div class="sm"><b style="color:var(--bench)">Đã chốt được ${esc(BR[b][0])} → xoay dần, không bán hết một lúc.</b></div>
+    <div class="sm">${giu.length ? `<b>Giữ:</b> ${esc(giu.join(", "))} · ` : ""}<b>Bán dần:</b> ${esc(ban.join(", "))}.</div>
+    <div class="sm">Mỗi lần mua được 1 tướng của bài thì bán 1 tướng tạm (bàn luôn đủ người). Đồ trên tướng bị bán sẽ rơi về hàng chờ, gắn lại cho tướng của bài.</div>
+  </div></div>`;
+}
+
+function chot() {
+  if (Object.keys(BR).length <= 1) return null;
+  if (EARLY.lk && BR[EARLY.lk]) return { b: EARLY.lk, why: "đúng Lõi mở bài (When to play)" };
+  // Chỉ chốt khi ĐỦ HẾT dữ kiện (lõi 2-1, tướng, mảnh đồ, shop) — hoặc đã hết hạn chờ (Cấp 5 / 3-2)
+  const thieu = duKien().filter(x => !x.ok);
+  if (thieu.length && !hetHan()) return null;
+  const g = nghieng();
+  if (!g || g.empty) return null;
+  return { b: g.top.b, why: (thieu.length ? "hết hạn chờ (Cấp 5 / 3-2) · " : "đủ dữ kiện · ") + g.why(g.top) };
+}
+
+function rootHtml() {
+  const ICOL = { AP: "#c2185b", AD: "#2f8fe0" };
+  const c = chot();
+  const early45Html = ERLY45.map(x =>
+    `<div class="tl${HAVE[x] ? "" : " off"}" style="--k:${KC[COST[x]]}">
+      <label class="tp" style="position:relative;width:48px;height:48px;border:2.5px solid var(--k);border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--panel)" title="${esc(x)} (${COST[x]} vàng)">
+        <input type="checkbox" data-have="${esc(x)}"${HAVE[x] ? " checked" : ""}><img src="${uimg(x)}" alt="${esc(x)}" loading="lazy" ${FB}>
+      </label>${HAVE[x] ? `<span class="nb" style="background:var(--bench)">✓</span>` : ""}<small>${esc(x)}</small>
+    </div>`
+  ).join("");
+
+  return `<h2>Bắt đầu trận</h2>
+<div class="rs"><span class="rl">Mảnh đồ</span><div class="pc big">${CMP.map(([n, t]) => tile("c", n, ICOL[t] || "var(--edge)", cimg(n), t)).join("")}</div></div>
+<div class="rs"><span class="rl">Tộc / Ấn đang có</span><div class="pc">${TOC.map(tocChip).join("")}<details style="width:100%"><summary class="sm" style="cursor:pointer">Tộc khác (không thuộc bài nào)</summary><div class="pc" style="margin-top:4px">${TOC_KHAC.map(tocChip).join("")}</div></details></div></div>
+<div class="rs"><span class="rl">Tướng có</span><div class="pc big">${EU.map(x => tile("u", x, KC[COST[x]], uimg(x), "")).join("")}</div></div>
+${typeof augChonHtml === "function" && augChonHtml() ? `<div class="rs"><span class="rl">Lõi</span><div class="pc">${augChonHtml()}</div></div>` : ""}
+${shopHtml()}
+${duKienHtml()}
+${nghiengHtml()}
+${!c && sel === "all" && Object.keys(BR).length > 1 ? doiTamHtml() : ""}
+${c ? `<div class="rs"><span class="rl">Chốt bài</span><div class="pc"><button type="button" class="gob" style="--c:${BR[c.b][1]}" data-go="${c.b}" aria-pressed="${sel === c.b}"><b>CHỐT ${esc(BR[c.b][0])}</b></button><span class="sm" style="padding-top:6px">${esc(c.why)}</span></div></div>` : ""}
+${xoayHtml(sel !== "all" ? sel : c ? c.b : "")}
+${wtpHtml()}
+<div class="rs"><span class="rl">Ra 4–5 vàng sớm</span><div class="pc big">${early45Html}</div></div>
+<button type="button" class="clr" data-rclr="1">Xóa đồ &amp; tướng đã bấm</button>`;
+}
+
+function renderRoot() {
+  root.innerHTML = rootHtml();
+  if (W) { rowY = []; layout(); apply(); }
+}
+
+root.style.textAlign = "left";
+root.innerHTML = rootHtml();
+
+root.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.rk) {
+    const isU = b.dataset.rk === "u";
+    if (!EARLY.t) EARLY.t = {};
+    const box = isU ? EARLY.u : b.dataset.rk === "t" ? EARLY.t : EARLY.c;
+    const n = b.dataset.n;
+    box[n] = Math.max(0, (box[n] || 0) + +b.dataset.d);
+    if (!box[n]) delete box[n];
+    if (isU) {
+      if (box[n] >= 3) HAVE[n] = 2;
+      else if (box[n]) HAVE[n] = 1;
+      else delete HAVE[n];
+      saveJSON("tftHave", HAVE);
+    }
+    saveE();
+    refreshUI();
+    return;
+  }
+  if (b.dataset.agx != null) { (EARLY.ag || []).splice(+b.dataset.agx, 1); saveE(); refreshUI(); return; }
+  if (b.dataset.a1) {
+    if (EARLY.a1) delete EARLY.a1; else EARLY.a1 = 1;
+    saveE();
+    refreshUI();
+    return;
+  }
+  if (b.dataset.rclr) {
+    EARLY = { c: {}, u: {}, t: {} };
+    HAVE = {};
+    try { localStorage.removeItem("tftHave"); } catch (_) {}
+    saveE();
+    refreshUI();
+    return;
+  }
+  if (b.dataset.go) {
+    pick(b.dataset.go);
+    root.querySelectorAll(".gob").forEach(x => x.setAttribute("aria-pressed", x.dataset.go === sel));
+  }
+});
+
+const ro = new ResizeObserver(() => { if (W) { rowY = []; layout(); apply(); } });
+ro.observe(document.body);

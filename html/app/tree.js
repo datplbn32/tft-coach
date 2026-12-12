@@ -1,0 +1,1196 @@
+// ===== 1. Trạng thái lưu trong localStorage =====
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function saveJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+}
+
+// Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
+const COMP_VER = "top1_7d";
+try {
+  if (localStorage.getItem("tftCompVer") !== COMP_VER) {
+    ["tftBranch", "tftPick", "tftDone", "tftHave", "tftL2", "tftStg", "tftAll", "tftEarly", "tftItHave", "tftBuilt"].forEach(k => localStorage.removeItem(k));
+    localStorage.setItem("tftCompVer", COMP_VER);
+  }
+} catch (_) {}
+
+// Chế độ thử (thêm ?nolive=1 vào địa chỉ): KHÔNG gửi / nhận gì với chup.py → thử tool không làm bẩn nhật ký trận thật.
+const NOLIVE = /[?&]nolive=1\b/.test(location.search);
+// Địa chỉ chup.py: mở trang qua chup.py (http://<máy tính>:18765 — kể cả từ điện thoại cùng Wi-Fi) thì nối thẳng về máy đó;
+// mở bằng file trên máy tính thì nối 127.0.0.1.
+// Màn hình hẹp (điện thoại): xếp dọc 1 cột, Bảng theo dõi rộng hết màn hình
+const MOBI = () => innerWidth <= 700;
+const LIVE_URL = location.protocol === "http:" && location.port === "18765" ? location.origin : "http://127.0.0.1:18765";
+
+let PICK = loadJSON("tftPick", {});
+let DONE = loadJSON("tftDone", {});
+let HAVE = loadJSON("tftHave", {});
+let L2 = "";
+let STG = 0;
+let ALL = false;
+try {
+  L2 = localStorage.getItem("tftL2") || "";
+  STG = Math.min(ROWS.length - 1, +localStorage.getItem("tftStg") || 0);
+  ALL = localStorage.getItem("tftAll") === "1";
+} catch (_) {}
+
+var EARLY = Object.assign({ c: {}, u: {}, t: {} }, loadJSON("tftEarly", {}));
+if (!EARLY.t) EARLY.t = {};
+var IH = loadJSON("tftItHave", {});
+var BUILT = loadJSON("tftBuilt", {});
+if (!Object.keys(BUILT).length && Object.keys(IH).length) {
+  Object.keys(IH).forEach(k => {
+    const f = k.split("|")[1];
+    if (f) BUILT[f] = (BUILT[f] || 0) + 1;
+  });
+}
+
+var TRK = Object.assign({ open: innerWidth > 700, side: "l", seen: false }, loadJSON("tftTrk", {}));
+var trk = document.createElement("aside");
+trk.id = "trk";
+document.body.appendChild(trk);
+
+function saveE() { saveJSON("tftEarly", EARLY); }
+function saveT() {
+  saveJSON("tftItHave", IH);
+  saveJSON("tftBuilt", BUILT);
+  saveJSON("tftTrk", TRK);
+}
+
+// ===== 2. Helper dữ liệu & nhánh =====
+const AP_SLUGS = new Set([
+  "da_jeweledgauntlet", "da_rabadonsdeathcap", "da_voidstaff",
+  "da_morellonomicon", "da_bluebuff", "da_archangelsstaff", "da_hextechgunblade"
+]);
+
+const isFront = name => RL[split(name)[0]] === "f";
+const haveAny = name => !!name && split(name).some(u => HAVE[u]);
+const locked = u => !!LOCKT[u] && !LOCKT[u].some(id => DONE[id]) && !HAVE[u];
+const lockTag = u => locked(u) ? `<div class="it lk"><span>🔒 chưa mở</span></div>` : "";
+
+function branchNodes(branch, minRow = 0) {
+  return N.filter(q => q.b === branch && q.row >= minRow).sort((a, b) => a.row - b.row);
+}
+
+function parentNode(n) {
+  return N.find(q => q.b === n.b && q.row === n.row - 1);
+}
+
+function activeUnlockTasks(branch, row) {
+  return TASKS.filter(t => t.b === branch && row >= t.a && row <= t.z && !DONE[t.id] && (!t.u || !HAVE[t.u]));
+}
+
+function pickedOf(name) {
+  if (!name.includes(" / ")) return name;
+  if (PICK[name]) return PICK[name];
+  const owned = split(name).filter(x => HAVE[x]).sort((a, b) => (COST[b] || 0) - (COST[a] || 0));
+  return owned[0] || "";
+}
+
+function altHtml(name) {
+  const parts = split(name);
+  if (parts.length < 2) return esc(name);
+  const picked = pickedOf(name);
+  return parts.map(x =>
+    `<button type="button" class="alt${picked === x ? " on" : picked ? " off" : ""}" data-alt="${esc(name)}" data-v="${esc(x)}">${esc(x)}</button>`
+  ).join("");
+}
+
+function itemIcons(name, items, holdFor) {
+  if (!items || (holdFor && HAVE[holdFor])) return "";
+  const build = UB[holdFor || name];
+  const cats = items.filter(x => CATS.includes(x));
+  const texts = items.filter(x => !CATS.includes(x));
+  const mustHtml = cats.length && build
+    ? `<div class="must">${build.slice(0, 3).map(([f, v]) =>
+        `<img src="${CDNI("items/" + f)}" alt="${esc(v)}" title="Đồ chuẩn: ${esc(v)}" ${FBI}>`
+      ).join("")}</div>`
+    : "";
+  const holdHtml = holdFor && mustHtml ? `<div class="it"><span>cầm hộ ${esc(holdFor)}</span></div>` : "";
+  const extraHtml = (texts.length || (cats.length && !build))
+    ? `<div class="it">${(build ? texts : items).map(x => `<span>${esc(x)}</span>`).join("")}</div>`
+    : "";
+  return mustHtml + holdHtml + extraHtml;
+}
+
+// ===== 3. Gợi ý tướng tạm & ô tướng (chip) =====
+function tempSub(n, u, onBoard, usedSubs) {
+  const front = RL[u] === "f";
+  const tierTxt = n.row <= 2
+    ? (front ? "hàng đầu 2★" : "đánh xa 2★")
+    : n.row <= 4
+      ? (front ? "tank 3–4v" : "xa 3–4v")
+      : (front ? "tank 4–5v" : "carry 4–5v");
+  const valid = x => COST[x] && !onBoard.has(x) && !usedSubs.has(x) && (RL[x] === "f") === front;
+
+  const later = branchNodes(n.b, n.row)
+    .flatMap(q => [...(q.row > n.row ? q.ch.flatMap(c => split(c[0])) : []), ...(q.bench || [])])
+    .filter(x => COST[x])
+    .sort((a, b) => COST[b] - COST[a]);
+  const par = parentNode(n);
+  const prev = par ? par.ch.flatMap(c => split(c[0])) : [];
+  const early5 = Object.keys(HAVE).filter(x => HAVE[x] && COST[x] >= 5 && valid(x)).sort((a, b) => COST[b] - COST[a]);
+
+  const owned = early5[0] || later.find(x => HAVE[x] && valid(x)) || prev.find(x => HAVE[x] && valid(x));
+  if (owned) {
+    usedSubs.add(owned);
+    return {
+      own: true,
+      txt: `tạm ${owned}`,
+      tip: `Chưa có ${u} (KHÔNG cần roll): bạn đang có ${owned}${COST[owned] >= 5 ? " (5 vàng cực khỏe!)" : ""}, đặt tạm lên sân tới khi gặp ${u}`
+    };
+  }
+  const prevSub = prev.find(x => valid(x) && !locked(x));
+  if (prevSub) {
+    usedSubs.add(prevSub);
+    return {
+      own: false,
+      txt: `tạm ${prevSub} / ${tierTxt}`,
+      tip: `Chưa có ${u} (KHÔNG cần roll): giữ tạm ${prevSub} từ cấp trước hoặc tướng ${tierTxt} bất kỳ`
+    };
+  }
+  return {
+    own: false,
+    txt: `tạm ${tierTxt}`,
+    tip: `Chưa có ${u} (KHÔNG cần roll): đặt tạm 1 tướng ${tierTxt} bất kỳ (ưu tiên 4–5v 1★ hoặc 2–3v 2★) tới khi shop ra ${u}`
+  };
+}
+
+function chip([name, stars, items, holdFor], node, onBoard, usedSubs) {
+  const picked = pickedOf(name);
+  const c = cost(picked || name);
+  const borderCol = KC[c] || "#8a94a6";
+  const isAlt = name.includes(" / ");
+  const single = isAlt ? picked : name;
+  const parts = split(name);
+  const hasIt = parts.some(x => HAVE[x]);
+  const canTog = !isAlt && !!COST[single];
+  const showMiss = node && SLOTS[node.row] > 0 && c && !hasIt;
+
+  const sub = showMiss ? tempSub(node, single || parts[0], onBoard, usedSubs) : null;
+  const subTag = sub ? `<div class="it sub${sub.own ? " own" : ""}" title="${esc(sub.tip)}"><span>${esc(sub.txt)}</span></div>` : "";
+  const title = canTog
+    ? (HAVE[single] >= 2 ? `${single} (đã 2★ — bấm để bỏ)` : hasIt ? `${single} (1★ — bấm lần nữa để đánh dấu 2★)` : `${single} (chưa có — bấm nếu đã mua)`)
+    : "";
+  const faceImg = single && COST[single] && !isAlt ? `<img class="fc" src="${face(single)}" alt="" ${FBI}>` : "";
+  const mark = HAVE[single] >= 2 ? ` <span class="okm s2">2★</span>` : hasIt ? ` <span class="okm">✓</span>` : "";
+  const label = isAlt ? altHtml(name) : `${esc(name)}${mark}`;
+
+  const starHtml = stars >= 2
+    ? `<div class="st s2" title="Cần nâng lên 2★">★★</div>`
+    : `<div class="st s1" title="1★ là đủ — KHÔNG cố đốt tiền roll 2★">1★ đủ</div>`;
+  return `<div class="ch">
+    ${starHtml}
+    <div class="nm${c ? "" : " unk"}${isAlt ? " alts" : ""}${single && COST[single] ? " hasf" : ""}${canTog ? " tog" : ""}${showMiss ? " miss" : ""}" style="--k:${borderCol}"${canTog ? ` data-tog="${esc(single)}" title="${esc(title)}"` : ""}>${faceImg}${label}</div>
+    ${lockTag(single || name)}${subTag}${itemIcons(single || name, items, holdFor)}
+  </div>`;
+}
+
+// ===== 4. Tính toán ô trống, tự đưa tướng 4–7v có sớm lên sân, bán/đổi tướng =====
+function slotPool(n) {
+  const real = n.ch;
+  const realHas = x => real.some(c => split(c[0]).includes(x));
+  const g = (GOI[n.b + n.row] || []).filter(x => !realHas(x));
+  const later = branchNodes(n.b, n.row + 1)
+    .flatMap(q => q.ch.flatMap(c => split(c[0])))
+    .filter(x => COST[x] && !realHas(x));
+
+  const hold = new Set(activeUnlockTasks(n.b, n.row).flatMap(t => t.k || []));
+  const rank = x => hold.has(x) ? 0 : later.includes(x) ? 1 : 2;
+  const own0 = [...new Set([...g, ...later])]
+    .filter(x => HAVE[x])
+    .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? COST[b] - COST[a] : 0));
+
+  return { g, later, own0, k: Math.max(0, (SLOTS[n.row] || 0) - real.length) };
+}
+
+function fillers(n) {
+  const P = slotPool(n);
+  return SLOTS[n.row] && P.k ? P.own0.slice(0, P.k) : [];
+}
+
+function swapPairs(n) {
+  if (!SLOTS[n.row] || n.row >= 6) return [];
+  const real = n.ch.filter(c => COST[split(c[0])[0]]);
+  const rn = real.map(c => PICK[c[0]] || c[0]);
+  const allCur = new Set(real.flatMap(c => split(c[0])));
+
+  const laterNodes = branchNodes(n.b, n.row + 1);
+  const laterSet = new Set(laterNodes.flatMap(q => [...q.ch.flatMap(c => split(c[0])), ...(GOI[n.b + q.row] || [])]));
+  const fillSet = new Set(fillers(n));
+  const pool = slotPool(n).own0.filter(x => !fillSet.has(x) && !allCur.has(x) && laterSet.has(x));
+  if (!pool.length) return [];
+
+  const anyLater = new Set(laterNodes.flatMap(q => q.ch.flatMap(c => split(c[0]))));
+  const fin6 = new Set(laterNodes.filter(q => q.row >= 6).flatMap(q => q.ch.flatMap(c => split(c[0]))));
+  const nextNodes = laterNodes.filter(q => q.row === n.row + 1);
+  const nextSet = new Set([...nextNodes.flatMap(q => q.ch.flatMap(c => split(c[0]))), ...nextNodes.flatMap(fillers)]);
+  const hold = new Set(activeUnlockTasks(n.b, n.row).flatMap(t => t.k || []));
+
+  const doomedSet = new Set(rn.filter(x => !split(x).some(y => nextSet.has(y) || hold.has(y))));
+  const holdMap = HOLD[n.b] || {};
+  const usedOut = new Set();
+  const rows = [];
+
+  const canOut = x => !usedOut.has(x) && !split(x).some(y => hold.has(y));
+  const hasOwnItem = u => {
+    const c = real.find(r => (PICK[r[0]] || r[0]) === u);
+    return !!(c && c[2] && !(c[3] && HAVE[c[3]]));
+  };
+
+  pool.forEach(a => {
+    // 1. Thay tướng đang cầm hộ đồ cho a
+    let x = rn.find(u => canOut(u) && split(u).some(y => holdMap[y] === a));
+    // 2. Thay tướng sắp rời sân ở cấp sau (ưu tiên không cầm đồ & cùng hàng)
+    if (!x) {
+      x = rn.find(u => canOut(u) && doomedSet.has(u) && !hasOwnItem(u) && isFront(u) === isFront(a))
+        || rn.find(u => canOut(u) && doomedSet.has(u) && !hasOwnItem(u))
+        || rn.find(u => canOut(u) && doomedSet.has(u) && isFront(u) === isFront(a))
+        || rn.find(u => canOut(u) && doomedSet.has(u));
+    }
+    // 3. Tướng 4–7 vàng có sớm: chỉ thay tướng KHÔNG nằm trong đội hình cuối (fin6) & rẻ hơn!
+    if (!x && COST[a] >= 4) {
+      const cands = rn.filter(u => canOut(u) && cost(u) < COST[a] && !split(u).some(y => fin6.has(y))).sort((u, v) => {
+        const uIt = hasOwnItem(u) ? 1 : 0, vIt = hasOwnItem(v) ? 1 : 0;
+        const uRole = isFront(u) === isFront(a) ? 0 : 1, vRole = isFront(v) === isFront(a) ? 0 : 1;
+        return uIt - vIt || uRole - vRole || cost(u) - cost(v);
+      });
+      x = cands[0];
+    }
+    if (!x) return;
+    usedOut.add(x);
+    const keepBench = split(x).some(y => anyLater.has(y));
+    const wasHolder = split(x).some(y => holdMap[y] === a);
+    rows.push([x, a, keepBench, wasHolder]);
+  });
+  return rows;
+}
+
+function futureItems(n, unit) {
+  const hit = branchNodes(n.b, n.row + 1)
+    .map(q => q.ch.find(c => split(c[0]).includes(unit) && c[2]))
+    .find(Boolean);
+  return hit ? hit[2] : [];
+}
+
+function defaultItemCat(u) {
+  if (RL[u] === "f") return "Đồ chống chịu";
+  const apCnt = (UB[u] || []).filter(j => AP_SLUGS.has(j[0])).length;
+  return apCnt >= 2 ? "Đồ AP" : "Đồ AD";
+}
+
+function itemMove(n, real, own, futIt) {
+  const stay = new Set(branchNodes(n.b, n.row + 1).flatMap(q => q.ch.flatMap(c => split(c[0]))));
+  const lines = [];
+  own.forEach(x => futIt(x).forEach(it => {
+    const from = real.find(c => c[2] && c[2].includes(it) && !split(c[0]).some(y => stay.has(y)));
+    lines.push(from ? `${it}: chuyển từ ${from[0]} sang ${x}` : `${it}: đưa cho ${x}`);
+  }));
+  return lines.length ? `<div class="mv"><b>Chia đồ</b> ${lines.map(esc).join(" · ")}<small>theo đội cấp sau</small></div>` : "";
+}
+
+function board0(n) {
+  const lv = SLOTS[n.row];
+  const real = n.ch;
+  const fillLabel = "Tự chọn";
+  const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
+  const onBoard = new Set([...real.flatMap(c => split(c[0])), ...swMap.values(), ...fillers(n)]);
+  const usedSubs = new Set();
+  const futIt = x => futureItems(n, x);
+
+  const renderChip = c => {
+    const key = PICK[c[0]] || c[0];
+    const swapIn = swMap.get(key);
+    if (!swapIn) return chip(c, n, onBoard, usedSubs);
+    const col = KC[cost(swapIn)] || "#8a94a6";
+    const it = futIt(swapIn);
+    return `<div class="ch">
+      ${c[1] >= 2 ? `<div class="st s2">★★</div>` : `<div class="st s1">1★ đủ</div>`}
+      <div class="nm hasf tog" style="--k:${col}" data-tog="${esc(swapIn)}" title="${esc(swapIn)} (${HAVE[swapIn] >= 2 ? "đã 2★ — bấm để bỏ" : "1★ — bấm lần nữa để đánh dấu 2★"})"><img class="fc" src="${face(swapIn)}" alt="" ${FBI}>${esc(swapIn)} ${HAVE[swapIn] >= 2 ? `<span class="okm s2">2★</span>` : `<span class="okm">✓</span>`}</div>
+      <div class="was">${pic(key)}<s>${esc(key)}</s></div>
+      ${itemIcons(swapIn, it.length ? it : [defaultItemCat(swapIn)])}
+    </div>`;
+  };
+
+  if (!lv) {
+    return `<div class="cap">Mua nếu gặp</div>
+      <div class="chips">${n.ch.map(c => chip(c, n, onBoard, usedSubs)).join("")}</div>`;
+  }
+
+  const k = Math.max(0, lv - real.length);
+  const missF = real.filter(c => { const key = PICK[c[0]] || c[0]; return !swMap.has(key) && !haveAny(c[0]) && isFront(c[0]); }).length;
+  const missB = real.filter(c => { const key = PICK[c[0]] || c[0]; return !swMap.has(key) && !haveAny(c[0]) && !isFront(c[0]); }).length;
+  const needTxt = (missF || missB)
+    ? ` · Thiếu: ${missF ? missF + " hàng đầu" : ""}${missF && missB ? ", " : ""}${missB ? missB + " hàng sau" : ""}`
+    : " · Đủ tướng ✓";
+  const cap = (real.length > lv
+    ? `Sân ${lv} ô: chọn ${lv}/${real.length}`
+    : k ? `Sân ${lv} ô: ${real.length} chính + ${k} ${fillLabel === "Tự chọn" ? "tự chọn" : "Cổ Điển"}` : `Sân ${lv} ô`) + needTxt;
+  const { g, own0 } = slotPool(n);
+
+  if (k && (g.length || own0.length)) {
+    const full = own0.length >= k;
+    const show = full ? own0.slice(0, k) : [...own0, ...g.filter(x => !HAVE[x])];
+    const c2 = full
+      ? `${k} ô trống: dùng tướng đã có (${own0.slice(0, k).join(", ")})`
+      : own0.length ? `Gợi ý ${k} ô trống: đã có ${own0.join(", ")}, chọn thêm ${k - own0.length}:` : `Gợi ý ${k} ô trống (chọn ${k}):`;
+    const fillChips = show.map(x => {
+      const col = KC[cost(x)] || "#8a94a6";
+      if (HAVE[x]) {
+        const mk = HAVE[x] >= 2 ? `<span class="okm s2">2★</span>` : `<span class="okm">✓</span>`;
+        return `<div class="ch"><div class="nm hasf tog" style="--k:${col}" data-tog="${esc(x)}" title="${esc(x)} (${HAVE[x] >= 2 ? "đã 2★ — bấm để bỏ" : "1★ — bấm lần nữa để đánh dấu 2★"})"><img class="fc" src="${face(x)}" alt="" ${FBI}>${esc(x)} ${mk}</div>${futIt(x).length ? itemIcons(x, futIt(x)) : '<div class="it"><span>đã có</span></div>'}</div>`;
+      }
+      return `<div class="ch"><div class="nm sug hasf tog" style="--k:${col}" data-tog="${esc(x)}" title="${esc(x)} (bấm nếu đã mua)"><img class="fc" src="${face(x)}" alt="" ${FBI}>${esc(x)}</div></div>`;
+    }).join("");
+    return `<div class="cap">${esc(`Sân ${lv} ô: ${real.length} tướng chính + ${k} ô gợi ý`)}</div>
+      <div class="chips">${real.map(renderChip).join("")}</div>
+      <div class="cap" style="margin-top:8px">${esc(c2)}</div>
+      <div class="chips">${fillChips}</div>
+      ${itemMove(n, real, show.filter(x => HAVE[x]), futIt)}`;
+  }
+
+  const blanks = Array.from({ length: k }, () => `<div class="ch"><div class="st"></div><div class="nm unk fill">${esc(fillLabel)}</div></div>`).join("");
+  return `<div class="cap">${esc(cap)}</div><div class="chips">${real.map(renderChip).join("")}${blanks}</div>`;
+}
+
+function heldItems(n, unit) {
+  const c = N.filter(q => q.b === n.b && q.row < n.row)
+    .sort((a, b) => b.row - a.row)
+    .map(q => q.ch.find(x => x[2] && split(x[0]).includes(unit)))
+    .find(Boolean);
+  if (!c) return [];
+  const out = [];
+  c[2].forEach(t => {
+    if (CATS.includes(t)) (UB[unit] || []).slice(0, 2).forEach(i => out.push(i));
+    else if (IVN[t]) out.push([IVN[t], t]);
+  });
+  return out;
+}
+
+function itemFlow(n, gone) {
+  const cur = [
+    ...(GOI[n.b + n.row] || []).filter(x => HAVE[x]).map(x => [x, ["*"]]),
+    ...n.ch.filter(c => COST[split(c[0])[0]]).map(c => [PICK[c[0]] || split(c[0])[0], c[2]])
+  ];
+  const lat = branchNodes(n.b, n.row + 1).flatMap(q => q.ch.map(c => [split(c[0])[0], c[2]]));
+  const rows = [];
+
+  gone.forEach(x => {
+    const u0 = split(x)[0];
+    heldItems(n, u0).forEach(([f, v]) => {
+      const wants = u => u[0] !== u0 && (UB[u[0]] || []).some(i => i[0] === f);
+      const r = cur.find(u => u[1] && wants(u)) || cur.find(wants) || lat.find(u => u[1] && wants(u)) || lat.find(wants);
+      const onNow = r && cur.some(u => u[0] === r[0]);
+      const msg = r
+        ? (onNow ? `${esc(x)} rời sân: đưa ${esc(v)} cho ${esc(r[0])}` : `để ${esc(v)} lại cho ${esc(r[0])} (cấp sau)`)
+        : `gỡ ${esc(v)} khi có Kéo Tháo Đồ hoặc cho tướng gánh tạm`;
+      rows.push(`<div class="sw"><b class="dd">Đồ</b>${pic(u0)}<img class="ic" src="${CDNI("items/" + f)}" alt="" ${FBI}><span>${esc(v)}</span><span class="ar">→</span>${r ? pic(r[0]) + `<span>${esc(r[0])}</span>` : ""}<em class="${r ? (onNow ? "ok" : "wt") : ""}">${msg}</em></div>`);
+    });
+  });
+  return rows.join("");
+}
+
+function sellHtml(n) {
+  const par = parentNode(n);
+  if (!par) return "";
+
+  const nm = c => split(c[0]).length > 1 ? [PICK[c[0]] || c[0]] : split(c[0]);
+  const curSet = new Set([
+    ...n.ch.flatMap(c => split(c[0])),
+    ...fillers(n),
+    ...(slotPool(n).k > fillers(n).length ? (GOI[n.b + n.row] || []) : [])
+  ]);
+  const laterSet = new Set(branchNodes(n.b, n.row + 1).flatMap(q => q.ch.flatMap(c => split(c[0]))));
+
+  const pf = fillers(par);
+  const swPar = swapPairs(par);
+  const swCur = swapPairs(n);
+  const curSwOut = new Set(swCur.flatMap(r => split(r[0])));
+  const curSwIn = new Set(swCur.map(r => r[1]));
+  const swOut = new Set(swPar.map(r => r[0]));
+  const swOutUnits = new Set(swPar.flatMap(r => split(r[0])));
+
+  const gone = [...par.ch.flatMap(nm), ...pf]
+    .filter(x => !swOut.has(x) && split(x).every(y => COST[y] && !curSet.has(y) && !curSwIn.has(y)) && !(n.note || "").includes("bán " + x));
+  const parOnBoard = new Set([
+    ...par.ch.flatMap(c => split(c[0])).filter(y => !swOutUnits.has(y)),
+    ...pf,
+    ...swPar.map(r => r[1])
+  ]);
+  const arr = n.ch
+    .filter(c => COST[split(c[0])[0]] && !split(c[0]).some(y => parOnBoard.has(y) || curSwOut.has(y) || curSwIn.has(y)))
+    .map(c => PICK[c[0]] || c[0]);
+
+  if (!gone.length && !arr.length) return "";
+  const flow = itemFlow(n, gone);
+
+  const uKeep = new Map();
+  activeUnlockTasks(n.b, n.row).forEach(t => {
+    [...(t.k || []), ...(UHOLD[t.id] || [])].forEach(u => { if (!uKeep.has(u)) uKeep.set(u, t.u || t.id); });
+  });
+  const whyKeep = x => split(x).map(y => uKeep.get(y)).find(Boolean);
+  const sell = gone.filter(x => !split(x).some(y => laterSet.has(y)) && !whyKeep(x));
+  const keep = gone.filter(x => !sell.includes(x));
+
+  const prevEver = new Set(N.filter(q => q.b === n.b && q.row < n.row).flatMap(q => q.ch.flatMap(c => split(c[0]))));
+  const fromBench = x => !!x && split(x).some(y => swOutUnits.has(y) || (HAVE[y] && prevEver.has(y)));
+
+  const used = new Set();
+  const rows = [];
+  [...sell, ...keep].forEach(x => {
+    const a = arr.find(y => !used.has(y) && isFront(y) === isFront(x)) || arr.find(y => !used.has(y));
+    if (a) used.add(a);
+    const uk = whyKeep(x);
+    const fb = fromBench(a);
+    const lab = a && !haveAny(a) ? `<b class="kp">TẠM GIỮ</b>` : keep.includes(x) ? `<b class="kp">XUỐNG BENCH</b>` : `<b>BÁN NGAY</b>`;
+    if (a) {
+      const putTxt = fb ? `đưa ${esc(a)} từ bench lên sân` : `đưa ${esc(a)} lên sân`;
+      const msg = haveAny(a)
+        ? (uk ? `đã có, ${putTxt}; cho ${esc(x)} xuống bench mở ${esc(uk)}`
+          : keep.includes(x) ? `đã có, ${putTxt}; cho ${esc(x)} xuống bench (cấp sau dùng lại)`
+          : fb ? `${putTxt}, bán ${esc(x)}` : "đã có, đổi ngay")
+        : `chưa có ${esc(a)}: giữ ${esc(x)} trên sân tới khi mua được`;
+      rows.push(`<div class="sw">${lab}${pic(x)}<s>${esc(x)}</s><span class="ar">→</span>${pic(a)}<span>${esc(a)}</span><em class="${haveAny(a) ? "ok" : "wt"}">${msg}</em></div>`);
+    } else {
+      const msg = uk ? `xuống bench, giữ mở ${esc(uk)}` : keep.includes(x) ? "rời sân, cấp sau dùng lại" : "không cần nữa, bán luôn";
+      rows.push(`<div class="sw">${lab}${pic(x)}<s>${esc(x)}</s><em>${msg}</em></div>`);
+    }
+  });
+
+  arr.filter(a => !used.has(a)).forEach(a => {
+    const fb = fromBench(a);
+    const badge = fb ? `<b class="kp">TỪ BENCH LÊN</b>` : `<b class="ad">Thêm</b>`;
+    const msg = fb ? `đưa ${esc(a)} từ bench lên sân lại` : haveAny(a) ? "đã có, đưa lên sân" : "ô mới khi lên cấp";
+    rows.push(`<div class="sw">${badge}${pic(a)}<span>${esc(a)}</span><em class="${haveAny(a) || fb ? "ok" : "wt"}">${msg}</em></div>`);
+  });
+
+  return `<div class="sell">${rows.join("")}${flow}</div>`;
+}
+
+function swapHtml(n) {
+  const rows = swapPairs(n).map(([x, a, kp, held]) =>
+    `<div class="sw">${kp ? `<b class="kp">XUỐNG BENCH</b>` : `<b>BÁN NGAY</b>`}${pic(x)}<s>${esc(x)}</s><span class="ar">→</span>${pic(a)}<span>${esc(a)}</span><em class="ok">Đưa ${esc(a)} lên sân (có sớm${held ? `, chuyển đồ từ ${esc(x)}` : ""}). ${esc(x)} ${kp ? "xuống bench, cấp sau dùng lại" : "bán luôn"}.</em></div>`
+  );
+  return rows.length ? `<div class="sell">${rows.join("")}</div>` : "";
+}
+
+function planHtml(n) {
+  if (n.row > 2) return "";
+  const src = branchNodes(n.b, 6);
+  const wantMap = new Map();
+  const used = new Set();
+
+  src.forEach(q => q.ch.forEach(c => {
+    if (!c[2]) return;
+    const u = PICK[c[0]] || split(c[0])[0];
+    if (wantMap.has(u)) return;
+    const its = [];
+    c[2].forEach(t => {
+      if (CATS.includes(t)) (UB[u] || []).filter(i => !used.has(i[0])).slice(0, 2).forEach(i => its.push(i));
+      else if (IVN[t]) its.push([IVN[t], t]);
+    });
+    its.forEach(i => used.add(i[0]));
+    if (its.length) wantMap.set(u, { its, tk: c[2].includes("Đồ chống chịu"), cat: c[2].find(x => CATS.includes(x)) });
+  }));
+  if (!wantMap.size) return "";
+
+  const cur = n.ch.filter(c => COST[split(c[0])[0]]).map(c => ({ u: PICK[c[0]] || split(c[0])[0], it: c[2], h: c[3] }));
+  const mem = {};
+  const taken = new Set(cur.filter(c => c.h).map(c => c.u));
+  wantMap.forEach((_, u) => {
+    if (!cur.some(c => c.u === u || c.h === u)) {
+      const hc = cur.find(c => HOLD[n.b] && HOLD[n.b][c.u] === u);
+      if (hc && !taken.has(hc.u)) { hc.h = u; taken.add(hc.u); }
+    }
+  });
+
+  const tmpFor = (u, tk, its, cat) => {
+    if (HAVE[u] || cur.some(c => c.u === u)) return null;
+    const hc = cur.find(c => c.h === u);
+    if (hc) return hc.u;
+    let cand = cur.filter(c => c.u !== u && !c.h && (RL[c.u] === "f") === tk && !(c.it && c.it.some(x => CATS.includes(x) && x !== cat)));
+    const free = cand.filter(c => !taken.has(c.u));
+    if (free.length) cand = free;
+    const isTk = c => (UB[c.u] || []).some(j => j[0] === "da_gargoylestoneplate");
+    const c2 = cand.filter(c => isTk(c) === tk);
+    if (c2.length) cand = c2;
+    if (!tk && cat) {
+      const isAP = x => (UB[x] || []).filter(j => AP_SLUGS.has(j[0])).length >= 2;
+      const c3 = cand.filter(c => isAP(c.u) === (cat === "Đồ AP"));
+      if (c3.length) cand = c3;
+    }
+    const sc = c => its.filter(i => (UB[c.u] || []).some(j => j[0] === i[0])).length;
+    const best = cand.slice().sort((a, b) => sc(b) - sc(a))[0];
+    const r = (best && sc(best) > 0 ? best : null) || cand.find(c => c.it && c.it.includes(cat)) || cand.find(c => c.u === mem[cat]) || cand[0];
+    if (r) { mem[cat] = r.u; taken.add(r.u); }
+    return r ? r.u : null;
+  };
+
+  const rows = [...wantMap].slice(0, 3).sort((a, b) => b[1].tk - a[1].tk).map(([u, h]) => {
+    const t = tmpFor(u, h.tk, h.its, h.cat);
+    const icons = h.its.map(([f, v]) => `<img class="ic" src="${CDNI("items/" + f)}" alt="${esc(v)}" title="${esc(v)}" ${FBI}>`).join("");
+    return `<div class="gpr">${pic(u)}${icons}${t && COST[t] ? `<span class="ar">⇐</span>${pic(t)}<small class="gtm">tạm</small>` : ""}</div>`;
+  }).join("");
+  return `<div class="gp"><b title="Mỗi món 1 cái, đồ chống chịu trước">Ghép đồ</b>${rows}</div>`;
+}
+
+function taskHtml(n) {
+  const list = TASKS.filter(t => t.b === n.b && n.row >= t.a && n.row <= t.z && (!t.u || !HAVE[t.u]));
+  if (!list.length) return "";
+  return list.map(t => {
+    const d = !!DONE[t.id];
+    const carry = n.row > t.a;
+    return `<label class="un task${d ? " done" : ""}"><input type="checkbox" data-task="${t.id}"${d ? " checked" : ""}> <span>${carry && !d ? "Chưa xong: " : ""}${t.h ? t.h() : esc(t.t)}</span></label>`;
+  }).join("");
+}
+
+function benchHtml(n) {
+  const on = new Set(n.ch.flatMap(c => split(c[0])));
+  const names = new Set();
+  const needed = new Set();
+  const futNodes = branchNodes(n.b, n.row);
+
+  futNodes.forEach(q => {
+    q.ch.forEach(c => {
+      const ps = split(c[0]);
+      ps.forEach(x => { if (COST[x]) names.add(x); });
+      if (ps.length > 1) {
+        const ch = pickedOf(c[0]);
+        if (ch && COST[ch]) needed.add(ch);
+        else ps.forEach(x => { if (COST[x]) needed.add(x); });
+      } else if (COST[ps[0]]) {
+        needed.add(ps[0]);
+      }
+    });
+    (q.bench || []).forEach(x => {
+      if (!COST[x]) return;
+      names.add(x);
+      const inAlt = futNodes.some(r => r.ch.some(c => split(c[0]).length > 1 && split(c[0]).includes(x)));
+      if (!inAlt) needed.add(x);
+    });
+  });
+
+  on.forEach(x => names.delete(x));
+  const notes = (n.bench || []).filter(x => !COST[x]);
+  if (!names.size && !notes.length) return "";
+
+  const sorted = [...names].sort((a, b) => COST[a] - COST[b] || a.localeCompare(b));
+  const rows = sorted.map(x => {
+    const skip = !HAVE[x] && !needed.has(x);
+    const hint = skip
+      ? `<small class="lh">không cần nữa</small>`
+      : (LHINT[x] && locked(x) ? `<small class="lh">${esc(LHINT[x])}</small>` : "");
+    return `<label class="hv${skip ? " skip" : ""}"${skip ? ' title="Đã chọn tướng kia trong cặp 1-trong-2"' : ""}>
+      <input type="checkbox" data-have="${esc(x)}"${HAVE[x] ? " checked" : ""}>
+      <img class="bf" style="border-color:${KC[COST[x]]}" src="${face(x)}" alt="" ${FBI}>
+      <span>${esc(x)}${locked(x) ? " 🔒" : ""}${hint}</span><em>${COST[x]}</em>
+    </label>`;
+  }).join("");
+
+  return `<h3>Bench</h3>${notes.length ? `<ul>${notes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${sorted.length ? rows : ""}`;
+}
+
+function forkHtml(n) {
+  if (n.row === 3) {
+    return `<div class="fork"><b>Rẽ theo lõi 2 (3-2)</b>${Object.entries(L2N).map(([k, v]) =>
+      `<button type="button" data-l2="${k}" aria-pressed="${L2 === k}">${esc(v)}</button>`
+    ).join("")}</div>`;
+  }
+  if (n.row < 4 || !L2) return "";
+  const txt = L2 === "an" ? EMB[n.b] : L2 === "kt" ? "Đã đổi lịch lên cấp ở ô trên." : "Đi tiếp như cũ, ghép đồ sớm giữ máu.";
+  return txt && (L2 !== "an" || n.row <= 5) ? `<div class="fork on"><b>Lõi 2: ${esc(L2N[L2])}</b><small>${esc(txt)}</small></div>` : "";
+}
+
+function ecoHtml(n) {
+  const kt = ECOKT[n.b] || ECOKT;
+  const eList = ECO[n.b] || ECO.f8 || [];
+  const t = (L2 === "kt" && kt[n.row]) || eList[n.row];
+  return t ? `<div class="eco ${t[0] === "r" ? "roll" : "save"}"><b>${t[0] === "r" ? "Đổi shop" : "Tích vàng"}</b> ${esc(t[1])}</div>` : "";
+}
+
+function cap10Html(n) {
+  if (n.row !== ROWS.length - 1) return "";
+  const x = CAP10[n.b];
+  return x ? `<div class="cap10"><b>Cấp 10–12 (Xẻng / Chảo / Vương Miện)</b><div><b>+1 (C10):</b> ${esc(x.c10)} · <b>+2 (C11):</b> ${esc(x.c11)} · <b>+3 (C12):</b> ${esc(x.c12)}</div><small>${esc(x.sp)}</small></div>` : "";
+}
+
+function board(n) {
+  return board0(n) + planHtml(n) + swapHtml(n) + sellHtml(n);
+}
+
+function hexGridHtml(n) {
+  const hd = typeof HEX !== "undefined" && HEX[n.b] && HEX[n.b][n.row];
+  if (!hd) return "";
+  const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
+  const occ = new Map();
+  hd.u.forEach(([r, c, raw]) => occ.set(r + "," + c, raw));
+  const sx = 50, sy = 41, pad = 6;
+  const cells = [];
+
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 7; c++) {
+      const left = pad + c * sx + (r % 2 ? sx / 2 : 0);
+      const top = pad + r * sy;
+      const raw = occ.get(r + "," + c);
+      if (!raw) {
+        cells.push(`<div class="hx emp" style="left:${left}px;top:${top}px"></div>`);
+        continue;
+      }
+      const sm = typeof SUMMON !== "undefined" && SUMMON[raw];
+      if (sm) {
+        cells.push(`<div class="hx occ sum" style="left:${left}px;top:${top}px;--k:${sm.col}" title="${esc(sm.tip)}">
+          <div class="hxf"><div class="hxi"><img src="${CDNI("champions/" + sm.img)}" alt="${esc(raw)}" ${FBI}><span class="hxn">${esc(raw)}</span></div></div>
+          <span class="hxst sum">${esc(sm.badge)}</span>
+        </div>`);
+        continue;
+      }
+      const picked = pickedOf(raw) || split(raw)[0];
+      const sw = swMap.get(picked) || swMap.get(raw);
+      const u = sw || picked;
+      const col = KC[COST[u]] || "#8a94a6";
+      const st = HAVE[u] || 0;
+      const sName = (typeof SHORT_NM !== "undefined" && SHORT_NM[u]) || u;
+      const badge = st >= 2 ? `<span class="hxst s2">2★</span>` : st === 1 ? `<span class="hxst">✓</span>` : "";
+
+      let its = [];
+      if (sw) {
+        if (futureItems(n, u).length || (COST[u] || 0) >= 5) its = (UB[u] || []).slice(0, 3);
+      } else {
+        const ch = n.ch.find(x => x[0] === raw || split(x[0]).includes(picked));
+        const r6 = n.row >= 7 ? N.find(q => q.b === n.b && q.row === 6) : null;
+        const r6ch = r6 && r6.ch.find(x => split(x[0]).includes(u) && x[2]);
+        if (ch && ch[2] && !(ch[3] && HAVE[ch[3]])) its = (UB[ch[3] || u] || []).slice(0, 3);
+        else if (r6ch) its = (UB[u] || []).slice(0, 3);
+      }
+      const itHtml = its.length
+        ? `<div class="hxits">${its.map(([f, v]) => `<img src="${CDNI("items/" + f)}" alt="${esc(v)}" title="${esc(v)}" ${FBI}>`).join("")}</div>`
+        : "";
+      const tip = `${u}${sw ? ` (thay sớm cho ${picked})` : ""} · ${COST[u]}v (${st >= 2 ? "đã 2★ — bấm bỏ" : st === 1 ? "1★ — bấm lên 2★" : "chưa có — bấm đánh dấu"})`;
+      cells.push(`<div class="hx occ tog${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${col}" data-tog="${esc(u)}" title="${esc(tip)}">
+        <div class="hxf"><div class="hxi"><img src="${face(u)}" alt="${esc(u)}" ${FBI}><span class="hxn">${esc(sName)}</span></div></div>
+        ${badge}${itHtml}
+      </div>`);
+    }
+  }
+  return `<div class="hgrid">${cells.join("")}</div>`;
+}
+
+function hexBoxHtml(n) {
+  const hd = typeof HEX !== "undefined" && HEX[n.b] && HEX[n.b][n.row];
+  if (!hd) return "";
+  const curR = ROWS[n.row] || ROWS[0];
+  const actTasks = activeUnlockTasks(n.b, n.row);
+  const tipList = Array.isArray(NOW_TIPS) ? (NOW_TIPS[n.row] || []) : ((NOW_TIPS[n.b] && NOW_TIPS[n.b][n.row]) || []);
+  const tips = [...tipList, ...actTasks.slice(0, 1).map(t => "🔒 " + t.t.split("\n")[0])];
+  const nowBox = tips.length
+    ? `<div class="nowbox"><b>Làm gì ngay lúc này (${esc(curR.l)} · ${esc(rowR(n.b, n.row))})</b><ul>${tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`
+    : "";
+  return `<h3>Xếp đội hình · ${esc(curR.l)} <small>Hàng 1 trên · Hàng 4 dưới</small></h3>
+    ${hexGridHtml(n)}
+    ${hd.tip ? `<div class="hxtip">${esc(hd.tip)}</div>` : ""}
+    ${nowBox}`;
+}
+
+function nodeHtml(n) {
+  const [bn, , tag] = BR[n.b];
+  return `<h2>${esc(bn)} <span style="font-size:12px;color:var(--mute);font-weight:400">${esc(tag)}</span></h2>
+    ${ecoHtml(n)}${forkHtml(n)}${board(n)}${n.note ? `<div class="note">${esc(n.note)}</div>` : ""}${taskHtml(n)}${cap10Html(n)}`;
+}
+
+// ===== 5. Chuẩn bị dữ liệu kế thừa đồ & khởi tạo DOM cây =====
+const GUT = 260, NW = 300, BW = 150, BG = 18, HW = 412, HG = 18, PITCH = NW + BW + BG + HW + HG + 46, X0 = GUT + 40;
+const w = document.getElementById("w");
+const svg = document.getElementById("ln");
+const vp = document.getElementById("vp");
+
+function addBox(cls, html, attrs = {}) {
+  const d = document.createElement("div");
+  d.className = "box " + cls;
+  d.innerHTML = html;
+  Object.assign(d.dataset, attrs);
+  w.appendChild(d);
+  return d;
+}
+const nx = c => X0 + c * PITCH + BW + BG;
+
+const root = addBox("root", `<h2>Bắt đầu trận</h2>`);
+root.style.width = "760px";
+const bands = ROWS.map(() => { const d = document.createElement("div"); d.className = "band"; w.prepend(d); return d; });
+const lvs = ROWS.map(R => {
+  const d = addBox("lv", `<b>${esc(R.l)}</b><div class="r">${esc(R.r)}</div><ul>${R.g.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${R.t ? `<div class="note" style="margin-top:6px;color:var(--mute)">${esc(R.tl)}</div><div class="tags">${R.t.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}`);
+  d.style.width = GUT + "px";
+  return d;
+});
+
+// Kế thừa đồ cầm giữa các cấp trong cùng 1 nhánh
+N.slice().sort((x, y) => x.row - y.row).forEach(n => {
+  const par = parentNode(n);
+  if (!par) return;
+  n.ch = n.ch.map(c => {
+    if (c[2]) return c;
+    const target = (HOLD[n.b] || {})[c[0]];
+    if (target && n.ch.some(x => split(x[0]).includes(target))) return c;
+    const pc = par.ch.find(x => x[0] === c[0]);
+    return pc && pc[2] ? [c[0], c[1], pc[2]] : c;
+  });
+});
+N.forEach(n => n.ch.forEach(c => {
+  const target = (HOLD[n.b] || {})[c[0]];
+  if (c[2] && target && c[2].some(x => CATS.includes(x))) c[3] = target;
+}));
+N.forEach(n => { n.ch0 = n.ch; });
+
+function applyLocks() {
+  N.forEach(n => {
+    const L = LOCKU[n.b] || {};
+    n.ch = n.ch0.map(c => {
+      const r = L[c[0]];
+      return r && !DONE[r[0]] && !HAVE[c[0]] ? [r[1], c[1]] : c;
+    });
+  });
+}
+applyLocks();
+
+const els = N.map(n => {
+  const [, col] = BR[n.b];
+  const node = addBox("node", nodeHtml(n), { b: n.b });
+  node.style.cssText += `--c:${col};width:${NW}px`;
+  const bh = benchHtml(n);
+  let bench = null;
+  if (bh) {
+    bench = addBox("bench", bh, { b: n.b });
+    bench.style.width = BW + "px";
+  }
+  const hh = hexBoxHtml(n);
+  let hex = null;
+  if (hh) {
+    hex = addBox("hexbox", hh, { b: n.b });
+    hex.style.cssText += `--c:${col};width:${HW}px`;
+  }
+  return { n, node, bench, hex };
+});
+
+// ===== 6. Bố cục, nối dây SVG & điều khiển góc nhìn =====
+let W = 0, H = 0, rowY = [];
+let sel = "all";
+let tx = 0, ty = 70, z = 1;
+const TOP = () => document.querySelector(".bar").offsetHeight + 10;
+
+const showTree = () => ALL || sel !== "all";
+const rowOn = i => showTree() && (ALL || (i >= STG && i <= STG + 1));
+const vis = n => rowOn(n.row) && (ALL || n.b === sel);
+
+function centerRoot() {
+  if (MOBI()) { z = Math.max(0.3, Math.min(1, (innerWidth - 12) / root.offsetWidth)); tx = 6; ty = TOP(); apply(); return; }
+  const lp = TRK.open && TRK.side === "l" ? 330 : 16;
+  const rp = TRK.open && TRK.side === "r" ? 330 : 16;
+  tx = Math.max(lp, lp + (innerWidth - lp - rp - root.offsetWidth * z) / 2);
+  ty = TOP();
+  apply();
+}
+
+function layout() {
+  syncRowR();
+  let y = 40;
+  const visible = els.filter(e => vis(e.n));
+  // Điện thoại: mọi ô rộng bằng bàn cờ (HW) và xếp dọc; máy tính: bố cục ngang như cũ
+  const mobi = MOBI();
+  root.style.width = (mobi ? HW + 28 : 760) + "px";
+  lvs.forEach(d => { d.style.width = (mobi ? HW : GUT) + "px"; });
+  els.forEach(e => { e.node.style.width = (mobi ? HW : NW) + "px"; if (e.bench) e.bench.style.width = (mobi ? HW : BW) + "px"; });
+  if (mobi) y = 8;
+  els.forEach(e => {
+    const hide = !vis(e.n);
+    e.node.classList.toggle("hid", hide);
+    if (e.bench) e.bench.classList.toggle("hid", hide);
+    if (e.hex) e.hex.classList.toggle("hid", hide);
+  });
+
+  if (!showTree()) {
+    ROWS.forEach((_, i) => { lvs[i].classList.add("hid"); bands[i].classList.add("hid"); });
+    root.style.left = "0px";
+    root.style.top = y + "px";
+    W = root.offsetWidth + 40;
+    H = y + root.offsetHeight + 80;
+    w.style.width = W + "px";
+    w.style.height = H + "px";
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.innerHTML = "";
+    return;
+  }
+
+  if (mobi) {
+    // Xếp dọc từng cấp: nhãn cấp → (ô đội hình → bàn cờ → hàng chờ) của từng bài đang hiện
+    root.style.left = "0px";
+    root.style.top = y + "px";
+    y += root.offsetHeight + 24;
+    ROWS.forEach((_, i) => {
+      const on = rowOn(i);
+      lvs[i].classList.toggle("hid", !on);
+      bands[i].classList.toggle("hid", !on);
+      if (!on) return;
+      const y0 = y;
+      lvs[i].style.left = "0px";
+      lvs[i].style.top = y + "px";
+      y += lvs[i].offsetHeight + 10;
+      visible.filter(e => e.n.row === i).forEach(e => {
+        [e.node, e.hex, e.bench].forEach(d => {
+          if (!d) return;
+          d.style.left = "0px";
+          d.style.top = y + "px";
+          y += d.offsetHeight + 10;
+        });
+        y += 8;
+      });
+      bands[i].style.top = (y0 - 6) + "px";
+      bands[i].style.height = (y - y0 + 6) + "px";
+      bands[i].style.opacity = i % 2 ? 0 : 1;
+      rowY.push([y0 - 10, y + 10, i]);
+      y += 22;
+    });
+    W = HW + 32;
+    H = y;
+    bands.forEach(b => { b.style.width = W + "px"; });
+    w.style.width = W + "px";
+    w.style.height = H + "px";
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.innerHTML = "";
+    return;
+  }
+
+  const cols = [...new Set(visible.map(e => e.n.c))].sort((a, b) => a - b);
+  if (!cols.length) cols.push(0);
+  const colIdx = c => Math.max(0, cols.indexOf(c));
+  const hasHex = visible.some(e => e.hex);
+  const cx = (nx(0) + nx(cols.length - 1) + NW + (hasHex ? HG + HW : 0) - BW - BG) / 2;
+  root.style.left = Math.max(16, cx - 380) + "px";
+  root.style.top = y + "px";
+  y += root.offsetHeight + 80;
+
+  ROWS.forEach((_, i) => {
+    const on = rowOn(i);
+    lvs[i].classList.toggle("hid", !on);
+    bands[i].classList.toggle("hid", !on);
+    if (!on) return;
+    const items = visible.filter(e => e.n.row === i);
+    let h = lvs[i].offsetHeight;
+    items.forEach(e => {
+      h = Math.max(h, e.node.offsetHeight, e.bench ? e.bench.offsetHeight : 0, e.hex ? e.hex.offsetHeight + 10 : 0);
+    });
+    lvs[i].style.left = "16px";
+    lvs[i].style.top = y + "px";
+    items.forEach(e => {
+      const x = nx(colIdx(e.n.c));
+      e.node.style.left = x + "px";
+      e.node.style.top = y + "px";
+      if (e.bench) {
+        e.bench.style.left = (x - BW - BG) + "px";
+        e.bench.style.top = (y + 10) + "px";
+      }
+      if (e.hex) {
+        e.hex.style.left = (x + NW + HG) + "px";
+        e.hex.style.top = (y + 10) + "px";
+      }
+    });
+    bands[i].style.top = (y - 30) + "px";
+    bands[i].style.height = (h + 60) + "px";
+    bands[i].style.opacity = i % 2 ? 0 : 1;
+    rowY.push([y - 45, y + h + 45, i]);
+    y += h + 90;
+  });
+
+  W = Math.max(nx(cols.length - 1) + NW + (hasHex ? HG + HW : 0) + 40, cx + 360);
+  H = y;
+  bands.forEach(b => { b.style.width = W + "px"; });
+  w.style.width = W + "px";
+  w.style.height = H + "px";
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+  draw();
+}
+
+function draw() {
+  const V = els.filter(e => vis(e.n));
+  if (!V.length) { svg.innerHTML = ""; return; }
+  const paths = [];
+  const bot = el => [el.offsetLeft + el.offsetWidth / 2, el.offsetTop + el.offsetHeight];
+  const top = el => [el.offsetLeft + el.offsetWidth / 2, el.offsetTop];
+  const curve = (a, b, br) => {
+    const m = (a[1] + b[1]) / 2;
+    paths.push(`<path d="M${a[0]} ${a[1]}C${a[0]} ${m},${b[0]} ${m},${b[0]} ${b[1]}" data-b="${br || ""}"/>`);
+  };
+
+  const r0 = Math.min(...V.map(e => e.n.row));
+  V.filter(e => e.n.row === r0).forEach(e => curve(bot(root), top(e.node), e.n.b));
+  V.forEach(e => {
+    V.filter(f => f.n.b === e.n.b && f.n.row === e.n.row + 1).forEach(f => curve(bot(e.node), top(f.node), e.n.b));
+    if (e.bench) {
+      const y = e.bench.offsetTop + 28;
+      paths.push(`<path class="bl" d="M${e.bench.offsetLeft + BW} ${y}H${e.node.offsetLeft}" data-b="${e.n.b}"/>`);
+    }
+    if (e.hex) {
+      const y = e.hex.offsetTop + 28;
+      paths.push(`<path class="hl" d="M${e.node.offsetLeft + NW} ${y}H${e.hex.offsetLeft}" data-b="${e.n.b}"/>`);
+    }
+  });
+
+  svg.innerHTML = `<g fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round">${paths.join("")}</g>`;
+  svg.querySelectorAll(".bl").forEach(p => p.setAttribute("stroke", "var(--bench)"));
+  svg.querySelectorAll(".hl").forEach(p => p.setAttribute("stroke", (BR[p.dataset.b] && BR[p.dataset.b][1]) || "var(--line)"));
+}
+
+function apply() {
+  w.style.transform = `translate(${tx}px,${ty}px) scale(${z})`;
+  const cy = (innerHeight / 2 - ty) / z;
+  const r = rowY.find(([a, b]) => cy >= a && cy <= b);
+  document.getElementById("now").textContent = r ? `${ROWS[r[2]].l} · ${rowR(sel, r[2])}` : "Bắt đầu trận";
+}
+
+function zoomAt(f, px, py) {
+  const nz = Math.min(2, Math.max(0.25, z * f));
+  tx = px - (px - tx) * nz / z;
+  ty = py - (py - ty) * nz / z;
+  z = nz;
+  apply();
+}
+
+const fit = () => { z = Math.max(0.25, Math.min(1, (innerWidth - 20) / W)); tx = 10; ty = TOP(); apply(); };
+
+vp.addEventListener("wheel", e => {
+  e.preventDefault();
+  if (e.ctrlKey) zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX, e.clientY);
+  else if (e.shiftKey) tx -= e.deltaY || e.deltaX;
+  else { tx -= e.deltaX; ty -= e.deltaY; }
+  apply();
+}, { passive: false });
+
+let drag = null;
+vp.addEventListener("pointerdown", e => {
+  if (e.button !== 0 && e.button !== 1) return;
+  if (e.button === 0 && e.target.closest(".task,.alt,.hv,.tog,button,label")) return;
+  e.preventDefault();
+  drag = { x: e.clientX, y: e.clientY, tx, ty };
+  vp.setPointerCapture(e.pointerId);
+  vp.classList.add("drag");
+});
+vp.addEventListener("pointermove", e => {
+  if (!drag) return;
+  tx = drag.tx + e.clientX - drag.x;
+  ty = drag.ty + e.clientY - drag.y;
+  apply();
+});
+const endDrag = () => { drag = null; vp.classList.remove("drag"); };
+vp.addEventListener("pointerup", endDrag);
+vp.addEventListener("pointercancel", endDrag);
+vp.addEventListener("auxclick", e => e.preventDefault());
+vp.addEventListener("mousedown", e => { if (e.button === 1) e.preventDefault(); });
+
+document.getElementById("zi").onclick = () => zoomAt(1.15, innerWidth / 2, innerHeight / 2);
+document.getElementById("zo").onclick = () => zoomAt(1 / 1.15, innerWidth / 2, innerHeight / 2);
+document.getElementById("fit").onclick = fit;
+document.getElementById("home").onclick = () => { ty = TOP(); apply(); };
+
+// ===== 7. Thanh chọn nhánh, giai đoạn & 1 điểm cập nhật UI duy nhất =====
+const fl = document.getElementById("fl");
+const onlyOne = Object.keys(BR).length === 1;
+const brKeys = onlyOne
+  ? Object.entries(BR).map(([k, v], i) => [k, v[0], v[1], String(i + 1)])
+  : [["all", "Tất cả", "var(--ink)", "0"], ...Object.entries(BR).map(([k, v], i) => [k, v[0], v[1], String(i + 1)])];
+fl.innerHTML = brKeys.map(([k, l, c, hk]) =>
+  `<button data-k="${k}" style="color:${c}" aria-pressed="${onlyOne || k === "all"}" title="Phím ${hk}${BR[k] ? " · " + BR[k][3] : ""}">${esc(l)}${onlyOne ? "" : `<span class="key">${hk}</span>`}</button>`
+).join(" ");
+
+const stg = document.getElementById("stg");
+const stgHtml = () =>
+  `<button id="stP" title="Lùi 1 giai đoạn"${ALL || STG <= 0 ? " disabled" : ""}>◀</button>` +
+  `<button id="stN" class="stn" title="Bấm (hoặc Space) khi lên cấp mới"${ALL || STG >= ROWS.length - 1 ? " disabled" : ""}>Sang cấp tiếp ▶</button>` +
+  `<button id="stA" aria-pressed="${ALL}" title="Hiện toàn bộ cây từ cấp 1 đến 9">Cả cây</button>`;
+stg.innerHTML = stgHtml();
+
+function rerenderChips() {
+  applyLocks();
+  els.forEach(x => {
+    x.node.innerHTML = nodeHtml(x.n);
+    if (x.bench) x.bench.innerHTML = benchHtml(x.n);
+    if (x.hex) x.hex.innerHTML = hexBoxHtml(x.n);
+  });
+}
+
+// Thẻ cấp bên trái: hiện mốc giai đoạn của bài đang chọn
+function syncRowR() {
+  lvs.forEach((d, i) => { const e = d.querySelector(".r"); if (e) e.textContent = rowR(sel, i) + (RT[sel] && RT[sel][i] ? " · " + BR[sel][0].split(" ")[0] : ""); });
+}
+function refreshUI() {
+  rerenderChips();
+  if (typeof rootHtml === "function") root.innerHTML = rootHtml();
+  rowY = [];
+  layout();
+  apply();
+  if (typeof renderTrk === "function") renderTrk();
+}
+
+function pick(k) {
+  sel = k;
+  if (k !== "all" && typeof AUGB !== "undefined" && AB[k]) AUGB = k;
+  fl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  w.querySelectorAll("[data-b]").forEach(el => el.classList.toggle("dim", k !== "all" && el.dataset.b !== k));
+  if (W) { rowY = []; layout(); }
+  if (k !== "all" && MOBI()) {
+    // Điện thoại: phóng vừa bề ngang 1 cột, nhảy tới cấp đang chơi
+    z = Math.max(0.3, Math.min(1, (innerWidth - 12) / W));
+    tx = 6;
+    const r = rowY.find(x => x[2] === STG);
+    ty = r && !ALL ? TOP() - (r[0] + 6) * z : TOP();
+    apply();
+  } else if (k !== "all") {
+    const e = els.find(x => x.n.b === k && !x.node.classList.contains("hid")) || els.find(x => x.n.b === k);
+    if (e) {
+      const lp = TRK.open && TRK.side === "l" ? 330 : 16;
+      const rp = TRK.open && TRK.side === "r" ? 330 : 16;
+      const span = e.hex ? (e.hex.offsetLeft + HW) : (e.node.offsetLeft + NW);
+      tx = Math.max(lp - 12 * z, lp + (innerWidth - lp - rp - span * z) / 2);
+    }
+    apply();
+  } else if (!ALL) {
+    centerRoot();
+  } else {
+    apply();
+  }
+  try { localStorage.setItem("tftBranch", k); } catch (_) {}
+  if (typeof DR !== "undefined" && DR === "aug" && typeof openDr === "function") openDr("aug");
+  if (typeof renderTrk === "function") renderTrk();
+}
+
+function goStg() {
+  try {
+    localStorage.setItem("tftStg", STG);
+    localStorage.setItem("tftAll", ALL ? "1" : "0");
+  } catch (_) {}
+  stg.innerHTML = stgHtml();
+  if (typeof logState === "function") { try { logState(); } catch (_) {} }
+  rowY = [];
+  layout();
+  const r = rowY.find(x => x[2] === STG);
+  ty = r && !ALL && STG > 0 ? TOP() - (r[0] + 10) * z : TOP();
+  if (sel !== "all") pick(sel);
+  else if (!ALL) centerRoot();
+  else { apply(); if (typeof renderTrk === "function") renderTrk(); }
+}
+
+function syncHave(u, val) {
+  const lv = val === true ? 1 : val === false ? 0 : (+val || 0);
+  if (lv >= 2) {
+    HAVE[u] = 2;
+    EARLY.u[u] = Math.max(3, EARLY.u[u] || 0);
+  } else if (lv === 1) {
+    HAVE[u] = 1;
+    EARLY.u[u] = Math.min(2, Math.max(1, EARLY.u[u] || 1));
+  } else {
+    delete HAVE[u];
+    delete EARLY.u[u];
+  }
+  saveJSON("tftHave", HAVE);
+  saveE();
+}
+
+function cycleHave(u) {
+  const cur = HAVE[u] || 0;
+  syncHave(u, cur === 0 ? 1 : cur === 1 ? 2 : 0);
+}
+
+fl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(b.dataset.k); });
+stg.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  if (b.id === "stN") STG = Math.min(ROWS.length - 1, STG + 1);
+  else if (b.id === "stP") STG = Math.max(0, STG - 1);
+  else if (b.id === "stA") ALL = !ALL;
+  goStg();
+});
+
+w.addEventListener("change", e => {
+  const hv = e.target.dataset && e.target.dataset.have;
+  if (hv) { syncHave(hv, e.target.checked); refreshUI(); return; }
+  const id = e.target.dataset && e.target.dataset.task;
+  if (!id) return;
+  if (e.target.checked) DONE[id] = 1; else delete DONE[id];
+  saveJSON("tftDone", DONE);
+  refreshUI();
+});
+
+w.addEventListener("click", e => {
+  const tg = e.target.closest(".tog");
+  if (tg) { cycleHave(tg.dataset.tog); refreshUI(); return; }
+
+  const f = e.target.closest("[data-l2]");
+  if (f) {
+    L2 = L2 === f.dataset.l2 ? "" : f.dataset.l2;
+    try { localStorage.setItem("tftL2", L2); } catch (_) {}
+    refreshUI();
+    return;
+  }
+
+  const alt = e.target.closest(".alt");
+  if (alt) {
+    const key = alt.dataset.alt, v = alt.dataset.v;
+    if (PICK[key] === v) delete PICK[key];
+    else {
+      PICK[key] = v;
+      if (AUTO[v]) DONE[AUTO[v]] = 1;
+      if (COST[v]) syncHave(v, true);
+    }
+    saveJSON("tftPick", PICK);
+    saveJSON("tftDone", DONE);
+    refreshUI();
+  }
+});
+
+document.getElementById("newg").onclick = () => {
+  STG = 0; ALL = false; L2 = "";
+  DONE = {}; PICK = {}; HAVE = {};
+  EARLY = { c: {}, u: {}, t: {} }; IH = {}; BUILT = {};
+  if (typeof vanMoiLive === "function") vanMoiLive();
+  try {
+    localStorage.setItem("tftL2", "");
+    localStorage.setItem("tftStg", "0");
+    localStorage.setItem("tftAll", "0");
+    localStorage.removeItem("tftDone");
+    localStorage.removeItem("tftPick");
+    localStorage.removeItem("tftHave");
+  } catch (_) {}
+  saveE();
+  saveT();
+  stg.innerHTML = stgHtml();
+  if (typeof DR !== "undefined" && DR && typeof openDr === "function") openDr(DR);
+  refreshUI();
+  pick(onlyOne ? Object.keys(BR)[0] : "all");
+};
+
+addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  if (e.code === "Space" && !ALL) { e.preventDefault(); if (STG < ROWS.length - 1) { STG++; goStg(); } return; }
+  if (e.key === "0") { pick(onlyOne ? Object.keys(BR)[0] : "all"); return; }
+  const bks = Object.keys(BR);
+  if (/^[1-9]$/.test(e.key) && +e.key <= bks.length) { pick(bks[+e.key - 1]); return; }
+  const lk = e.key.toLowerCase();
+  if (lk === "f") { fit(); return; }
+  if (lk === "t") { TRK.open = !TRK.open; saveT(); if (typeof renderTrk === "function") renderTrk(); return; }
+  if (lk === "a" && typeof openDr === "function") { DR === "aug" ? closeDr() : openDr("aug"); return; }
+  if (lk === "h" && typeof openDr === "function") { DR === "help" ? closeDr() : openDr("help"); return; }
+  const step = 80;
+  if (e.key === "ArrowDown") ty -= step;
+  else if (e.key === "ArrowUp") ty += step;
+  else if (e.key === "ArrowLeft") tx += step;
+  else if (e.key === "ArrowRight") tx -= step;
+  else return;
+  apply();
+});

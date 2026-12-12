@@ -13,3 +13,5 @@ logs*
 __pycache__/
 *.tmp
 /x
+# File của trình soạn code
+.idea/

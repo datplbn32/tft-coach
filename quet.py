@@ -1,0 +1,575 @@
+"""Quét màn hình TFT (1920x1080, client tiếng Việt):
+- Đọc 5 ô shop tức thì bằng template chữ (data/cards.npz) + Tesseract dự phòng.
+- Phát hiện tướng vừa mua (ô shop đang có tên → biến mất trong khi các ô khác giữ nguyên).
+- Đọc 3 thẻ Lõi nâng cấp (tên, mô tả, nút đổi còn hay hết) & xếp hạng theo bài đang chơi.
+"""
+import difflib, io, os, re, subprocess, time, unicodedata
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageChops, ImageOps
+
+ROOT = Path(__file__).resolve().parent
+TESS = ROOT / "tools" / "tesseract"
+CARDS_FILE = ROOT / "data" / "cards.npz"
+
+SHOP_X = [448, 650, 852, 1054, 1256]
+SHIFTS = (103, 0)          # trận thường, Gà Máy
+AUG_CENTERS = (530, 960, 1390)
+
+_ocr_cache = {}
+
+
+def prep(img, box):
+    """Tách chữ sáng khỏi nền màu."""
+    r, g, b = img.crop(box).convert("RGB").split()
+    m = ImageChops.darker(ImageChops.darker(r, g), b)
+    peak = m.getextrema()[1]
+    m = m.resize((m.width * 5, m.height * 5), Image.LANCZOS)
+    m = ImageOps.invert(ImageOps.autocontrast(m.point(lambda v: max(0, v - peak // 2))))
+    return ImageOps.expand(m, 20, 255), peak
+
+
+def ocr(im, psm=7, lang="vie"):
+    key = (im.size, im.tobytes(), psm, lang)
+    if key in _ocr_cache:
+        return _ocr_cache[key]
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    cmd = [
+        str(TESS / "tesseract.exe"), "stdin", "stdout",
+        "--tessdata-dir", str(TESS / "tessdata"),
+        "-l", lang, "--psm", str(psm),
+    ]
+    try:
+        p = subprocess.run(
+            cmd, input=buf.getvalue(), capture_output=True, timeout=6,
+            creationflags=0x08000000 | 0x00004000,
+            env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return ""
+    if len(_ocr_cache) > 1200:
+        _ocr_cache.clear()
+    txt = p.stdout.decode("utf-8", "replace").strip()
+    _ocr_cache[key] = txt
+    return txt
+
+
+def card_affordable(img, x, dx):
+    """Thẻ shop bị xám trắng khi không đủ vàng (lấy từ y=952 để tránh nhãn khoanh ở góc trên thẻ)."""
+    arr = np.asarray(img.crop((x + dx + 8, 952, x + dx + 185, 1038)).convert("RGB"), dtype=np.int16)
+    return float((arr.max(2) - arr.min(2)).mean()) >= 10.0
+
+
+def slot_is_empty(img, x, dx):
+    """Ô shop đã mua xong có nền rất tối (độ sáng TB ~10), khác hẳn thanh bán tướng / tooltip che lên."""
+    arr = np.asarray(img.crop((x + dx + 8, 952, x + dx + 185, 1038)).convert("RGB"), dtype=np.int16)
+    return float(arr.mean()) < 26.0
+
+
+def slot_mask(img, x, dx):
+    return np.asarray(img.crop((x + dx, 1045, x + dx + 145, 1073)).convert("RGB")).min(2) > 130
+
+
+def mask_gap(a, b):
+    best = 1.0
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            c = np.roll(b, (dy, dx), (0, 1))
+            u = (a | c).sum()
+            best = min(best, (a ^ c).sum() / u if u else 0.0)
+    return best
+
+
+class ShopDeck:
+    """Nhận tên 5 thẻ shop cực nhanh bằng mặt nạ chữ đã lưu."""
+    def __init__(self, path=CARDS_FILE):
+        self.path, self.mem, self.cache = Path(path), {}, {}
+        try:
+            with np.load(self.path) as z:
+                for k in z.files:
+                    arr = np.unpackbits(z[k])[:28 * 145].reshape(28, 145).astype(bool)
+                    self.mem.setdefault(k.rsplit("#", 1)[0], []).append(arr)
+        except (OSError, ValueError):
+            pass
+
+    def match_mask(self, m):
+        if m.sum() < 30:
+            return ""
+        k = m.tobytes()
+        if k in self.cache:
+            return self.cache[k]
+        if not self.mem:
+            return None
+        raw = sorted((min((m ^ q).sum() for q in qs), n) for n, qs in self.mem.items())[:6]
+        r = sorted((min(mask_gap(m, q) for q in self.mem[n]), n) for _, n in raw)
+        hit = r[0][1] if r and r[0][0] < 0.25 and (len(r) < 2 or r[1][0] - r[0][0] > 0.12) else None
+        if len(self.cache) > 600:
+            self.cache.clear()
+        self.cache[k] = hit
+        return hit
+
+    def learn(self, name, m, roster):
+        if name not in roster or len(self.mem.get(name, [])) >= 4:
+            return
+        if m.sum() < 30 or any(mask_gap(m, q) < 0.12 for q in self.mem.get(name, [])):
+            return
+        if self.match_mask(m) not in (None, name):
+            return
+        self.mem.setdefault(name, []).append(m)
+        self.cache.clear()
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(
+                self.path,
+                **{f"{n}#{i}": np.packbits(q) for n, qs in self.mem.items() for i, q in enumerate(qs)},
+            )
+        except OSError:
+            pass
+
+
+_dx_cache = {"dx": None, "mask": None}
+
+
+def find_shop_dx(img):
+    """Kiểm tra thanh shop có đang mở không (dò chữ 'Cấp'). Cache mặt nạ chữ để chạy <5ms."""
+    if _dx_cache["dx"] is not None:
+        dx = _dx_cache["dx"]
+        m = np.asarray(img.crop((236 + dx, 882, 286 + dx, 912)).convert("RGB")).min(2) > 120
+        old = _dx_cache["mask"]
+        if m.sum() > 25 and old is not None and old.shape == m.shape:
+            u = (m | old).sum()
+            if u and (m ^ old).sum() / u < 0.12:
+                return dx
+    for dx in SHIFTS:
+        im, peak = prep(img, (236 + dx, 882, 286 + dx, 912))
+        if peak < 110:
+            continue
+        if re.search(r"C.{0,3}p", ocr(im, 7, "vie")):
+            _dx_cache["dx"] = dx
+            _dx_cache["mask"] = np.asarray(img.crop((236 + dx, 882, 286 + dx, 912)).convert("RGB")).min(2) > 120
+            return dx
+    _dx_cache["dx"] = None
+    _dx_cache["mask"] = None
+    return None
+
+
+def read_shop(img, deck, roster):
+    """Trả về (dx, [tên 5 ô shop]) hoặc (None, None) nếu shop đang ẩn."""
+    dx = find_shop_dx(img)
+    if dx is None:
+        return None, None
+    masks = [slot_mask(img, x, dx) for x in SHOP_X]
+    names = [deck.match_mask(m) for m in masks]
+    # Chỉ chạy OCR cho ô chưa nhận diện được
+    unknown = [i for i, n in enumerate(names) if n is None]
+    if unknown:
+        def read_one(i):
+            x = SHOP_X[i]
+            im, peak = prep(img, (x + dx, 1045, x + dx + 145, 1073))
+            if peak < 130:
+                return ""
+            txt = ocr(im, 7, "eng_fast") or ocr(im, 7, "vie")
+            txt = re.sub(r"[^A-Za-z0-9'. &\-]", "", txt).strip()
+            if not txt:
+                return None
+            hit = difflib.get_close_matches(txt, roster, 1, 0.62)
+            return hit[0] if hit else None
+
+        with ThreadPoolExecutor(min(5, len(unknown))) as ex:
+            for i, got in zip(unknown, ex.map(read_one, unknown)):
+                names[i] = got
+                if got:
+                    deck.learn(got, masks[i], roster)
+    return dx, names
+
+
+def can_roll_augments(img):
+    out = []
+    for c in AUG_CENTERS:
+        px = [img.getpixel((c - 40 + i, 862 + 4 * j)) for i in range(0, 80, 4) for j in range(4)]
+        r = sum(p[0] for p in px) / len(px)
+        b = sum(p[2] for p in px) / len(px)
+        out.append(r > b * 1.45 and r > 50)
+    return out
+
+
+def read_augments(img):
+    """Đọc 3 thẻ Lõi nếu đang ở màn hình 'Chọn Một'. Trả về list 3 dict hoặc None."""
+    im, peak = prep(img, (860, 182, 1060, 226))
+    if peak < 120:
+        return None
+    if not re.search(r"Ch.n\s*M.t", ocr(im, 7, "vie")):
+        return None
+
+    def read_card(idx):
+        c = AUG_CENTERS[idx]
+        name = ocr(prep(img, (c - 132, 530, c + 132, 564))[0], 7, "vie").strip()
+        desc = re.sub(r"\s+", " ", ocr(prep(img, (c - 134, 574, c + 134, 722))[0], 6, "vie")).strip()
+        return {"idx": idx, "name": name, "desc": desc}
+
+    with ThreadPoolExecutor(3) as ex:
+        cards = list(ex.map(read_card, (0, 1, 2)))
+    rolls = can_roll_augments(img)
+    for c, r in zip(cards, rolls):
+        c["can_roll"] = r
+    return cards
+
+
+def _norm(s):
+    s = (s or "").replace("đ", "d").replace("Đ", "D")
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9+ ]", "", s.lower())).strip()
+
+
+def rank_augments(cards, aug_ctx):
+    """Chấm điểm 3 thẻ Lõi dựa trên dữ liệu MetaTFT + bài đang chọn từ HTML gửi sang."""
+    tiers = {"S": 10.0, "A": 7.5, "B": 5.0, "C": 2.5, "D": 0.5}
+    ctx = aug_ctx or {}
+    db = ctx.get("db") or []                      # [{en, vi, tier, types}]
+    rec = set(ctx.get("rec") or [])               # tên EN lõi trấn phái cho bài này
+    rec_why = ctx.get("rec_why") or {}            # {en: "lý do ngắn"}
+    traits = [t.lower() for t in ctx.get("traits") or []]
+    my_spec = set(ctx.get("my_spec") or [])       # lõi đặc thù đúng tộc của bài
+    avoid = set(ctx.get("avoid") or [])           # lõi sai bài / sai tộc / tướng khác
+    all_traits = [t.lower() for t in ctx.get("all_traits") or []]
+    loi_map = ctx.get("loi") or {}               # lõi QUYẾT ĐỊNH bài (chỉ hợp 1–2 bài)
+    loi_nhe = ctx.get("loi_nhe") or {}           # lõi hợp nhiều bài (không quyết định bài)
+    has_branch = bool(ctx.get("branch"))
+    comp_name = ctx.get("comp_name") or ""
+    pri = ctx.get("pri") or ["Econ", "Items", "Combat"]
+    stage = ctx.get("stage", 0)                   # 0..7 (row)
+    # Lượt chọn lõi: 1 = vòng 2-1 · 2 = vòng 3-2 · 3 = vòng 4-2 (web gửi; không có thì đoán theo cấp)
+    pick = int(ctx.get("pick") or 0) or (1 if stage <= 1 else 2 if stage <= 3 else 3)
+    chosen = ctx.get("chosen") or []              # [{en, types}] lõi đã chọn trong trận
+    n_econ = sum(1 for a in chosen if "Econ" in (a.get("types") or []))
+    n_combat = sum(1 for a in chosen if "Combat" in (a.get("types") or []))
+    n_items = sum(1 for a in chosen if "Items" in (a.get("types") or []))
+    da_co = {a.get("en") for a in chosen}
+    do = ctx.get("items") or {}                   # {xong: số đồ đã ghép, manh: số mảnh lẻ}
+    du_do = int(do.get("xong") or 0) + int(do.get("manh") or 0) // 2   # số món hoàn chỉnh có thể có
+    kieu = ctx.get("kieu") or ""                  # reroll | fast9 | chuan
+    by_stage = ctx.get("by_stage") or {}          # {en: "SA-"}: bậc của lõi ở lượt 2-1 / 3-2 / 4-2 (TFTAcademy), "-" = không xếp
+    fit = ctx.get("fit") or {}                    # {en: [điểm cộng, lý do]}: lõi hợp BÀI ĐANG CHƠI theo TFT Flow / TFTAcademy / Blitz / MetaTFT
+    setup = ctx.get("setup") or []                # loại lõi bài nên lấy ở lượt 1, 2, 3 (TFT Flow): Econ / Item / Combat / Emblem
+    ten_lan = {1: "2-1", 2: "3-2", 3: "4-2"}[pick]
+
+    vi_map = {_norm(a["vi"]): a for a in db if a.get("vi")}
+    en_map = {_norm(a["en"]): a for a in db if a.get("en")}
+    all_vi = list(vi_map.keys())
+    all_en = list(en_map.keys())
+
+    places = ("TRÁI", "GIỮA", "PHẢI")
+    scored = []
+    for c in cards:
+        nm = _norm(c["name"])
+        desc = c["desc"].lower()
+        hit = vi_map.get(nm) or en_map.get(nm)
+        if not hit and nm:
+            m = difflib.get_close_matches(nm, all_vi, 1, 0.65)
+            if m:
+                hit = vi_map[m[0]]
+            else:
+                m2 = difflib.get_close_matches(nm, all_en, 1, 0.68)
+                if m2:
+                    hit = en_map[m2[0]]
+
+        s, why = 4.0, []
+        tier = "?"
+        types = []
+        en_name = c["name"]
+        is_bad = False
+        if hit:
+            tier = hit["tier"]
+            types = hit.get("types") or []
+            en_name = hit["en"]
+            s = tiers.get(tier, 4.0)
+            # Bậc theo GIAI ĐOẠN: cùng 1 lõi nhưng 2-1 / 3-2 / 4-2 mạnh yếu khác nhau → ưu tiên bậc của đúng lượt này
+            gd = by_stage.get(en_name) or ""
+            tier_gd = gd[pick - 1] if len(gd) == 3 and gd[pick - 1] in tiers else ""
+            if tier_gd:
+                s = tiers[tier_gd]
+                why.append(f"bậc {tier_gd} ở {ten_lan}" + (f" (chung {tier})" if tier_gd != tier else ""))
+            else:
+                why.append(f"bậc {tier}")
+            en_low = en_name.lower()
+            is_my_trait = (en_name in my_spec) or any(en_low.startswith(t + " ") for t in traits)
+            is_other_trait = any(en_low.startswith(t + " ") for t in all_traits) and not is_my_trait
+            if has_branch:
+                if en_name in rec:
+                    raw_note = rec_why.get(en_name) or ""
+                    is_core = raw_note.startswith("★")
+                    s += 3.8 if is_core else 1.2
+                    if is_core:
+                        s = max(s, 9.0)   # lõi mở bài của bài đang chơi: không bị báo ĐỔI chỉ vì bậc thống kê thấp
+                    note = raw_note.lstrip("★ ").strip() or "hợp bài này"
+                    tag = "trấn phái" if is_core else "hợp bài"
+                    why.append(f"{tag}: {note}" if len(note) <= 46 else f"{tag} này")
+                elif en_name in avoid or is_other_trait or (types == ["Traits"] and not is_my_trait):
+                    s -= 6.5
+                    is_bad = True
+                    why.append("sai bài / sai tộc — ĐỔI NGAY")
+                elif is_my_trait:
+                    s += 2.6
+                    why.append("đúng tộc/hệ của bài")
+            elif en_name in loi_map:
+                s = max(s + 3.5, 8.5)     # lõi mở bài: luôn đủ điểm để được CHỌN nếu không có lõi nào tốt hơn hẳn
+                why.append(loi_map[en_name])
+            elif en_name in loi_nhe:
+                s += 1.0
+                why.append(loi_nhe[en_name])
+            elif en_name in avoid or is_other_trait or (types == ["Traits"] and not is_my_trait):
+                s -= 6.5
+                is_bad = True
+                why.append("không thuộc các bài của bạn — ĐỔI NGAY")
+
+            if not is_bad:
+                la_econ, la_items, la_combat = "Econ" in types, "Items" in types, "Combat" in types
+                la_core = has_branch and en_name in rec and (rec_why.get(en_name) or "").startswith("★")
+
+                # (0) Hợp BÀI theo số liệu các trang (lõi là "điều kiện" của bài, lõi guide khuyên, đội hình hàng đầu của lõi)
+                if has_branch and en_name in fit and en_name not in rec:
+                    try:
+                        s += float(fit[en_name][0])
+                        why.append(str(fit[en_name][1]))
+                    except (TypeError, ValueError, IndexError):
+                        pass
+                # Loại lõi bài này nên lấy ở đúng lượt này (TFT Flow)
+                want = setup[pick - 1] if len(setup) == 3 else ""
+                khop = {"Econ": la_econ, "Item": la_items, "Combat": la_combat, "Emblem": "Traits" in types}.get(want, False)
+                if has_branch and want and khop and not (want == "Econ" and n_econ >= 2):
+                    s += 1.0
+                    why.append(f"{ten_lan}: bài này nên lấy lõi " + {"Econ": "kinh tế", "Item": "trang bị", "Combat": "chiến đấu", "Emblem": "Ấn tộc"}[want])
+
+                # (1) Hợp bài: loại lõi theo thứ tự ưu tiên của bài
+                if has_branch and pri and types:
+                    if pri[0] in types:
+                        s += 1.4
+                    elif len(pri) > 1 and pri[1] in types:
+                        s += 0.7
+
+                # (2) Giai đoạn: 2-1 lấy kinh tế / đồ (sinh lời cả trận) → 4-2 lấy chiến đấu (hết kịp sinh lời)
+                if pick == 1:
+                    if la_econ:
+                        s += 1.0
+                        why.append("2-1: kinh tế sinh lời cả trận")
+                    elif la_items:
+                        s += 0.6
+                        why.append("2-1: thêm đồ giữ máu")
+                elif pick == 2:
+                    if la_econ and n_econ == 0:
+                        s += 0.6
+                        why.append("3-2: kinh tế vẫn kịp sinh lời")
+                    elif la_items:
+                        s += 0.6
+                        why.append("3-2: thêm đồ giữ máu")
+                else:
+                    if la_combat:
+                        s += 1.2
+                        why.append("4-2: cần sức mạnh ngay")
+                    elif types == ["Econ"] and not la_core:
+                        s -= 2.0
+                        why.append("4-2: lõi kinh tế hết kịp sinh lời")
+
+                # (3) Cân bằng: không chọn quá nhiều lõi cùng loại
+                if la_econ and not la_combat and not la_core:
+                    if n_econ >= 2:
+                        s -= 3.5
+                        why.append("đã có 2 lõi kinh tế → cần chiến đấu / đồ")
+                    elif n_econ == 1 and pick >= 2:
+                        s -= 1.2
+                        why.append("đã có 1 lõi kinh tế")
+                if la_combat and pick == 3 and n_combat == 0 and chosen:
+                    s += 1.0
+                    why.append("chưa có lõi chiến đấu nào")
+                if pick == 2 and n_combat >= 1 and n_econ == 0 and n_items == 0 and (la_econ or la_items) and kieu in ("fast9", "reroll"):
+                    s += 0.6
+                    why.append("lõi đầu đã là chiến đấu → lượt này lấy kinh tế / đồ")
+                if la_combat and not la_econ and not la_items and n_combat >= 2 and pick == 3 and kieu == "fast9" and n_econ == 0:
+                    why.append("lưu ý: đã 2 lõi chiến đấu, bài này cần tiền lên Cấp 9")
+
+                # (4) Đồ đang có: đủ đồ rồi thì lõi trang bị mất giá trị
+                if la_items and "Traits" not in types and not la_core:
+                    if du_do >= 8:
+                        s -= 4.0
+                        why.append(f"đã có ~{du_do} món — đủ đồ cả đội, không cần lõi trang bị")
+                    elif du_do >= 6:
+                        s -= 2.5
+                        why.append(f"đã có ~{du_do} món — đủ cho chủ lực + chống chịu")
+                    elif du_do >= 4 and pick == 3:
+                        s -= 1.0
+                        why.append(f"đã có ~{du_do} món")
+
+                # (5) Kiểu bài
+                if kieu == "reroll" and pick <= 2 and la_econ and re.search(r"roll|reroll|shop|gold|interest", en_name.lower()):
+                    s += 0.5
+        else:
+            # Dự phòng chấm điểm theo mô tả tiếng Việt nếu chưa khớp tên
+            if re.search(r"\d+\s*vàng|lãi|xp|đổi lại miễn phí", desc):
+                s += 2.0; why.append("kinh tế")
+            if re.search(r"trang bị|mảnh|gói|túi đồ|lò rèn", desc):
+                s += 2.0; why.append("cho đồ")
+            if re.search(r"sát thương|tốc độ đánh|máu|giáp|kháng phép|lá chắn", desc):
+                s += 1.5; why.append("chiến đấu")
+
+        scored.append({
+            "idx": c["idx"],
+            "place": places[c["idx"]],
+            "name": hit["vi"] if hit else c["name"],
+            "en": en_name,
+            "tier": tier,
+            "types": types,
+            "score": round(s, 1),
+            "why": why,
+            "bad": is_bad,
+            "can_roll": c["can_roll"],
+        })
+
+    ranked = sorted(scored, key=lambda x: -x["score"])
+    best_idx = ranked[0]["idx"]
+    for item in scored:
+        if item["bad"]:
+            item["action"] = "ĐỔI" if item["can_roll"] else "TRÁNH"
+        elif item["idx"] == best_idx and item["score"] >= 6.5:
+            item["action"] = "CHỌN"
+        elif item["can_roll"] and (item["score"] < 6.5 or (item["idx"] != best_idx and item["score"] <= ranked[0]["score"] - 2.0)):
+            item["action"] = "ĐỔI"
+        else:
+            item["action"] = "GIỮ"
+    adv_early = ctx.get("adv_early") or (
+        f"{comp_name + ': ' if comp_name else ''}Lõi 2-1 / 3-2 ưu tiên Kinh tế hoặc Trang bị để lên cấp đủ tiền roll."
+        if has_branch else
+        "Chưa chốt bài (2-1): ưu tiên lõi mở bài (When to play) của 1 trong các bài rồi bấm chọn bài đó trên web! ĐỔI NGAY lõi tộc khác."
+    )
+    adv_late = ctx.get("adv_late") or (
+        f"{comp_name + ': ' if comp_name else ''}Lõi 4-2 ưu tiên Chiến đấu hoặc Trang bị để thắng giao tranh."
+    )
+    return {
+        "cards": scored,
+        "best": best_idx,
+        "advice": adv_early if pick <= 2 else adv_late,
+        "pick": pick,
+    }
+
+
+class ScreenScanner:
+    """Theo dõi shop & lõi liên tục, phát hiện tướng vừa mua và tạo danh sách khung cần vẽ."""
+    def __init__(self):
+        self.deck = ShopDeck()
+        self.prev_shop = None
+        self.prev_afford = None
+        self.prev_dx = None
+        self.pending_buy = []   # [(slot_idx, name)] chờ xác nhận 2 khung liên tiếp
+        self.slot_last = [""] * 5   # tên gần nhất của từng ô shop (để đếm lượt tướng xuất hiện)
+        self.prev_aug_sig = None
+        self.last_aug = None
+        self.last_aug_time = 0.0
+
+    def step(self, img, ctx):
+        if img.size != (1920, 1080):
+            img = img.resize((1920, 1080), Image.BILINEAR)
+        roster = ctx.get("roster") or []
+        wanted = set(ctx.get("wanted") or [])
+        have = set(ctx.get("have") or [])
+
+        bought = []
+        moi = []        # tướng VỪA xuất hiện ở shop trong khung này (mỗi thẻ mới = 1 lượt)
+        boxes = []      # [(x1, y1, x2, y2, color, label)]
+        shop_now = None
+        dx = None
+
+        # 1. Quét 5 ô Shop TRƯỚC (chỉ ~2-5ms bằng cards.npz, ưu tiên tốc độ khi roll!)
+        dx, shop_now = read_shop(img, self.deck, roster)
+        if shop_now is not None:
+            affords = [bool(n) and card_affordable(img, x, dx) for n, x in zip(shop_now, SHOP_X)]
+            empties = [n == "" and slot_is_empty(img, x, dx) for n, x in zip(shop_now, SHOP_X)]
+
+            # Xác nhận các lượt mua từ khung trước (tránh nhận nhầm khi kéo bán tướng / che shop 1 khung)
+            if self.pending_buy and self.prev_dx == dx:
+                for i, nm in self.pending_buy:
+                    if empties[i]:
+                        bought.append(nm)
+                self.pending_buy = []
+            else:
+                self.pending_buy = []
+
+            # Phát hiện mua tướng: ô trước đó ĐỦ TIỀN -> thành ô tối rỗng, các ô khác giữ nguyên
+            if self.prev_shop is not None and self.prev_dx == dx:
+                disappeared = []
+                changed_other = 0
+                for i, (old, new, was_ok, is_emp) in enumerate(zip(self.prev_shop, shop_now, self.prev_afford, empties)):
+                    if old and was_ok and is_emp:
+                        disappeared.append((i, old))
+                    elif old != new and old is not None and new is not None:
+                        changed_other += 1
+                if len(disappeared) == 1 and changed_other == 0:
+                    self.pending_buy = disappeared
+
+            # Đếm lượt xuất hiện: ô hiện tên KHÁC tên gần nhất của ô đó = 1 thẻ mới.
+            # Ô bị che (tooltip / thanh bán tướng) đọc ra rỗng nhưng không tối → giữ tên cũ, không đếm lại.
+            for i, (n, emp) in enumerate(zip(shop_now, empties)):
+                if n:
+                    if n != self.slot_last[i]:
+                        moi.append(n)
+                        self.slot_last[i] = n
+                elif emp:
+                    self.slot_last[i] = ""
+
+            self.prev_shop = shop_now
+            self.prev_afford = affords
+            self.prev_dx = dx
+
+            # Tạo khung khoanh quanh tướng nên mua (bỏ qua thẻ 1-3v bị xám do thiếu vàng)
+            costs = ctx.get("costs") or {}
+            for name, x, afford in zip(shop_now, SHOP_X, affords):
+                if name and name in wanted:
+                    if not afford:
+                        if (costs.get(name) or 1) >= 4:
+                            boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#f97316", "Thiếu vàng"))
+                        continue
+                    if name in have:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15", "↑ LÊN 2★"))
+                    else:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e", "★ MUA"))
+        else:
+            self.pending_buy = []
+
+        # 2. Quét màn hình chọn Lõi theo nhịp (0.5s khi shop ẩn, 1.2s khi shop mở) để không làm chậm roll
+        now = time.time()
+        aug_gap = 0.5 if shop_now is None else 1.2
+        if now - getattr(self, "_last_aug_chk", 0.0) > aug_gap:
+            self._last_aug_chk = now
+            aug_cards = read_augments(img)
+            if aug_cards and any(len(c["name"]) >= 2 for c in aug_cards):
+                aug_c = ctx.get("aug") or {}
+                sig = (aug_c.get("branch"), aug_c.get("stage"), aug_c.get("pick"),
+                       tuple(a.get("en") for a in aug_c.get("chosen") or []),
+                       tuple(sorted((aug_c.get("items") or {}).items())),
+                       tuple((c["name"], c["can_roll"]) for c in aug_cards))
+                if sig != self.prev_aug_sig or not self.last_aug:
+                    self.last_aug = rank_augments(aug_cards, aug_c)
+                    self.prev_aug_sig = sig
+                self.last_aug_time = now
+            elif now - self.last_aug_time > 2.0:
+                self.last_aug = None
+                self.prev_aug_sig = None
+
+        if self.last_aug and now - self.last_aug_time <= 2.0:
+            for item in self.last_aug["cards"]:
+                c = AUG_CENTERS[item["idx"]]
+                if item["action"] == "CHỌN":
+                    boxes.append((c - 154, 290, c + 154, 835, "#22c55e", f"★ CHỌN ({item['tier']})"))
+                elif item["action"] == "ĐỔI":
+                    lbl = "↻ ĐỔI (sai bài)" if item.get("bad") else "↻ ĐỔI (ROLL)"
+                    boxes.append((c - 154, 290, c + 154, 835, "#f59e0b", lbl))
+                elif item["action"] == "TRÁNH":
+                    boxes.append((c - 154, 290, c + 154, 835, "#ef4444", "✗ TRÁNH (sai bài)"))
+
+        return {
+            "shop": shop_now,
+            "bought": bought,
+            "moi": moi,
+            "augments": self.last_aug,
+            "boxes": boxes,
+        }

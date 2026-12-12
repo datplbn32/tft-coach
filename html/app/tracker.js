@@ -1,0 +1,378 @@
+// ===== Bảng theo dõi (ghép đồ, flex slam, xoay bài, bán tướng thừa) & Nhật ký =====
+
+const PIVOT = {};
+
+function trkUnits(b) {
+  const s = new Set();
+  const put = x => { if (COST[x]) s.add(x); };
+  N.filter(n => n.b === b).forEach(n => {
+    n.ch.forEach(c => split(c[0]).forEach(put));
+    (n.bench || []).forEach(put);
+  });
+  Object.entries(GOI).forEach(([k, v]) => { if (k.startsWith(b)) v.forEach(put); });
+  TASKS.filter(t => t.b === b && t.u).forEach(t => put(t.u));
+  return [...s].sort((a, c) => COST[a] - COST[c] || a.localeCompare(c));
+}
+
+function curUnits(b) {
+  return new Set(
+    N.filter(n => n.b === b && n.row >= STG)
+      .flatMap(n => [...n.ch.flatMap(c => split(c[0])), ...(n.bench || [])])
+      .filter(x => COST[x])
+  );
+}
+
+function holder(u) {
+  if (HAVE[u]) return null;
+  const cur = curUnits(sel);
+  const own = trkUnits(sel).filter(x => HAVE[x] && cur.has(x));
+  return own.find(x => RL[x] === RL[u]) || own[0] || null;
+}
+
+function holderByRole(rl) {
+  const cur = curUnits(sel);
+  const own = trkUnits(sel).filter(x => HAVE[x] && cur.has(x));
+  return own.find(x => RL[x] === rl) || own[0] || null;
+}
+
+function trkWant(b) {
+  const fin = new Set(N.filter(n => n.b === b && n.row >= 6).flatMap(n => n.ch.flatMap(c => split(c[0]))));
+  const map = new Map();
+  branchNodes(b, 0).forEach(n => n.ch.forEach(c => {
+    if (!c[2] || c[3]) return;
+    const u = PICK[c[0]] || split(c[0])[0];
+    if (!COST[u] || !fin.has(u) || map.has(u)) return;
+    const its = [];
+    const isMain = CARRY[b] === u || (c[2].includes("Đồ chống chịu") && n.row <= 6);
+    c[2].forEach(t => {
+      if (CATS.includes(t)) (UB[u] || []).slice(0, isMain ? 3 : 2).forEach(i => its.push(i));
+      else if (IVN[t]) its.push([IVN[t], t]);
+    });
+    if (its.length) map.set(u, { its, row: n.row, tk: c[2].includes("Đồ chống chịu") });
+  }));
+
+  const list = [];
+  map.forEach((h, u) => h.its.forEach(([f, v], idx) => {
+    if (!REC[f]) return;
+    const isCarry = CARRY[b] === u;
+    const isMainTk = h.tk && h.row <= 6;
+    const tf = TANKFIRST[b];
+    const core = (isCarry || isMainTk) && idx < 2;
+    const third = (isCarry || isMainTk) && idx >= 2;
+    const pr = core ? 2 * idx + (isCarry ? (tf ? 1 : 0) : (tf ? 0 : 1)) : third ? 6 + (isCarry ? 0 : 1) + idx / 10 : 10 + h.row + idx / 10 + (locked(u) ? 20 : 0);
+    list.push({ u, f, v, row: h.row, tk: h.tk, pr, lv: core ? 0 : third ? 1 : locked(u) ? 2 : 1 });
+  }));
+  return list.sort((a, c) => a.pr - c.pr);
+}
+
+function markDoneList(allWant) {
+  const usedB = {};
+  const doneSet = new Set();
+  allWant.forEach(w => {
+    const k = w.u + "|" + w.f;
+    if (IH[k]) { doneSet.add(k); usedB[w.f] = (usedB[w.f] || 0) + 1; }
+  });
+  allWant.forEach(w => {
+    const k = w.u + "|" + w.f;
+    if (!doneSet.has(k) && (BUILT[w.f] || 0) > (usedB[w.f] || 0)) {
+      doneSet.add(k);
+      usedB[w.f] = (usedB[w.f] || 0) + 1;
+    }
+  });
+  return doneSet;
+}
+
+function trkPlan() {
+  const allWant = trkWant(sel);
+  const doneSet = markDoneList(allWant);
+  const left = { ...EARLY.c };
+  const want = allWant.filter(w => !doneSet.has(w.u + "|" + w.f));
+  const now = [], next = [], keep = [{}, {}, {}];
+  const keptBefore = (lv, x) => { let n = 0; for (let i = 0; i < lv; i++) n += keep[i][x] || 0; return n; };
+
+  want.forEach(w => {
+    const [a, b] = REC[w.f];
+    const canCraft = a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1;
+    const reserved = [a, b].some(x => { const k = keptBefore(w.lv, x); return k && (left[x] || 0) <= k; });
+    if (canCraft && !reserved) {
+      left[a]--; left[b]--;
+      now.push(w);
+    } else {
+      next.push(w);
+      [a, b].forEach(x => { if (left[x]) keep[w.lv][x] = (keep[w.lv][x] || 0) + 1; });
+    }
+  });
+
+  const slams = [];
+  const grp = GRP[sel] || "ap";
+  const leftCnt = Object.values(left).reduce((a, b) => a + b, 0);
+  if (!now.length && leftCnt >= 2) {
+    FLEX.forEach(([f, rl, g, why]) => {
+      if (slams.length >= 2 || (BUILT[f] || 0) > 0) return;
+      if (g !== "all" && g !== grp) return;
+      const [a, b] = REC[f];
+      const ok = a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1;
+      if (ok) slams.push({ f, v: INM[f] || f, rl, why });
+    });
+  }
+  return { now, next, want, allWant, doneSet, slams, leftCnt };
+}
+
+// ----- Nhật ký gửi chup.py -----
+var LAST_LOG = null;
+const snapLog = () => {
+  let goiy = "";
+  try { const c = typeof chot === "function" ? chot() : null; goiy = c ? BR[c.b][0] + " (" + c.why + ")" : ""; } catch (_) {}
+  let nen = "";
+  try { const g = typeof nghieng === "function" ? nghieng() : null; nen = g && g.top ? BR[g.top.b][0] + " (" + g.why(g.top) + ")" : ""; } catch (_) {}
+  let thieu = "", shopRa = "", tam = "";
+  try {
+    if (sel === "all" && typeof doiTam === "function" && !(typeof chot === "function" && chot())) { const d = doiTam(); tam = d ? d.team.join(",") : ""; }
+    thieu = typeof duKien === "function" ? duKien().filter(x => !x.ok).map(x => x.k).join(",") : "";
+    shopRa = typeof shopN === "function" ? Object.keys(shopSeen()).map(u => [u, shopN(u)]).filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0] + "×" + x[1]).join(" ") : "";
+  } catch (_) {}
+  return {
+    thieu, shopRa, tam,
+    nen, toc: { ...(EARLY.t || {}) },
+    nhanh: sel === "all" ? "" : BR[sel][0], cap: ROWS[STG] ? ROWS[STG].l : "", goiy, loi_mo: EARLY.lk || "",
+    tuong: Object.keys(HAVE).sort(), manh: { ...EARLY.c }, ghep: Object.keys(IH).sort(), xong: Object.keys(DONE).sort()
+  };
+};
+const diffArr = (a, b) => [b.filter(x => !a.includes(x)), a.filter(x => !b.includes(x))];
+
+function logState() {
+  const S = snapLog();
+  if (!LAST_LOG) {
+    LAST_LOG = S;
+    sendLog({ gio: new Date().toLocaleString("sv-SE"), mo_tool: true, phien_ban: COMP_VER, bai: Object.keys(BR), nhanh: S.nhanh, cap: S.cap });
+    return;
+  }
+  if (JSON.stringify(S) === JSON.stringify(LAST_LOG)) return;
+  const e = { gio: new Date().toLocaleString("sv-SE"), nhanh: S.nhanh };
+  if (S.nhanh !== LAST_LOG.nhanh) e.doi_nhanh = LAST_LOG.nhanh + " -> " + S.nhanh;
+  e.phien_ban = COMP_VER;
+  if (S.cap !== LAST_LOG.cap) e.doi_cap = LAST_LOG.cap + " -> " + S.cap;
+  if (S.goiy !== LAST_LOG.goiy) e.goi_y_chot = S.goiy || "(chưa đủ dữ kiện)";
+  if (S.loi_mo !== LAST_LOG.loi_mo) e.loi_mo_bai = S.loi_mo;
+  if (JSON.stringify(S.toc) !== JSON.stringify(LAST_LOG.toc)) e.toc = S.toc;
+  if (S.nen !== LAST_LOG.nen) e.nen_di = S.nen;
+  if (S.thieu !== LAST_LOG.thieu) e.thieu_du_kien = S.thieu || "(đủ)";
+  if (S.tam !== LAST_LOG.tam) e.doi_tam = S.tam || "(hết: đã chốt / đã chọn bài)";
+  if (S.nen !== LAST_LOG.nen || S.goiy !== LAST_LOG.goiy) { if (S.shopRa) e.shop_hay_ra = S.shopRa; }
+  const [t1, t0] = diffArr(LAST_LOG.tuong, S.tuong);
+  if (t1.length) e.them_tuong = t1;
+  if (t0.length) e.bo_tuong = t0;
+  if (JSON.stringify(S.manh) !== JSON.stringify(LAST_LOG.manh)) e.manh = S.manh;
+  const [g1, g0] = diffArr(LAST_LOG.ghep, S.ghep);
+  if (g1.length) e.da_ghep = g1.map(k => k.replace(/\|da_/, " | "));
+  if (g0.length) e.bo_ghep = g0.map(k => k.replace(/\|da_/, " | "));
+  const [x1, x0] = diffArr(LAST_LOG.xong, S.xong);
+  if (x1.length) e.xong = x1;
+  if (x0.length) e.bo_xong = x0;
+  if (!S.tuong.length && LAST_LOG.tuong.length > 2) e.van_moi = true;
+  LAST_LOG = S;
+
+  try {
+    const L = loadJSON("tftLog", []);
+    L.push(e);
+    saveJSON("tftLog", L.slice(-3000));
+  } catch (_) {}
+  sendLog(e);
+}
+
+// Gửi 1 dòng nhật ký sang chup.py (ghi vào anh/<trận>/html_log.jsonl) + lưu dự phòng trong trình duyệt
+function sendLog(e) {
+  if (NOLIVE) { (window.TEST_LOG = window.TEST_LOG || []).push(e); return; }
+  try {
+    fetch(LIVE_URL + "/log", { method: "POST", mode: "no-cors", body: JSON.stringify(e) }).catch(() => {});
+  } catch (_) {}
+}
+
+// Ghi lại lỗi JS của tool để sửa về sau
+addEventListener("error", ev => {
+  const e = { gio: new Date().toLocaleString("sv-SE"), phien_ban: typeof COMP_VER !== "undefined" ? COMP_VER : "", loi_tool: String(ev.message || ev), file: (ev.filename || "").split("/").pop() + ":" + (ev.lineno || 0) };
+  try { const L = loadJSON("tftLog", []); L.push(e); saveJSON("tftLog", L.slice(-3000)); } catch (_) {}
+  sendLog(e);
+});
+
+function recPills(slug) {
+  const rem = { ...EARLY.c };
+  return REC[slug].map(c => {
+    const has = (rem[c] || 0) > 0;
+    if (has) rem[c]--;
+    return `<i class="${has ? "hv" : "ms"}">${cIcon(c)}</i>`;
+  }).join("+");
+}
+
+function renderTrk() {
+  if (!trk) return;
+  try { logState(); } catch (_) {}
+  const sc = trk.scrollTop;
+  const top = document.querySelector(".bar").offsetHeight + 8;
+  trk.style.top = top + "px";
+  trk.style.maxHeight = (innerHeight - top - 10) + "px";
+  trk.className = (TRK.open ? "" : "min ") + "s" + TRK.side;
+  document.getElementById("bTrk").setAttribute("aria-pressed", TRK.open);
+
+  const head = `<div class="th"><b>Bảng theo dõi</b>${sel !== "all" ? `<span style="color:${BR[sel][1]};font-weight:700">${esc(BR[sel][0])}</span>` : ""}<span class="gap"></span><button type="button" data-t="side" title="Đổi sang bên kia">⇄</button><button type="button" data-t="open">${TRK.open ? "Thu gọn" : "Mở"}</button></div>`;
+  if (!TRK.open) { trk.innerHTML = head; return; }
+
+  if (sel === "all") {
+    const pickBtns = Object.entries(BR).map(([k, v]) =>
+      `<button type="button" data-go="${k}" style="border-color:${v[1]};color:${v[1]}"><b>${esc(v[0])}</b><small>${esc(v[3])} · ${esc(v[2])}</small></button>`
+    ).join("");
+    trk.innerHTML = head + `<div class="bpick">${pickBtns}</div>`;
+    return;
+  }
+
+  const us = trkUnits(sel);
+  const P = trkPlan();
+  const actTasks = activeUnlockTasks(sel, STG);
+
+  const rec = typeof chot === "function" ? chot() : null;
+  const recBox = rec && rec.b !== sel && STG <= 5
+    ? `<div class="recb" style="--c:${BR[rec.b][1]}"><div><b>💡 Nên đổi sang ${esc(BR[rec.b][0])}</b><small>${esc(rec.why)}</small></div><button type="button" data-go="${rec.b}">Đổi ngay ▶</button></div>`
+    : "";
+
+  const keepU = new Set(actTasks.flatMap(t => [...(t.k || []), ...(UHOLD[t.id] || [])]));
+  const curSet = curUnits(sel);
+  const extra = Object.keys(HAVE)
+    .filter(x => HAVE[x] && COST[x] && COST[x] < 5 && !curSet.has(x) && !keepU.has(x))
+    .sort((a, b) => COST[a] - COST[b] || a.localeCompare(b));
+  const sellBox = extra.length
+    ? `<div class="sellb"><b>${STG <= 2 ? "Xoay từ đội tạm: bán DẦN tướng thừa (có tướng của bài thay vào mới bán)" : "Bán tướng thừa (tích 50v)"}</b><div class="sb-l">${extra.map(x => `<button type="button" data-sell="${esc(x)}" title="Bấm sau khi đã bán ${esc(x)} trong game">${pic(x)}<span>${esc(x)}</span><i>Đã bán ✕</i></button>`).join("")}</div></div>`
+    : "";
+
+  const pivList = (STG === 4 || STG === 5) ? (PIVOT[sel] || []) : [];
+  const pivBox = pivList.length
+    ? `<div class="pivb"><b>Bị tranh / Roll hụt ${esc(CARRY[sel])}? Bấm xoay bài:</b><div class="pv-l">${pivList.map(([nb, nu, why]) => `<button type="button" data-piv="${esc(nb + "|" + nu)}">${pic(nu)}<span><strong>Ra ${esc(nu)} → ${esc(BR[nb][0])}</strong><small>${esc(why)}</small></span><i>Xoay ▶</i></button>`).join("")}</div></div>`
+    : "";
+
+  const tName = w => {
+    const h = holder(w.u);
+    return HAVE[w.u] ? `thả lên <b>${esc(w.u)}</b>`
+      : h ? `thả tạm lên <b>${esc(h)}</b> (chưa có ${esc(w.u)})`
+      : `thả lên tướng ${w.tk ? "hàng đầu" : "bắn chính"}`;
+  };
+  const gj = P.now.map(w =>
+    `<div class="gj">${cIcon(REC[w.f][0])}+${cIcon(REC[w.f][1])}<span class="ar">→</span><img src="${CDNI("items/" + w.f)}" alt="" ${FBI}><b>${esc(w.v)}</b><button type="button" class="go2" data-built="${esc(w.u + "|" + w.f)}">Đã ghép</button><em>Ghép ${esc(w.v)} → ${tName(w)}</em></div>`
+  ).join("");
+  const slm = P.slams.map(s => {
+    const h = holderByRole(s.rl);
+    const who = h ? `<b>${esc(h)}</b>` : (s.rl === "f" ? "tướng hàng đầu" : "tướng sát thương");
+    return `<div class="gj slam">${cIcon(REC[s.f][0])}+${cIcon(REC[s.f][1])}<span class="ar">→</span><img src="${CDNI("items/" + s.f)}" alt="" ${FBI}><b>${esc(s.v)}</b><button type="button" class="go2" data-slam="${esc(s.f)}">Đã ghép</button><em>Ghép tạm giữ máu → ${who} (${esc(s.why)})</em></div>`;
+  }).join("");
+
+  const warn = P.leftCnt >= 4 && !P.now.length ? `<div class="warn">Đang ôm ${P.leftCnt} mảnh lẻ — ghép 1 món giữ máu ngay!</div>` : "";
+  const nxList = P.next.some(w => w.lv === 0) ? P.next.filter(w => w.lv === 0) : P.next;
+  const nx = nxList.slice(0, 3).map(w =>
+    `<div class="gj need"><img src="${CDNI("items/" + w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span>${pic(w.u)}<em class="rc">= ${recPills(w.f)}</em><button type="button" class="go2" data-hasit="${esc(w.u + "|" + w.f)}" title="Bấm nếu đã nhặt được món hoàn chỉnh">Có rồi</button></div>`
+  ).join("");
+
+  const hasBurn = (BUILT.da_sunfirecape || 0) > 0 || (BUILT.da_morellonomicon || 0) > 0;
+  const isAd = GRP[sel] === "ad";
+  const hasShred = isAd ? (BUILT.da_lastwhisper || 0) > 0 : (BUILT.da_voidstaff || 0) > 0;
+  // Chỉ nhắc món mà bài này thật sự có trong đồ chuẩn (vd Neeko không dùng Trượng Hư Vô → không nhắc)
+  const compItems = new Set(trkWant(sel).map(w => w.f));
+  const needBurn = compItems.has("da_sunfirecape") || compItems.has("da_morellonomicon");
+  const needShred = compItems.has(isAd ? "da_lastwhisper" : "da_voidstaff");
+  const chk = `<div class="chk">${needBurn ? `<span class="${hasBurn ? "ok" : ""}">${hasBurn ? "✓ Đủ Đốt máu" : "○ Thiếu Đốt máu"}</span>` : ""}${needShred ? `<span class="${hasShred ? "ok" : ""}">${hasShred ? "✓ Đủ Xuyên" : "○ Thiếu " + (isAd ? "Cung Xanh" : "Trượng Hư Vô")}</span>` : ""}</div>`;
+
+  const comps = CMP.filter(([n]) => n !== "Xẻng").map(([n]) => {
+    const v = EARLY.c[n] || 0;
+    return `<div class="cc${v ? " on" : ""}"><button type="button" class="ci" data-cp="${esc(n)}" data-d="1" title="Thêm ${esc(n)}">${cIcon(n)}</button>${v ? `<b>${v}</b><button type="button" class="cm" data-cp="${esc(n)}" data-d="-1" title="Bớt ${esc(n)}">−</button>` : ""}</div>`;
+  }).join("");
+  const allIt = P.allWant.map(w => {
+    const k = w.u + "|" + w.f, ok = P.doneSet.has(k);
+    return `<label class="ti${ok ? " ok" : ""}"><input type="checkbox" data-ih="${esc(k)}"${ok ? " checked" : ""}>${pic(w.u)}<img src="${CDNI("items/" + w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span></label>`;
+  }).join("");
+
+  const craftBox = (warn || gj || slm) ? `<h4>Ghép đồ ngay</h4>${warn}${gj || slm}` : "";
+  trk.innerHTML = head + recBox + sellBox + pivBox
+    + `<h4>Mảnh đồ đang có</h4><div class="cp">${comps}</div>`
+    + craftBox + chk
+    + (nx ? `<h4>Đồ cần ghép tiếp</h4>${nx}` : P.want.length ? "" : `<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính!</div>`)
+    + `<h4>Tướng trong bài <span style="text-transform:none">(${us.filter(x => HAVE[x]).length}/${us.length} · bấm lần 2 = 2★)</span></h4>`
+    + `<div class="tg">${us.map(x => {
+      const st = HAVE[x] || 0;
+      const tip = st >= 2 ? `${x} (đã 2★ — bấm để bỏ)` : st === 1 ? `${x} (1★ — bấm đánh dấu 2★)` : `${x} (${COST[x]}v — bấm nếu đã có)`;
+      return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" title="${esc(tip)}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>2★</b>` : ""}</button>`;
+    }).join("")}</div>`
+    + `<details${TRK.det ? " open" : ""}><summary>Toàn bộ đồ bài (thiếu ${P.want.length} món)</summary>${allIt}</details>`;
+  trk.scrollTop = sc;
+}
+
+trk.addEventListener("click", e => {
+  const tg = e.target.closest(".tog");
+  if (tg && tg.dataset.tog) { cycleHave(tg.dataset.tog); refreshUI(); return; }
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.agx != null) { (EARLY.ag || []).splice(+b.dataset.agx, 1); saveE(); refreshUI(); return; }
+  if (b.dataset.t === "open") { TRK.open = !TRK.open; saveT(); renderTrk(); return; }
+  if (b.dataset.t === "side") { TRK.side = TRK.side === "l" ? "r" : "l"; saveT(); renderTrk(); return; }
+  if (b.dataset.t === "seen") { TRK.seen = true; saveT(); renderTrk(); return; }
+  if (b.dataset.go) { pick(b.dataset.go); return; }
+  if (b.dataset.cyc) { cycleHave(b.dataset.cyc); refreshUI(); return; }
+  if (b.dataset.sell) { syncHave(b.dataset.sell, false); refreshUI(); return; }
+  if (b.dataset.piv) { const [nb, nu] = b.dataset.piv.split("|"); syncHave(nu, true); refreshUI(); pick(nb); return; }
+  if (b.dataset.cp) {
+    const n = b.dataset.cp;
+    EARLY.c[n] = Math.max(0, (EARLY.c[n] || 0) + +b.dataset.d);
+    if (!EARLY.c[n]) delete EARLY.c[n];
+    saveE();
+    refreshUI();
+    return;
+  }
+  if (b.dataset.hasit) {
+    const k = b.dataset.hasit, f = k.split("|")[1];
+    IH[k] = 1; BUILT[f] = (BUILT[f] || 0) + 1;
+    saveT(); renderTrk();
+    return;
+  }
+  if (b.dataset.built || b.dataset.slam) {
+    const isSlam = !!b.dataset.slam;
+    const f = isSlam ? b.dataset.slam : b.dataset.built.split("|")[1];
+    IH[isSlam ? "Flex|" + f : b.dataset.built] = 1;
+    BUILT[f] = (BUILT[f] || 0) + 1;
+    REC[f].forEach(c => { EARLY.c[c] = Math.max(0, (EARLY.c[c] || 0) - 1); if (!EARLY.c[c]) delete EARLY.c[c]; });
+    saveE(); saveT(); refreshUI();
+  }
+});
+
+trk.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.th) { syncHave(t.dataset.th, t.checked); refreshUI(); return; }
+  if (t.dataset.ih) {
+    const k = t.dataset.ih, f = k.split("|")[1];
+    if (t.checked) { IH[k] = 1; BUILT[f] = (BUILT[f] || 0) + 1; }
+    else { delete IH[k]; if (BUILT[f]) { BUILT[f]--; if (!BUILT[f]) delete BUILT[f]; } }
+    saveT(); renderTrk();
+  }
+});
+
+trk.addEventListener("toggle", e => { if (e.target.tagName === "DETAILS") { TRK.det = e.target.open; saveT(); } }, true);
+document.getElementById("bTrk").onclick = () => { TRK.open = !TRK.open; saveT(); renderTrk(); };
+addEventListener("resize", renderTrk);
+renderTrk();
+
+// Khởi động bố cục cây sau khi font sẵn sàng
+function start() {
+  layout();
+  const freeW = innerWidth - (TRK.open ? 344 : 32);
+  z = innerWidth < 700 ? 0.55 : Math.min(0.92, Math.max(0.62, freeW / 1220));
+  const bks = Object.keys(BR);
+  let k = bks.length === 1 ? bks[0] : "all";
+  try {
+    const saved = localStorage.getItem("tftBranch");
+    if (saved && (saved === "all" || BR[saved])) k = saved;
+  } catch (_) {}
+  if (k !== "all" && BR[k]) { tx = 10; ty = TOP(); pick(k); }
+  else if (!ALL) { centerRoot(); }
+  else { tx = 10; ty = TOP(); apply(); }
+  if (STG > 0 && !ALL && sel !== "all") {
+    const r = rowY.find(x => x[2] === STG);
+    if (r) { ty = TOP() - (r[0] + 10) * z; apply(); }
+  }
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
+else start();
