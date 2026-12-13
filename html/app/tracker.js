@@ -255,7 +255,11 @@ function renderTrk() {
   const actTasks = activeUnlockTasks(sel, STG);
 
   const rec = typeof chot === "function" ? chot() : null;
-  const recBox = rec && rec.b !== sel && STG <= 5
+  // Từ Cấp 6 đã chốt & đầu tư bài → không khuyên đổi (bị tranh / roll hụt thì dùng ô "Bấm xoay bài").
+  // Trước đó: chỉ khuyên khi bài kia hơn hẳn (≥ 3 điểm) — trận 13/12: Cấp 8 Jhin 2★ + Thresh 2★ vẫn bị bảo đổi Smeech
+  // vì shop cả trận ra nhiều tướng 1–2 vàng của Smeech.
+  const hon = rec && rec.b !== sel && typeof wtpEval === "function" ? (wtpEval(rec.b) || { score: 0 }).score - (wtpEval(sel) || { score: 0 }).score : 0;
+  const recBox = rec && rec.b !== sel && STG <= 2 && (EARLY.lk === rec.b || hon >= 3)
     ? `<div class="recb" style="--c:${BR[rec.b][1]}"><div><b>💡 Nên đổi sang ${esc(BR[rec.b][0])}</b><small>${esc(rec.why)}</small></div><button type="button" data-go="${rec.b}">Đổi ngay ▶</button></div>`
     : "";
 

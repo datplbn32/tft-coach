@@ -6,7 +6,11 @@
 // 1. sm: Smeech Session (Ionic Spark Jazz Jinx — Fast 9, xả chính ở Cấp 8 · đánh mọi ván!)
 // 3. mk: Mordekaiser Pentakill (7 Pentakill 3 Rock — Tiêu chuẩn/Fast 9 · khi mở Pentakill / đồ AP-Cung!)
 // 4. vn: Vayne 7 Rock (Devil Horns — Tiêu chuẩn/Fast 9 · khi mở 4 Rock / Lõi Rock!)
-const COST={Viego:3,Neeko:1,Lillia:1,Gragas:2,Kayn:1,Sett:1,Ezreal:2,Lux:2,Katarina:1,Renata:2,Nasus:2,Lucian:2,Elise:1,Yunara:1,Annie:2,Jax:2,"K'Sante":3,Ekko:3,Malzahar:3,Tibbers:3,Briar:3,Bard:3,Evelynn:3,Seraphine:2,Ahri:4,Garen:4,Leona:4,Yone:4,Alune:4,Jhin:4,Mel:4,Thresh:4,Jinx:4,Shyvana:4,Aurora:4,Yuumi:4,Braum:3,Galio:3,Senna:3,"Kai'Sa":3,Ziggs:1,Samira:2,Tristana:2,"Dr. Mundo":5,Nidalee:5,Aphelios:5,Gwen:5,"Miss Fortune":5,Zeri:5,Vi:5,"Nunu & Willump":5,Vladimir:5,Akali:5,Smeech:7,Rakan:7,"Baron Nashor":7,Rell:5,"Twisted Fate":5,Kayle:4,Yorick:4,Swain:3,Camille:2,Olaf:1,Gnar:1,Karthus:2,Mordekaiser:5,Locke:4,Ashe:2,Lulu:2,Syndra:3,Janna:5,Varus:1,Kennen:1,Renekton:2,Taric:1,Zoe:1,Zac:4,Graves:4,Taliyah:5,Xayah:4,Wukong:4,"Lee Sin":5,Vayne:4,Pyke:5,Illaoi:2,Qiyana:2,Yasuo:4};
+// Tên trên thẻ shop (máy quét đọc) → tên trong tool
+const TEN_GAME={"Renata Glasc":"Renata"};
+const tenTool = u => TEN_GAME[u] || u;
+const tenGame = u => [u, ...Object.keys(TEN_GAME).filter(g => TEN_GAME[g] === u)];
+const COST={Amumu:3,Draven:3,Viego:3,Neeko:1,Lillia:1,Gragas:2,Kayn:1,Sett:1,Ezreal:2,Lux:2,Katarina:1,Renata:2,Nasus:2,Lucian:2,Elise:1,Yunara:1,Annie:2,Jax:2,"K'Sante":3,Ekko:3,Malzahar:3,Tibbers:3,Briar:3,Bard:3,Evelynn:3,Seraphine:2,Ahri:4,Garen:4,Leona:4,Yone:4,Alune:4,Jhin:4,Mel:4,Thresh:4,Jinx:4,Shyvana:4,Aurora:4,Yuumi:4,Braum:3,Galio:3,Senna:3,"Kai'Sa":3,Ziggs:1,Samira:2,Tristana:2,"Dr. Mundo":5,Nidalee:5,Aphelios:5,Gwen:5,"Miss Fortune":5,Zeri:5,Vi:5,"Nunu & Willump":5,Vladimir:5,Akali:5,Smeech:7,Rakan:7,"Baron Nashor":7,Rell:5,"Twisted Fate":5,Kayle:4,Yorick:4,Swain:3,Camille:2,Olaf:1,Gnar:1,Karthus:2,Mordekaiser:5,Locke:4,Ashe:2,Lulu:2,Syndra:3,Janna:5,Varus:1,Kennen:1,Renekton:2,Taric:1,Zoe:1,Zac:4,Graves:4,Taliyah:5,Xayah:4,Wukong:4,"Lee Sin":5,Vayne:4,Pyke:5,Illaoi:2,Qiyana:2,Yasuo:4};
 const KC={1:"#8a94a6",2:"#2fb36a",3:"#2f8fe0",4:"#a04be0",5:"#e0a21f",7:"#e0442f"};
 const BR={
  mk:["Mordekaiser Pentakill","#dc2626","7 Pentakill · Xả ở Cấp 8 · 19.1c: MẠNH LÊN ⬆","★ Mở 3 Pentakill / Lõi Cuồng Phong Tích Tụ · Nhạc Hội Pentakill · đồ Gậy·Cung·Đai"],

@@ -277,7 +277,11 @@ function tocChip(t) {
 // Tướng hiện sớm / hiện nhiều = sau này roll rất dễ ra → cũng là 1 dữ kiện để chốt bài.
 // Tướng phải MỞ KHÓA: lần ĐẦU hiện ở shop là do vừa mở khóa (vô tình) → không tính; các lần sau tính như tướng thường.
 const KHOA = new Set([...Object.keys(typeof LHINT !== "undefined" ? LHINT : {}), ...(typeof TASKS !== "undefined" ? TASKS.map(t => t.u) : [])]);
-const shopSeen = () => (typeof LIVE_STATE !== "undefined" && LIVE_STATE.seen) || {};
+const shopSeen = () => {
+  const raw = (typeof LIVE_STATE !== "undefined" && LIVE_STATE.seen) || {}, out = {};
+  Object.entries(raw).forEach(([u, n]) => { const t = tenTool(u); out[t] = (out[t] || 0) + n; });
+  return out;
+};
 const shopN = u => { const n = shopSeen()[u] || 0; return KHOA.has(u) ? Math.max(0, n - 1) : n; };
 const shopTotal = () => Object.values(shopSeen()).reduce((s, n) => s + n, 0);
 function shopHit(b) {

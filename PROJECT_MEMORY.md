@@ -87,6 +87,8 @@
 
 ## 4e. Trận `anh/2026-12-13_1738` (Jhin, đang chơi lúc sửa, 13/12/2026)
 - Người chơi hỏi "mất tool check shop?": máy quét VẪN chạy (log có dòng shop tới 18:12, khoanh Samira 18:06, Thresh 18:10). Bài Jhin giữa trận ít tướng cần mua nên ít khung. `chup.py` đang chạy là bản mở từ 12/12 22:00 (chưa có khung roll / XP / Chọn Một).
+- Cấp 8 (Jhin 2★ + Thresh 2★) tool vẫn hiện "Nên đổi sang Smeech": số lần hiện ở shop đếm cả trận, tướng 1–2v của Smeech (Yunara ×36, Annie ×22) càng cuối trận càng nhiều. Đã sửa: ô "Nên đổi sang" chỉ hiện tới Cấp 5 (hạn chốt) và khi bài kia hơn ≥ 3 điểm (hoặc ra lõi mở bài).
+- Máy quét đọc tên thẻ "Renata Glasc", tool gọi "Renata" → Renata không được khoanh, mua không tự tick, không đếm shop. Đã thêm `TEN_GAME` (data-comps.js) + `tenTool` / `tenGame`. COST thêm Draven, Amumu (3v) máy quét có thấy.
 - Lỗi chia đồ (đã sửa): Giáp Tâm Linh (ghép tạm) bị xếp cho K'Sante thay vì Thresh đã có; đồ Jhin "cầm hộ" bởi Samira / Katarina là tướng tool đang bảo thay ra / bán.
 
 ## 5. Việc còn dở / chưa chắc (12/12/2026)

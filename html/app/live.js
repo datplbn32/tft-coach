@@ -160,11 +160,13 @@ function pushSync(force) {
     ...(hasB ? (C.avoid || []) : []),
     ...Object.entries(spec).filter(([n, t]) => !myTrSet.has(t) && !recNames.has(n)).map(([n]) => n)
   ])];
+  const costsG = { ...COST };
+  Object.entries(TEN_GAME).forEach(([g, t]) => { if (COST[t]) costsG[g] = COST[t]; });
   const payload = {
     roster: ROSTER_ALL,
-    wanted,
-    have,
-    costs: COST,
+    wanted: wanted.flatMap(tenGame),
+    have: have.flatMap(tenGame),
+    costs: costsG,
     aug: {
       branch: hasB ? sel : "",
       comp_name: hasB && BR[sel] ? BR[sel][0] : "",
@@ -363,7 +365,8 @@ async function pollLive() {
     if (d.bought && d.bought.length) {
       let changed = false;
       const notes = [];
-      d.bought.forEach(u => {
+      d.bought.forEach(u0 => {
+        const u = tenTool(u0);
         if (!COST[u]) return;
         const cnt = (EARLY.u[u] || 0) + 1;
         EARLY.u[u] = cnt;
