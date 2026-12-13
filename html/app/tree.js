@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_9f_chon";
+const COMP_VER = "top1_9g_do";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -661,6 +661,15 @@ function hexGridHtml(n) {
   if (!hd) return "";
   const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
   const tam = ownedSubsOf(n);     // Viego → Taric: ô của Viego vẽ Taric (đang đứng tạm)
+  // Ô cấp đang chơi của bài đang chọn: vẽ ĐỒ ĐANG CÓ trên từng tướng (theo mục "Đồ → gắn cho ai"), đồ chuẩn chưa có thì mờ
+  let selNow = "all";
+  try { selNow = sel; } catch (_) {}
+  let coDo = null;
+  if (n.row === STG && n.b === selNow && typeof doChoAi === "function" && typeof trkPlan === "function") {
+    coDo = new Map();
+    try { doChoAi(trkPlan()).forEach(x => { if (x.to) { if (!coDo.has(x.to)) coDo.set(x.to, []); coDo.get(x.to).push(x.f); } }); } catch (_) { coDo = null; }
+  }
+  const tenDo = f => (typeof itTen === "function" ? itTen(f) : f);
   const occ = new Map();
   hd.u.forEach(([r, c, raw]) => occ.set(r + "," + c, raw));
   const sx = 50, sy = 41, pad = 6;
@@ -701,10 +710,17 @@ function hexGridHtml(n) {
         if (ch && ch[2] && !(ch[3] && HAVE[ch[3]])) its = (UB[ch[3] || u] || []).slice(0, 3);
         else if (r6ch) its = (UB[u] || []).slice(0, 3);
       }
-      const itHtml = its.length
+      const t = !sw && !st ? tam.get(u) : null;
+      let itHtml = its.length
         ? `<div class="hxits">${its.map(([f, v]) => `<img src="${CDNI("items/" + f)}" alt="${esc(v)}" title="${esc(v)}" ${FBI}>`).join("")}</div>`
         : "";
-      const t = !sw && !st ? tam.get(u) : null;
+      if (coDo) {
+        const dang = (coDo.get(t || u) || []).slice(0, 3);
+        const thieu = its.filter(([f]) => !dang.includes(f)).slice(0, Math.max(0, 3 - dang.length));
+        itHtml = dang.length || thieu.length
+          ? `<div class="hxits">${dang.map(f => `<img class="co" src="${CDNI("items/" + f)}" alt="" title="${esc(tenDo(f))} (đang cầm)" ${FBI}>`).join("")}${thieu.map(([f, v]) => `<img class="thieu" src="${CDNI("items/" + f)}" alt="" title="${esc(v)} (chưa có)" ${FBI}>`).join("")}</div>`
+          : "";
+      }
       if (t) {
         // Bấm vẫn là đánh dấu ĐÃ MUA tướng chính (u); tướng tạm (t) đã có sẵn nên không cần bấm
         const tN = (typeof SHORT_NM !== "undefined" && SHORT_NM[t]) || t;

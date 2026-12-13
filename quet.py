@@ -1078,6 +1078,10 @@ class ScreenScanner:
                     boxes.append((x0 + dx, y0, x1 + dx, y1, "#a855f7", f"ROLL tới còn {R['san']}v (~{so}v){tim}", o_r))
             elif loai == "reroll" and toi and self.gold >= 52 and not mau_thap:
                 boxes.append((x0 + dx, y0, x1 + dx, y1, "#a855f7", f"ROLL tới còn 50v{tim}", o_r))
+            elif loai == "reroll" and toi and mau_thap and self.gold >= 14:
+                # Máu ≤ 40 mà vẫn giữ lãi: trận 13/12 (Neeko hạng 4) giữ 50–66v cả giai đoạn 3, máu 78 → 28.
+                # Bài reroll máu thấp thì roll sâu cho đủ 3★ (luật do AI đặt, guide không ghi mốc máu).
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#ef4444", f"MÁU {self.hp}: ROLL tới khi đủ 3★\ngiữ ~10v{tim}", dict(o_r, loai="roll_mau_thap")))
             elif loai == "roll" and dang and tim:
                 boxes.append((x0 + dx, y0, x1 + dx, y1, "#a855f7", f"ROLL (guide không ghi số vàng){tim}", o_r))
             elif vua_roll and not mau_thap and (loai == "khong" or (loai in ("nhe", "xa") and not dang)):

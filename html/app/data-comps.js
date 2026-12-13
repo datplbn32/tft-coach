@@ -380,7 +380,7 @@ const UB={
  Nasus:[["da_gargoylestoneplate","Thú Tượng Thạch Giáp"],["da_spiritvisage","Giáp Tâm Linh"],["da_warmogsarmor","Giáp Máu Warmog"]],
  Renata:[["da_morellonomicon","Quỷ Thư Morello"],["da_bluebuff","Bùa Xanh"],["da_adaptivehelm","Mũ Thích Nghi"]]
 };
-const IMGU={"Nunu & Willump":"da_nunu19"};
+const IMGU={"Nunu & Willump":"da_nunu19","Akali":"da_akalikda19","Renata":"da_renataglasc19","Seraphine":"da_seraphine19_indie"};
 const CDNI=f=>`https://cdn.metatft.com/cdn-cgi/image/width=96,height=96,format=auto/https://cdn.metatft.com/file/metatft/${f}.png`;
 const face=n=>CDNI("champions/"+(IMGU[n]||"da_"+n.toLowerCase().replace(/[^a-z]/g,"")+"19"));
 const FBI=`onerror="this.remove()"`;

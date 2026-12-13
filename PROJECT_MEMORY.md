@@ -79,6 +79,12 @@
 - Lỗi tool tìm ra: Taric đứng tạm ô Viego bị bảo bán (đã sửa), lỡ bấm Nam Châm 5 lần (đã sửa nút), nhật ký thiếu hạng cuối trận / lúc tool nhắc (đã thêm), máu tụt ghi 2 dòng (đã gộp), "nhắc lên Cấp 10" khi đang Cấp 8 (đã sửa: nhắc cấp kế tiếp).
 - Ảnh trận này có khoảng trống 1-1 → 1-4 (người chơi rời cửa sổ game) nên phép thử `test_vc` báo "nhảy lạ": không phải đọc sai.
 
+## 4d. Trận `anh/2026-12-13_1651` (Neeko, HẠNG 4, +11 điểm, Bạc II, xem lại ngày 13/12/2026)
+- Chốt Neeko ở 2-1 đúng gợi ý (Lillia + Neeko + shop hay ra). Lõi: Đặt Cược Rủi Ro → Cắm Rễ Phân Tán+ → (4-2) tool khuyên Một Bùa, Hai Bùa. Đồ Neeko đủ 3 món chuẩn, Gragas 2 món chuẩn.
+- **Lỗi chính: giai đoạn 3 ở Cấp 5 giữ 46–66v mà gần như không roll, thua liên tục, máu 78 → 28.** Guide: Cấp 5 roll chậm phần vàng trên 50 (bảng Blitz ~64v). Vào 4-2 roll sạch 86v → thắng liền 4-3 tới 5-4 (máu đứng 28) ⇒ roll sớm hơn thì giữ được ~40 máu. Thua 5-5 (−15), chết 6-2.
+- Trận này chạy bản trang `top1_9d_log` và `chup.py` cũ (chưa có khung "ROLL tới còn 50v", chưa ghi hạng / mốc lõi).
+- Lỗi tool tìm ra (đã sửa 14/12): "Đồ → gắn cho ai" xếp 5 món cho Neeko; không có chỗ nhập Ấn (người chơi có 2 Ấn từ lõi mà không biết gắn đâu); Akali / Renata / Seraphine thiếu ảnh; bàn cờ chỉ vẽ đồ chuẩn, không vẽ đồ đang có; máu ≤ 40 thì khung roll bài reroll tắt hẳn (giờ là khung đỏ bảo roll tới 3★).
+
 ## 5. Việc còn dở / chưa chắc (12/12/2026)
 - Chưa thử trong **trận thật** các phần mới: quét vàng / máu, đội giữ máu tạm, hỏi "bạn vừa chọn lõi nào", phần đồ. Chưa thử trên **iPhone thật**.
 - Quét vàng / máu mới thử ở màn hình **1920×1080**. Độ phân giải khác có thể không đọc được (khi đó tool chỉ không hiện số, không báo sai).
@@ -90,6 +96,7 @@
 - Đọc hạng cuối trận (13/12): đúng trên 6 trận cũ (hạng 1, 2, 3, 4, 5, 7), không đọc nhầm ảnh nào trong 1741 ảnh, nhưng **chưa thử trong trận thật** và chỉ ở 1920×1080. Màn hình "BẠN ĐÃ ĐẠT HẠNG n" trong game (khi bị loại) chưa đọc; tool chờ màn hình bảng 8 người.
 - Tool chưa đọc được **tướng trên bàn / số sao** và chưa biết người chơi **chọn món nào** ở màn hình Chọn Một (chỉ biết tool khuyên gì).
 - Khung roll / Mua XP / Chọn Một (14/12): mới thử trên ảnh trận cũ và giả lập, **chưa thử trong trận thật**. Ảnh trận cách 15 giây nên phần "vừa bấm Đổi lại" chỉ thử được bằng giả lập. Số vàng trong khung roll là số guide ghi trong `ECO` (vd. Morde Cấp 8 ~42v); cấp guide không ghi số thì khung chỉ ghi "Tìm: …".
+- Chia đồ thừa / Ấn (14/12) là luật AI đặt; người chơi không nhập đồ thì tool không biết. Chưa đọc được đồ trên bàn từ màn hình.
 - Bài **Exodia** (người dùng xin 13/12): chưa làm, chờ người dùng gửi ảnh guide (không tìm được guide Exodia Mùa 19 trên mạng).
 - Đồ món thứ 3 của Kayle: guide Kayle gợi ý `Đai + Găng`, ô đồ vẫn là `Trượng Hư Vô` (dùng chung với bài Morde).
 - Hai lõi có tên tiếng Việt trùng nhau (`Nhân Bản`, `Cộng Mệt Nghỉ`) chưa phân biệt được khi quét.

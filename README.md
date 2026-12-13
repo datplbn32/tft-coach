@@ -32,10 +32,14 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
   - "Ghép đồ ngay" / "Giữ lại" / "Đồ cần ghép tiếp": mảnh + mảnh → đồ → mặt tướng, không còn chữ tên đồ.
   - "Đồ → gắn cho ai" gom theo tướng (mặt tướng ← các món); viền đỏ = sai loại (nên đập), viền đứt = cầm hộ tướng chưa mua.
   - "Đồ dùng 1 lần": biểu tượng 👤 (Sao Chép) / Búa Rèn / 🧲 (Nam Châm) + số lượng; cách dùng hiện thành chuỗi hình (biểu tượng → tướng).
+  - **Bảng đồ gộp (14/12/2026, sau trận Neeko hạng 4):** bảng ghép đồ là chỗ nhập MỌI món: bấm 1 ô đồ = có thêm món đó (đủ 2 mảnh thì tính là vừa ghép: trừ mảnh, nhớ ở `EARLY.gh` để bấm `−` trả lại; không đủ thì là vừa nhặt: `EARLY.g`). Nhặt / ghép đúng đồ chuẩn của ai thì đánh dấu luôn người đó (`IH`). Dưới bảng có hàng **Ấn** (22 Ấn, Ấn đúng tộc bài viền vàng), mục thu gọn **Tạo tác · Ánh sáng · Hỗ trợ**, và hàng **Đồ dùng 1 lần**. Ô "Đồ nhặt được" riêng đã bỏ.
+  - **Chia đồ (`doChoAi`):** mỗi tướng **tối đa 3 món** (trận 13/12 Neeko bị xếp 5 món). Chỉ chia cho tướng đã có và đang đứng trên bàn cờ của cấp đang chơi (kể cả tướng đứng thay / đứng tạm). Món thừa: tướng có ≥ 2 đồ chuẩn cùng loại trước, rồi đúng vai, rồi tướng không có đồ chuẩn dự kiến. Ấn đúng tộc: tướng CHƯA có tộc đó, mỗi tướng 1 Ấn cùng tộc. Ấn khác tộc / không còn ô → "📦 để kho".
+  - **Bàn cờ hiện đồ đang cầm:** ô cấp đang chơi của bài đang chọn vẽ đồ theo `doChoAi` (sáng), đồ chuẩn chưa có thì mờ. Các ô cấp khác vẫn vẽ đồ chuẩn như cũ.
   - **Shop hay ra** (`shopRaIcons`): mặt tướng + `×số lần`, viền màu = tướng mở bài. Hiện ở hộp `Bắt đầu trận` và trong `Bảng theo dõi`.
 - **Khung roll / Mua XP trong game (14/12/2026, `quet.py` mục 1d–1e):**
   - Trang gửi `aug.roll` = kế hoạch roll từng ô cấp, **đọc từ chữ trong bảng `ECO`** (`rollPlan` trong `items.js`): `khong` / `nhe` (~v) / `xa` (xả tiền chính, ~v) / `reroll` (chỉ tiêu phần trên 50v) / `roll` (guide không ghi số). Sửa chữ `ECO` là kế hoạch roll đổi theo.
   - Tới mốc của cấp (`lv_moc` có thêm vòng sớm `[cấp, vòng muộn, lượt, dk, vòng sớm, lượt]`), nút **Đổi lại** được khoanh tím, chữ bên trái nút: "ROLL tới còn Xv (~Nv) / Tìm: A, B, C" (X = vàng lúc vào lượt roll − số vàng guide ghi; Tìm = 3 tướng đầu của `wanted`). Về tới X thì "DỪNG ROLL · giữ …v" (xanh). Mỗi cấp chỉ khoanh trong **1 vòng** (vòng đầu tới mốc). Bài reroll: "ROLL tới còn 50v" khi có từ 52v.
+  - Bài reroll máu ≤ 40 và có từ 14v: khung đỏ "MÁU n: ROLL tới khi đủ 3★ / giữ ~10v" (`loai` = `roll_mau_thap`). Luật do AI đặt sau trận 13/12 (Neeko giữ 50–66v cả giai đoạn 3, máu 78 → 28, hạng 4).
   - Vừa bấm Đổi lại (cả shop đổi + vàng giảm đúng 2 trong cùng vòng) ở cấp guide ghi KHÔNG roll, hoặc đã qua lượt roll của cấp → khung cam "KHÔNG roll ở Cấp n" 4 giây. Máu ≤ 40 thì thôi nhắc.
   - Khung **Mua XP** ghi "LÊN CẤP n (mốc) / BẤM MUA XP k lần (4k v) → còn Xv" (đọc XP "40/68" bằng `read_xp`; thiếu vàng thì khung cam "Thiếu …v") và "rồi ROLL ~Nv" nếu cấp tới có lượt roll.
   - Chữ nhiều dòng bên trái nút: phần tử thứ 7 của khung `{"cho": "trai", "loai": …}` (`vien.py`). Khung cũ 6 phần tử vẫn chạy.
@@ -125,6 +129,8 @@ Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết đị
 - **Dữ liệu người dùng đã lưu** (bài đã chốt, cấp, tướng, đồ): từ 12/12/2026 chỉ bị xóa khi **danh sách mã bài đổi** (`Object.keys(BR)` khác `tftCompKeys` đã lưu), tức là khi thêm / bỏ bài. Đổi `COMP_VER` đơn thuần **không** xóa nữa (trước đây mỗi lần cập nhật giữa trận là người dùng mất hết ô đã tick). Nếu đổi **cấu trúc** dữ liệu lưu (không phải thêm / bỏ bài) thì phải tự viết đoạn chuyển đổi hoặc xóa khóa đó.
 
 ## E. Python (quét shop)
+
+- **Ảnh tướng:** `face(n)` trong `data-comps.js` đoán mã ảnh MetaTFT là `da_<tên>19`. Tướng có mã khác (Akali → `da_akalikda19`, Renata → `da_renataglasc19`, Seraphine → `da_seraphine19_indie`, Nunu) phải thêm vào `IMGU`. Thêm tướng mới thì so tên với `apiName` trong file tra cứu MetaTFT.
 
 - `quet.py` không ghi tên bài, mọi thứ đến từ HTML qua cổng `18765`.
 - `data/cards.npz`: mẫu chữ tên tướng. Tướng mới chỉ cần có trong `COST` là `quet.py` **tự học** sau vài lần thấy trên shop. Không cần sửa tay.

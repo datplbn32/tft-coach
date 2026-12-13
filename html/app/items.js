@@ -3,7 +3,19 @@
 
 // Công thức của mọi món (39 món trong ITALL) — REC chỉ có món nằm trong đồ chuẩn của các bài
 const RECALL = Object.assign(Object.fromEntries(Object.entries(ITALL).map(([f, v]) => [f, [v[1], v[2]]])), REC);
-const itTen = f => INM[f] || (ITALL[f] && ITALL[f][0]) || f;
+const ITF = typeof ITDB !== "undefined" ? Object.fromEntries(Object.entries(ITDB).map(([n, v]) => [v[1], n])) : {};     // mã ảnh → tên Việt
+const ITEN = typeof ITDB !== "undefined" ? Object.fromEntries(Object.entries(ITDB).filter(([, v]) => v[2] === "d").map(([n, v]) => [v[0], n])) : {};
+const itTen = f => INM[f] || (ITALL[f] && ITALL[f][0]) || ITF[f] || f;
+const itDb = f => (typeof ITDB !== "undefined" && ITF[f] && ITDB[ITF[f]]) || null;      // [tên EN, mã ảnh, loại, nhóm chỉ số]
+// Loại đồ kiểu ITALL (T chống chịu · A vật lý · M phép) cho cả đồ không có trong ITALL (tạo tác, ánh sáng, ấn…)
+function catOf(f) {
+  if (ITALL[f]) return ITALL[f][3] || "";
+  const g = (itDb(f) || [])[3] || "";
+  return (/tank/.test(g) ? "T" : "") + (/\b(ad|as)\b/.test(g) ? "A" : "") + (/\b(ap|mana)\b/.test(g) ? "M" : "");
+}
+const anToc = f => { const d = itDb(f); return d && d[2] === "n" ? d[0].replace(/ Emblem$/, "") : ""; };     // Ấn → tên tộc (EN)
+const coToc = (u, t) => (UTR[u] || []).some(x => x.toLowerCase() === t.toLowerCase());
+const tocBai = t => ((AB[sel] || {}).tr || []).some(x => x.toLowerCase() === t.toLowerCase());
 const itImg = f => `<img src="${CDNI("items/" + f)}" alt="" title="${esc(itTen(f))}" ${FBI}>`;
 const xCnt = k => (EARLY.x || {})[k] || 0;
 const itIc = f => `<img src="${CDNI("items/" + f)}" alt="" ${FBI}>`;              // ảnh đồ KHÔNG có title (chữ nằm ở data-tip)
@@ -175,21 +187,14 @@ function giuHtml(P) {
 }
 
 // ----- Đồ hoàn chỉnh nhặt được (rơi từ quái, vòng đi chợ, lõi cho) -----
-function gotHtml() {
-  const g = EARLY.g || {};
-  const thuTu = { T: 0, A: 1, AM: 2, M: 3, TM: 0, "": 4 };
-  const ids = Object.keys(ITALL).sort((a, b) => (thuTu[ITALL[a][3]] ?? 4) - (thuTu[ITALL[b][3]] ?? 4) || ITALL[a][0].localeCompare(ITALL[b][0]));
-  const n = Object.values(g).reduce((s, x) => s + x, 0);
-  return `<details data-dk="got"${TRK.got ? " open" : ""}><summary${tipA("Bấm món hoàn chỉnh bạn vừa nhặt (rơi ra, vòng đi chợ, lõi cho). Tool chỉ nên gắn cho ai ở mục bên dưới.")}>🎁 + Đồ nhặt được${n ? ` (${n})` : ""}</summary>
-    <div class="gotg">${ids.map(f => `<button type="button" data-got="${f}"${tipA(itTen(f) + (g[f] ? " · đã thêm " + g[f] : " · bấm nếu vừa nhặt được"))}>${itIc(f)}${g[f] ? `<b>${g[f]}</b>` : ""}</button>`).join("")}</div>
-  </details>`;
-}
-
 // ----- Đồ đang có → nên gắn cho ai -----
 // Món không nằm trong đồ chuẩn của bài (ghép tạm giữ máu, nhặt được): chọn người cầm theo loại đồ
 function thuaChoAi(f) {
-  const it = ITALL[f];
-  const cat = it ? it[3] : "";
+  const t = anToc(f);
+  if (t) return tocBai(t)
+    ? { an: t, to: null, note: `Ấn ${t}: gắn cho tướng KHÔNG có tộc ${t} → bài được +1 ${t}` }
+    : { an: t, to: null, kho: true, sai: true, note: `Ấn ${t} không thuộc bài này → để trong kho (có Búa Rèn thì đập ra Ấn khác)` };
+  const cat = catOf(f);
   const carry = CARRY[sel];
   const ad = GRP[sel] === "ad";
   if (f === "da_thiefsgloves") return { to: holderByRole("f"), note: "chiếm cả 3 ô đồ → gắn cho tướng phụ đang KHÔNG cầm gì" };
@@ -199,19 +204,53 @@ function thuaChoAi(f) {
   if (!hop) return { to: holderByRole("c") === carry ? holderByRole("f") : holderByRole("c"), note: `đồ ${ad ? "phép" : "vật lý"}, bài này đánh ${ad ? "vật lý" : "phép"} → gắn tạm tướng phụ; có Đập đồ thì đập món này`, sai: true };
   return { to: HAVE[carry] ? carry : holder(carry) || holderByRole("c"), note: `hợp chủ lực ${carry}: gắn nếu ${carry} chưa đủ 3 món, đủ rồi thì gắn sát thương phụ` };
 }
+// Mỗi tướng cầm TỐI ĐA 3 món (Găng Đạo Tặc chiếm cả 3). Tướng đủ 3 món thì món sau chuyển cho tướng khác còn ô trống,
+// không còn ai thì "để kho" (trận 13/12: Neeko bị xếp 5 món).
 function doChoAi(P) {
-  const out = [], used = {};
+  const out = [], used = {}, dem = {};
+  const cur = curUnits(sel);
+  const hx = typeof HEX !== "undefined" && HEX[sel] && HEX[sel][STG];
+  const tren = hx ? new Set(hx.u.flatMap(x => split(x[2]))) : null;     // tướng vẽ trên bàn cờ của cấp này
+  const nd = tren && N.find(q => q.b === sel && q.row === STG);
+  if (nd) {                                                             // + tướng đứng thay (Rell thay Dr. Mundo) / đứng tạm (Taric)
+    try { swapPairs(nd).forEach(([, x]) => tren.add(x)); ownedSubsOf(nd).forEach(t => tren.add(t)); } catch (_) {}
+  }
+  const ban = trkUnits(sel).filter(x => HAVE[x] && cur.has(x) && (!tren || tren.has(x)));     // đã có + đang đứng trên bàn
+  // đồ chuẩn của tướng phần lớn (≥ 2 món) cùng loại với món này
+  const hopLoai = (u, cat) => (UB[u] || []).filter(([f2]) => catOf(f2).split("").some(ch => cat.includes(ch))).length >= 2;
+  const anCo = {};                                                      // tướng → tộc đã được gắn Ấn (1 tộc chỉ 1 Ấn mỗi tướng)
+  const con = u => 3 - (dem[u] || 0);
+  const dat = x => { out.push(x); if (x.to) dem[x.to] = (dem[x.to] || 0) + (x.f === "da_thiefsgloves" ? 3 : 1); };
   P.allWant.forEach(w => {
     if (!P.doneSet.has(w.u + "|" + w.f)) return;
     used[w.f] = (used[w.f] || 0) + 1;
     const h = HAVE[w.u] ? null : holder(w.u);
-    out.push({
+    dat({
       f: w.f, to: HAVE[w.u] ? w.u : h, chuan: true, hoCho: HAVE[w.u] ? "" : w.u,
       note: HAVE[w.u] ? "đồ chuẩn" : h ? `cầm hộ ${w.u}: mua được ${w.u} thì chuyển sang` : `chưa có ${w.u} → gắn tạm tướng ${w.tk ? "hàng đầu" : "sát thương"}`
     });
   });
-  Object.keys(BUILT).forEach(f => {
-    for (let n = (BUILT[f] || 0) - (used[f] || 0); n > 0; n--) out.push({ f, ...thuaChoAi(f), xoa: ((EARLY.g || {})[f] || 0) > 0 });
+  const them = [];
+  Object.keys(BUILT).forEach(f => { for (let n = (BUILT[f] || 0) - (used[f] || 0); n > 0; n--) them.push(f); });
+  them.forEach(f => {
+    const g = thuaChoAi(f), xoa = ((EARLY.g || {})[f] || 0) > 0;
+    let to = g.to, note = g.note;
+    if (g.kho) to = null;
+    else if (g.an) {                                                  // Ấn đúng tộc: tướng chưa có tộc đó, ít đồ nhất
+      to = ban.filter(u => !coToc(u, g.an) && !(anCo[u] || []).includes(g.an) && con(u) > 0)
+        .sort((a, b) => (dem[a] || 0) - (dem[b] || 0) || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a])[0] || null;
+      if (to) (anCo[to] = anCo[to] || []).push(g.an);
+      else note += " · chưa có tướng hợp còn ô trống → để kho";
+    } else if (!to || con(to) <= 0) {
+      const goc = to, cat = catOf(f) || "TAM";
+      const uu = cat.includes("T") || g.sai ? "f" : "c";
+      // tướng còn ô trống: đồ chuẩn cùng loại trước, rồi đúng vai (chống chịu → hàng đầu, sát thương → chủ lực phụ), ít đồ, đắt hơn
+      // sau đó: tướng KHÔNG có đồ chuẩn dự kiến (không chiếm ô của đồ chuẩn sau này), ít đồ, đắt hơn
+      to = ban.filter(u => con(u) > 0).sort((a, b) => (!g.sai && hopLoai(b, cat)) - (!g.sai && hopLoai(a, cat)) || (RL[b] === uu) - (RL[a] === uu)
+        || (UB[a] || []).length - (UB[b] || []).length || (dem[a] || 0) - (dem[b] || 0) || COST[b] - COST[a])[0] || null;
+      note = goc && to ? `${goc} đã đủ 3 món → gắn ${to}. ${note}` : !to ? "mọi tướng trên bàn đã đủ 3 món → để kho (hoặc thay món kém hơn)" : note;
+    }
+    dat({ ...g, f, to, note, xoa, kho: !to });
   });
   return out;
 }
@@ -222,8 +261,8 @@ function choAiHtml(P) {
   const nhom = new Map();
   l.forEach(x => { const k = x.to || ""; if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push(x); });
   return `<h4>Đồ → gắn cho ai</h4><div class="cai">` + [...nhom].map(([to, xs]) =>
-    `<div class="cai-r"><span class="cai-u"${tipA(to || "Tướng nào trên bàn cũng được")}>${to ? faceIc(to) : "<b>?</b>"}</span><span class="ar">←</span>${xs.map(x =>
-      `<span class="cai-i${x.sai ? " sai" : ""}${x.hoCho ? " ho" : ""}"${tipA(itTen(x.f) + " → " + (to || "tướng trên bàn") + ": " + x.note)}>${itIc(x.f)}${x.hoCho ? `<i class="cai-h">${faceIc(x.hoCho)}</i>` : ""}${x.xoa ? `<button type="button" class="cai-x" data-gotx="${x.f}" aria-label="Bỏ món này (bấm nhầm)">×</button>` : ""}</span>`
+    `<div class="cai-r"><span class="cai-u"${tipA(to || "Để trong kho: chưa có tướng hợp còn ô trống")}>${to ? faceIc(to) : "<b>📦</b>"}</span><span class="ar">←</span>${xs.map(x =>
+      `<span class="cai-i${x.sai ? " sai" : ""}${x.hoCho ? " ho" : ""}"${tipA(itTen(x.f) + " → " + (to || "tướng trên bàn") + ": " + x.note)}>${itIc(x.f)}${x.hoCho ? `<i class="cai-h">${faceIc(x.hoCho)}</i>` : ""}${x.xoa ? `<button type="button" class="cai-x" data-gcx="${x.f}" aria-label="Bỏ món này (bấm nhầm)">×</button>` : ""}</span>`
     ).join("")}</div>`
   ).join("") + `</div>`;
 }
@@ -283,7 +322,7 @@ function xtraHtml(P) {
     return `<span class="xti${n ? " on" : ""}"><button type="button" data-xt="${k}" data-d="${n ? 0 : 1}"${tipA(`${ten} (${en}) — ${n ? `đang có ${n}: có thêm bấm +, dùng rồi bấm −` : "bấm nếu bạn đang có"}`)}><span class="xic">${XIC[k][0]}</span><small>${XIC[k][1]}</small>${n ? `<b>${n}</b>` : ""}</button>${n ? `<span class="xpm"><button type="button" data-xt="${k}" data-d="1" aria-label="Thêm ${esc(ten)}">+</button><button type="button" data-xt="${k}" data-d="-1" aria-label="Bớt ${esc(ten)} (đã dùng)">−</button></span>` : ""}</span>`;
   }).join("");
   const loi = XTRA.filter(([k]) => xCnt(k)).map(([k, ten, , cap]) => `<div class="xtl2"${tipA(ten + ": " + xtraLoi(k, cap, P))}>${xtraIcon(k, cap, P)}</div>`).join("");
-  return `<h4${tipA("Bấm 1 lần = đang có · có thêm bấm + · dùng rồi bấm −. Rê chuột / chạm vào hình để đọc cách dùng.")}>Đồ dùng 1 lần</h4><div class="xt2">${pills}</div>${loi}`;
+  return `<div class="bg-r"><span class="bg-rl"${tipA("Đồ dùng 1 lần. Bấm 1 lần = đang có · có thêm bấm + · dùng rồi bấm −. Rê chuột / chạm vào hình bên dưới để đọc cách dùng.")}>1 lần</span><div class="xt2">${pills}</div></div>${loi}`;
 }
 
 // ----- Bảng ghép đồ (kiểu "item cheat sheet"): hàng trên = mảnh đang có (bấm để thêm), ô = đồ ghép ra -----
@@ -295,11 +334,17 @@ function bangGhepHtml(P) {
   const chu = {};
   P.allWant.forEach(w => { (chu[w.f] = chu[w.f] || []).push(w.u); });
   const co = c => EARLY.c[c] || 0;
+  const so = f => BUILT[f] || 0;
   const head = c => {
     const v = co(c);
     return `<div class="bg-h${v ? " on" : ""}"><button type="button" data-cp="${esc(c)}" data-d="1"${tipA(`${c}${v ? ` · đang có ${v}` : ""} — bấm để thêm 1`)}>${cIcon(c)}</button>${v ? `<b>${v}</b><button type="button" class="bg-m" data-cp="${esc(c)}" data-d="-1" aria-label="Bớt ${esc(c)}">−</button>` : ""}</div>`;
   };
-  let h = `<div class="bgh"><div class="bg-0" title="">⚒</div>${C.map(head).join("")}`;
+  // 1 ô đồ: bấm = có thêm 1 món (đủ mảnh thì coi là vừa GHÉP, trừ 2 mảnh; không thì là vừa NHẶT được); "−" = bớt (bấm nhầm / đã bán)
+  const o = (f, cls, t) => {
+    const n = so(f);
+    return `<div class="bg-c${cls}${n ? " co" : ""}"><button type="button" data-gc="${f}"${tipA(t + (n ? ` · ĐANG CÓ ${n}` : ""))}>${itIc(f)}</button>${n ? `<b>${n}</b><button type="button" class="bg-m" data-gcx="${f}" aria-label="Bớt ${esc(itTen(f))}">−</button>` : ""}</div>`;
+  };
+  let h = `<div class="bgh"><div class="bg-0">⚒</div>${C.map(head).join("")}`;
   C.forEach(a => {
     h += `<div class="bg-l${co(a) ? " on" : ""}">${cIcon(a)}</div>`;
     C.forEach(b => {
@@ -307,11 +352,24 @@ function bangGhepHtml(P) {
       if (!f) { h += `<div class="bg-c"></div>`; return; }
       const duoc = a === b ? co(a) >= 2 : co(a) > 0 && co(b) > 0;
       const ai = chu[f], xong = ai && ai.every(u => P.doneSet.has(u + "|" + f));
-      const t = `${itTen(f)} = ${a} + ${b}${ai ? ` · đồ chuẩn: ${ai.join(", ")}${xong ? " (đã có)" : ""}` : " · bài này không dùng"}${duoc ? " · GHÉP ĐƯỢC NGAY" : ""}`;
-      h += `<div class="bg-c${ai ? " w" : ""}${duoc ? " ok" : ""}${xong ? " x" : ""}"${tipA(t)}>${itIc(f)}</div>`;
+      const t = `${itTen(f)} = ${a} + ${b}${ai ? ` · đồ chuẩn: ${ai.join(", ")}${xong ? " (đã có)" : ""}` : " · bài này không dùng"} · ${duoc ? "GHÉP ĐƯỢC NGAY: bấm khi đã ghép (trừ 2 mảnh)" : "bấm nếu vừa NHẶT được món này"}`;
+      h += o(f, `${ai ? " w" : ""}${duoc ? " ok" : ""}${xong ? " x" : ""}`, t);
     });
   });
-  return `<details data-dk="bgd"${TRK.bgd !== false ? " open" : ""}><summary${tipA("Hàng trên: mảnh đồ đang có (bấm để thêm). Ô viền vàng = đồ chuẩn của bài, ô sáng xanh = ghép được ngay, ô mờ = bài này không dùng.")}>⚒ Bảng ghép đồ</summary>${h}</div></details>`;
+  h += `</div>`;
+  // Ấn (từ lõi, rơi ra, Xẻng): Ấn đúng tộc bài viền vàng, đứng trước
+  const db = typeof ITDB !== "undefined" ? Object.values(ITDB) : [];
+  const an = db.filter(v => v[2] === "n" && v[1] !== "tft_emblem_changeme").map(v => [v[1], v[0].replace(/ Emblem$/, "")])
+    .sort((x, y) => tocBai(y[1]) - tocBai(x[1]) || x[1].localeCompare(y[1]));
+  h += `<div class="bg-r"><span class="bg-rl"${tipA("Ấn: bấm khi nhận được (lõi, rơi ra, ghép Xẻng). Viền vàng = Ấn đúng tộc của bài. Tool chỉ gắn cho ai ở mục Đồ → gắn cho ai.")}>Ấn</span><div class="bg-ri">${an.map(([f, t]) =>
+    o(f, tocBai(t) ? " w" : "", `${itTen(f)} (${t})${tocBai(t) ? " · ĐÚNG tộc bài: gắn cho tướng chưa có tộc này" : " · không thuộc bài này"}`)).join("")}</div></div>`;
+  // Tạo tác · ánh sáng · hỗ trợ (ít gặp hơn: thu gọn)
+  const lk = { t: "tạo tác", a: "ánh sáng", h: "hỗ trợ" };
+  const khac = db.filter(v => lk[v[2]]).sort((x, y) => "tah".indexOf(x[2]) - "tah".indexOf(y[2]) || x[0].localeCompare(y[0]));
+  const nKhac = khac.reduce((s2, v) => s2 + so(v[1]), 0);
+  h += `<details data-dk="bgk"${TRK.bgk || nKhac ? " open" : ""}><summary${tipA("Đồ tạo tác (lò rèn), đồ ánh sáng, đồ hỗ trợ: bấm khi nhận được.")}>✨ Tạo tác · Ánh sáng · Hỗ trợ${nKhac ? ` (${nKhac})` : ""}</summary><div class="bg-ri">${khac.map(v => o(v[1], "", `${itTen(v[1])} · ${lk[v[2]]}`)).join("")}</div></details>`;
+  h += xtraHtml(P);
+  return `<details data-dk="bgd"${TRK.bgd !== false ? " open" : ""}><summary${tipA("Hàng trên: mảnh đồ đang có (bấm để thêm). Bấm 1 ô đồ = có thêm món đó (đủ mảnh thì tính là vừa ghép). Ô viền vàng = đồ chuẩn của bài, sáng xanh = ghép được ngay, có số = đang có.")}>⚒ Bảng đồ</summary>${h}</details>`;
 }
 
 // ----- Tướng hay ra ở shop (TFT Coach tự đếm): mặt tướng + số lần -----
@@ -375,8 +433,6 @@ function doTamHtml(d) {
 // Trang chấm, máy quét (quet.py) chỉ đọc tên các thẻ rồi khoanh thẻ điểm cao nhất "CHỌN → tướng".
 // Luật do AI đặt (không lấy từ guide): đồ chuẩn còn thiếu > ánh sáng của đồ chuẩn > tạo tác TFTAcademy hay dùng cho tướng của bài
 // > ấn đúng tộc bài > mảnh ghép ra đồ chuẩn > còn lại theo độ hợp chỉ số (AD / AP / tốc đánh / đỡ đòn) với đồ chuẩn của tướng.
-const ITF = typeof ITDB !== "undefined" ? Object.fromEntries(Object.entries(ITDB).map(([n, v]) => [v[1], n])) : {};
-const ITEN = typeof ITDB !== "undefined" ? Object.fromEntries(Object.entries(ITDB).filter(([, v]) => v[2] === "d").map(([n, v]) => [v[0], n])) : {};
 function nhomU(u) {
   const w = {};
   (UB[u] || []).forEach(([f]) => {

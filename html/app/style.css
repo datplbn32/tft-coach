@@ -409,3 +409,20 @@ button[data-tip],label[data-tip],summary[data-tip]{cursor:pointer}
 .shf b{position:absolute;bottom:-6px;right:-5px;font-size:10.5px;padding:0 4px;border-radius:6px;background:var(--bench);color:#fff}
 /* Toàn bộ đồ bài: lưới hình */
 .tig{display:flex;flex-wrap:wrap;gap:4px}#trk .tig .ti{gap:2px;padding:2px;border-radius:6px;border:1.5px solid var(--edge)}#trk .tig .ti.ok{opacity:.45}
+
+/* 14/12: bảng đồ gộp (ô đồ bấm được, hàng Ấn / tạo tác / dùng 1 lần), bàn cờ hiện đồ đang cầm */
+#trk .bg-c > button{padding:0;margin:0;border:0;background:none;width:100%;cursor:pointer;display:block}
+.bg-c{position:relative}
+.bg-c.co{opacity:1;border-color:#fff;box-shadow:0 0 0 2px #ffffff55}
+.bg-c > b{position:absolute;top:-5px;right:-3px;min-width:14px;height:14px;font-size:10px;line-height:14px;text-align:center;border-radius:7px;background:#fff;color:#111;pointer-events:none}
+#trk .bg-c .bg-m{position:absolute;bottom:-5px;left:-3px;width:15px;height:15px;padding:0;font-size:11px;line-height:13px;border-radius:7px;background:#374151;color:#fff;border:0}
+.bg-r{display:flex;align-items:flex-start;gap:6px;margin-top:6px}
+.bg-rl{flex:0 0 38px;font-size:11px;font-weight:700;color:var(--mute);padding-top:6px}
+.bg-ri{display:flex;flex-wrap:wrap;gap:4px}
+.bg-ri .bg-c{width:32px}
+.bg-ri .bg-c img{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:4px}
+.bg-ri .bg-c:not(.w):not(.co){opacity:.5}
+details[data-dk="bgk"]{margin:6px 0 0 44px}
+details[data-dk="bgk"] > summary{font-size:11px;color:var(--mute);cursor:pointer;margin-bottom:4px}
+.hxits img.thieu{opacity:.35;filter:grayscale(.7)}
+.hxits img.co{box-shadow:0 0 0 1px #22c55e}

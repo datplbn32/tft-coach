@@ -310,7 +310,7 @@ function renderTrk() {
     ? `<div class="tamb"><b>Đang đứng tạm: GIỮ, chưa bán</b>${[...tamMap].map(([u, t]) => `<div>${pic(t)}<span><b>${esc(t)}</b> đứng ô của <b>${esc(u)}</b>: mua được ${esc(u)} thì đổi vào rồi mới bán ${esc(t)}</span></div>`).join("")}</div>`
     : "";
   trk.innerHTML = head + recBox + tamBox + sellBox + pivBox
-    + bangGhepHtml(P)
+    + bangGhepHtml(P) + choAiHtml(P)
     + craftBox + giuHtml(P) + chk
     + (nx ? `<h4>Đồ cần ghép tiếp</h4>${nx}` : P.want.length ? "" : `<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính!</div>`)
     + `<h4>Tướng trong bài <span style="text-transform:none">(${us.filter(x => HAVE[x]).length}/${us.length} · bấm lần 2 = 2★)</span></h4>`
@@ -321,7 +321,7 @@ function renderTrk() {
     }).join("")}</div>`
     + (shopRaIcons(12) ? `<h4${tipA("TFT Coach tự đếm số lần mỗi tướng hiện ở shop từ đầu trận. Hiện nhiều = sau này roll dễ ra. Viền màu = tướng mở bài của bài đó.")}>🔁 Shop hay ra</h4><div class="shr">${shopRaIcons(12)}</div>` : "")
     + `<details${TRK.det ? " open" : ""}><summary>Toàn bộ đồ bài (thiếu ${P.want.length} món)</summary><div class="tig">${allIt}</div></details>`
-    + gotHtml() + choAiHtml(P) + xtraHtml(P);
+;
   trk.scrollTop = sc;
 }
 
@@ -344,6 +344,39 @@ trk.addEventListener("click", e => {
     if (!EARLY.c[n]) delete EARLY.c[n];
     saveE();
     refreshUI();
+    return;
+  }
+  if (b.dataset.gc) {                             // bảng đồ: bấm 1 ô = có thêm món đó
+    const f = b.dataset.gc, rc = RECALL[f], C = EARLY.c;
+    const duoc = rc && (rc[0] === rc[1] ? (C[rc[0]] || 0) >= 2 : (C[rc[0]] || 0) > 0 && (C[rc[1]] || 0) > 0);
+    if (duoc) {                                   // đủ 2 mảnh → vừa GHÉP: trừ mảnh, đồ chuẩn của ai thì đánh dấu người đó
+      const P = trkPlan();
+      const w = P.allWant.find(x => x.f === f && !P.doneSet.has(x.u + "|" + f));
+      IH[w ? w.u + "|" + f : "Flex|" + f] = 1;
+      rc.forEach(c => { C[c] = Math.max(0, (C[c] || 0) - 1); if (!C[c]) delete C[c]; });
+      EARLY.gh = EARLY.gh || {}; EARLY.gh[f] = (EARLY.gh[f] || 0) + 1;      // nhớ để bấm "−" thì trả lại 2 mảnh
+    } else {                                      // không đủ mảnh → vừa NHẶT được món hoàn chỉnh (đồ chuẩn của ai thì đánh dấu người đó)
+      EARLY.g = EARLY.g || {}; EARLY.g[f] = (EARLY.g[f] || 0) + 1;
+      const P = trkPlan();
+      const w = P.allWant.find(x => x.f === f && !P.doneSet.has(x.u + "|" + f));
+      if (w) IH[w.u + "|" + f] = 1;
+    }
+    BUILT[f] = (BUILT[f] || 0) + 1;
+    saveE(); saveT(); refreshUI();
+    return;
+  }
+  if (b.dataset.gcx) {                            // bảng đồ: bớt 1 món (bấm nhầm / đã bán)
+    const f = b.dataset.gcx;
+    if (!(BUILT[f] > 0)) return;
+    BUILT[f]--; if (!BUILT[f]) delete BUILT[f];
+    if ((EARLY.g || {})[f] > 0) { EARLY.g[f]--; if (!EARLY.g[f]) delete EARLY.g[f]; }
+    else if ((EARLY.gh || {})[f] > 0) {           // món ghép từ bảng: trả lại 2 mảnh
+      EARLY.gh[f]--; if (!EARLY.gh[f]) delete EARLY.gh[f];
+      (RECALL[f] || []).forEach(c => { EARLY.c[c] = (EARLY.c[c] || 0) + 1; });
+    }
+    const ks = Object.keys(IH).filter(k => k.endsWith("|" + f));
+    if (ks.length > (BUILT[f] || 0)) delete IH[ks.find(k => k.startsWith("Flex|")) || ks[ks.length - 1]];
+    saveE(); saveT(); refreshUI();
     return;
   }
   if (b.dataset.got || b.dataset.gotx) {          // đồ hoàn chỉnh nhặt được: thêm / bỏ
