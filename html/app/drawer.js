@@ -290,10 +290,9 @@ function shopHtml() {
     .sort((a, b) => b.n - a.n || COST[a.u] - COST[b.u]).slice(0, 10);
   const own = u => Object.keys(BR).find(b => WTP[b] && WTP[b].units.includes(u));
   const body = list.length
-    ? list.map(x => { const b = own(x.u); return `<span class="shc" style="--c:${b ? BR[b][1] : "var(--edge)"}" title="${b ? "Tướng mở bài " + esc(BR[b][0]) : "Không phải tướng mở bài nào"}">${esc(x.u)} <b>×${x.n}</b></span>`; }).join("")
-      + `<small class="sm" style="width:100%">Hiện ở shop nhiều = sau này roll dễ ra. Viền màu = tướng mở bài của bài đó. (Tướng mở khóa: bỏ lần hiện đầu tiên.)</small>`
+    ? `<div class="shr">${shopRaIcons(12)}</div>`
     : `<span class="sm" style="padding-top:6px">${on || shopTotal() ? "Chưa có tướng nào hiện ≥ 2 lần." : "Bật <b>TFT Coach</b> (icon chữ T) để tool tự đếm tướng hiện ở shop."}</span>`;
-  return `<div class="rs"><span class="rl">Shop hay ra</span><div class="pc">${body}</div></div>`;
+  return `<div class="rs"><span class="rl"${tipA("TFT Coach tự đếm số lần mỗi tướng hiện ở shop từ đầu trận. Hiện nhiều = sau này roll dễ ra. Viền màu = tướng mở bài của bài đó. (Tướng mở khóa: bỏ lần hiện đầu tiên.)")}>🔁 Shop hay ra</span><div class="pc">${body}</div></div>`;
 }
 
 // ----- Dữ kiện để chốt bài: ĐỦ HẾT mới chốt (hạn chót: lên Cấp 5, khoảng vòng 3-2) -----

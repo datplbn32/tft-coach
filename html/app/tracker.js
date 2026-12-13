@@ -22,6 +22,21 @@ function curUnits(b) {
   );
 }
 
+// Tướng thừa nên bán + tướng đang đứng tạm (GIỮ) của bài b ở cấp đang chơi.
+// tamMap: Map(tướng chưa mua → tướng đã có đứng tạm), ví dụ Viego → Taric: KHÔNG bảo bán Taric, có Viego rồi mới bán.
+function tuongThua(b, actTasks) {
+  actTasks = actTasks || activeUnlockTasks(b, STG);
+  const keepU = new Set(actTasks.flatMap(t => [...(t.k || []), ...(UHOLD[t.id] || [])]));
+  const curSet = curUnits(b);
+  const nNow = N.find(q => q.b === b && q.row === STG);
+  const tamMap = nNow && typeof ownedSubsOf === "function" ? ownedSubsOf(nNow) : new Map();
+  const tamSet = new Set(tamMap.values());
+  const extra = Object.keys(HAVE)
+    .filter(x => HAVE[x] && COST[x] && COST[x] < 5 && !curSet.has(x) && !keepU.has(x) && !tamSet.has(x))
+    .sort((a, b2) => COST[a] - COST[b2] || a.localeCompare(b2));
+  return { extra, tamMap };
+}
+
 function holder(u) {
   if (HAVE[u]) return null;
   const cur = curUnits(sel);
@@ -125,14 +140,15 @@ const snapLog = () => {
   try { const c = typeof chot === "function" ? chot() : null; goiy = c ? BR[c.b][0] + " (" + c.why + ")" : ""; } catch (_) {}
   let nen = "";
   try { const g = typeof nghieng === "function" ? nghieng() : null; nen = g && g.top ? BR[g.top.b][0] + " (" + g.why(g.top) + ")" : ""; } catch (_) {}
-  let thieu = "", shopRa = "", tam = "";
+  let thieu = "", shopRa = "", tam = "", dungTam = "", ban = "";
   try {
     if (sel === "all" && typeof doiTam === "function" && !(typeof chot === "function" && chot())) { const d = doiTam(); tam = d ? d.team.join(",") : ""; }
     thieu = typeof duKien === "function" ? duKien().filter(x => !x.ok).map(x => x.k).join(",") : "";
+    if (sel !== "all") { const t = tuongThua(sel); dungTam = [...t.tamMap].map(([u, x]) => x + ">" + u).join(","); ban = t.extra.join(","); }
     shopRa = typeof shopN === "function" ? Object.keys(shopSeen()).map(u => [u, shopN(u)]).filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0] + "×" + x[1]).join(" ") : "";
   } catch (_) {}
   return {
-    thieu, shopRa, tam, nhat: { ...(EARLY.g || {}) }, dung1: { ...(EARLY.x || {}) },
+    thieu, shopRa, tam, dungTam, ban, nhat: { ...(EARLY.g || {}) }, dung1: { ...(EARLY.x || {}) },
     nen, toc: { ...(EARLY.t || {}) },
     nhanh: sel === "all" ? "" : BR[sel][0], cap: ROWS[STG] ? ROWS[STG].l : "", goiy, loi_mo: EARLY.lk || "",
     tuong: Object.keys(HAVE).sort(), manh: { ...EARLY.c }, ghep: Object.keys(IH).sort(), xong: Object.keys(DONE).sort()
@@ -160,6 +176,8 @@ function logState() {
   if (S.nen !== LAST_LOG.nen) e.nen_di = S.nen;
   if (S.thieu !== LAST_LOG.thieu) e.thieu_du_kien = S.thieu || "(đủ)";
   if (S.tam !== LAST_LOG.tam) e.doi_tam = S.tam || "(hết: đã chốt / đã chọn bài)";
+  if (S.dungTam !== LAST_LOG.dungTam) e.dung_tam = S.dungTam || "(không ai)";      // "Taric>Viego" = Taric đứng tạm ô của Viego
+  if (S.ban !== LAST_LOG.ban) e.khuyen_ban = S.ban || "(không ai)";               // tướng tool đang bảo bán (bán dần)
   if (JSON.stringify(S.nhat) !== JSON.stringify(LAST_LOG.nhat)) e.do_nhat = S.nhat;
   if (JSON.stringify(S.dung1) !== JSON.stringify(LAST_LOG.dung1)) e.do_dung_1_lan = S.dung1;
   if (S.nen !== LAST_LOG.nen || S.goiy !== LAST_LOG.goiy) { if (S.shopRa) e.shop_hay_ra = S.shopRa; }
@@ -238,11 +256,7 @@ function renderTrk() {
     ? `<div class="recb" style="--c:${BR[rec.b][1]}"><div><b>💡 Nên đổi sang ${esc(BR[rec.b][0])}</b><small>${esc(rec.why)}</small></div><button type="button" data-go="${rec.b}">Đổi ngay ▶</button></div>`
     : "";
 
-  const keepU = new Set(actTasks.flatMap(t => [...(t.k || []), ...(UHOLD[t.id] || [])]));
-  const curSet = curUnits(sel);
-  const extra = Object.keys(HAVE)
-    .filter(x => HAVE[x] && COST[x] && COST[x] < 5 && !curSet.has(x) && !keepU.has(x))
-    .sort((a, b) => COST[a] - COST[b] || a.localeCompare(b));
+  const { extra, tamMap } = tuongThua(sel, actTasks);
   const sellBox = extra.length
     ? `<div class="sellb"><b>${STG <= 2 ? "Xoay từ đội tạm: bán DẦN tướng thừa (có tướng của bài thay vào mới bán)" : "Bán tướng thừa (tích 50v)"}</b><div class="sb-l">${extra.map(x => `<button type="button" data-sell="${esc(x)}" title="Bấm sau khi đã bán ${esc(x)} trong game">${pic(x)}<span>${esc(x)}</span><i>Đã bán ✕</i></button>`).join("")}</div></div>`
     : "";
@@ -259,18 +273,18 @@ function renderTrk() {
       : `thả lên tướng ${w.tk ? "hàng đầu" : "bắn chính"}`;
   };
   const gj = P.now.map(w =>
-    `<div class="gj">${cIcon(REC[w.f][0])}+${cIcon(REC[w.f][1])}<span class="ar">→</span><img src="${CDNI("items/" + w.f)}" alt="" ${FBI}><b>${esc(w.v)}</b><button type="button" class="go2" data-built="${esc(w.u + "|" + w.f)}">Đã ghép</button><em>Ghép ${esc(w.v)} → ${tName(w)}</em></div>`
+    `<div class="gj"${tipA(`Ghép ${w.v} → ${tName(w)}`)}>${cIcon(REC[w.f][0])}+${cIcon(REC[w.f][1])}<span class="ar">→</span>${itIc(w.f)}<span class="ar">→</span>${faceIc(HAVE[w.u] ? w.u : holder(w.u) || w.u)}<button type="button" class="go2" data-built="${esc(w.u + "|" + w.f)}">✓ Đã ghép</button></div>`
   ).join("");
   const slm = P.slams.map(s => {
     const h = holderByRole(s.rl);
     const who = h ? `<b>${esc(h)}</b>` : (s.rl === "f" ? "tướng hàng đầu" : "tướng sát thương");
-    return `<div class="gj slam">${cIcon(REC[s.f][0])}+${cIcon(REC[s.f][1])}<span class="ar">→</span><img src="${CDNI("items/" + s.f)}" alt="" ${FBI}><b>${esc(s.v)}</b><button type="button" class="go2" data-slam="${esc(s.f)}">Đã ghép</button><em>Ghép tạm giữ máu → ${who} (${esc(s.why)})</em></div>`;
+    return `<div class="gj slam"${tipA(`Ghép tạm ${s.v} giữ máu → ${who} (${s.why})`)}>${cIcon(REC[s.f][0])}+${cIcon(REC[s.f][1])}<span class="ar">→</span>${itIc(s.f)}${h ? `<span class="ar">→</span>${faceIc(h)}` : ""}<button type="button" class="go2" data-slam="${esc(s.f)}">✓ Đã ghép</button></div>`;
   }).join("");
 
   const warn = P.leftCnt >= 4 && !P.now.length ? `<div class="warn">Đang ôm ${P.leftCnt} mảnh lẻ — ghép 1 món giữ máu ngay!</div>` : "";
   const nxList = P.next.some(w => w.lv === 0) ? P.next.filter(w => w.lv === 0) : P.next;
   const nx = nxList.slice(0, 3).map(w =>
-    `<div class="gj need"><img src="${CDNI("items/" + w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span>${pic(w.u)}<em class="rc">= ${recPills(w.f)}</em><button type="button" class="go2" data-hasit="${esc(w.u + "|" + w.f)}" title="Bấm nếu đã nhặt được món hoàn chỉnh">Có rồi</button></div>`
+    `<div class="gj need"${tipA(`${w.v} cho ${w.u} = ${REC[w.f] ? REC[w.f].join(" + ") : ""}. Bấm "Có rồi" nếu đã nhặt được món hoàn chỉnh.`)}>${itIc(w.f)}${faceIc(w.u)}<em class="rc">= ${recPills(w.f)}</em><button type="button" class="go2" data-hasit="${esc(w.u + "|" + w.f)}">Có rồi</button></div>`
   ).join("");
 
   const hasBurn = (BUILT.da_sunfirecape || 0) > 0 || (BUILT.da_morellonomicon || 0) > 0;
@@ -288,12 +302,15 @@ function renderTrk() {
   }).join("");
   const allIt = P.allWant.map(w => {
     const k = w.u + "|" + w.f, ok = P.doneSet.has(k);
-    return `<label class="ti${ok ? " ok" : ""}"><input type="checkbox" data-ih="${esc(k)}"${ok ? " checked" : ""}>${pic(w.u)}<img src="${CDNI("items/" + w.f)}" alt="" ${FBI}><span>${esc(w.v)}</span></label>`;
+    return `<label class="ti${ok ? " ok" : ""}"${tipA(`${w.v} cho ${w.u}${ok ? " (đã có)" : ""}`)}><input type="checkbox" data-ih="${esc(k)}"${ok ? " checked" : ""}>${pic(w.u)}${itIc(w.f)}</label>`;
   }).join("");
 
   const craftBox = (warn || gj || slm) ? `<h4>Ghép đồ ngay</h4>${warn}${gj || slm}` : "";
-  trk.innerHTML = head + recBox + sellBox + pivBox
-    + `<h4>Mảnh đồ đang có</h4><div class="cp">${comps}</div>`
+  const tamBox = tamMap.size
+    ? `<div class="tamb"><b>Đang đứng tạm: GIỮ, chưa bán</b>${[...tamMap].map(([u, t]) => `<div>${pic(t)}<span><b>${esc(t)}</b> đứng ô của <b>${esc(u)}</b>: mua được ${esc(u)} thì đổi vào rồi mới bán ${esc(t)}</span></div>`).join("")}</div>`
+    : "";
+  trk.innerHTML = head + recBox + tamBox + sellBox + pivBox
+    + bangGhepHtml(P)
     + craftBox + giuHtml(P) + chk
     + (nx ? `<h4>Đồ cần ghép tiếp</h4>${nx}` : P.want.length ? "" : `<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính!</div>`)
     + `<h4>Tướng trong bài <span style="text-transform:none">(${us.filter(x => HAVE[x]).length}/${us.length} · bấm lần 2 = 2★)</span></h4>`
@@ -302,7 +319,8 @@ function renderTrk() {
       const tip = st >= 2 ? `${x} (đã 2★ — bấm để bỏ)` : st === 1 ? `${x} (1★ — bấm đánh dấu 2★)` : `${x} (${COST[x]}v — bấm nếu đã có)`;
       return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" title="${esc(tip)}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>2★</b>` : ""}</button>`;
     }).join("")}</div>`
-    + `<details${TRK.det ? " open" : ""}><summary>Toàn bộ đồ bài (thiếu ${P.want.length} món)</summary>${allIt}</details>`
+    + (shopRaIcons(12) ? `<h4${tipA("TFT Coach tự đếm số lần mỗi tướng hiện ở shop từ đầu trận. Hiện nhiều = sau này roll dễ ra. Viền màu = tướng mở bài của bài đó.")}>🔁 Shop hay ra</h4><div class="shr">${shopRaIcons(12)}</div>` : "")
+    + `<details${TRK.det ? " open" : ""}><summary>Toàn bộ đồ bài (thiếu ${P.want.length} món)</summary><div class="tig">${allIt}</div></details>`
     + gotHtml() + choAiHtml(P) + xtraHtml(P);
   trk.scrollTop = sc;
 }
@@ -342,6 +360,7 @@ trk.addEventListener("click", e => {
   if (b.dataset.xt) {                             // đồ dùng 1 lần đang có
     if (!EARLY.x) EARLY.x = {};
     const k = b.dataset.xt;
+    if (+b.dataset.d === 0) return;               // bấm lại tên món đang có: không cộng thêm (dùng nút +)
     EARLY.x[k] = Math.max(0, (EARLY.x[k] || 0) + +b.dataset.d);
     if (!EARLY.x[k]) delete EARLY.x[k];
     saveE(); refreshUI();

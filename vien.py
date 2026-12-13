@@ -12,7 +12,8 @@ WS_EX_NOACTIVATE = 0x08000000
 
 
 class VienOverlay:
-    """Chạy trong luồng riêng, nhận danh sách khung [(x1, y1, x2, y2, color, label)] ở hệ 1920x1080."""
+    """Chạy trong luồng riêng, nhận danh sách khung [(x1, y1, x2, y2, color, label[, tuỳ chọn])] ở hệ 1920x1080.
+    Tuỳ chọn {"cho": "trai"}: chữ (nhiều dòng, cách bằng "\\n") đặt bên TRÁI khung, chữ to hơn, không che nút."""
     def __init__(self):
         self._lock = threading.Lock()
         self._boxes = []
@@ -91,10 +92,28 @@ class VienOverlay:
                 last_vis = vis
             if vis and boxes != last_drawn:
                 canvas.delete("all")
-                for x1, y1, x2, y2, color, label in boxes:
+                for b in boxes:
+                    x1, y1, x2, y2, color, label = b[:6]
+                    opt = b[6] if len(b) > 6 and isinstance(b[6], dict) else {}
                     ax1, ay1, ax2, ay2 = x1 * sx, y1 * sy, x2 * sx, y2 * sy
                     canvas.create_rectangle(ax1, ay1, ax2, ay2, outline=color, width=5)
-                    if label:
+                    txt_col = "#111827" if color in ("#facc15", "#22c55e", "#38bdf8") else "#ffffff"
+                    if label and opt.get("cho") == "trai":
+                        dong = label.split("\n")
+                        cao = 23 * len(dong) + 8
+                        rong = max(len(d) for d in dong) * 8.5 + 20     # Segoe UI 11–12 đậm: ~8,5 điểm mỗi chữ
+                        rx2 = ax1 - 8
+                        ry1 = max(4, (ay1 + ay2) / 2 - cao / 2)
+                        canvas.create_rectangle(max(2, rx2 - rong), ry1, rx2, ry1 + cao, fill=color, outline="")
+                        for i, d in enumerate(dong):
+                            canvas.create_text(rx2 - 10, ry1 + 15 + 23 * i, text=d, anchor="e", fill=txt_col,
+                                               font=("Segoe UI", 12 if i == 0 else 11, "bold"))
+                    elif label and opt.get("cho") == "duoi":            # nhãn ở đáy khung (thẻ Chọn Một: không che biểu tượng đồ)
+                        tw = max(56, len(label) * 9 + 14)
+                        tx, ty = (ax1 + ax2) / 2 - tw / 2, ay2 - 30
+                        canvas.create_rectangle(tx, ty, tx + tw, ty + 24, fill=color, outline="")
+                        canvas.create_text(tx + tw / 2, ty + 12, text=label, anchor="center", fill=txt_col, font=("Segoe UI", 11, "bold"))
+                    elif label:
                         tx, ty = ax1 + 6, ay1 + 5
                         tw = max(56, len(label) * 9 + 14)
                         txt_col = "#111827" if color == "#facc15" else "#ffffff"

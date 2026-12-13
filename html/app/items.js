@@ -6,6 +6,40 @@ const RECALL = Object.assign(Object.fromEntries(Object.entries(ITALL).map(([f, v
 const itTen = f => INM[f] || (ITALL[f] && ITALL[f][0]) || f;
 const itImg = f => `<img src="${CDNI("items/" + f)}" alt="" title="${esc(itTen(f))}" ${FBI}>`;
 const xCnt = k => (EARLY.x || {})[k] || 0;
+const itIc = f => `<img src="${CDNI("items/" + f)}" alt="" ${FBI}>`;              // ảnh đồ KHÔNG có title (chữ nằm ở data-tip)
+const tipA = t => ` data-tip="${esc(String(t).replace(/<[^>]+>/g, ""))}"`;          // chữ giải thích: hiện khi rê chuột / chạm vào hình
+const faceIc = u => COST[u] ? `<img class="sp" style="border-color:${KC[COST[u]]}" src="${face(u)}" alt="" ${FBI}>` : "";
+
+// Người chơi lười đọc chữ: phần đồ chủ yếu là HÌNH, chữ giải thích chỉ hiện khi rê chuột (máy tính) hoặc chạm (điện thoại)
+(function () {
+  let tip = null, hen = 0;
+  const box = () => tip || (tip = Object.assign(document.createElement("div"), { id: "tipbox" }), document.body.appendChild(tip), tip);
+  const an = () => { if (tip) tip.style.display = "none"; };
+  const hien = el => {
+    const t = box();
+    t.textContent = el.dataset.tip;
+    t.style.display = "block";
+    const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    let x = Math.min(Math.max(6, r.left + r.width / 2 - w / 2), innerWidth - w - 6);
+    let y = r.bottom + 6;
+    if (y + h > innerHeight - 6) y = Math.max(6, r.top - h - 6);
+    t.style.left = x + "px"; t.style.top = y + "px";
+  };
+  document.addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest && e.target.closest("[data-tip]");
+    el ? hien(el) : an();
+  });
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse") return;
+    const el = e.target.closest && e.target.closest("[data-tip]");
+    clearTimeout(hen);
+    if (!el) return an();
+    hien(el);
+    hen = setTimeout(an, 3500);
+  }, true);
+  addEventListener("scroll", an, true);
+})();
 
 // Máu / vàng do TFT Coach quét được trên màn hình (0 = chưa quét được)
 const mauHienTai = () => (typeof LIVE_STATE !== "undefined" && +LIVE_STATE.hp) || 0;
@@ -31,6 +65,22 @@ function capMoc(b) {
     if (ms.length) out.push({ cap: HANG_CAP[i], som: ms[0], muon: ms[ms.length - 1], dk: !!(AB[b] && AB[b].kieu === "reroll" && i >= 4) });
   }
   return out;
+}
+// Kế hoạch roll của bài theo từng ô cấp, lấy từ chữ trong bảng ECO (giữ một nguồn duy nhất với phần chữ trên trang):
+// ["khong"] không roll · ["nhe", ~v] roll nhẹ · ["xa", ~v] xả tiền chính · ["reroll", 50] chỉ tiêu phần trên 50v · ["roll", 0] có roll nhưng guide không ghi số
+function rollPlan(b) {
+  return (ECO[b] || []).map(([, t]) => {
+    t = String(t || "");
+    let m;
+    if (/KHÔNG roll/i.test(t)) return ["khong", 0];
+    if ((m = t.match(/XẢ TIỀN[^~]*~(\d+)v/i))) return ["xa", +m[1]];
+    if (/roll/i.test(t) && /trên 50v/i.test(t)) return ["reroll", 50];
+    if ((m = t.match(/roll[^~\d]{0,14}\(?~?(\d+)v/i))) return ["nhe", +m[1]];
+    if ((m = t.match(/roll[^·!]{0,20}?\((\d+)v\)/i))) return ["nhe", +m[1]];
+    if ((m = t.match(/tiêu nốt tiền[^~]*~(\d+)v/i))) return ["nhe", +m[1]];
+    if (/roll/i.test(t)) return ["roll", 0];
+    return ["khong", 0];
+  });
 }
 // Lời khuyên lên cấp theo vòng + cấp quét được. null nếu chưa quét được cả hai.
 // Luật "Cấp 7 trở lên chỉ giục khi đã có 50v hoặc máu thấp" là do AI đặt cho rank thấp, không lấy từ guide.
@@ -116,12 +166,12 @@ function giuHtml(P) {
   }
   if (!giu.length && !thua.length) return "";
   const rows = giu.map(g =>
-    `<div class="gj keep">${cIcon(g.co)}<b>GIỮ</b><span class="ar">+</span><i class="ms">${cIcon(g.thieu)}</i><span class="ar">→</span>${itImg(g.w.f)}<em>Giữ ${esc(g.co)}, chờ ${esc(g.thieu)} để ghép <b>${esc(g.w.v)}</b> cho ${esc(g.w.u)}</em></div>`
+    `<div class="gj keep"${tipA(`Giữ ${g.co}, chờ ${g.thieu} để ghép ${g.w.v} cho ${g.w.u}`)}>${cIcon(g.co)}<span class="ar">+</span><i class="ms">${cIcon(g.thieu)}</i><span class="ar">→</span>${itIc(g.w.f)}${faceIc(g.w.u)}</div>`
   ).join("");
   const le = thua.length
-    ? `<div class="sm" style="margin-top:4px">Mảnh lẻ chưa có việc: ${thua.map(([c, n]) => esc(c) + (n > 1 ? " ×" + n : "")).join(", ")}. Nhặt thêm mảnh ghép được món giữ máu thì ghép luôn, không cần chờ.</div>`
+    ? `<div class="lele"${tipA(`Mảnh lẻ chưa có việc: ${thua.map(([c, n]) => c + (n > 1 ? " ×" + n : "")).join(", ")}. Nhặt thêm mảnh ghép được món giữ máu thì ghép luôn, không cần chờ.`)}><small>Lẻ</small>${thua.map(([c, n]) => `<i>${cIcon(c)}${n > 1 ? `<b>${n}</b>` : ""}</i>`).join("")}</div>`
     : "";
-  return (rows ? `<h4>Giữ lại (chờ ghép đồ chính)</h4>${rows}` : "") + le;
+  return (rows ? `<h4>Giữ lại ✋</h4>${rows}` : "") + le;
 }
 
 // ----- Đồ hoàn chỉnh nhặt được (rơi từ quái, vòng đi chợ, lõi cho) -----
@@ -130,9 +180,8 @@ function gotHtml() {
   const thuTu = { T: 0, A: 1, AM: 2, M: 3, TM: 0, "": 4 };
   const ids = Object.keys(ITALL).sort((a, b) => (thuTu[ITALL[a][3]] ?? 4) - (thuTu[ITALL[b][3]] ?? 4) || ITALL[a][0].localeCompare(ITALL[b][0]));
   const n = Object.values(g).reduce((s, x) => s + x, 0);
-  return `<details data-dk="got"${TRK.got ? " open" : ""}><summary>+ Thêm đồ nhặt được${n ? ` (đã thêm ${n})` : ""}</summary>
-    <div class="sm">Bấm món hoàn chỉnh bạn vừa nhặt (rơi ra, vòng đi chợ, lõi cho). Tool sẽ chỉ nên gắn cho ai.</div>
-    <div class="gotg">${ids.map(f => `<button type="button" data-got="${f}" title="${esc(itTen(f))}">${itImg(f)}${g[f] ? `<b>${g[f]}</b>` : ""}</button>`).join("")}</div>
+  return `<details data-dk="got"${TRK.got ? " open" : ""}><summary${tipA("Bấm món hoàn chỉnh bạn vừa nhặt (rơi ra, vòng đi chợ, lõi cho). Tool chỉ nên gắn cho ai ở mục bên dưới.")}>🎁 + Đồ nhặt được${n ? ` (${n})` : ""}</summary>
+    <div class="gotg">${ids.map(f => `<button type="button" data-got="${f}"${tipA(itTen(f) + (g[f] ? " · đã thêm " + g[f] : " · bấm nếu vừa nhặt được"))}>${itIc(f)}${g[f] ? `<b>${g[f]}</b>` : ""}</button>`).join("")}</div>
   </details>`;
 }
 
@@ -169,9 +218,14 @@ function doChoAi(P) {
 function choAiHtml(P) {
   const l = doChoAi(P);
   if (!l.length) return "";
-  return `<h4>Đồ đang có → gắn cho ai</h4>` + l.map(x =>
-    `<div class="gj cho${x.sai ? " sai" : ""}">${itImg(x.f)}<b>${esc(itTen(x.f))}</b><span class="ar">→</span>${x.to ? pic(x.to) + `<b>${esc(x.to)}</b>` : "<b>tướng trên bàn</b>"}${x.xoa ? `<button type="button" class="go2" data-gotx="${x.f}" title="Bỏ món này (bấm nhầm)">×</button>` : ""}<em>${esc(x.note)}</em></div>`
-  ).join("");
+  // Gom theo người cầm: [mặt tướng] ← [đồ][đồ][đồ]. Viền đỏ = sai loại (nên đập), viền đứt = cầm hộ tướng chưa mua
+  const nhom = new Map();
+  l.forEach(x => { const k = x.to || ""; if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push(x); });
+  return `<h4>Đồ → gắn cho ai</h4><div class="cai">` + [...nhom].map(([to, xs]) =>
+    `<div class="cai-r"><span class="cai-u"${tipA(to || "Tướng nào trên bàn cũng được")}>${to ? faceIc(to) : "<b>?</b>"}</span><span class="ar">←</span>${xs.map(x =>
+      `<span class="cai-i${x.sai ? " sai" : ""}${x.hoCho ? " ho" : ""}"${tipA(itTen(x.f) + " → " + (to || "tướng trên bàn") + ": " + x.note)}>${itIc(x.f)}${x.hoCho ? `<i class="cai-h">${faceIc(x.hoCho)}</i>` : ""}${x.xoa ? `<button type="button" class="cai-x" data-gotx="${x.f}" aria-label="Bỏ món này (bấm nhầm)">×</button>` : ""}</span>`
+    ).join("")}</div>`
+  ).join("") + `</div>`;
 }
 
 // ----- Đồ dùng 1 lần: nhân bản tướng (nhỏ / vừa / lớn), đập đồ, hút đồ -----
@@ -205,13 +259,71 @@ function xtraLoi(k, cap, P) {
     ? `Khi mua được <b>${esc(ho[0].hoCho)}</b>: thả Nam Châm Ma Thuật vào <b>${esc(ho[0].to)}</b> (đang cầm hộ) để lấy đồ về, rồi gắn cho ${esc(ho[0].hoCho)}. Không cần bán ${esc(ho[0].to)}.`
     : `Dùng để lấy lại đồ từ tướng cầm hộ khi mua được chủ lực (không phải bán tướng cầm hộ), hoặc gỡ món gắn nhầm. Chưa cần thì giữ.`;
 }
+// Biểu tượng đồ dùng 1 lần (ảnh MetaTFT chỉ có Búa Rèn; còn lại dùng biểu tượng) + nhãn 1–2 chữ
+const XIC = { dn: ["👤", "1v"], dv: ["👤", "≤3v"], dl: ["👥", "mọi"], rf: [itIc("da_reforger"), "đập"], rm: ["🧲", "hút"] };
+// Gợi ý dạng hình: [biểu tượng] → [tướng / đồ]
+function xtraIcon(k, cap, P) {
+  const ic = `<span class="xic">${XIC[k][0]}</span>`;
+  if (cap) {
+    const l = nhanBanAi(cap);
+    return l.length ? `${ic}<span class="ar">→</span>${l.map((x, i) => `<i class="xu${i ? "" : " c1"}">${faceIc(x.u)}<b>${x.st}★</b></i>`).join("")}` : `${ic}<span class="ar">→</span><b>?</b>`;
+  }
+  const l = doChoAi(P);
+  if (k === "rf") {
+    const sai = l.filter(x => x.sai);
+    return sai.length ? `${ic}<span class="ar">→</span>${sai.map(x => itIc(x.f)).join("")}` : `${ic}<b class="giu">✋ giữ</b>`;
+  }
+  const ho = l.filter(x => x.hoCho && x.to);
+  return ho.length ? `${ic}${faceIc(ho[0].to)}<span class="ar">→</span>${faceIc(ho[0].hoCho)}` : `${ic}<b class="giu">✋ giữ</b>`;
+}
 function xtraHtml(P) {
   const pills = XTRA.map(([k, ten, en]) => {
     const n = xCnt(k);
-    return `<span class="pl${n ? " on" : ""}" style="--k:var(--itink)"><button type="button" data-xt="${k}" data-d="1" title="${esc(en)} — bấm nếu bạn đang có">${esc(ten)}${n ? `<b>${n}</b>` : ""}</button>${n ? `<button type="button" class="mn" data-xt="${k}" data-d="-1" aria-label="Bớt ${esc(ten)}">−</button>` : ""}</span>`;
+    // Bấm 1 lần = đang có 1 (bấm lại không cộng thêm: trận 13/12 lỡ bấm 5 lần thành 5 Nam Châm); có thêm thì bấm "+", dùng rồi bấm "−"
+    return `<span class="xti${n ? " on" : ""}"><button type="button" data-xt="${k}" data-d="${n ? 0 : 1}"${tipA(`${ten} (${en}) — ${n ? `đang có ${n}: có thêm bấm +, dùng rồi bấm −` : "bấm nếu bạn đang có"}`)}><span class="xic">${XIC[k][0]}</span><small>${XIC[k][1]}</small>${n ? `<b>${n}</b>` : ""}</button>${n ? `<span class="xpm"><button type="button" data-xt="${k}" data-d="1" aria-label="Thêm ${esc(ten)}">+</button><button type="button" data-xt="${k}" data-d="-1" aria-label="Bớt ${esc(ten)} (đã dùng)">−</button></span>` : ""}</span>`;
   }).join("");
-  const loi = XTRA.filter(([k]) => xCnt(k)).map(([k, ten, , cap]) => `<div class="xtl"><b>${esc(ten)}:</b> ${xtraLoi(k, cap, P)}</div>`).join("");
-  return `<h4>Đồ dùng 1 lần <span style="text-transform:none">(bấm món bạn đang có)</span></h4><div class="xt">${pills}</div>${loi}`;
+  const loi = XTRA.filter(([k]) => xCnt(k)).map(([k, ten, , cap]) => `<div class="xtl2"${tipA(ten + ": " + xtraLoi(k, cap, P))}>${xtraIcon(k, cap, P)}</div>`).join("");
+  return `<h4${tipA("Bấm 1 lần = đang có · có thêm bấm + · dùng rồi bấm −. Rê chuột / chạm vào hình để đọc cách dùng.")}>Đồ dùng 1 lần</h4><div class="xt2">${pills}</div>${loi}`;
+}
+
+// ----- Bảng ghép đồ (kiểu "item cheat sheet"): hàng trên = mảnh đang có (bấm để thêm), ô = đồ ghép ra -----
+// Viền vàng = đồ chuẩn của bài, sáng xanh = ghép được ngay bằng mảnh đang có, mờ = bài này không dùng
+function bangGhepHtml(P) {
+  const C = CMP.map(c => c[0]).filter(c => c !== "Xẻng");
+  const cap = {};
+  Object.entries(ITALL).forEach(([f, v]) => { if (C.includes(v[1]) && C.includes(v[2])) cap[[v[1], v[2]].sort().join("+")] = f; });
+  const chu = {};
+  P.allWant.forEach(w => { (chu[w.f] = chu[w.f] || []).push(w.u); });
+  const co = c => EARLY.c[c] || 0;
+  const head = c => {
+    const v = co(c);
+    return `<div class="bg-h${v ? " on" : ""}"><button type="button" data-cp="${esc(c)}" data-d="1"${tipA(`${c}${v ? ` · đang có ${v}` : ""} — bấm để thêm 1`)}>${cIcon(c)}</button>${v ? `<b>${v}</b><button type="button" class="bg-m" data-cp="${esc(c)}" data-d="-1" aria-label="Bớt ${esc(c)}">−</button>` : ""}</div>`;
+  };
+  let h = `<div class="bgh"><div class="bg-0" title="">⚒</div>${C.map(head).join("")}`;
+  C.forEach(a => {
+    h += `<div class="bg-l${co(a) ? " on" : ""}">${cIcon(a)}</div>`;
+    C.forEach(b => {
+      const f = cap[[a, b].sort().join("+")];
+      if (!f) { h += `<div class="bg-c"></div>`; return; }
+      const duoc = a === b ? co(a) >= 2 : co(a) > 0 && co(b) > 0;
+      const ai = chu[f], xong = ai && ai.every(u => P.doneSet.has(u + "|" + f));
+      const t = `${itTen(f)} = ${a} + ${b}${ai ? ` · đồ chuẩn: ${ai.join(", ")}${xong ? " (đã có)" : ""}` : " · bài này không dùng"}${duoc ? " · GHÉP ĐƯỢC NGAY" : ""}`;
+      h += `<div class="bg-c${ai ? " w" : ""}${duoc ? " ok" : ""}${xong ? " x" : ""}"${tipA(t)}>${itIc(f)}</div>`;
+    });
+  });
+  return `<details data-dk="bgd"${TRK.bgd !== false ? " open" : ""}><summary${tipA("Hàng trên: mảnh đồ đang có (bấm để thêm). Ô viền vàng = đồ chuẩn của bài, ô sáng xanh = ghép được ngay, ô mờ = bài này không dùng.")}>⚒ Bảng ghép đồ</summary>${h}</div></details>`;
+}
+
+// ----- Tướng hay ra ở shop (TFT Coach tự đếm): mặt tướng + số lần -----
+function shopRaIcons(max) {
+  if (typeof shopSeen !== "function") return "";
+  const own = u => Object.keys(BR).find(b => WTP[b] && WTP[b].units.includes(u));
+  const list = Object.keys(shopSeen()).filter(u => COST[u]).map(u => ({ u, n: shopN(u) })).filter(x => x.n >= 2)
+    .sort((a, b) => b.n - a.n || COST[a.u] - COST[b.u]).slice(0, max || 12);
+  return list.map(x => {
+    const b = own(x.u);
+    return `<span class="shf" style="--c:${b ? BR[b][1] : "transparent"}"${tipA(`${x.u} (${COST[x.u]}v) đã hiện ${x.n} lần ở shop${b ? " · tướng mở bài " + BR[b][0] : ""}${HAVE[x.u] ? " · đang có" : ""}`)}>${faceIc(x.u)}<b>×${x.n}</b></span>`;
+  }).join("");
 }
 
 // ----- Mẹo xếp theo tộc có vật đặt thêm lên bàn (Aatrox của Rock, nhạc cụ của Beach Pop) -----
@@ -257,4 +369,70 @@ function doTamHtml(d) {
     ${rows || `<div class="sm">Chưa ghép được món dùng chung nào từ ${tong} mảnh đang có.</div>`}
     <div class="sm">Chưa chốt bài thì <b>không giữ mảnh chờ đồ chuẩn</b>: có 2 mảnh ghép được món dùng chung là ghép luôn để giữ máu.${le.length ? ` Mảnh lẻ còn lại: ${esc(le.map(([c, n]) => c + (n > 1 ? " ×" + n : "")).join(", "))} → giữ, chờ mảnh tiếp.` : ""}${xeng ? " <b>Xẻng / Chảo: GIỮ</b>, chốt bài rồi mới ghép Ấn." : ""}</div>
   </div></div>`;
+}
+
+// ----- Màn hình "Chọn Một" ở dưới (lò rèn, tạo tác, đồ ánh sáng, ấn...): chấm điểm từng món cho bài đang chơi -----
+// Trang chấm, máy quét (quet.py) chỉ đọc tên các thẻ rồi khoanh thẻ điểm cao nhất "CHỌN → tướng".
+// Luật do AI đặt (không lấy từ guide): đồ chuẩn còn thiếu > ánh sáng của đồ chuẩn > tạo tác TFTAcademy hay dùng cho tướng của bài
+// > ấn đúng tộc bài > mảnh ghép ra đồ chuẩn > còn lại theo độ hợp chỉ số (AD / AP / tốc đánh / đỡ đòn) với đồ chuẩn của tướng.
+const ITF = typeof ITDB !== "undefined" ? Object.fromEntries(Object.entries(ITDB).map(([n, v]) => [v[1], n])) : {};
+const ITEN = typeof ITDB !== "undefined" ? Object.fromEntries(Object.entries(ITDB).filter(([, v]) => v[2] === "d").map(([n, v]) => [v[0], n])) : {};
+function nhomU(u) {
+  const w = {};
+  (UB[u] || []).forEach(([f]) => {
+    const n = ITF[f];
+    (n ? ITDB[n][3] : "").split(" ").filter(Boolean).forEach(x => { w[x] = (w[x] || 0) + 1; });
+  });
+  const mx = Math.max(1, ...Object.values(w));
+  Object.keys(w).forEach(k => { w[k] /= mx; });
+  return w;
+}
+function hopU(n, u) {
+  const g = (ITDB[n][3] || "").split(" ").filter(Boolean);
+  if (!g.length) return 0;
+  const w = nhomU(u);
+  return g.reduce((s, x) => s + (w[x] || 0), 0) / g.length;
+}
+function doChonXep() {
+  if (sel === "all" || typeof ITDB === "undefined") return {};
+  const P = trkPlan();
+  const units = [...new Set(P.allWant.map(w => w.u))];
+  if (CARRY[sel] && !units.includes(CARRY[sel])) units.unshift(CARRY[sel]);
+  const tr = new Set((AB[sel] || {}).tr || []);
+  const thieu = P.want;                                    // đồ chuẩn còn thiếu, chủ lực trước
+  const tot = n => units.map(u => [u, hopU(n, u) + (u === CARRY[sel] ? 0.15 : 0)]).sort((a, b) => b[1] - a[1])[0] || ["", 0];
+  const out = {};
+  Object.entries(ITDB).forEach(([n, [en, f, loai]]) => {
+    let d = 0, u = "", ly = "";
+    if (loai === "d") {
+      const w = thieu.find(x => x.f === f);
+      if (w) { d = 10 - Math.min(2, thieu.indexOf(w) * 0.25); u = w.u; ly = "đồ chuẩn còn thiếu"; }
+      else { const [bu, s] = tot(n); d = 2 + 3 * s; u = bu; ly = "không phải đồ chuẩn"; }
+    } else if (loai === "a") {
+      const goc = ITEN[en.replace(/^(Radiant|Prismatic) /, "")];
+      const w = goc && P.allWant.find(x => x.f === ITDB[goc][1]);
+      if (w) { d = 11; u = w.u; ly = "ánh sáng của đồ chuẩn"; }
+      else { const [bu, s] = tot(n); d = 5 + 3 * s; u = bu; ly = "đồ ánh sáng"; }
+    } else if (loai === "t" || loai === "h") {
+      const ua = units.find(x => (UALT[x] || []).includes(n));
+      if (ua) { d = 8.5; u = ua; ly = "TFTAcademy hay dùng cho " + ua; }
+      else { const [bu, s] = tot(n); d = 3 + 4 * s; u = bu; ly = loai === "t" ? "tạo tác hợp chỉ số" : "đồ hỗ trợ"; }
+      if (en === "Gold Collector" && STG <= 4) { d += 1; ly += " · ra vàng"; }
+    } else if (loai === "n") {
+      const t = en.replace(/ Emblem$/, "");
+      if (tr.has(t)) { d = 8; ly = `ấn đúng tộc bài (${t}): gắn cho tướng CHƯA có tộc này`; }
+      else { d = 1; ly = "ấn tộc khác bài"; }
+    } else if (loai === "m") {
+      const w = thieu.find(x => REC[x.f] && REC[x.f].includes(n));
+      if (w) {
+        const ban = REC[w.f][0] === n ? REC[w.f][1] : REC[w.f][0];
+        const co = (EARLY.c[ban] || 0) >= (ban === n ? 1 : 1);
+        d = co ? 7.5 : 6; u = w.u; ly = co ? `ghép ngay ${w.v}` : `mảnh của ${w.v}`;
+      } else { d = 3; ly = "mảnh lẻ"; }
+    } else if (loai === "x") {
+      d = { "Masterwork Upgrade": 6, "Lucky Item Chest": 5 }[en] || 3; ly = "đồ dùng 1 lần";
+    }
+    out[n] = [Math.round(d * 10) / 10, u, ly];
+  });
+  return out;
 }

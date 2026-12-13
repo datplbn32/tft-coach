@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_9b_vongcap";
+const COMP_VER = "top1_9f_chon";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -151,6 +151,7 @@ function tempSub(n, u, onBoard, usedSubs) {
     usedSubs.add(owned);
     return {
       own: true,
+      u: owned,
       txt: `tạm ${owned}`,
       tip: `Chưa có ${u} (KHÔNG cần roll): bạn đang có ${owned}${COST[owned] >= 5 ? " (5 vàng cực khỏe!)" : ""}, đặt tạm lên sân tới khi gặp ${u}`
     };
@@ -199,6 +200,28 @@ function chip([name, stars, items, holdFor], node, onBoard, usedSubs) {
     <div class="nm${c ? "" : " unk"}${isAlt ? " alts" : ""}${single && COST[single] ? " hasf" : ""}${canTog ? " tog" : ""}${showMiss ? " miss" : ""}" style="--k:${borderCol}"${canTog ? ` data-tog="${esc(single)}" title="${esc(title)}"` : ""}>${faceImg}${label}</div>
     ${lockTag(single || name)}${subTag}${itemIcons(single || name, items, holdFor)}
   </div>`;
+}
+
+// Tướng ĐÃ CÓ đang đứng tạm thay tướng chưa mua ở cấp n: Map(tướng chưa có → tướng đứng tạm), ví dụ Viego → Taric.
+// Tính y như ô tướng trong thẻ cấp (board0 + chip + tempSub) để thẻ, bàn cờ và bảng theo dõi nói cùng 1 điều.
+// Dùng để: bàn cờ vẽ tướng tạm vào đúng ô; bảng theo dõi KHÔNG bảo bán tướng đang đứng tạm.
+function ownedSubsOf(n) {
+  const out = new Map();
+  if (!n || !SLOTS[n.row]) return out;
+  const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
+  const onBoard = new Set([...n.ch.flatMap(c => split(c[0])), ...swMap.values(), ...fillers(n)]);
+  const usedSubs = new Set();
+  n.ch.forEach(c => {
+    if (swMap.get(PICK[c[0]] || c[0])) return;
+    const picked = pickedOf(c[0]);
+    const parts = split(c[0]);
+    const single = c[0].includes(" / ") ? picked : c[0];
+    if (!cost(picked || c[0]) || parts.some(x => HAVE[x])) return;
+    const u = single || parts[0];
+    const s = tempSub(n, u, onBoard, usedSubs);
+    if (s.own) out.set(u, s.u);
+  });
+  return out;
 }
 
 // ===== 4. Tính toán ô trống, tự đưa tướng 4–7v có sớm lên sân, bán/đổi tướng =====
@@ -637,6 +660,7 @@ function hexGridHtml(n) {
   const hd = typeof HEX !== "undefined" && HEX[n.b] && HEX[n.b][n.row];
   if (!hd) return "";
   const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
+  const tam = ownedSubsOf(n);     // Viego → Taric: ô của Viego vẽ Taric (đang đứng tạm)
   const occ = new Map();
   hd.u.forEach(([r, c, raw]) => occ.set(r + "," + c, raw));
   const sx = 50, sy = 41, pad = 6;
@@ -680,6 +704,16 @@ function hexGridHtml(n) {
       const itHtml = its.length
         ? `<div class="hxits">${its.map(([f, v]) => `<img src="${CDNI("items/" + f)}" alt="${esc(v)}" title="${esc(v)}" ${FBI}>`).join("")}</div>`
         : "";
+      const t = !sw && !st ? tam.get(u) : null;
+      if (t) {
+        // Bấm vẫn là đánh dấu ĐÃ MUA tướng chính (u); tướng tạm (t) đã có sẵn nên không cần bấm
+        const tN = (typeof SHORT_NM !== "undefined" && SHORT_NM[t]) || t;
+        cells.push(`<div class="hx occ tog tam" style="left:${left}px;top:${top}px;--k:${KC[COST[t]] || "#8a94a6"}" data-tog="${esc(u)}" title="${esc(`${t} đứng TẠM ở ô của ${u} (chưa có ${u}). Mua được ${u} thì đặt vào ô này, bán ${t}. Bấm khi đã mua ${u}.`)}">
+          <div class="hxf"><div class="hxi"><img src="${face(t)}" alt="${esc(t)}" ${FBI}><span class="hxn">${esc(tN)}</span></div></div>
+          <span class="hxst tam">tạm</span>${itHtml}
+        </div>`);
+        continue;
+      }
       const tip = `${u}${sw ? ` (thay sớm cho ${picked})` : ""} · ${COST[u]}v (${st >= 2 ? "đã 2★ — bấm bỏ" : st === 1 ? "1★ — bấm lên 2★" : "chưa có — bấm đánh dấu"})`;
       cells.push(`<div class="hx occ tog${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${col}" data-tog="${esc(u)}" title="${esc(tip)}">
         <div class="hxf"><div class="hxi"><img src="${face(u)}" alt="${esc(u)}" ${FBI}><span class="hxn">${esc(sName)}</span></div></div>
@@ -697,6 +731,9 @@ function hexBoxHtml(n) {
   const actTasks = activeUnlockTasks(n.b, n.row);
   const tipList = Array.isArray(NOW_TIPS) ? (NOW_TIPS[n.row] || []) : ((NOW_TIPS[n.b] && NOW_TIPS[n.b][n.row]) || []);
   const tips = [...tipList, ...actTasks.slice(0, 1).map(t => "🔒 " + t.t.split("\n")[0])];
+  let selNow = "all";
+  try { selNow = sel; } catch (_) {}     // lần vẽ đầu tiên chạy trước khi khai báo sel (let) → coi như "all"
+  if (n.row === STG && (selNow === "all" || n.b === selNow)) ownedSubsOf(n).forEach((t, u) => tips.unshift(`${t} đứng TẠM ở ô của ${u} (ô ghi "tạm" trên bàn cờ). Mua được ${u} thì đổi vào, rồi mới bán ${t}.`));
   if (n.row === STG && typeof mauThap === "function" && mauThap()) tips.unshift(`⚠ Máu còn ${mauHienTai()}: dùng vàng để mạnh lên NGAY, ghép hết đồ, đừng giữ lãi.`);
   const nowBox = tips.length
     ? `<div class="nowbox"><b>Làm gì ngay lúc này (${esc(curR.l)} · ${esc(rowR(n.b, n.row))})</b><ul>${tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`

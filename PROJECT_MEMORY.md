@@ -62,12 +62,22 @@
 - **Vàng + máu (12/12/2026):** `read_gold` đọc số cạnh đồng vàng trên shop, `read_hp` đọc số máu to của mình ở bảng xếp hạng bên phải (tìm hàng của mình nhờ vòng vàng quanh ảnh đại diện). So mẫu chữ số, không dùng tesseract, khoảng 1 ms. Đã thử trên ảnh 5 trận cũ: máu luôn bắt đầu 100 và chỉ giảm. Máu ≤ 40 → tool bảo ghép hết đồ, đừng giữ lãi (ngưỡng 40 là AI chọn).
 - **Điện thoại:** `chup.py` nhận kết nối trong mạng Wi-Fi nhà, in địa chỉ `http://192.168.x.x:18765` ra cửa sổ. Máy tính và điện thoại dùng chung một trạng thái giữ ở `chup.py` (`/state`).
 - **Nhắc bài reroll:** Neeko ở Cấp 5–6, vàng dưới 50, máu trên 40 → khoanh cam nút Đổi lại + dòng "CHƯA đổi shop".
+- **XP + khung roll / Mua XP (14/12/2026):** `read_xp` đọc "40/68" (mẫu riêng, khớp 457 khung của 6 trận). Khung Mua XP ghi "BẤM MUA XP k lần (…v) → còn …v" + "rồi ROLL ~Nv". Khung Đổi lại theo kế hoạch roll từng cấp (`rollPlan` đọc từ chữ `ECO`): "ROLL tới còn Xv / Tìm: …", "DỪNG ROLL", "KHÔNG roll ở Cấp n" khi vừa bấm Đổi lại sai lúc. Chữ đặt bên TRÁI nút (chỗ trống của bản đồ).
+- **Màn hình "Chọn Một" dưới đáy (14/12/2026):** lò rèn / tạo tác / ánh sáng / ấn: đọc tên thẻ, khoanh xanh "CHỌN → tướng", đỏ thẻ không hợp bài. Bảng điểm do trang tính (`doChonXep`, dữ liệu `data-items.js`). Đọc đúng 62/62 thẻ trên 15 màn hình thật. Luật chấm là của AI, chưa có số liệu thống kê tạo tác theo bài.
+- **Phần đồ dạng hình (14/12/2026):** người dùng nói "lười đọc chữ, cùng lắm hover chuột". Bảng ghép đồ kiểu cheat sheet, đồ → mặt tướng, chữ chỉ hiện khi rê chuột / chạm (`data-tip`). Làm thêm phần nào trên trang cũng nên theo kiểu này.
 
 ## 4b. Bài học từ trận `anh/2026-12-11_1612` (Neeko, hạng 6–7, xem lại ngày 12/12/2026)
 - Người chơi lên **Cấp 5 ở 2-3** (guide: 3-2), **đổi shop ở 3-2 từ 42v xuống 6v** và ở 4-1 từ 30v xuống 1v, từ 4-2 đến 4-6 gần như 0 vàng. Cả trận **không lần nào có 50v**. Thua liên tục từ 2-7 (máu 92 → 13 ở 5-1), đến 5-1 vẫn Cấp 6, K/DA mới 10★/13.
 - **Ấn Beach Pop và Ấn Tốc Kích không dùng cả trận**; Cung Gỗ, Kiếm B.F., 2 máy sao chép tướng nằm trong kho nhiều vòng.
 - Lỗi của tool (đã sửa 12/12): AI đổi `COMP_VER` giữa trận làm mất hết ô đã tick 2 lần; 2 trang cùng mở gửi 2 bài khác nhau cho máy quét; lúc đó tool hiện mốc lên cấp chung cho Neeko; log lõi lặp.
 - Điều người chơi cần nhớ nhất: **bài reroll chỉ tiêu phần vàng trên 50**, và **Ấn / mảnh đồ phải dùng ngay** khi đang thua.
+
+## 4c. Trận `anh/2026-12-13_1545` (Morde Pentakill, HẠNG 1, +75 điểm, xem lại ngày 13/12/2026)
+- Lên cấp đúng hết mốc của tool: Cấp 4 ở 2-1, 5 ở 2-5, 6 ở 3-2, 7 ở 3-5, 8 ở 4-2 (xả về 0v). Giữ trên 50v từ 3-3 đến 4-2. **Máu 100 tới 5-2**, chuỗi thắng 16, 7/7 Pentakill từ 5-2, kết thúc 83 máu. Lõi: Lò Rèn Tiềm Ẩn → Kim Long Lấp Lánh+ → Khảm Bảo Thạch II (cả 3 đều là lõi tool khuyên CHỌN).
+- Cấp 9 lên ở 5-5 (tool: 4-7 / 5-1; ở 5-1 đã có 56v). Máu đầy nên không sao.
+- Mở bài bằng Kayle rồi đổi sang Morde ở 2-1 theo `goi_y_chot` (không có lõi Pentakill) mà vẫn hạng 1.
+- Lỗi tool tìm ra: Taric đứng tạm ô Viego bị bảo bán (đã sửa), lỡ bấm Nam Châm 5 lần (đã sửa nút), nhật ký thiếu hạng cuối trận / lúc tool nhắc (đã thêm), máu tụt ghi 2 dòng (đã gộp), "nhắc lên Cấp 10" khi đang Cấp 8 (đã sửa: nhắc cấp kế tiếp).
+- Ảnh trận này có khoảng trống 1-1 → 1-4 (người chơi rời cửa sổ game) nên phép thử `test_vc` báo "nhảy lạ": không phải đọc sai.
 
 ## 5. Việc còn dở / chưa chắc (12/12/2026)
 - Chưa thử trong **trận thật** các phần mới: quét vàng / máu, đội giữ máu tạm, hỏi "bạn vừa chọn lõi nào", phần đồ. Chưa thử trên **iPhone thật**.
@@ -77,6 +87,9 @@
 - Phần đồng bộ máy tính ↔ điện thoại và khung cam "chưa đủ 50v" mới thử bằng máy chủ giả và ảnh trận cũ, chưa thử trong trận thật / trên iPhone thật.
 - Đọc vòng + cấp, tự theo cấp, khoanh nút Mua XP: mới thử trên ảnh trận cũ và dữ liệu giả, **chưa thử trong trận thật**. Luật "Cấp 7+ chỉ giục khi có 50v hoặc máu ≤ 40" và "bài reroll không giục Cấp 7+" là AI tự đặt.
 - Mốc lên cấp của Jhin: phần chữ trong guide ghi Cấp 7 ở 3-6, Cấp 8 ở 4-2 (tool đang dùng), còn bảng "Lên Cấp" chung của Blitz ghi 4-1 và 5-1. Hai chỗ trong cùng guide không khớp nhau.
-- Tool chưa đọc **XP** (`12/20`) nên không biết lên cấp tốn bao nhiêu vàng; chưa đọc được **tướng trên bàn / số sao**.
+- Đọc hạng cuối trận (13/12): đúng trên 6 trận cũ (hạng 1, 2, 3, 4, 5, 7), không đọc nhầm ảnh nào trong 1741 ảnh, nhưng **chưa thử trong trận thật** và chỉ ở 1920×1080. Màn hình "BẠN ĐÃ ĐẠT HẠNG n" trong game (khi bị loại) chưa đọc; tool chờ màn hình bảng 8 người.
+- Tool chưa đọc được **tướng trên bàn / số sao** và chưa biết người chơi **chọn món nào** ở màn hình Chọn Một (chỉ biết tool khuyên gì).
+- Khung roll / Mua XP / Chọn Một (14/12): mới thử trên ảnh trận cũ và giả lập, **chưa thử trong trận thật**. Ảnh trận cách 15 giây nên phần "vừa bấm Đổi lại" chỉ thử được bằng giả lập. Số vàng trong khung roll là số guide ghi trong `ECO` (vd. Morde Cấp 8 ~42v); cấp guide không ghi số thì khung chỉ ghi "Tìm: …".
+- Bài **Exodia** (người dùng xin 13/12): chưa làm, chờ người dùng gửi ảnh guide (không tìm được guide Exodia Mùa 19 trên mạng).
 - Đồ món thứ 3 của Kayle: guide Kayle gợi ý `Đai + Găng`, ô đồ vẫn là `Trượng Hư Vô` (dùng chung với bài Morde).
 - Hai lõi có tên tiếng Việt trùng nhau (`Nhân Bản`, `Cộng Mệt Nghỉ`) chưa phân biệt được khi quét.

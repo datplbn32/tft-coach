@@ -117,7 +117,15 @@ function renderAugAsk() {
         if (c) {
           EARLY.ag = (EARLY.ag || []).concat([{ en: c.en, vi: c.name, ty: c.types || [], tier: c.tier }]).slice(0, 3);
           EARLY.a1 = 1;
-          sendLog({ gio: new Date().toLocaleString("sv-SE"), phien_ban: COMP_VER, da_chon_loi: c.en, loai: c.types || [], tool_khuyen: c.action, lan: EARLY.ag.length });
+          const e = { gio: new Date().toLocaleString("sv-SE"), phien_ban: COMP_VER, da_chon_loi: c.en, loai: c.types || [], tool_khuyen: c.action, lan: EARLY.ag.length };
+          try {
+            const v = vongHienTai(), cp = capHienTai(), g = vangHienTai(), h = mauHienTai();
+            if (v) e.vong = v[0] + "-" + v[1];
+            if (cp) e.cap_quet = cp;
+            if (g >= 0) e.vang = g;
+            if (h) e.mau = h;
+          } catch (_) {}
+          sendLog(e);
         }
       }
       AUG_HOI = null;
@@ -174,7 +182,11 @@ function pushSync(force) {
       adv_late: C.advLate || "",
       stage: STG,
       // Mốc lên cấp của bài: [cấp, vòng, lượt, có điều kiện?]. Máy quét đọc được vòng + cấp thì khoanh nút Mua XP khi đã qua mốc
-      lv_moc: typeof capMoc === "function" ? capMoc(sel).map(m => [m.cap, m.muon[0], m.muon[1], m.dk ? 1 : 0]) : [],
+      lv_moc: typeof capMoc === "function" ? capMoc(sel).map(m => [m.cap, m.muon[0], m.muon[1], m.dk ? 1 : 0, m.som[0], m.som[1]]) : [],
+      // Kế hoạch roll từng ô cấp (rollPlan trong items.js): máy quét khoanh nút "Đổi lại" ghi roll tới còn bao nhiêu vàng + tìm ai
+      roll: hasB && typeof rollPlan === "function" ? rollPlan(sel) : [],
+      // Điểm từng món ở màn hình "Chọn Một" dưới đáy (lò rèn / tạo tác / ánh sáng / ấn): {tên VN: [điểm, tướng, lý do]}
+      do_chon: hasB && typeof doChonXep === "function" ? doChonXep() : {},
       // Lượt chọn lõi thứ mấy (1 = 2-1 · 2 = 3-2 · 3 = 4-2): theo số lõi đã bấm "đã chọn", không thì đoán theo cấp
       pick: Math.min(3, Math.max(ag.length + 1, augPickTheoCap())),
       chosen: ag.map(a => ({ en: a.en, types: a.ty || [] })),

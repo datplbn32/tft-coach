@@ -259,11 +259,11 @@ def tu_dong():
             print("Lỗi chụp:", e)
 
 
-def ghi_log(e):
-    """Ghi 1 dòng nhật ký vào cùng file với log HTML (anh/<trận>/html_log.jsonl)."""
+def ghi_log(e, file=None):
+    """Ghi 1 dòng nhật ký vào cùng file với log HTML (anh/<trận>/html_log.jsonl), hoặc vào file chỉ định."""
     try:
         e = {"gio": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), **e}
-        with open(log_file(), "a", encoding="utf-8") as f:
+        with open(file or log_file(), "a", encoding="utf-8") as f:
             f.write(json.dumps(e, ensure_ascii=False) + "\n")
     except Exception as ex:
         print("Lỗi ghi nhật ký quét:", ex)
@@ -277,9 +277,29 @@ def log_quet(res, cur_ctx, nho, seen=None):
     shop = res.get("shop")
     vang, mau = res.get("gold"), res.get("hp")
     vong, cap = res.get("round"), res.get("level")
+    cuoi = nho.setdefault("cuoi", {})
+    for k, v in (("vong", vong), ("cap", cap), ("vang", vang), ("mau", mau)):
+        if v is not None:
+            cuoi[k] = v
+    cuoi["bai"] = bai if bai != "(chưa chốt)" else cuoi.get("bai", bai)
+    # Màn hình kết thúc trận → 1 dòng hạng cuối (mỗi trận 1 lần; vòng mới của trận sau mới cho ghi lại)
+    if res.get("hang") and not nho.get("hang"):
+        nho["hang"] = res["hang"]
+        e = {"nguon": "quet", "ket_thuc": True, "hang": res["hang"]}
+        e.update({k: cuoi[k] for k in ("bai", "vong", "cap", "mau", "vang") if k in cuoi})
+        # Ghi vào log của CHÍNH trận đó (màn hình cuối đôi khi bị chụp sang thư mục mới khi để lâu hơn 3 phút)
+        tm = cuoi.get("thu_muc")
+        if tm is not None and tm != tran["thu_muc"]:
+            e["tran"] = tm.name
+        ghi_log(e, tm / "html_log.jsonl" if tm is not None else None)
+        print(f"Kết thúc trận: HẠNG {res['hang']}")
     # Sang vòng mới → 1 dòng mốc (vòng, cấp, vàng, máu): xem lại trận là thấy ngay từng vòng mình có gì
     if vong and vong != nho.get("vong"):
         nho["vong"] = vong
+        nho.pop("hang", None)
+        nho["nhac"] = set()
+        if tran["thu_muc"] is not None:
+            cuoi["thu_muc"] = tran["thu_muc"]   # thư mục ảnh của trận đang chơi (không phải thư mục chỉ chụp màn hình cuối)
         e = {"nguon": "quet", "vong": vong, "bai": bai}
         for k, v in (("cap", cap), ("vang", vang), ("mau", mau)):
             if v is not None:
@@ -296,16 +316,39 @@ def log_quet(res, cur_ctx, nho, seen=None):
         nho["cap"] = cap
         ghi_log(e)
     # Máu đổi (vừa thua 1 vòng / trận mới) → ghi 1 dòng riêng: biết mất bao nhiêu máu, lúc đó còn bao nhiêu vàng
-    if mau is not None and mau != nho.get("mau"):
-        e = {"nguon": "quet", "mau": mau, "bai": bai}
-        if nho.get("mau") is not None:
-            e["mau_truoc"] = nho["mau"]
-        if vang is not None:
-            e["vang"] = vang
-        if vong:
-            e["vong"] = vong
+    if mau is not None and nho.get("mau") is None:
         nho["mau"] = mau
-        ghi_log(e)
+    elif mau is not None and mau != nho["mau"]:
+        cho = nho.get("mau_cho")
+        if not cho or cho[0] != mau:
+            nho["mau_cho"] = (mau, time.time())
+        elif time.time() - cho[1] >= 2.5:
+            e = {"nguon": "quet", "mau": mau, "mau_truoc": nho["mau"], "bai": bai}
+            if vang is not None:
+                e["vang"] = vang
+            if vong:
+                e["vong"] = vong
+            nho["mau"] = mau
+            nho.pop("mau_cho", None)
+            ghi_log(e)
+    elif mau is not None:
+        nho.pop("mau_cho", None)
+    # Tool vừa khoanh nút nhắc (Mua XP: "ĐẾN LÚC LÊN CẤP n", Đổi lại: "CHƯA ĐỦ 50v") → ghi 1 lần mỗi vòng:
+    # xem lại trận biết tool có nhắc không, nhắc ở vòng nào, mình làm theo hay không
+    for b in res.get("boxes") or []:
+        nhan = b[5] if len(b) > 5 else ""
+        opt = b[6] if len(b) > 6 and isinstance(b[6], dict) else {}
+        # loại nhắc: len_cap (Mua XP) · khong_doi_shop (bài reroll chưa đủ 50v) · roll / dung_roll / khong_roll (kế hoạch roll)
+        k = opt.get("loai") or ("len_cap" if nhan.startswith("ĐẾN LÚC LÊN CẤP") else "khong_doi_shop" if nhan.startswith("CHƯA ĐỦ 50v") else None)
+        if k == "chon_do":
+            k = None            # thẻ Chọn Một đã có dòng chon_do riêng
+        if k and k not in nho.setdefault("nhac", set()):
+            nho["nhac"].add(k)
+            e = {"nguon": "quet", "nhac": nhan, "bai": bai}
+            for kk, v in (("vong", vong), ("cap", cap), ("vang", vang), ("mau", mau)):
+                if v is not None:
+                    e[kk] = v
+            ghi_log(e)
     # Chỉ ghi khi shop KHÁC lần ghi trước (shop bị che rồi hiện lại không ghi lặp)
     if shop is not None and any(shop) and tuple(shop) != nho.get("shop"):
         nho["shop"] = tuple(shop)
@@ -329,12 +372,28 @@ def log_quet(res, cur_ctx, nho, seen=None):
     if a is not None and sig != nho.get("aug"):
         nho["aug"] = sig
         ghi_log({
-            "nguon": "quet", "bai": bai, "giai_doan": aug.get("stage"), "luot_loi": a.get("pick"), "vong": vong, "cap": cap, "vang": vang, "mau": mau,
+            "nguon": "quet", "bai": bai, "giai_doan": aug.get("stage"), "luot_loi": a.get("pick"),
+            "moc": {1: "2-1", 2: "3-2", 3: "4-2"}.get(a.get("pick")), "vong": vong, "cap": cap, "vang": vang, "mau": mau,
             "da_chon": [x.get("en") for x in aug.get("chosen") or []], "do": aug.get("items"),
             "loi": [{"ten": c.get("name"), "en": c.get("en"), "hang": c.get("tier"), "diem": c.get("score"),
                      "lam": c.get("action"), "ly_do": c.get("why")} for c in a.get("cards", [])],
             "khuyen": a.get("advice"),
         })
+    # Màn hình "Chọn Một" dưới đáy (lò rèn / tạo tác / ánh sáng / ấn): ghi các thẻ + điểm + thẻ tool khuyên, 1 lần mỗi màn hình
+    ch = res.get("chon")
+    sig = ch and tuple((c.get("name"), c.get("diem")) for c in ch)
+    if ch and sig != nho.get("chon"):
+        nho["chon"] = sig
+        co = [c for c in ch if "diem" in c]
+        tot = max(co, key=lambda c: c["diem"]) if co else None
+        ghi_log({
+            "nguon": "quet", "chon_do": [{"doc": c.get("name"), "ten": c.get("ten"), "diem": c.get("diem"), "cho": c.get("u"),
+                                          "ly_do": c.get("ly")} for c in ch],
+            "khuyen": tot and {"ten": tot.get("ten"), "cho": tot.get("u")}, "bai": bai,
+            "vong": vong, "cap": cap, "vang": vang, "mau": mau,
+        })
+    elif not ch:
+        nho.pop("chon", None)
 
 
 def vong_quet():
@@ -358,7 +417,7 @@ def vong_quet():
                 van_moi = live.pop("van_moi", False)
             if tran_moi or van_moi:
                 scanner.quen_tran()
-                for k in ("mau", "vong", "cap"):
+                for k in ("mau", "vong", "cap", "mau_cho"):
                     nho.pop(k, None)
             res = scanner.step(img, cur_ctx)
             overlay.update(res["boxes"], True)

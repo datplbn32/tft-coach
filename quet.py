@@ -217,6 +217,82 @@ def read_augments(img):
     return cards
 
 
+# ===== Màn hình "Chọn Một" ở DƯỚI đáy (lò rèn, tạo tác, đồ ánh sáng, ấn...): 2–6 thẻ thay chỗ shop =====
+# Thẻ cách nhau 240 điểm, đối xứng quanh x=960: tâm thẻ = 960 + k·120 với k = −(n−1), −(n−3), …, n−1.
+# Biểu tượng đồ ở y 900–960 (nhiều màu, độ lệch sáng > 40), giữa các thẻ là nền phẳng (< 36). Tên đồ ở y 975–1005.
+CHON_K = range(-6, 7)
+
+
+def _tam_chon(img):
+    """Các tâm thẻ (x) nếu đang có màn hình Chọn Một dưới đáy, không thì None."""
+    g = np.asarray(img.crop((0, 900, 1920, 960)).convert("L")).astype(np.float32)
+    lech = {k: float(g[:, 960 + k * 120 - 28:960 + k * 120 + 28].std()) for k in CHON_K}
+    co = [k for k in CHON_K if lech[k] > 40]
+    if not co:
+        return None
+    n = len(co)
+    if not 2 <= n <= 6 or co != list(range(-(n - 1), n, 2)):
+        return None
+    if any(lech[k] >= 36 for k in CHON_K if k not in co):
+        return None
+    tam = [960 + k * 120 for k in co]
+    # Thân thẻ màu nâu (đo ở 17 màn hình thật: r≈41–53, b≈16–30). Màn hình chờ vào trận cũng có thẻ xếp hàng nhưng màu xanh tím → loại
+    a = np.asarray(img.crop((0, 1015, 1920, 1040)).convert("RGB")).astype(np.int16)
+    for c in tam:
+        r, _, b = a[:, c - 90:c + 90].reshape(-1, 3).mean(0)
+        if not (r > b + 10 and b < 45):
+            return None
+    return tam
+
+
+def read_item_choice(img):
+    """Đọc tên các thẻ ở màn hình Chọn Một dưới đáy → [{"idx", "x", "name"}] hoặc None."""
+    tam = _tam_chon(img)
+    if not tam:
+        return None
+
+    # Dòng tên thường ở y≈990 nhưng có lúc cả bảng thấp hơn ~16 điểm (đang trượt lên) → dò dòng chữ sáng ở y 965–1030
+    a = np.asarray(img.crop((0, 965, 1920, 1030)).convert("RGB")).min(2) > 150
+    ys = []
+    for c in tam:
+        hang = a[:, c - 95:c + 95].sum(1) >= 3
+        y = 0
+        while y < len(hang):                    # lấy DẢI CHỮ ĐẦU TIÊN (bên dưới có thể còn dòng "Bậc" của đồ có huy hiệu)
+            if hang[y]:
+                y0 = y
+                while y < len(hang) and hang[y]:
+                    y += 1
+                if y - y0 >= 6:
+                    ys.append(965 + (y0 + y - 1) // 2)
+                    break
+            y += 1
+    yc = int(np.median(ys)) if ys else 990
+
+    def doc(c):
+        im, pk = prep(img, (c - 108, yc - 15, c + 108, yc + 15))
+        return re.sub(r"[|¡!:;]+", " ", ocr(im, 7, "vie")).strip() if pk > 120 else ""
+
+    with ThreadPoolExecutor(min(6, len(tam))) as ex:
+        ten = list(ex.map(doc, tam))
+    return [{"idx": i, "x": c, "name": t} for i, (c, t) in enumerate(zip(tam, ten))]
+
+
+def rank_item_choice(cards, diem):
+    """Ghép tên đọc được với bảng điểm trang web gửi ({tên VN: [điểm, tướng, lý do]}) → mỗi thẻ thêm "ten", "diem", "u", "ly"."""
+    keys = {_norm(k): k for k in diem}
+    for c in cards:
+        nm = _norm(c["name"])
+        best, k = 0.0, None
+        for kn, ko in keys.items():
+            r = difflib.SequenceMatcher(None, nm, kn).ratio()
+            if r > best:
+                best, k = r, ko
+        if k and best >= 0.72:
+            d = diem[k]
+            c.update(ten=k, diem=float(d[0]), u=d[1] or "", ly=d[2] if len(d) > 2 else "")
+    return cards
+
+
 def _norm(s):
     s = (s or "").replace("đ", "d").replace("Đ", "D")
     s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
@@ -678,6 +754,96 @@ def read_level(img, dx):
     return v if 1 <= v <= 10 else None
 
 
+# ===== XP của cấp đang chơi (ví dụ "40/68", ngay bên phải chữ "Cấp 8") =====
+# Phông chữ XP nhỏ và mảnh hơn phông vàng / cấp nên dùng mẫu riêng: ảnh xám 11×9 điểm trung bình của từng chữ số,
+# gom từ 457 khung của 6 trận (12/2026). Mẫu số (68, 36...) biết trước theo cấp nên dùng để kiểm tra đọc đúng.
+XP_BOX = (337, 880, 412, 914)       # + dx
+XP_MAX = {2: 2, 3: 6, 4: 10, 5: 20, 6: 36, 7: 60, 8: 68, 9: 68}     # XP cần để lên cấp kế tiếp (đọc từ ảnh trận, 19.1)
+_XP_HEX = {
+    "0": "001b3da6d0be872900002ecd801e42b287000090b11a201c63d10000a093261a142fd20000cf68261f1c1fc40000cb79121c1e15ca0000c77e101c201dc50000af8b271b1728d4000080ba191e215fcc00002dd57f1d35b18200001b30a2d2bd822300",
+    "1": "00609ec4991e100000009a4fa6a1241f0000001820969f1a1a0000001c17a2ac1c1e0000001e2196991e200000001a17a0a41c15000000201d9c9d21150000000d16a09d1a210000001e17a8a211190000001a19969a1c25000000cbcfcbd4c8bb0000",
+    "2": "003389b3c4af681a0000b09f482056c8770000722416242784be0000270f2215188ab8000015241e222abc9500001d1a1e179bc83800001e1b1990c5491800001e167cc65021200000167ad2541f131300006fc958201323210000b1d3cdd0cfc3cd00",
+    "3": "007ad0c6c8b37e2100001d1a24234fb791000018221a1e236fce0000191d1f121a7cc600001c1d1c2052b27b00002217cecbc89b2200001a1915273badac00001121191d1d48cb000026161c181949c80000894b251f48b0b500003994c2cbac742f00",
+    "4": "1d1a1e32cad03e17001e281ca1a5cf3a1d00231c66b16cc5351c001639c44751ce3c1f0028aa782554d1361b006fb32a1757c7361e00c94d1c1e57ca311e00cdd1c7c7d7cdd39800201b172555c43910001d17181a51d0302000121f131a58d62a1600",
+    "5": "005ad1d3cad0d166000068c217241b1e25000060ca211f1d1a1600005ec51c1a1b211f00005fd6bcc9aa6a1c000056642d2c60c88c00001c181e171f76c700001c1c1c1d154ed600001c1a1a1a1875cd0000914d292262c48b00002e96bcc8a7601a00",
+    "6": "00201e73b7c19e480000239ab13d2c3e8d000051c7361f1b1d2400009da61c1f1b1b1b0000bb8883c5bea13a0000c0cf8c2d2d97c00000c2c0201e1b2bce0000a7b0191d1724b900006dbd1c1b1929ca00002ac394272690c1000016328fc9c0983100",
+    "7": "00a9c9dec9c9cdcc00001b1821182795bb00001f2019262ecb7b000018211a186ad13c00001c1b1b1bb29c2200001d1e1842cd671a00001c1e1883c8281b00001b1e19c68b152400001a1a5dcc46261000001a1b94b9170d210000192cbf6d19291300",
+    "8": "001b65b0c7c39231000058c4691d35acad000090a726201c49d600008bb51f1c1957cf000043bf692b33a59e00001a66c4cfcea72500006dc2561f2a9cac0000b39215182627cf0000b786181b132ecd000080c052272a90c400001e6cbac2be9c4200",
+    "9": "002257b5ceb07c14000066d64c2d45bf7a0000b98c1c19186fc70000d46d1a232543d30000b895151b1a66d0000070c1611a4ac1c700002068adc8bb50ca0000171a2418184ad70000201c1b14187cb5000048681f356cc95000002a76c3c19d3a1900",
+}
+_XP_MAU = {}
+
+
+def _xp_chuan(p):
+    p = p.astype(float)
+    p = p - p.mean()
+    n = np.linalg.norm(p)
+    return p / n if n else p
+
+
+def read_xp(img, dx, cap):
+    """XP đang có của cấp hiện tại (số trước dấu "/"). None nếu không chắc (mẫu số phải đúng bằng XP_MAX[cap])."""
+    if dx is None or cap not in XP_MAX:
+        return None
+    if not _XP_MAU:
+        _XP_MAU.update({ch: _xp_chuan(np.frombuffer(bytes.fromhex(h), np.uint8).reshape(11, 9)) for ch, h in _XP_HEX.items()})
+    box = (XP_BOX[0] + dx, XP_BOX[1], XP_BOX[2] + dx, XP_BOX[3])
+    ks = _cum_sang(img, box, 120)
+    sl = [i for i, k in enumerate(ks) if k[3] - k[2] + 1 == 12 and k[1] - k[0] + 1 <= 6]     # dấu "/" cao hơn chữ số 1 điểm
+    so = [k for k in ks if k[3] - k[2] + 1 == 11]
+    if len(sl) != 1 or not so:
+        return None
+    i, y0 = sl[0], min(k[2] for k in so)
+    gray = np.asarray(img.crop(box).convert("L"))
+
+    def doc(kk):
+        s = ""
+        for k in kk:
+            if k[3] - k[2] + 1 != 11 or k[1] - k[0] + 1 > 9:
+                return None
+            p = gray[y0:y0 + 11, k[0]:k[1] + 1]
+            c = np.zeros((11, 9))
+            o = (9 - p.shape[1]) // 2
+            c[:, o:o + p.shape[1]] = p
+            c = _xp_chuan(c)
+            diem, ch = max((float((c * m).sum()), ch) for ch, m in _XP_MAU.items())
+            if diem < 0.9:
+                return None
+            s += ch
+        return s or None
+
+    tu, mau = doc(ks[:i]), doc(ks[i + 1:])
+    if tu is None or mau != str(XP_MAX[cap]) or int(tu) >= XP_MAX[cap]:
+        return None
+    return int(tu)
+
+
+# Màn hình KẾT THÚC TRẬN (bảng 8 người, nút "CHƠI LẠI" xanh): hàng của mình được tô vàng → đọc ra hạng 1–8
+HANG_NUT = (1620, 975, 1800, 1010)  # nút "CHƠI LẠI" (sảnh chờ cũng có nút xanh ở đây nhưng không có hàng vàng)
+HANG_Y0, HANG_DY = 111, 86          # tâm hàng 1, khoảng cách giữa 8 hàng
+HANG_X = (300, 500)                 # khúc giữa hàng (sau ảnh đại diện, chỗ tên người chơi)
+
+
+def _trung_vi(img, box):
+    return np.median(np.asarray(img.crop(box).convert("RGB")).reshape(-1, 3), axis=0)
+
+
+def read_hang(img):
+    """Hạng cuối trận (1–8) đọc từ màn hình kết thúc trận; không phải màn hình đó → None."""
+    r, g, b = _trung_vi(img, HANG_NUT)
+    if not (b > 160 and 90 <= g <= 175 and r < 70):
+        return None
+    vang = []
+    for i in range(8):
+        y = HANG_Y0 + HANG_DY * i
+        r, g, b = _trung_vi(img, (HANG_X[0], y - 12, HANG_X[1], y + 12))
+        vang.append(((r + g) / 2 - b, r))
+    to = [i for i, (d, r) in enumerate(vang) if d >= 45 and r >= 85]
+    if len(to) != 1 or any(d >= 35 for i, (d, r) in enumerate(vang) if i != to[0]):
+        return None
+    return to[0] + 1
+
+
 NUT_XP = (240, 932, 436, 1001)      # + dx: nút "Mua XP"
 NUT_DOI = (240, 1004, 436, 1073)    # + dx: nút "Đổi lại"
 
@@ -708,11 +874,23 @@ class ScreenScanner:
         self.cap = None
         self._vong_tam = None
         self._cap_tam = None
+        self._hang_tam = None       # hạng cuối trận: cũng đọc trùng 2 lần liền mới nhận
+        self._hang_luc = 0.0
+        self.xp = None              # XP đang có của cấp hiện tại ("40/68" → 40)
+        self._xp_tam = None
+        self._roll = {}             # kế hoạch roll của cấp đang chơi: {"cap", "san": roll tới còn bao nhiêu vàng, "xong": vòng đã dừng}
+        self._g_doi = None          # (vàng, vòng, lúc) khi cả shop vừa đổi → khung sau vàng giảm đúng 2 = vừa bấm Đổi lại
+        self._roll_luc = 0.0
+        self._chon_luc = 0.0         # màn hình Chọn Một dưới đáy: nhịp quét + kết quả nhớ theo dấu biểu tượng
+        self._chon_sig = None
+        self.last_chon = None
 
     def quen_tran(self):
         """Trận mới: quên vàng, máu, vòng, cấp của trận trước."""
         self.gold = self.hp = self._gold_tam = self._hp_tam = None
         self.vong = self.cap = self._vong_tam = self._cap_tam = None
+        self.xp = self._xp_tam = self._g_doi = None
+        self._roll = {}
 
     def step(self, img, ctx):
         if img.size != (1920, 1080):
@@ -782,6 +960,8 @@ class ScreenScanner:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e", "★ MUA"))
         else:
             self.pending_buy = []
+        if len(moi) >= 4:
+            self._g_doi = (self.gold, self.vong, time.time())     # cả shop vừa đổi: Đổi lại, hoặc sang vòng mới
 
         # 1b. Đọc vàng (khi shop mở) và máu của mình (bảng xếp hạng bên phải): chỉ nhận khi 2 khung liền nhau đọc giống nhau
         g = read_gold(img, dx) if shop_now is not None else None
@@ -789,6 +969,12 @@ class ScreenScanner:
             if g == self._gold_tam:
                 self.gold = g
             self._gold_tam = g
+        # Vừa bấm Đổi lại: cả shop đổi trong cùng vòng và vàng giảm đúng 2
+        gd = self._g_doi
+        if gd and self.gold is not None and gd[0] is not None and time.time() - gd[2] < 2.5:
+            if self.gold == gd[0] - 2 and gd[1] == self.vong:
+                self._roll_luc = time.time()
+                self._g_doi = None
         h = read_hp(img)
         if h is not None:
             if h == self._hp_tam:
@@ -804,8 +990,15 @@ class ScreenScanner:
         c = read_level(img, dx if dx is not None else _dx_cache.get("dx"))
         if c is not None:
             if c == self._cap_tam:
+                if c != self.cap:
+                    self.xp = self._xp_tam = None
                 self.cap = c
             self._cap_tam = c
+        x = read_xp(img, dx, self.cap) if shop_now is not None and self.cap else None
+        if x is not None:
+            if x == self._xp_tam:
+                self.xp = x
+            self._xp_tam = x
 
         # 1c. Bài reroll đang ở cấp đổi shop chậm (Cấp 5–6) mà CHƯA đủ 50 vàng → khoanh nút "Đổi lại" để nhắc đừng đổi shop.
         #     (Trận 11/12/2026: người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không lần nào chạm 50v.) Máu ≤ 40 thì thôi nhắc.
@@ -815,7 +1008,7 @@ class ScreenScanner:
         if (shop_now is not None and aug_k.get("kieu") == "reroll" and hang in (2, 3)
                 and self.gold is not None and self.gold < 50 and not mau_thap and _nut_hien(img, NUT_DOI, dx)):
             x0, y0, x1, y1 = NUT_DOI
-            boxes.append((x0 + dx, y0, x1 + dx, y1, "#f97316", f"CHƯA ĐỦ 50v ({self.gold}v): đừng đổi shop"))
+            boxes.append((x0 + dx, y0, x1 + dx, y1, "#f97316", f"CHƯA ĐỦ 50v ({self.gold}v)\nđừng đổi shop", {"cho": "trai", "loai": "khong_doi_shop"}))
 
         # 1d. Đã qua mốc lên cấp của bài (trang web gửi trong aug.lv_moc: [cấp, vòng, lượt, có điều kiện?]) mà cấp còn thấp
         #     → khoanh nút "Mua XP". Cấp 7 trở lên tốn nhiều vàng nên chỉ nhắc khi đã có 50v hoặc máu ≤ 40 (luật do AI đặt, không lấy từ guide).
@@ -826,11 +1019,71 @@ class ScreenScanner:
                     cap_m, moc, dk = int(m[0]), (int(m[1]), int(m[2])), bool(m[3])
                 except (TypeError, ValueError, IndexError):
                     continue
-                if not dk and self.vong >= moc and cap_m > self.cap and (nen is None or cap_m > nen[0]):
+                # nhắc CẤP KẾ TIẾP (Cấp 8 mà đã qua mốc cả Cấp 9 lẫn 10 → vẫn nhắc "lên Cấp 9", không nhảy cóc)
+                if not dk and self.vong >= moc and cap_m > self.cap and (nen is None or cap_m < nen[0]):
                     nen = (cap_m, moc)
             if nen and (nen[0] <= 6 or mau_thap or (self.gold is not None and self.gold >= 50)) and _nut_hien(img, NUT_XP, dx):
                 x0, y0, x1, y1 = NUT_XP
-                boxes.append((x0 + dx, y0, x1 + dx, y1, "#38bdf8", f"ĐẾN LÚC LÊN CẤP {nen[0]} (mốc {nen[1][0]}-{nen[1][1]})"))
+                mau_xp, nhan = "#38bdf8", f"LÊN CẤP {nen[0]} (mốc {nen[1][0]}-{nen[1][1]})"
+                can = XP_MAX.get(self.cap)
+                if self.xp is not None and can and nen[0] == self.cap + 1 and self.gold is not None:
+                    lan = -(-(can - self.xp) // 4)          # mỗi lần Mua XP: 4 vàng = 4 XP
+                    if self.gold >= lan * 4:
+                        nhan += f"\nBẤM MUA XP {lan} lần ({lan * 4}v) → còn {self.gold - lan * 4}v"
+                    else:
+                        mau_xp, nhan = "#f97316", nhan + f"\nThiếu {lan * 4 - self.gold}v (cần bấm {lan} lần = {lan * 4}v)"
+                else:
+                    nhan += "\nBẤM MUA XP tới khi lên cấp"
+                rp = aug_k.get("roll") or []
+                o = CAP_HANG.get(nen[0])
+                if o is not None and o < len(rp) and rp[o] and rp[o][0] in ("nhe", "xa") and rp[o][1]:
+                    nhan += f"\nrồi ROLL ~{rp[o][1]}v"
+                boxes.append((x0 + dx, y0, x1 + dx, y1, mau_xp, nhan, {"cho": "trai", "loai": "len_cap"}))
+
+        # 1e. Kế hoạch roll của bài ở cấp đang chơi (trang web gửi aug.roll[ô] = [kiểu, số vàng]) → khoanh nút "Đổi lại":
+        #     "ROLL tới còn Xv + Tìm: A, B, C" (X = vàng lúc vào lượt roll trừ số vàng guide ghi), tới nơi thì "DỪNG ROLL".
+        #     Cấp guide ghi KHÔNG roll mà vừa bấm Đổi lại → nhắc "KHÔNG roll" 4 giây.
+        rp = aug_k.get("roll") or []
+        o = CAP_HANG.get(self.cap) if self.cap else None
+        plan = rp[o] if o is not None and o < len(rp) else None
+        if self._roll.get("cap") != self.cap:
+            self._roll = {"cap": self.cap}
+        if shop_now is not None and plan and self.vong and self.gold is not None and _nut_hien(img, NUT_DOI, dx):
+            som = None
+            for m in aug_k.get("lv_moc") or []:
+                try:
+                    if int(m[0]) == self.cap and len(m) >= 6:
+                        som = (int(m[4]), int(m[5]))
+                except (TypeError, ValueError):
+                    pass
+            toi = som is not None and self.vong >= som      # cấp không có mốc riêng (Cấp 3) → không khoanh
+            tim = ", ".join(u for u in (ctx.get("wanted") or [])[:3])
+            tim = f"\nTìm: {tim}" if tim else ""
+            loai, so = plan[0], int(plan[1] or 0)
+            x0, y0, x1, y1 = NUT_DOI
+            o_r = {"cho": "trai", "loai": "roll"}
+            R = self._roll
+            vua_roll = time.time() - self._roll_luc < 4
+            if toi and loai in ("nhe", "xa", "roll") and "vong0" not in R:
+                R["vong0"] = self.vong                      # lượt roll của cấp này = 1 vòng (vòng đầu tiên tới mốc)
+            dang = R.get("vong0") == self.vong
+            if loai in ("nhe", "xa") and so > 0 and dang:
+                if "san" not in R:
+                    R["san"] = max(0, self.gold - so)
+                if R.get("xong") or (R.get("da_roll") and self.gold <= R["san"] + 1):
+                    R["xong"] = True
+                    boxes.append((x0 + dx, y0, x1 + dx, y1, "#22c55e", f"DỪNG ROLL · giữ {self.gold}v", dict(o_r, loai="dung_roll")))
+                elif self.gold > R["san"] + 1:
+                    R["da_roll"] = True
+                    boxes.append((x0 + dx, y0, x1 + dx, y1, "#a855f7", f"ROLL tới còn {R['san']}v (~{so}v){tim}", o_r))
+            elif loai == "reroll" and toi and self.gold >= 52 and not mau_thap:
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#a855f7", f"ROLL tới còn 50v{tim}", o_r))
+            elif loai == "roll" and dang and tim:
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#a855f7", f"ROLL (guide không ghi số vàng){tim}", o_r))
+            elif vua_roll and not mau_thap and (loai == "khong" or (loai in ("nhe", "xa") and not dang)):
+                ly_do = ("giữ vàng lấy lãi" if loai == "khong" else f"chờ mốc {som[0]}-{som[1]}" if not toi and som
+                         else "đã qua lượt roll của cấp này: giữ vàng lên cấp")
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#f97316", f"KHÔNG roll ở Cấp {self.cap}\n{ly_do}", dict(o_r, loai="khong_roll")))
 
         # 2. Quét màn hình chọn Lõi theo nhịp (0.5s khi shop ẩn, 1.2s khi shop mở) để không làm chậm roll
         now = time.time()
@@ -867,7 +1120,44 @@ class ScreenScanner:
                 elif item["action"] == "TRÁNH":
                     boxes.append((c - 154, 290, c + 154, 835, "#ef4444", "✗ TRÁNH (sai bài)"))
 
+        # 3. Màn hình "Chọn Một" dưới đáy (lò rèn / tạo tác / ấn...): thay chỗ shop → quét 2–3 lần/giây khi không thấy shop.
+        #    Khoanh thẻ điểm cao nhất "CHỌN → tướng"; thẻ điểm ≤ 3 (sai bài) khoanh đỏ. Bảng điểm do trang web gửi (aug.do_chon).
+        if shop_now is None and time.time() - self._chon_luc >= 0.35:
+            self._chon_luc = time.time()
+            tam = _tam_chon(img)
+            if not tam:
+                self.last_chon = None
+                self._chon_sig = None
+            else:
+                g = np.asarray(img.crop((tam[0] - 28, 900, tam[-1] + 28, 960)).convert("L").resize((32, 4)))
+                sig = (len(tam), tuple((g // 24).ravel().tolist()))
+                if sig != self._chon_sig:
+                    self._chon_sig = sig
+                    cards = read_item_choice(img)
+                    diem = (ctx.get("aug") or {}).get("do_chon") or {}
+                    self.last_chon = rank_item_choice(cards, diem) if cards and diem else cards
+        if self.last_chon and shop_now is None:
+            co = [c for c in self.last_chon if "diem" in c]
+            if co:
+                tot = max(co, key=lambda c: c["diem"])
+                for c in co:
+                    x = c["x"]
+                    if c is tot:
+                        boxes.append((x - 112, 905, x + 112, 1050, "#22c55e", f"CHỌN{' → ' + c['u'] if c['u'] else ''}", {"cho": "duoi", "loai": "chon_do"}))
+                    elif c["diem"] <= 3:
+                        boxes.append((x - 112, 905, x + 112, 1050, "#ef4444", "✗ không hợp bài", {"cho": "duoi", "loai": "chon_do"}))
+
+        # Màn hình kết thúc trận (không có shop): đọc hạng, ~2 lần/giây là đủ
+        hang = None
+        if shop_now is None and time.time() - self._hang_luc >= 0.5:
+            self._hang_luc = time.time()
+            h = read_hang(img)
+            if h and h == self._hang_tam:
+                hang = h
+            self._hang_tam = h
+
         return {
+            "hang": hang,
             "shop": shop_now,
             "bought": bought,
             "moi": moi,
@@ -877,4 +1167,6 @@ class ScreenScanner:
             "hp": self.hp,
             "round": f"{self.vong[0]}-{self.vong[1]}" if self.vong else None,
             "level": self.cap,
+            "xp": self.xp,
+            "chon": self.last_chon,
         }
