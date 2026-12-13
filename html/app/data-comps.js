@@ -1,8 +1,7 @@
-// Dữ liệu 6 đội hình săn Top 1 (Patch 19.1c, thứ tự ưu tiên: mk → nk → jh → ky → sm → vn):
-// 19.1c: Pentakill + Mordekaiser mạnh lên; Smeech, Vayne, Twisted Fate bị giảm. Đã bỏ Zeri Vi (khó, bị giảm).
+// Dữ liệu 5 đội hình săn Top 1 (Patch 19.1c, thứ tự ưu tiên: mk → jh → ky → sm → vn):
+// 19.1c: Pentakill + Mordekaiser mạnh lên; Smeech, Vayne, Twisted Fate bị giảm. Đã bỏ Zeri Vi (khó, bị giảm) và Neeko K/DA Reroll (13/12: rank Bạc thấy yếu).
 // jh: Jhin Cổ Điển (Jhin's Fourth Movement — Fast 9 · 4 Cổ Điển cả trận · Top 4 60%)
 // ky: Kayle Pentakill Rock (Kayle's Stairway to Hell — Fast 9 · 3 Pentakill 3 Rock · Top 4 59.7%)
-// nk: Neeko K/DA Reroll (Neeko's Fan Club — Reroll Cấp 5–6 · DỄ NHẤT cho rank thấp)
 // 1. sm: Smeech Session (Ionic Spark Jazz Jinx — Fast 9, xả chính ở Cấp 8 · đánh mọi ván!)
 // 3. mk: Mordekaiser Pentakill (7 Pentakill 3 Rock — Tiêu chuẩn/Fast 9 · khi mở Pentakill / đồ AP-Cung!)
 // 4. vn: Vayne 7 Rock (Devil Horns — Tiêu chuẩn/Fast 9 · khi mở 4 Rock / Lõi Rock!)
@@ -14,7 +13,6 @@ const COST={Amumu:3,Draven:3,Viego:3,Neeko:1,Lillia:1,Gragas:2,Kayn:1,Sett:1,Ezr
 const KC={1:"#8a94a6",2:"#2fb36a",3:"#2f8fe0",4:"#a04be0",5:"#e0a21f",7:"#e0442f"};
 const BR={
  mk:["Mordekaiser Pentakill","#dc2626","7 Pentakill · Xả ở Cấp 8 · 19.1c: MẠNH LÊN ⬆","★ Mở 3 Pentakill / Lõi Cuồng Phong Tích Tụ · Nhạc Hội Pentakill · đồ Gậy·Cung·Đai"],
- nk:["Neeko K/DA Reroll (Fan Club)","#db2777","Reroll Cấp 5–6 · DỄ NHẤT · Top 4 53%","★ Mở Lillia · Neeko · Gragas / Lõi Sức Mạnh Siêu Sao · Tả Xung Hữu Đột · Vòng Tròn K/DA · đồ Đai·Nước Mắt·Gậy"],
  jh:["Jhin Cổ Điển (Fast 9)","#0d9488","Fast 9 · 4 Cổ Điển cả trận · Top 4 60%","★ Mở Katarina · Nasus · Renata · Samira (4 Cổ Điển) / Lõi Lưu Danh Nhà Hát · Khiên Đơn Đấu · May Mắn Nhân Bốn · đồ Kiếm B.F."],
  ky:["Kayle Pentakill Rock (Fast 9)","#e11d48","Fast 9 · 3 Pentakill 3 Rock · Top 4 59.7%","★ Mở Karthus · Olaf · Gnar KHÔNG có lõi Pentakill (có lõi → Morde) / Lõi Lò Rèn Thần Thoại · đồ Gậy·Cung"],
  sm:["Smeech Session (Jazz Jinx)","#7c3aed","Fast 9 · Xả ở Cấp 8 · 19.1c: Smeech bị giảm sức mạnh","★ Mở 3 Ionic Spark / Lõi Tận Hưởng Nào · Song Sát Tốc Hành · đồ Cung·Đai·Nước Mắt"],
@@ -54,17 +52,6 @@ const WTP={
   needAug:false,
   note:"Cực mạnh khi có 4 Rock từ sớm hoặc ra Lõi Rock ở 2-1!"
  },
- nk:{
-  augs:["Star Power","Running Wild","K/DA Circlet","K/DA Crown","K/DA Prismatic Tour","K/DA Prismatic Tour+"],
-  augTxt:"Sức Mạnh Siêu Sao · Tả Xung Hữu Đột · Vòng Tròn K/DA",
-  units:["Lillia","Neeko","Gragas"],
-  minU:3,
-  unitTxt:"3 K/DA (Lillia · Neeko · Gragas) — cả 3 đều 1–2 vàng",
-  items:["Đai Khổng Lồ","Nước Mắt","Gậy Quá Khổ"],
-  itemTxt:"Đai Khổng Lồ · Nước Mắt · Gậy Quá Khổ (Giáp Tâm Linh Gragas + Găng Bảo Thạch Neeko)",
-  needAug:false,
-  note:"Bài DỄ NHẤT cho rank thấp: roll ở Cấp 5–6 lên 3★ Lillia · Neeko · Gragas."
- },
  jh:{
   augs:["Immortalized in Theater","Solo Plate","Good FOURtune","Classical Circlet","Classical Crown"],
   augTxt:"Lưu Danh Nhà Hát · Khiên Đơn Đấu · Vòng Tròn Cổ Điển (không bắt buộc lõi)",
@@ -103,11 +90,6 @@ const POS={
   f:["Camille (ô 2)","Olaf (ô 3)","Shyvana/Vi (ô 4)","Swain (ô 5)","Pyke (hàng 2 trái)"],
   b:["Locke (hàng 3 giữa)","Vayne (góc trái)","Twisted Fate (sát cạnh Vayne!)","Varus (góc phải)"],
   tip:"MẸO QUAN TRỌNG: Luôn đặt Twisted Fate NGAY SÁT CẠNH Vayne để Tango buff +15% Tốc đánh cho Vayne! Hàng 1: Camille · Olaf · Shyvana · Swain; Hàng 2 trái: Pyke."
- },
- nk:{
-  f:["Evelynn (ô 1)","Lillia (ô 2)","Ekko (ô 3)","Gragas (ô 4)","Leona (ô 5)","Akali (hàng 2 trái)"],
-  b:["Neeko (góc trái hàng cuối)"],
-  tip:"Hàng 1: Evelynn · Lillia · Ekko · Gragas · Leona. Akali hàng 2 góc trái. Neeko góc trái hàng cuối (sau Akali)!"
  },
  jh:{
   f:["Thresh (ĐỨNG MỘT MÌNH hàng 1)"],
@@ -154,16 +136,6 @@ const HEX={
   5:{u:[[0,1,"Camille"],[0,2,"Olaf"],[0,3,"Swain"],[1,0,"Pyke"],[1,1,"Locke"],[1,3,"Aatrox"],[3,0,"Vayne"],[3,1,"Twisted Fate / Shyvana"],[3,6,"Varus"]],tip:"Swain đứng GIỮA Hàng 1 ăn Thú Tượng · Đặt Aatrox (Thần Tượng) ở HÀNG 2 sau Swain để sống lâu bắn tia 7 Rock! Xếp Locke Hàng 2 CÙNG PHÍA carry địch · TF SÁT CẠNH Vayne!"},
   6:{u:[[0,1,"Camille"],[0,2,"Olaf"],[0,3,"Swain"],[0,4,"Shyvana / Nunu & Willump"],[1,0,"Pyke"],[1,2,"Locke"],[1,3,"Aatrox"],[3,0,"Vayne"],[3,1,"Twisted Fate"],[3,6,"Varus"]],tip:"Swain giữa Hàng 1 · Aatrox (Thần Tượng) lùi HÀNG 2 sau Swain để sống lâu kích tia 7 Rock mỗi 3s! Locke Hàng 2 cùng phía carry địch · TF SÁT CẠNH Vayne!"},
   7:{u:[[0,1,"Camille"],[0,2,"Olaf"],[0,3,"Swain"],[0,4,"Vi / Shyvana"],[0,5,"Nunu & Willump"],[1,0,"Pyke"],[1,2,"Locke"],[1,3,"Aatrox"],[3,0,"Vayne"],[3,1,"Twisted Fate"],[3,6,"Varus"]],tip:"Cấp 10 (TB 1.89!): Swain giữa Hàng 1, Aatrox lùi Hàng 2 sau Swain sống lâu bắn tia 7 Rock · Locke Hàng 2 cùng phía carry địch · TF cạnh Vayne!"}
- },
- nk:{
-  0:{u:[[0,1,"Lillia"],[0,2,"Gragas"],[3,0,"Neeko"]],tip:"Mở 3 K/DA (Lillia · Neeko · Gragas)! Giữ MỌI bản sao 3 con này để lên 3★ sau."},
-  1:{u:[[0,0,"Evelynn"],[0,1,"Lillia"],[0,2,"Gragas"],[3,0,"Neeko"]],tip:"Cấp 4 ở 2-3: thêm Evelynn (tự mở nhờ 3 K/DA). Giữ vàng, CHƯA roll."},
-  2:{u:[[0,0,"Evelynn"],[0,1,"Gragas"],[0,2,"Lillia"],[0,3,"Ekko"],[3,0,"Neeko"]],tip:"Cấp 5 ở 3-2: thêm Ekko (2 Dũng Sĩ + 2 Phi Thường). BẮT ĐẦU ROLL lên 3★, giữ trên 50v!"},
-  3:{u:[[0,0,"Evelynn"],[0,2,"Ekko"],[0,3,"Gragas"],[0,4,"Lillia"],[2,0,"Akali / Leona"],[3,0,"Neeko"]],tip:"Cấp 6 ở 4-2 (TB 2.94 có Akali / 3.61 có Leona): Akali đứng hàng 3 góc trái, trên Neeko. Roll tiếp (~80v) tới khi ĐỦ 3★ cả 3 con rồi mới lên cấp."},
-  4:{u:[[0,0,"Evelynn"],[0,1,"Lillia"],[0,2,"Ekko"],[0,3,"Gragas"],[0,4,"Leona"],[2,0,"Akali"],[3,0,"Neeko"]],tip:"Cấp 7 ở 5-1: Akali đã mở (12★ K/DA) → cho lên ngay, đeo Áo Choàng Bóng Tối + Bàn Tay Công Lý!"},
-  5:{u:[[0,0,"Evelynn"],[0,1,"Dr. Mundo"],[0,2,"Ekko"],[0,3,"Gragas"],[0,4,"Leona"],[0,5,"Lillia"],[2,0,"Akali"],[3,0,"Neeko"]],tip:"Cấp 8 (TB 1.88!): thêm Dr. Mundo (hoặc Ahri / Kai'Sa để tăng sao K/DA)."},
-  6:{u:[[0,0,"Evelynn"],[0,2,"Ekko"],[0,3,"Gragas"],[0,4,"Leona"],[0,5,"Lillia"],[0,6,"Rell"],[2,0,"Akali"],[3,0,"Neeko"],[3,1,"Seraphine"]],tip:"Cấp 9 (TB 1.66!): thêm Seraphine 🔒 (nếu đã mở) cạnh Neeko + Rell hàng đầu (không có Rell → Dr. Mundo)."},
-  7:{u:[[0,0,"Evelynn"],[0,1,"Lillia"],[0,2,"Ekko"],[0,3,"Gragas"],[0,4,"Dr. Mundo"],[0,5,"Leona"],[1,6,"Akali"],[3,0,"Neeko"],[3,2,"Ahri"],[3,5,"Seraphine"]],tip:"Cấp 10 (TB 1.76): thêm Ahri hàng cuối + Dr. Mundo hàng đầu."}
  },
  jh:{
   0:{u:[[0,2,"Nasus"],[1,2,"Katarina"],[3,0,"Renata"]],tip:"Mở 4 Cổ Điển (Katarina · Nasus · Renata · Samira)! Đặt đủ 4 Cổ Điển ngay từ đầu để tích giây Mê Hoặc mở Thresh."},
@@ -217,16 +189,6 @@ const NOW_TIPS={
   ["Lên Cấp 9 (5-1+): Đang nhiều máu KHÔNG roll cạn 0v mỗi vòng — tích 30–50v rồi xả 1 nhịp lên Pyke 2★ + TF 2★ + Nunu 2★!","Kẹp Nunu/Shyvana (2 Hát Chính) · Cần 1 món Đốt Máu (Giáp Lửa/Quỷ Thư) trị tank hồi máu cuối trận","Đặt Aatrox (Thần Tượng) ở HÀNG 2 sống lâu bắn tia 7 Rock mỗi 3s · TF luôn sát cạnh Vayne!"],
   ["Lên Cấp 10 kẹp Vi + Nunu (Hạng TB 1.89!) hoặc Shyvana / Samira","Nâng Pyke & dàn 4–5v lên 2★ là chắc Top 1!","TF luôn giữ sát cạnh Vayne ở hàng cuối!"]
  ],
- nk:[
-  ["CHỐT khi mở Lillia · Neeko · Gragas hoặc ra Lõi K/DA (Sức Mạnh Siêu Sao / Tả Xung Hữu Đột / Vòng Tròn K/DA)","Giữ MỌI bản sao Lillia · Neeko · Gragas (cần lên 3★)","Đi chợ: Đai Khổng Lồ → Nước Mắt → Gậy Quá Khổ"],
-  ["Lên Cấp 4 ở 2-3 · Thêm Evelynn (tự mở nhờ 3 K/DA)","KHÔNG roll · Tích vàng (đạt 10v ở 2-3)","Ghép Giáp Tâm Linh (Đai + Nước Mắt) cho Gragas giữ máu"],
-  ["Lên Cấp 5 ở 3-2 · Thêm Ekko","BẮT ĐẦU ROLL: chỉ tiêu tiền DƯ trên 50v mỗi vòng","Mua hết Lillia · Neeko · Gragas thấy trong shop!"],
-  ["Lên Cấp 6 ở 4-2 · Thêm Leona (2 Vệ Sĩ với Lillia)","Roll tiếp (~80v, giữ trên 50v) tới khi đủ 3★ cả 3 con","Đủ 3★ rồi mới lên cấp tiếp"],
-  ["Lên Cấp 7 ở 5-1 · Cho Akali lên sân (đã mở bằng 12★ K/DA) · CHƯA mở Akali → thêm Ahri","Con nào còn 2★ thì tiêu nốt tiền vào con đó (~38v)","Akali: Áo Choàng Bóng Tối + Bàn Tay Công Lý"],
-  ["Lên Cấp 8 · Thêm Dr. Mundo hoặc Ahri / Kai'Sa","Không cần roll nhiều: bài đã mạnh nhờ 3 con 3★","Neeko & Gragas giữ đồ hoàn chỉnh"],
-  ["Lên Cấp 9 · Thêm Seraphine 🔒 (nếu đã mở) + Rell (hoặc Dr. Mundo)","Nâng Akali / Leona lên 2★ (đội cuối cần Leona 2★)","Seraphine đứng cạnh Neeko hàng cuối"],
-  ["Lên Cấp 10 · Thêm Ahri hàng cuối","Giữ 3★ Lillia · Neeko · Gragas là chắc Top 4","Đủ K/DA 15★: địch mất 8% máu tối đa mỗi 8 giây!"]
- ],
  jh:[
   ["CHỐT khi mở 3–4 Cổ Điển (Katarina · Nasus · Renata · Samira) hoặc ra Lưu Danh Nhà Hát / Khiên Đơn Đấu","Đặt đủ 4 Cổ Điển ngay từ đầu (tích giây Mê Hoặc mở Thresh)","Đi chợ: lấy Kiếm B.F."],
   ["Lên Cấp 4 ở 2-1 · KHÔNG roll","Katarina cầm 2 đồ của Jhin → MỞ SAMIRA","Ghép Kiếm Tử Thần / Vô Cực sớm giữ máu"],
@@ -248,62 +210,52 @@ const NOW_TIPS={
   ["Lên Cấp 10 · Thêm Rell (2 R&B với Mel) hoặc Yone","Không có Rell: Lucian (4 Jazz)","Giữ 9 hệ cho Smeech + 3 Jazz"]
  ]
 };
-const GRP={ky:"ap",jh:"ad",nk:"ap",sm:"ad",mk:"ap",vn:"ad"};
+const GRP={ky:"ap",jh:"ad",sm:"ad",mk:"ap",vn:"ad"};
 const AP=["Đồ AP"],AD=["Đồ AD"],TK=["Đồ chống chịu"];
 // Mốc giai đoạn RIÊNG từng bài (ghi đè ROWS[i].r khi đang chọn bài đó). Bài reroll lên cấp chậm hơn mốc chung!
 const RT={
  vn:[null,"2-3 → 2-7 (lên 4 ở 2-3)","3-1 (lên 5 ở 3-1)",null,null,null,null,null],
- jh:[null,null,null,null,"3-6 → 4-1 (Thresh thay Katarina)","4-2 → 4-7 (roll Jhin + Thresh 2★ rồi DỪNG)","5-1 / sớm nhất có thể",null],
- nk:["1-1 → 1-4","2-3 → 3-1 (lên 4 ở 2-3)","3-2 → 4-1 (Cấp 5: roll ~64v, giữ trên 50v)","4-2 → 4-7 (Cấp 6: roll ~80v tới khi 3★)","5-1 (sau khi đủ 3★)","5-2 → 5-5 (tích 50v rồi lên)","6-1+","6-3+"]
+ jh:[null,null,null,null,"3-6 → 4-1 (Thresh thay Katarina)","4-2 → 4-7 (roll Jhin + Thresh 2★ rồi DỪNG)","5-1 / sớm nhất có thể",null]
 };
 const rowR=(b,i)=>(RT[b]&&RT[b][i])||(ROWS[i]?ROWS[i].r:"");
 const ROWS=[
- {l:"Cấp 1–2",r:"1-1 → 1-4",g:["KHÔNG roll","Chốt 1 bài khi ĐỦ When to play","Ưu tiên Morde · Neeko (dễ nhất) · Jhin · Kayle (Fast 9) · Smeech · Vayne"],t:["Neeko: Đai·Nước Mắt","Jhin: Kiếm B.F.","Kayle: Gậy·Cung","Smeech: Cung·Đai","Morde: Gậy·Cung","Vayne: 4 Rock"],tl:"Chọn bài theo When to play"},
+ {l:"Cấp 1–2",r:"1-1 → 1-4",g:["KHÔNG roll","Chốt 1 bài khi ĐỦ When to play","Ưu tiên Morde · Jhin · Kayle (Fast 9) · Smeech · Vayne"],t:["Jhin: Kiếm B.F.","Kayle: Gậy·Cung","Smeech: Cung·Đai","Morde: Gậy·Cung","Vayne: 4 Rock"],tl:"Chọn bài theo When to play"},
  {l:"Cấp 3–4",r:"2-1 → 2-4",g:["Lên 4 ở 2-1 (Vayne ở 2-3) · KHÔNG roll","Ghép sớm 1–2 đồ giữ máu","Cầm hộ đồ đúng tướng sẽ bán sau"],t:["Cuồng Đao","Vô Cực","Thú Tượng","Giáp Tâm Linh"],tl:"Ghép sớm giữ máu"},
- {l:"Cấp 5",r:"2-5 → 3-1",g:["Lên 5 ở 2-5 (Vayne ở 3-1) · KHÔNG roll (Neeko: lên 5 ở 3-2 rồi ROLL ở Cấp 5 tới 4-1)","Tích đủ 50 vàng (+5 lãi/vòng)","Morde/Vayne: gom cặp 1–2v lên 2★ mở khóa!"],t:["Warmog","Bùa Xanh / Shojin","Cung Xanh"],tl:"Tích 50v & lõi đồ"},
- {l:"Cấp 6",r:"3-2 → 3-4",g:["Lên 6 ở 3-2 · Giữ 50v · Tra Lõi 3-2","Smeech: đeo đủ 3 đồ lên Yunara/Elise mở Jinx!","Vayne: tích hướng 85v mở Pyke · Neeko: CHƯA lên 6 ở 3-2! Lên 6 ở 4-2, roll tới khi 3★"],t:["Găng Bảo Thạch","Trượng Hư Vô","Huyết Kiếm","Áo Choàng Bóng Tối"],tl:"Chuẩn bị mở khóa C7"},
- {l:"Cấp 7",r:"3-5 → 4-1",g:["Smeech: mở Jinx 🔒 · Neeko: mở Akali 🔒 (12★ K/DA)","Morde: mở Kayle 🔒 + 9★ mở Mordekaiser 🔒!","Vayne: mở Vayne 🔒 + tích 85v 1 vòng mở Pyke 🔒!"],t:["Jinx: 3 đồ Ionic","Morde: 9★ Pentakill","Pyke: 85v kết thúc vòng"],tl:"Mốc mở khóa Cấp 7"},
- {l:"Cấp 8",r:"4-2 → 4-6",g:["Smeech (~48v): Jinx 2★ · Morde (~42v): Kayle 2★!","Vayne (~40v ở 4-5): Vayne 2★ + Locke 2★ (TF cạnh Vayne)!","Neeko: đã 3★ thì giữ tiền, thêm Dr. Mundo"],t:["Smeech/Morde/Vayne: Xả ở 8","Neeko: giữ tiền"],tl:"Mốc xả tiền Cấp 8"},
- {l:"Cấp 9",r:"4-7 / 5-1",g:["Smeech: lên 9 TỰ MỞ Smeech 7v · Neeko: thêm Rell + Seraphine","Morde: roll Mordekaiser 2★ (7 Pentakill)!","Vayne: kẹp Nunu/Shyvana + roll Pyke 2★ (TB 2.49)!"],t:["Smeech: 9/9 hệ","Neeko: Rell + Seraphine","Morde/Vayne: 7 Tộc"],tl:"Đỉnh sức mạnh Cấp 9"},
- {l:"Cấp 10",r:"5-5 / 6-1+",g:["Smeech: Yone/Rakan (1.80) · Neeko: Ahri + Mundo (1.76)","Morde: Nunu (2.03) / Zeri (3 Tốc Kích)","Vayne: Vi + Nunu (TB 1.89!)"],t:["Smeech: Yone","Neeko: Ahri","Morde/Vayne: Nunu"],tl:"Chốt Top 1"}
+ {l:"Cấp 5",r:"2-5 → 3-1",g:["Lên 5 ở 2-5 (Vayne ở 3-1) · KHÔNG roll","Tích đủ 50 vàng (+5 lãi/vòng)","Morde/Vayne: gom cặp 1–2v lên 2★ mở khóa!"],t:["Warmog","Bùa Xanh / Shojin","Cung Xanh"],tl:"Tích 50v & lõi đồ"},
+ {l:"Cấp 6",r:"3-2 → 3-4",g:["Lên 6 ở 3-2 · Giữ 50v · Tra Lõi 3-2","Smeech: đeo đủ 3 đồ lên Yunara/Elise mở Jinx!","Vayne: tích hướng 85v mở Pyke · Jhin: đặt đủ 4 Cổ Điển"],t:["Găng Bảo Thạch","Trượng Hư Vô","Huyết Kiếm","Áo Choàng Bóng Tối"],tl:"Chuẩn bị mở khóa C7"},
+ {l:"Cấp 7",r:"3-5 → 4-1",g:["Smeech: mở Jinx 🔒 · Kayle: Bard → mở Kayle 🔒","Morde: mở Kayle 🔒 + 9★ mở Mordekaiser 🔒!","Vayne: mở Vayne 🔒 + tích 85v 1 vòng mở Pyke 🔒!"],t:["Jinx: 3 đồ Ionic","Morde: 9★ Pentakill","Pyke: 85v kết thúc vòng"],tl:"Mốc mở khóa Cấp 7"},
+ {l:"Cấp 8",r:"4-2 → 4-6",g:["Smeech (~48v): Jinx 2★ · Morde (~42v): Kayle 2★!","Vayne (~40v ở 4-5): Vayne 2★ + Locke 2★ (TF cạnh Vayne)!","Jhin: roll Jhin + Thresh 2★ rồi DỪNG"],t:["Smeech/Morde/Vayne: Xả ở 8","Jhin: dừng khi 2★"],tl:"Mốc xả tiền Cấp 8"},
+ {l:"Cấp 9",r:"4-7 / 5-1",g:["Smeech: lên 9 TỰ MỞ Smeech 7v · Jhin: thêm Smeech","Morde: roll Mordekaiser 2★ (7 Pentakill)!","Vayne: kẹp Nunu/Shyvana + roll Pyke 2★ (TB 2.49)!"],t:["Smeech: 9/9 hệ","Morde/Vayne: 7 Tộc"],tl:"Đỉnh sức mạnh Cấp 9"},
+ {l:"Cấp 10",r:"5-5 / 6-1+",g:["Smeech: Yone/Rakan (1.80) · Jhin: Rell / Rakan (1.67)","Morde: Nunu (2.03) / Zeri (3 Tốc Kích)","Vayne: Vi + Nunu (TB 1.89!)"],t:["Smeech: Yone","Jhin: Rell","Morde/Vayne: Nunu"],tl:"Chốt Top 1"}
 ];
 const N=[
  // ===== Nhánh: ky — Kayle Pentakill Rock (Kayle's Stairway to Hell, Fast 9) =====
- {b:"ky",c:3,row:0,ch:[["Karthus",1],["Olaf",1],["Gnar",1]],bench:["Annie","Taric","Varus","Camille"],note:"Mở 3 Pentakill (Karthus · Olaf · Gnar) — giống Morde! Không có lõi Pentakill thì đi Kayle. Giữ cả 3 tới Cấp 7."},
- {b:"ky",c:3,row:1,ch:[["Annie / Taric",1,TK],["Olaf",2],["Gnar",1,AP],["Karthus",1]],bench:["Varus","Camille"],note:"Hạng TB 3.82! Cấp 4 ở 2-1: thêm Annie / Taric (2 Dũng Sĩ). KHÔNG roll."},
- {b:"ky",c:3,row:2,ch:[["Camille / Swain",1],["Olaf",2],["Varus / Galio",1],["Gnar",2,AP],["Karthus",2]],bench:["Bard","Galio","Swain"],note:"Cấp 5 ở 2-5: Varus + Camille (3 Rock với Olaf) theo chữ guide. Thống kê tốt nhất (TB 3.72) là thêm Galio + Swain 2★ thay Varus/Camille. KHÔNG roll."},
- {b:"ky",c:3,row:3,ch:[["Olaf",2],["Camille / Swain",2],["Varus / Galio",1],["Gnar",2,AP],["Karthus",2],["Bard",2]],bench:["Galio","Swain","Kayle"],note:"Hạng TB 4.07 (Gnar · Olaf · Karthus · Bard · Galio · Swain)! Cấp 6 ở 3-2: thêm Bard (Pentakill/Tốc Kích thứ 4). KHÔNG roll (guide chỉ tiêu ~2v)."},
- {b:"ky",c:3,row:4,ch:[["Olaf",2],["Galio",2],["Swain",2],["Camille",2],["Karthus",2],["Bard",2],["Kayle",2,AP]],bench:["Yorick","Mel","Locke"],note:"Hạng TB 3.98! Cấp 7 ở 3-5: Kayle tự mở, thay Gnar. Thêm Galio + Swain, bỏ Varus. (Bảng tốt nhất 3.89: Olaf · Bard · Galio · Swain · Kayle · Mel · Yorick, đều 2★.)"},
- {b:"ky",c:3,row:5,ch:[["Olaf",2],["Galio",2],["Swain",2],["Camille / Locke",2],["Yorick",2,TK],["Bard",2],["Mel",2,AP],["Kayle",2,AP]],bench:["Viego","Smeech"],note:"Hạng TB 3.58! Cấp 8 ở 4-2: thêm Yorick + Mel, bỏ Karthus. Roll Kayle · Yorick · Mel 2★ (~60v)."},
- {b:"ky",c:3,row:6,ch:[["Olaf",2],["Galio",2],["Swain",2],["Camille / Locke",2],["Yorick",2,TK],["Smeech / Viego",2,AD],["Bard",2],["Mel",2,AP],["Kayle",2,AP]],bench:["Rell","Yone","Lucian"],note:"Hạng TB 2.58! Cấp 9: Viego (2 Đồ Tể) → đủ 9 hệ mở Smeech, rồi Smeech thay Viego."},
- {b:"ky",c:3,row:7,ch:[["Olaf",2],["Galio",2],["Swain",2],["Camille / Locke",2],["Yorick",2],["Rell / Yone",1],["Smeech",2],["Bard",2],["Mel",2],["Kayle",2]],bench:[],note:"Hạng TB 1.95! Cấp 10: thêm Rell (2 R&B với Mel) hoặc Yone. Không có Rell: Lucian (4 Jazz)."},
+ {b:"ky",c:2,row:0,ch:[["Karthus",1],["Olaf",1],["Gnar",1]],bench:["Annie","Taric","Varus","Camille"],note:"Mở 3 Pentakill (Karthus · Olaf · Gnar) — giống Morde! Không có lõi Pentakill thì đi Kayle. Giữ cả 3 tới Cấp 7."},
+ {b:"ky",c:2,row:1,ch:[["Annie / Taric",1,TK],["Olaf",2],["Gnar",1,AP],["Karthus",1]],bench:["Varus","Camille"],note:"Hạng TB 3.82! Cấp 4 ở 2-1: thêm Annie / Taric (2 Dũng Sĩ). KHÔNG roll."},
+ {b:"ky",c:2,row:2,ch:[["Camille / Swain",1],["Olaf",2],["Varus / Galio",1],["Gnar",2,AP],["Karthus",2]],bench:["Bard","Galio","Swain"],note:"Cấp 5 ở 2-5: Varus + Camille (3 Rock với Olaf) theo chữ guide. Thống kê tốt nhất (TB 3.72) là thêm Galio + Swain 2★ thay Varus/Camille. KHÔNG roll."},
+ {b:"ky",c:2,row:3,ch:[["Olaf",2],["Camille / Swain",2],["Varus / Galio",1],["Gnar",2,AP],["Karthus",2],["Bard",2]],bench:["Galio","Swain","Kayle"],note:"Hạng TB 4.07 (Gnar · Olaf · Karthus · Bard · Galio · Swain)! Cấp 6 ở 3-2: thêm Bard (Pentakill/Tốc Kích thứ 4). KHÔNG roll (guide chỉ tiêu ~2v)."},
+ {b:"ky",c:2,row:4,ch:[["Olaf",2],["Galio",2],["Swain",2],["Camille",2],["Karthus",2],["Bard",2],["Kayle",2,AP]],bench:["Yorick","Mel","Locke"],note:"Hạng TB 3.98! Cấp 7 ở 3-5: Kayle tự mở, thay Gnar. Thêm Galio + Swain, bỏ Varus. (Bảng tốt nhất 3.89: Olaf · Bard · Galio · Swain · Kayle · Mel · Yorick, đều 2★.)"},
+ {b:"ky",c:2,row:5,ch:[["Olaf",2],["Galio",2],["Swain",2],["Camille / Locke",2],["Yorick",2,TK],["Bard",2],["Mel",2,AP],["Kayle",2,AP]],bench:["Viego","Smeech"],note:"Hạng TB 3.58! Cấp 8 ở 4-2: thêm Yorick + Mel, bỏ Karthus. Roll Kayle · Yorick · Mel 2★ (~60v)."},
+ {b:"ky",c:2,row:6,ch:[["Olaf",2],["Galio",2],["Swain",2],["Camille / Locke",2],["Yorick",2,TK],["Smeech / Viego",2,AD],["Bard",2],["Mel",2,AP],["Kayle",2,AP]],bench:["Rell","Yone","Lucian"],note:"Hạng TB 2.58! Cấp 9: Viego (2 Đồ Tể) → đủ 9 hệ mở Smeech, rồi Smeech thay Viego."},
+ {b:"ky",c:2,row:7,ch:[["Olaf",2],["Galio",2],["Swain",2],["Camille / Locke",2],["Yorick",2],["Rell / Yone",1],["Smeech",2],["Bard",2],["Mel",2],["Kayle",2]],bench:[],note:"Hạng TB 1.95! Cấp 10: thêm Rell (2 R&B với Mel) hoặc Yone. Không có Rell: Lucian (4 Jazz)."},
  // ===== Nhánh: jh — Jhin Cổ Điển (Jhin's Fourth Movement, Fast 9) =====
- {b:"jh",c:2,row:0,ch:[["Katarina",1],["Nasus",1],["Renata",1]],bench:["Samira","Kennen","K'Sante"],note:"Mở 4 Cổ Điển (Katarina · Nasus · Renata · Samira)! Đặt đủ trên sân từ đầu để tích giây Mê Hoặc mở Thresh."},
- {b:"jh",c:2,row:1,ch:[["Katarina",1,AD],["Nasus",2,TK],["Kennen / K'Sante",1],["Renata",1]],bench:["Samira","K'Sante"],note:"Hạng TB 3.47! Cấp 4 ở 2-1: Katarina cầm 2 đồ của Jhin → MỞ SAMIRA. Không roll."},
- {b:"jh",c:2,row:2,ch:[["Katarina",1,AD],["K'Sante",2,TK],["Nasus",2],["Renata",1],["Samira",1,AD]],bench:["Lucian","Galio"],note:"Hạng TB 3.43! Cấp 5 ở 2-5: đủ 4 Cổ Điển + K'Sante (2 Vệ Sĩ). Samira cầm đồ Jhin."},
- {b:"jh",c:2,row:3,ch:[["K'Sante",2,TK],["Nasus",2],["Galio / Lucian",2],["Katarina",1],["Samira",1,AD],["Renata",1]],bench:["Thresh","Jhin"],note:"Hạng TB 3.62! Cấp 6 ở 3-2: thêm Lucian / Galio. Giữ vàng cho Fast 9."},
- {b:"jh",c:2,row:4,ch:[["K'Sante",2],["Nasus",2],["Thresh",2,TK],["Galio",2],["Jhin",2,AD],["Renata",1],["Lucian",2]],bench:["Mel","Vladimir"],note:"Hạng TB 3.23! Cấp 7 ở 3-6: Thresh thay Katarina, Jhin thay Samira và lấy đồ của Samira!"},
- {b:"jh",c:2,row:5,ch:[["Thresh",2,TK],["K'Sante",2],["Nasus",2],["Vladimir",2,AP],["Galio",2],["Jhin",2,AD],["Mel",2],["Lucian",2]],bench:["Smeech","Senna","Xayah"],note:"Hạng TB 3.39! Cấp 8 ở 4-2: CHỈ Thresh ở 2 hàng đầu → mở Vladimir. Roll Jhin 2★ + Thresh 2★ rồi giữ tiền lên 9."},
- {b:"jh",c:2,row:6,ch:[["Thresh",2,TK],["K'Sante",2],["Nasus",2],["Vladimir",2,AP],["Galio",2],["Jhin",2,AD],["Mel",2],["Lucian",2],["Smeech / Senna / Xayah",2,AD]],bench:["Rell","Rakan"],note:"Hạng TB 2.12! Cấp 9: Smeech tự mở (9 hệ không duy nhất). Chưa có thì Senna / Xayah."},
- {b:"jh",c:2,row:7,ch:[["Thresh",2],["K'Sante",2],["Nasus",2],["Vladimir",2],["Galio",2],["Rell / Rakan",1],["Jhin",2],["Mel",2],["Lucian",2],["Smeech",2]],bench:[],note:"Hạng TB 1.67! Cấp 10: thêm Rell (hoặc Rakan)."},
- // ===== Nhánh: nk — Neeko K/DA Reroll (Neeko's Fan Club, Reroll Cấp 5–6) =====
- {b:"nk",c:1,row:0,ch:[["Lillia",1],["Neeko",1],["Gragas",1]],bench:["Evelynn","Ekko"],note:"Mở đầu 3 K/DA (Lillia · Neeko · Gragas)! Đây là bài REROLL: giữ MỌI bản sao 3 con này để lên 3★."},
- {b:"nk",c:1,row:1,ch:[["Evelynn",1],["Lillia",2],["Gragas",2,TK],["Neeko",2,AP]],bench:["Ekko"],note:"Cấp 4 ở 2-3: thêm Evelynn (tự mở vì có 3 K/DA) hoặc Ekko (thống kê: có Ekko TB 3.90, có Evelynn 4.09). KHÔNG roll, tích vàng cho Cấp 5."},
- {b:"nk",c:1,row:2,ch:[["Evelynn",1],["Lillia",2],["Gragas",2,TK],["Ekko",1],["Neeko",2,AP]],bench:["Leona"],note:"Hạng TB 3.91! Cấp 5 ở 3-2: thêm Ekko (2 Dũng Sĩ + 2 Phi Thường). BẮT ĐẦU ROLL — chỉ tiêu tiền dư trên 50v."},
- {b:"nk",c:1,row:3,ch:[["Evelynn",2],["Lillia",3],["Gragas",3,TK],["Ekko",2],["Leona / Akali",2],["Neeko",3,AP]],bench:["Akali"],note:"Hạng TB 2.94 (có Akali) / 3.61 (Leona)! Cấp 6 ở 4-2: thêm Leona. Roll tiếp tới khi đủ 3★ cả Lillia · Neeko · Gragas."},
- {b:"nk",c:1,row:4,ch:[["Evelynn",2],["Lillia",3],["Gragas",3,TK],["Ekko",2],["Leona",2],["Akali",2,AD],["Neeko",3,AP]],bench:["Dr. Mundo","Ahri"],note:"Hạng TB 2.53! Cấp 7 ở 5-1: Akali đã mở → cho lên sân (CHƯA mở Akali thì thêm Ahri). Đội cuối: Lillia · Neeko · Gragas 3★ + Leona · Evelynn · Akali 2★ = 15★ K/DA (địch mất 8% máu tối đa)."},
- {b:"nk",c:1,row:5,ch:[["Evelynn",2],["Lillia",3],["Gragas",3,TK],["Ekko",2],["Leona",2],["Dr. Mundo",1],["Akali",2,AD],["Neeko",3,AP]],bench:["Ahri","Kai'Sa","Rell"],note:"Hạng TB 1.88! Cấp 8: thêm Dr. Mundo (hoặc Ahri / Kai'Sa)."},
- {b:"nk",c:1,row:6,ch:[["Evelynn",2],["Lillia",3],["Gragas",3,TK],["Ekko",2],["Leona",2],["Rell",1],["Akali",2,AD],["Seraphine",3],["Neeko",3,AP]],bench:["Ahri","Dr. Mundo"],note:"Hạng TB 1.66! Cấp 9: thêm Seraphine 🔒 (nếu đã mở) + Rell. Không có Rell: Dr. Mundo (TB 1.63–1.72, phổ biến hơn)."},
- {b:"nk",c:1,row:7,ch:[["Evelynn",2],["Lillia",3],["Gragas",3],["Ekko",2],["Dr. Mundo",1],["Leona",2],["Akali",2],["Ahri",1],["Seraphine",3],["Neeko",3]],bench:[],note:"Hạng TB 1.76! Cấp 10: thêm Ahri + Dr. Mundo."},
+ {b:"jh",c:1,row:0,ch:[["Katarina",1],["Nasus",1],["Renata",1]],bench:["Samira","Kennen","K'Sante"],note:"Mở 4 Cổ Điển (Katarina · Nasus · Renata · Samira)! Đặt đủ trên sân từ đầu để tích giây Mê Hoặc mở Thresh."},
+ {b:"jh",c:1,row:1,ch:[["Katarina",1,AD],["Nasus",2,TK],["Kennen / K'Sante",1],["Renata",1]],bench:["Samira","K'Sante"],note:"Hạng TB 3.47! Cấp 4 ở 2-1: Katarina cầm 2 đồ của Jhin → MỞ SAMIRA. Không roll."},
+ {b:"jh",c:1,row:2,ch:[["Katarina",1,AD],["K'Sante",2,TK],["Nasus",2],["Renata",1],["Samira",1,AD]],bench:["Lucian","Galio"],note:"Hạng TB 3.43! Cấp 5 ở 2-5: đủ 4 Cổ Điển + K'Sante (2 Vệ Sĩ). Samira cầm đồ Jhin."},
+ {b:"jh",c:1,row:3,ch:[["K'Sante",2,TK],["Nasus",2],["Galio / Lucian",2],["Katarina",1],["Samira",1,AD],["Renata",1]],bench:["Thresh","Jhin"],note:"Hạng TB 3.62! Cấp 6 ở 3-2: thêm Lucian / Galio. Giữ vàng cho Fast 9."},
+ {b:"jh",c:1,row:4,ch:[["K'Sante",2],["Nasus",2],["Thresh",2,TK],["Galio",2],["Jhin",2,AD],["Renata",1],["Lucian",2]],bench:["Mel","Vladimir"],note:"Hạng TB 3.23! Cấp 7 ở 3-6: Thresh thay Katarina, Jhin thay Samira và lấy đồ của Samira!"},
+ {b:"jh",c:1,row:5,ch:[["Thresh",2,TK],["K'Sante",2],["Nasus",2],["Vladimir",2,AP],["Galio",2],["Jhin",2,AD],["Mel",2],["Lucian",2]],bench:["Smeech","Senna","Xayah"],note:"Hạng TB 3.39! Cấp 8 ở 4-2: CHỈ Thresh ở 2 hàng đầu → mở Vladimir. Roll Jhin 2★ + Thresh 2★ rồi giữ tiền lên 9."},
+ {b:"jh",c:1,row:6,ch:[["Thresh",2,TK],["K'Sante",2],["Nasus",2],["Vladimir",2,AP],["Galio",2],["Jhin",2,AD],["Mel",2],["Lucian",2],["Smeech / Senna / Xayah",2,AD]],bench:["Rell","Rakan"],note:"Hạng TB 2.12! Cấp 9: Smeech tự mở (9 hệ không duy nhất). Chưa có thì Senna / Xayah."},
+ {b:"jh",c:1,row:7,ch:[["Thresh",2],["K'Sante",2],["Nasus",2],["Vladimir",2],["Galio",2],["Rell / Rakan",1],["Jhin",2],["Mel",2],["Lucian",2],["Smeech",2]],bench:[],note:"Hạng TB 1.67! Cấp 10: thêm Rell (hoặc Rakan)."},
  // ===== Nhánh 1: sm — Smeech Session (Ionic Spark Jazz Jinx, Fast 9) =====
- {b:"sm",c:4,row:0,ch:[["Elise",1],["Sett",1],["Yunara",1]],bench:["Annie","Ziggs","Lucian","Galio"],note:"Đầu trận Fast 9: KHÔNG roll! Mua 3 Ionic Spark (Elise, Yunara, Annie) + Sett. Giữ Annie, Lucian, Galio suốt cả trận!"},
- {b:"sm",c:4,row:1,ch:[["Elise",1,TK],["Sett",1],["Annie",1],["Yunara",1,AD]],bench:["Ziggs","Lucian","Galio","Braum"],note:"Hạng TB 3.54! 3 Ionic Spark + 2 Hát Chính. Ghép Cuồng Đao Guinsoo đầu tiên cho Yunara (cầm hộ Jinx), đồ tank cho Elise (cầm hộ Shyvana)."},
- {b:"sm",c:4,row:2,ch:[["Annie",1],["Elise",1,TK],["Sett",1],["Yunara",1,AD],["Ziggs",1]],bench:["Lucian","Galio","Braum"],note:"Hạng TB 3.45! Không roll, tích đủ 50v. Chưa có Sett đặt tạm Galio (3.46) hoặc Lucian."},
- {b:"sm",c:4,row:3,ch:[["Annie",1],["Galio",1],["Elise",1,TK],["Yunara",1,AD],["Ziggs",1],["Lucian",1]],bench:["Braum","Jinx","Yuumi","Shyvana","Mel"],note:"Hạng TB 3.70! Lên 6 ở 3-2 bật 2 Jazz (Galio + Lucian) + 3 Ionic Spark. Roll tối đa 2v! Đeo đủ 3 món lên Yunara (hoặc Elise) để lên 7 TỰ MỞ JINX."},
- {b:"sm",c:4,row:4,ch:[["Galio",1],["Annie",1],["Braum",1],["Elise",1,TK],["Jinx",1,AD],["Yuumi",1],["Lucian",1]],bench:["Shyvana","Mel","Smeech"],note:"Hạng TB 3.66! Lên 7 tự mở Jinx 4v (khi Yunara/Elise đủ 3 đồ). Roll nhẹ ~8v mua Jinx 1★ rồi bán Yunara chuyển đồ sang Jinx! Braum + Yuumi bật 2 Illbeats."},
- {b:"sm",c:4,row:5,ch:[["Galio",1],["Annie",1],["Braum",1],["Shyvana",2,TK],["Yuumi",1],["Lucian",1],["Mel",2,AP],["Jinx",2,AD]],bench:["Smeech","Rell","Yone"],note:"Hạng TB 3.65 (152.978 bàn cờ)! Xả ~48v ở 4-2 tìm Jinx 2★ + Shyvana 2★ (chưa có Shyvana giữ Elise 3.57). Xong DỪNG ROLL tích lên 9! 8 con này đã sáng sẵn 9/9 hệ không duy nhất!"},
- {b:"sm",c:4,row:6,ch:[["Jinx",2,AD],["Shyvana",2,TK],["Mel",2,AP],["Smeech / Rell",2,AD],["Yuumi",2],["Galio",1],["Annie",1],["Braum",1],["Lucian",1]],bench:["Yone","Rell","Rakan","Dr. Mundo","Bard"],note:"Hạng TB 2.58! Lên 9 TỰ MỞ Smeech 7v ngay (8 con Cấp 8 đã đủ 9/9 hệ không duy nhất!). Kẹp Smeech bật 3 Jazz! Chưa ra Smeech dùng tạm Rell (2 R&B với Mel, 3.22)."},
- {b:"sm",c:4,row:7,ch:[["Jinx",2],["Shyvana",2],["Mel",2],["Smeech",2],["Yuumi",2],["Yone / Rell / Rakan",1],["Galio",1],["Annie",1],["Braum",1],["Lucian",1]],bench:["Dr. Mundo","Bard"],note:"Hạng TB 1.90! Lên 10 kẹp Yone (2 Đồ Tể với Smeech + Heartsteel = 11 hệ cho 3 Jazz!) hoặc Rakan (1.80) / Rell (2.09 · 2 R&B) / Dr. Mundo / Bard."},
+ {b:"sm",c:3,row:0,ch:[["Elise",1],["Sett",1],["Yunara",1]],bench:["Annie","Ziggs","Lucian","Galio"],note:"Đầu trận Fast 9: KHÔNG roll! Mua 3 Ionic Spark (Elise, Yunara, Annie) + Sett. Giữ Annie, Lucian, Galio suốt cả trận!"},
+ {b:"sm",c:3,row:1,ch:[["Elise",1,TK],["Sett",1],["Annie",1],["Yunara",1,AD]],bench:["Ziggs","Lucian","Galio","Braum"],note:"Hạng TB 3.54! 3 Ionic Spark + 2 Hát Chính. Ghép Cuồng Đao Guinsoo đầu tiên cho Yunara (cầm hộ Jinx), đồ tank cho Elise (cầm hộ Shyvana)."},
+ {b:"sm",c:3,row:2,ch:[["Annie",1],["Elise",1,TK],["Sett",1],["Yunara",1,AD],["Ziggs",1]],bench:["Lucian","Galio","Braum"],note:"Hạng TB 3.45! Không roll, tích đủ 50v. Chưa có Sett đặt tạm Galio (3.46) hoặc Lucian."},
+ {b:"sm",c:3,row:3,ch:[["Annie",1],["Galio",1],["Elise",1,TK],["Yunara",1,AD],["Ziggs",1],["Lucian",1]],bench:["Braum","Jinx","Yuumi","Shyvana","Mel"],note:"Hạng TB 3.70! Lên 6 ở 3-2 bật 2 Jazz (Galio + Lucian) + 3 Ionic Spark. Roll tối đa 2v! Đeo đủ 3 món lên Yunara (hoặc Elise) để lên 7 TỰ MỞ JINX."},
+ {b:"sm",c:3,row:4,ch:[["Galio",1],["Annie",1],["Braum",1],["Elise",1,TK],["Jinx",1,AD],["Yuumi",1],["Lucian",1]],bench:["Shyvana","Mel","Smeech"],note:"Hạng TB 3.66! Lên 7 tự mở Jinx 4v (khi Yunara/Elise đủ 3 đồ). Roll nhẹ ~8v mua Jinx 1★ rồi bán Yunara chuyển đồ sang Jinx! Braum + Yuumi bật 2 Illbeats."},
+ {b:"sm",c:3,row:5,ch:[["Galio",1],["Annie",1],["Braum",1],["Shyvana",2,TK],["Yuumi",1],["Lucian",1],["Mel",2,AP],["Jinx",2,AD]],bench:["Smeech","Rell","Yone"],note:"Hạng TB 3.65 (152.978 bàn cờ)! Xả ~48v ở 4-2 tìm Jinx 2★ + Shyvana 2★ (chưa có Shyvana giữ Elise 3.57). Xong DỪNG ROLL tích lên 9! 8 con này đã sáng sẵn 9/9 hệ không duy nhất!"},
+ {b:"sm",c:3,row:6,ch:[["Jinx",2,AD],["Shyvana",2,TK],["Mel",2,AP],["Smeech / Rell",2,AD],["Yuumi",2],["Galio",1],["Annie",1],["Braum",1],["Lucian",1]],bench:["Yone","Rell","Rakan","Dr. Mundo","Bard"],note:"Hạng TB 2.58! Lên 9 TỰ MỞ Smeech 7v ngay (8 con Cấp 8 đã đủ 9/9 hệ không duy nhất!). Kẹp Smeech bật 3 Jazz! Chưa ra Smeech dùng tạm Rell (2 R&B với Mel, 3.22)."},
+ {b:"sm",c:3,row:7,ch:[["Jinx",2],["Shyvana",2],["Mel",2],["Smeech",2],["Yuumi",2],["Yone / Rell / Rakan",1],["Galio",1],["Annie",1],["Braum",1],["Lucian",1]],bench:["Dr. Mundo","Bard"],note:"Hạng TB 1.90! Lên 10 kẹp Yone (2 Đồ Tể với Smeech + Heartsteel = 11 hệ cho 3 Jazz!) hoặc Rakan (1.80) / Rell (2.09 · 2 R&B) / Dr. Mundo / Bard."},
 
 
  // ===== Nhánh 3: mk — Mordekaiser Pentakill (7 Pentakill 3 Rock, Fast 9) =====
@@ -317,14 +269,14 @@ const N=[
  {b:"mk",c:0,row:7,ch:[["Viego",1],["Olaf",2],["Yorick",2],["Swain",1],["Nunu & Willump / Zeri / Rell",1],["Mordekaiser",2],["Locke",1],["Kayle",2],["Karthus",2],["Gnar",2]],bench:[],note:"Hạng TB 2.03! Lên 10 kẹp Nunu (2.03) hoặc Zeri (2.15 · bật 3 Tốc Kích với Kayle + Locke!) hoặc Rell!"},
 
  // ===== Nhánh 4: vn — Vayne 7 Rock (Devil Horns, Tiêu chuẩn) =====
- {b:"vn",c:5,row:0,ch:[["Olaf",2],["Varus",2],["Camille",2]],bench:["Swain","Annie","Taric","Viego","Karthus"],note:"Mở 3 Rock (Olaf · Varus · Camille)! Gom 2★ cả 3 con này để đạt 6★ (> 5★) TỰ MỞ VAYNE ở Cấp 7!"},
- {b:"vn",c:5,row:1,ch:[["Camille",2],["Olaf",2],["Swain / Taric",1,TK],["Varus",2]],bench:["Annie","Kayn","Viego","Karthus"],note:"Hạng TB 3.94–4.07! Lên 4 ở 2-3 với 4 Rock (chưa có Swain dùng tạm Taric / Kayn). Giữ vàng không roll!"},
- {b:"vn",c:5,row:2,ch:[["Camille",2],["Swain",1,TK],["Olaf",2],["Annie",1],["Varus",2]],bench:["Viego","Karthus","Locke"],note:"Hạng TB 4.04! Lên 5 ở 3-1 thêm Annie (2 Dũng Sĩ + 2 Pháp Sư với Swain). Mua tự nhiên 2★ Olaf · Varus · Camille!"},
- {b:"vn",c:5,row:3,ch:[["Camille",2],["Olaf",2],["Swain",1,TK],["Viego",1],["Varus",2],["Karthus",1]],bench:["Vayne","Locke","Pyke","Gnar"],note:"Hạng TB 4.09! Lên 6 ở 3-2 thay Annie = Viego + Karthus (3 Pentakill + 2 Đồ Tể + 2 Pháp Sư). Tích vàng hướng mốc 85v ở Cấp 7 mở Pyke!"},
- {b:"vn",c:5,row:4,ch:[["Camille",2],["Olaf",2],["Swain",1,TK],["Pyke / Gnar",1,AD],["Locke",1],["Vayne",1,AD],["Varus",2]],bench:["Twisted Fate","Shyvana","Nunu & Willump"],note:"Hạng TB 3.98! Lên 7 ở 3-6 TỰ MỞ Vayne (5★ Rock)! Tích đủ 85v xong 1 trận → MỞ PYKE 5v → bật 7 Rock! (Chưa có Pyke dùng tạm Gnar)."},
- {b:"vn",c:5,row:5,ch:[["Camille",2],["Olaf",2],["Swain",2,TK],["Pyke",1,AD],["Locke",2,AP],["Vayne",2,AD],["Twisted Fate / Shyvana",1],["Varus",2]],bench:["Shyvana","Nunu & Willump","Vi"],note:"Hạng TB 3.43! Lên 8 ở 4-5 xả ~40v roll Vayne 2★ + Locke 2★ + Swain 2★! Đặt Twisted Fate SÁT CẠNH Vayne (+15% tốc đánh Tango)!"},
- {b:"vn",c:5,row:6,ch:[["Camille",2],["Olaf",2],["Shyvana / Nunu & Willump",1],["Swain",2,TK],["Pyke",2,AD],["Locke",2,AP],["Vayne",2,AD],["Twisted Fate",1],["Varus",2]],bench:["Vi","Samira"],note:"Hạng TB 2.49–2.72! Lên 9 thêm Nunu hoặc Shyvana (2 Hát Chính với Swain) + roll Pyke 2★! Đồ Pyke: Huyết Kiếm + Sterak + Quyền Năng."},
- {b:"vn",c:5,row:7,ch:[["Camille",2],["Olaf",2],["Swain",2],["Vi / Shyvana",1],["Nunu & Willump",1],["Pyke",2],["Locke",2],["Vayne",2],["Twisted Fate",1],["Varus",2]],bench:[],note:"Hạng TB 1.89! Lên 10 kẹp Vi + Nunu (hoặc Shyvana / Samira) — 7 Rock full 2★ gần như chắc Top 1!"}
+ {b:"vn",c:4,row:0,ch:[["Olaf",2],["Varus",2],["Camille",2]],bench:["Swain","Annie","Taric","Viego","Karthus"],note:"Mở 3 Rock (Olaf · Varus · Camille)! Gom 2★ cả 3 con này để đạt 6★ (> 5★) TỰ MỞ VAYNE ở Cấp 7!"},
+ {b:"vn",c:4,row:1,ch:[["Camille",2],["Olaf",2],["Swain / Taric",1,TK],["Varus",2]],bench:["Annie","Kayn","Viego","Karthus"],note:"Hạng TB 3.94–4.07! Lên 4 ở 2-3 với 4 Rock (chưa có Swain dùng tạm Taric / Kayn). Giữ vàng không roll!"},
+ {b:"vn",c:4,row:2,ch:[["Camille",2],["Swain",1,TK],["Olaf",2],["Annie",1],["Varus",2]],bench:["Viego","Karthus","Locke"],note:"Hạng TB 4.04! Lên 5 ở 3-1 thêm Annie (2 Dũng Sĩ + 2 Pháp Sư với Swain). Mua tự nhiên 2★ Olaf · Varus · Camille!"},
+ {b:"vn",c:4,row:3,ch:[["Camille",2],["Olaf",2],["Swain",1,TK],["Viego",1],["Varus",2],["Karthus",1]],bench:["Vayne","Locke","Pyke","Gnar"],note:"Hạng TB 4.09! Lên 6 ở 3-2 thay Annie = Viego + Karthus (3 Pentakill + 2 Đồ Tể + 2 Pháp Sư). Tích vàng hướng mốc 85v ở Cấp 7 mở Pyke!"},
+ {b:"vn",c:4,row:4,ch:[["Camille",2],["Olaf",2],["Swain",1,TK],["Pyke / Gnar",1,AD],["Locke",1],["Vayne",1,AD],["Varus",2]],bench:["Twisted Fate","Shyvana","Nunu & Willump"],note:"Hạng TB 3.98! Lên 7 ở 3-6 TỰ MỞ Vayne (5★ Rock)! Tích đủ 85v xong 1 trận → MỞ PYKE 5v → bật 7 Rock! (Chưa có Pyke dùng tạm Gnar)."},
+ {b:"vn",c:4,row:5,ch:[["Camille",2],["Olaf",2],["Swain",2,TK],["Pyke",1,AD],["Locke",2,AP],["Vayne",2,AD],["Twisted Fate / Shyvana",1],["Varus",2]],bench:["Shyvana","Nunu & Willump","Vi"],note:"Hạng TB 3.43! Lên 8 ở 4-5 xả ~40v roll Vayne 2★ + Locke 2★ + Swain 2★! Đặt Twisted Fate SÁT CẠNH Vayne (+15% tốc đánh Tango)!"},
+ {b:"vn",c:4,row:6,ch:[["Camille",2],["Olaf",2],["Shyvana / Nunu & Willump",1],["Swain",2,TK],["Pyke",2,AD],["Locke",2,AP],["Vayne",2,AD],["Twisted Fate",1],["Varus",2]],bench:["Vi","Samira"],note:"Hạng TB 2.49–2.72! Lên 9 thêm Nunu hoặc Shyvana (2 Hát Chính với Swain) + roll Pyke 2★! Đồ Pyke: Huyết Kiếm + Sterak + Quyền Năng."},
+ {b:"vn",c:4,row:7,ch:[["Camille",2],["Olaf",2],["Swain",2],["Vi / Shyvana",1],["Nunu & Willump",1],["Pyke",2],["Locke",2],["Vayne",2],["Twisted Fate",1],["Varus",2]],bench:[],note:"Hạng TB 1.89! Lên 10 kẹp Vi + Nunu (hoặc Shyvana / Samira) — 7 Rock full 2★ gần như chắc Top 1!"}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const cost=n=>COST[n.split(" / ")[0]];
@@ -393,11 +345,10 @@ const HOLD={
  sm:{Yunara:"Jinx",Elise:"Shyvana",Ziggs:"Mel"},
  mk:{Annie:"Yorick",Taric:"Yorick",Camille:"Mordekaiser"},
  vn:{Taric:"Swain",Viego:"Pyke",Karthus:"Locke"},
- nk:{Lillia:"Gragas",Evelynn:"Akali"},
  jh:{Katarina:"Jhin",Samira:"Jhin",Nasus:"Thresh",Renata:"Vladimir"},
  ky:{Gnar:"Kayle",Varus:"Kayle",Annie:"Yorick",Taric:"Yorick",Karthus:"Mel"}
 };
-const LOCKT={Akali:["aknk"],Evelynn:["evnk"],Jinx:["jxsm"],Smeech:["smsm","smjh","smky"],Samira:["samjh"],Thresh:["thjh"],Vladimir:["vljh"],Kayle:["kymk","kyky"],Mordekaiser:["mkmk"],Vayne:["vyvn"],Pyke:["pkvn"]};
+const LOCKT={Jinx:["jxsm"],Smeech:["smsm","smjh","smky"],Samira:["samjh"],Thresh:["thjh"],Vladimir:["vljh"],Kayle:["kymk","kyky"],Mordekaiser:["mkmk"],Vayne:["vyvn"],Pyke:["pkvn"]};
 const LHINT={
  Jinx:"cấp 7: 3 đồ hoàn chỉnh trên Yunara / Elise / Annie",
  Smeech:"cấp 9: 9 hệ KHÔNG duy nhất (bài Smeech tự đủ 9/9 · bài Kayle cần Viego + Camille làm hệ 9)",
@@ -405,8 +356,6 @@ const LHINT={
  Mordekaiser:"tổng 9★ Pentakill (Olaf 2★ + Gnar 2★ + Karthus 2★ + Viego/Kayle/Yorick!)",
  Vayne:"cấp 7: tổng 5★ Rock/Xạ Thuật Sư (Olaf 2★ + Varus 2★ + Camille 2★ = 6★!)",
  Pyke:"cấp 7: kết thúc 1 trận giao tranh với ≥ 85 vàng!",
- Akali:"trước cấp 7: tổng 12★ K/DA khác nhau (3 con 3★ = 9 + Leona 1★ + Evelynn 2★ = 12!)",
- Evelynn:"3 tướng K/DA / Ngoại Đạo khác nhau (Lillia + Neeko + Gragas là đủ!)",
  Samira:"2 đồ trên 1 tướng Cổ Điển / Ngoại Đạo / Xạ Thuật Sư (Katarina cầm là tiện nhất!)",
  Thresh:"địch bị Cổ Điển Mê Hoặc tổng 275 giây (đặt đủ 4 Cổ Điển từ đầu trận)",
  Vladimir:"Cấp 8: 2 hàng đầu CHỈ có 1 tướng (Thresh đứng một mình)"
@@ -419,8 +368,6 @@ const TASKS=[
  {id:"mkmk",b:"mk",a:3,z:6,u:"Mordekaiser",k:["Olaf","Gnar","Karthus","Viego","Kayle","Yorick"],t:"Mở khóa Mordekaiser 5v (tổng 9★ Pentakill khác nhau): ưu tiên lên 2★ 3 con rẻ nhất Olaf 2★ + Karthus 2★ + Gnar 2★ (= 6★) cộng Viego 1★ + Kayle 1★ + Yorick 1★ (= 3★) → ĐỦ 9★ MỞ MORDEKAISER NGAY TỪ CẤP 7!"},
  {id:"vyvn",b:"vn",a:2,z:5,u:"Vayne",k:["Olaf","Varus","Camille"],t:"Mở khóa Vayne 4v (Cấp 7): tổng 5★ Rock/Xạ Thuật Sư khác nhau — chỉ cần lên 2★ Olaf + Varus + Camille (= 6★) là lên Cấp 7 TỰ MỞ VAYNE ngay!"},
  {id:"pkvn",b:"vn",a:3,z:6,u:"Pyke",t:"Mở khóa Pyke 5v (Cấp 7): tích đủ ≥ 85 vàng khi kết thúc 1 vòng giao tranh → Pyke mở ngay trong shop ở Cấp 7! (Chưa đủ 85v dùng tạm Gnar, tích đủ 1 vòng rồi xả tiền sau!)"},
- {id:"evnk",b:"nk",a:0,z:1,u:"Evelynn",t:"Mở khóa Evelynn: có 3 tướng K/DA hoặc Ngoại Đạo khác nhau trên sân — Lillia + Neeko + Gragas là ĐỦ, lên Cấp 4 là mua Evelynn!"},
- {id:"aknk",b:"nk",a:3,z:4,u:"Akali",k:["Lillia","Neeko","Gragas","Leona","Evelynn"],t:"Mở khóa Akali (trước Cấp 7, ~5-1): tổng 12★ K/DA khác nhau. Lillia 3★ + Neeko 3★ + Gragas 3★ (= 9★) + Leona 1★ + Evelynn 2★ (= 3★) → ĐỦ 12★! Thiếu Leona thì thêm Ahri hoặc Kai'Sa. (Chỉ mở được khi Akali True Damage CÒN khóa.)"},
  {id:"samjh",b:"jh",a:1,z:2,u:"Samira",t:"Mở khóa Samira: đeo 2 đồ lên 1 tướng Cổ Điển / Ngoại Đạo / Xạ Thuật Sư. Cho Katarina cầm 2 đồ của Jhin (Katarina là con bán đầu tiên)."},
  {id:"thjh",b:"jh",a:0,z:4,u:"Thresh",t:"Mở khóa Thresh: địch bị tướng Cổ Điển Mê Hoặc tổng 275 giây. Đặt đủ 4 Cổ Điển (Katarina · Nasus · Renata · Samira) trên sân TỪ ĐẦU TRẬN."},
  {id:"vljh",b:"jh",a:5,z:5,u:"Vladimir",t:"Mở khóa Vladimir (Cấp 8): 2 hàng đầu CHỈ có 1 tướng. Để Thresh đứng một mình hàng 1, kéo tất cả tướng khác ra sau."},
@@ -431,7 +378,6 @@ const TASKS=[
 const GOI={
  ky3:["Bard","Galio","Swain"],ky4:["Kayle","Yorick","Mel","Locke"],ky5:["Smeech","Rell","Yone"],
  jh3:["Lucian","Galio"],jh4:["Thresh","Jhin","Mel"],jh5:["Vladimir","Smeech","Rell"],
- nk3:["Ekko","Evelynn"],nk4:["Leona","Akali","Ahri"],nk5:["Akali","Dr. Mundo","Rell"],
  sm3:["Braum","Yuumi"],sm4:["Shyvana","Mel","Jinx"],sm5:["Smeech","Rell","Yone"],
  mk3:["Yorick","Swain"],mk4:["Kayle","Yorick","Locke","Mordekaiser"],mk5:["Mordekaiser","Locke","Vayne"],
  vn3:["Locke","Vayne"],vn4:["Vayne","Locke","Pyke","Twisted Fate"],vn5:["Twisted Fate","Shyvana","Nunu & Willump"]
@@ -472,16 +418,6 @@ const ECO={
   ["r","Lên 9 kẹp Nunu / Shyvana (2 Hát Chính) + roll Pyke 2★ (TB 2.49!)"],
   ["r","Lên 10 kẹp Vi + Nunu (Hạng TB 1.89!) — 7 Rock full 2★ chốt Top 1!"]
  ],
- nk:[
-  ["s","KHÔNG roll · Mua Lillia, Neeko, Gragas (3 K/DA) · Giữ mọi bản sao"],
-  ["s","Lên 4 ở 2-3 · KHÔNG roll · Thêm Evelynn · Đạt 10v"],
-  ["r","Lên 5 ở 3-2 · BẮT ĐẦU ROLL: chỉ tiêu tiền dư trên 50v (cả Cấp 5 tiêu tổng ~64v)"],
-  ["r","Lên 6 ở 4-2 · Roll tiếp (~80v, giữ trên 50v) tới khi Lillia · Neeko · Gragas đủ 3★, rồi mới lên cấp"],
-  ["s","Lên 7 ở 5-1 · Cho Akali lên · Con nào còn 2★ thì tiêu nốt tiền vào con đó (~38v)"],
-  ["s","Lên 8 sớm nhất có thể · Giữ trên 50v · Thêm Dr. Mundo / Ahri"],
-  ["s","Lên 9 · Thêm Seraphine 🔒 + Rell (hoặc Dr. Mundo) · Nâng Akali / Leona 2★"],
-  ["s","Lên 10 · Thêm Ahri · Giữ 3★ là chắc Top 4"]
- ],
  jh:[
   ["s","KHÔNG roll · Mua Katarina, Nasus, Renata, Samira (4 Cổ Điển) · Lấy Kiếm B.F. ở đi chợ"],
   ["s","Lên 4 ở 2-1 · KHÔNG roll · Katarina cầm 2 đồ mở Samira"],
@@ -507,7 +443,6 @@ const CAP10={
  sm:{c10:"Yone (1.90 · 2 Đồ Tể + Heartsteel!) hoặc Rakan (1.80) / Rell (2.09 · 2 R&B)",c11:"Rell (2 R&B với Mel) / Dr. Mundo / Bard (4 Jazz!)",c12:"Bard (4 Jazz) + 5v 2★ bất kỳ",sp:"Chảo + Áo Choàng = Ấn Đồ Tể (2 Đồ Tể với Smeech + thêm 1 hệ cho 3 Jazz!) · Xẻng/Chảo kép = +1 ô!"},
  mk:{c10:"Nunu & Willump (2.03) hoặc Zeri (2.15 · bật 3 Tốc Kích với Kayle + Locke!)",c11:"Zeri + Rell (R&B) / Vayne (2 Xạ Thuật Sư với Gnar)",c12:"Tướng 5v 2★ bất kỳ",sp:"Xẻng + Kiếm = Ấn Pentakill (bật 7 Pentakill sớm!) · Chảo + Cung = Ấn Tốc Kích!"},
  vn:{c10:"Vi + Nunu & Willump (1.89!) hoặc Shyvana / Samira (2 Ngoại Đạo với Pyke)",c11:"Shyvana + Vi + Nunu",c12:"Tướng 5v 2★ bất kỳ",sp:"Xẻng + Găng = Ấn Rock (bật 7 Rock sớm không cần đợi Pyke 85v!)"},
- nk:{c10:"Ahri + Dr. Mundo (TB 1.76)",c11:"Seraphine 🔒 + Rell (Cấp 9 TB 1.66) hoặc + Dr. Mundo (1.63)",c12:"Kai'Sa (thêm sao K/DA)",sp:"Vòng Tròn / Vương Miện K/DA = Ấn K/DA (thêm 1 tướng K/DA sáng mốc cao hơn!)"},
  jh:{c10:"Rell (TB 1.67) hoặc Rakan",c11:"Senna / Xayah (2 Hitmaker)",c12:"Tướng 5v 2★ bất kỳ",sp:"Vòng Tròn / Vương Miện Cổ Điển = thêm 1 Cổ Điển (6 Cổ Điển)! Ấn Hitmaker gắn Smeech."},
  ky:{c10:"Rell (2 R&B với Mel · TB 2.02) hoặc Yone (TB 1.95)",c11:"Lucian (4 Jazz) / Locke (3 Tốc Kích)",c12:"Tướng 5v 2★ bất kỳ",sp:"Ấn Đồ Tể / Pentakill / Rock giúp đủ 9 hệ mở Smeech sớm!"}
 };
@@ -528,10 +463,6 @@ const ECOKT={
   5:["r","Mở Pyke xong lên 8 ở 4-2 xả tiền roll Vayne 2★ + Locke 2★!"],
   6:["r","Lên 9 sớm roll Pyke 2★ + kẹp Nunu / Shyvana!"]
  },
- nk:{
-  2:["r","Lõi kinh tế: roll sớm hơn ở Cấp 5 để lên 3★ trước cả phòng!"],
-  4:["s","Đủ 3★ rồi thì tích tiền lên 8 sớm"]
- },
  jh:{
   5:["r","Lõi kinh tế: lên 8 sớm roll Jhin 2★ + Thresh 2★ rồi phi thẳng Cấp 9!"],
   6:["r","Mở Smeech sớm hơn cả phòng!"]
@@ -545,7 +476,6 @@ const EMB={
  sm:"Ấn Đồ Tể (Chảo + Áo Choàng) bật 2 Đồ Tể với Smeech + thêm 1 hệ cho 3 Jazz! Ấn Jazz tăng thẳng 4 Jazz!",
  mk:"Ấn Pentakill (Xẻng + Kiếm) gắn cho Locke / Swain để bật 7 Pentakill sớm ngay ở Cấp 7–8!",
  vn:"Ấn Rock (Xẻng + Găng) gắn cho Twisted Fate / Shyvana để bật 7 Rock sớm ngay ở Cấp 7 mà chưa cần Pyke!",
- nk:"Ấn K/DA (từ Vòng Tròn / Vương Miện K/DA) gắn cho Ekko / Leona để tăng sao K/DA, mở Akali sớm hơn!",
  jh:"Ấn Cổ Điển (từ Vòng Tròn / Vương Miện Cổ Điển) gắn cho Galio / Mel → 6 Cổ Điển! Ấn Hitmaker gắn Smeech bật 2 Hitmaker.",
  ky:"Ấn Đồ Tể (thêm hệ cho Smeech) hoặc Ấn Pentakill / Rock gắn cho Galio / Mel → thêm 1 hệ, mở Smeech dễ hơn!"
 };
@@ -554,9 +484,9 @@ const CMP=[["Kiếm B.F.","AD"],["Cung Gỗ","AD"],["Gậy Quá Khổ","AP"],["N
 const LOCKED=new Set();
 const EARLYU={};Object.keys(BR).forEach(b=>{EARLYU[b]=new Set();N.filter(n=>n.b===b&&n.row<=4).forEach(n=>{n.ch.forEach(c=>split(c[0]).forEach(x=>{if(COST[x]&&COST[x]<=3&&!LOCKED.has(x))EARLYU[b].add(x)}));(n.bench||[]).forEach(x=>{if(COST[x]&&COST[x]<=3&&!LOCKED.has(x))EARLYU[b].add(x)})})});
 const EU=[...new Set(Object.values(EARLYU).flatMap(s=>[...s]))].sort((a,b)=>COST[a]-COST[b]||a.localeCompare(b));
-const META={ky:4.04,jh:3.90,nk:4.29,sm:3.65,mk:3.79,vn:3.43};
+const META={ky:4.04,jh:3.90,sm:3.65,mk:3.79,vn:3.43};
 const uPts=(b,uc)=>Math.round(uc*40/EARLYU[b].size)/10;
-const IR={ky:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],jh:["Kiếm B.F.","Găng Đấu Tập","Áo Choàng Bạc","Nước Mắt"],nk:["Đai Khổng Lồ","Nước Mắt","Gậy Quá Khổ"],sm:["Cung Gỗ","Đai Khổng Lồ","Nước Mắt"],mk:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],vn:["Cung Gỗ","Kiếm B.F.","Áo Choàng Bạc","Đai Khổng Lồ"]};
+const IR={ky:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],jh:["Kiếm B.F.","Găng Đấu Tập","Áo Choàng Bạc","Nước Mắt"],sm:["Cung Gỗ","Đai Khổng Lồ","Nước Mắt"],mk:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],vn:["Cung Gỗ","Kiếm B.F.","Áo Choàng Bạc","Đai Khổng Lồ"]};
 const uimg=face;
 const CIMG={"Kiếm B.F.":"bfsword","Cung Gỗ":"recurvebow","Gậy Quá Khổ":"needlesslylargerod","Nước Mắt":"tearofthegoddess","Giáp Lưới":"chainvest","Áo Choàng Bạc":"negatroncloak","Đai Khổng Lồ":"giantsbelt","Găng Đấu Tập":"sparringgloves","Xẻng":"spatula"};
 const cimg=n=>CDNI("items/da_component_"+CIMG[n]);
@@ -571,19 +501,18 @@ const FLEX=[
  ["da_warmogsarmor","f","all","Đồ tank #3 cho Shyvana / Dr. Mundo / Yorick!"],
  ["da_infinityedge","c","ad","Đồ chuẩn cho Jinx / Vayne!"],
  ["da_lastwhisper","c","ad","Xuyên giáp chuẩn cho Jinx!"],
- ["da_spearofshojin","c","all","Đồ chuẩn cho Neeko / Mel"],
+ ["da_spearofshojin","c","all","Đồ chuẩn cho Mel / Vladimir"],
  ["da_jeweledgauntlet","c","ap","Đồ chuẩn #2 cho Kayle (Mordekaiser Pentakill)"],
  ["da_voidstaff","c","ap","Xuyên kháng phép cho Kayle / Mel"],
  ["da_bloodthirster","f","all","Đồ đấu sĩ chuẩn cho Mordekaiser / Vi / Smeech!"],
  ["da_edgeofnight","f","all","Sống sót kéo 4 địch cho Mordekaiser!"],
  ["da_sunfirecape","f","all","Đốt máu giữ máu đầu trận cực khỏe"],
- ["da_strikersflail","c","ap","Đồ #3 cho Neeko (K/DA Reroll)"],
  ["da_handofjustice","f","all","Đồ chuẩn cho Akali (K/DA Reroll)"],
  ["da_deathblade","c","ad","Đồ #1 cho Jhin (Cổ Điển)"],
  ["da_morellonomicon","c","all","Đồ chuẩn cho Vladimir (Cổ Điển) — Mê Hoặc + Đốt máu"]
 ];
-const CARRY={ky:"Kayle",jh:"Jhin",nk:"Neeko",sm:"Jinx",mk:"Kayle",vn:"Vayne"};
-const TANKFIRST={ky:false,jh:false,nk:false,sm:false,mk:false,vn:false};
+const CARRY={ky:"Kayle",jh:"Jhin",sm:"Jinx",mk:"Kayle",vn:"Vayne"};
+const TANKFIRST={ky:false,jh:false,sm:false,mk:false,vn:false};
 const cIcon=c=>`<img src="${cimg(c)}" alt="${esc(c)}" title="${esc(c)}" ${FBI}>`;
 
 // ===== Tộc của từng tướng + mốc kích tộc (nguồn: bảng tra MetaTFT Set 19, tải 12/12/2026) =====

@@ -316,9 +316,9 @@ function renderTrk() {
   const tamBox = tamMap.size
     ? `<div class="tamb"><b>Đang đứng tạm: GIỮ, chưa bán</b>${[...tamMap].map(([u, t]) => `<div>${pic(t)}<span><b>${esc(t)}</b> đứng ô của <b>${esc(u)}</b>: mua được ${esc(u)} thì đổi vào rồi mới bán ${esc(t)}</span></div>`).join("")}</div>`
     : "";
-  trk.innerHTML = head + recBox + tamBox + sellBox + pivBox
-    + bangGhepHtml(P) + choAiHtml(P)
-    + craftBox + giuHtml(P) + chk
+  // 13/12: việc cần làm (ghép ngay · gắn cho ai · giữ lại) đứng TRƯỚC bảng nhập đồ để mở ra là thấy, đỡ phải cuộn
+  trk.innerHTML = head + `<div class="tc"><div class="tc1">` + recBox + tamBox + sellBox + pivBox
+    + craftBox + choAiHtml(P) + giuHtml(P) + chk
     + (nx ? `<h4>Đồ cần ghép tiếp</h4>${nx}` : P.want.length ? "" : `<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính!</div>`)
     + `<h4>Tướng trong bài <span style="text-transform:none">(${us.filter(x => HAVE[x]).length}/${us.length} · bấm lần 2 = 2★)</span></h4>`
     + `<div class="tg">${us.map(x => {
@@ -327,8 +327,9 @@ function renderTrk() {
       return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" title="${esc(tip)}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>2★</b>` : ""}</button>`;
     }).join("")}</div>`
     + (shopRaIcons(12) ? `<h4${tipA("TFT Coach tự đếm số lần mỗi tướng hiện ở shop từ đầu trận. Hiện nhiều = sau này roll dễ ra. Viền màu = tướng mở bài của bài đó.")}>🔁 Shop hay ra</h4><div class="shr">${shopRaIcons(12)}</div>` : "")
+    + `</div><div class="tc2">` + bangGhepHtml(P)
     + `<details${TRK.det ? " open" : ""}><summary>Toàn bộ đồ bài (thiếu ${P.want.length} món)</summary><div class="tig">${allIt}</div></details>`
-;
+    + `</div></div>`;
   trk.scrollTop = sc;
 }
 

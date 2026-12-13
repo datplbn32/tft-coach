@@ -87,10 +87,10 @@ const [LOI_HINTS, LOI_NHE] = (() => {
   return [m, nhe];
 })();
 
-// Đoán lượt chọn lõi theo cấp đang đứng (bài Neeko đứng Cấp 5–6 lâu hơn các bài khác)
+// Đoán lượt chọn lõi theo cấp đang đứng (bài reroll đứng Cấp 5–6 lâu hơn các bài khác)
 function augPickTheoCap() {
   if (STG <= 1) return 1;
-  return STG <= (sel === "nk" ? 2 : 3) ? 2 : 3;
+  return STG <= ((AB[sel] || {}).kieu === "reroll" ? 2 : 3) ? 2 : 3;
 }
 const TYV2 = { Econ: "Kinh tế", Items: "Trang bị", Combat: "Chiến đấu", Traits: "Tộc/hệ", Scaling: "Tăng tiến" };
 var AUG_HOI = null;      // 3 thẻ lõi vừa quét (để hỏi "bạn đã chọn lõi nào?" sau khi màn chọn lõi đóng)

@@ -4,11 +4,11 @@
 - **TFT Mùa 19 (Prismatic Tour) — Patch 19.1c** (≈8–9/12/2026). Người chơi đang ở **rank Bạc**.
 - 19.1c ảnh hưởng 4 bài: ⬆ Pentakill 15/35/40%, Morde 1250 Máu (Kayle cũng tăng ở 19.1b) · ⬇ Smeech ST diện rộng 315/475→225/350 (bù Ionic Spark 5 mạnh hơn) · ⬇ Vayne chống chịu 50%→40%, TF Tứ Quý 8v→6v · ⬇ Zeri xuyên giáp 40%→35%.
 - Đồ 19.1c: ⬆ Cuồng Đao/Mũ Phù Thủy 60%, Shojin 18%, Bùa Xanh, Ionic Spark, Crownguard · ⬇ Huyết Kiếm 15%, The Collector.
-- Thứ tự ưu tiên trong tool (cột cây, phím 1–6, thẻ Chọn Lõi): **mk → nk → jh → ky → sm → vn**. Thêm/bỏ bài: làm theo checklist trong `README.md`.
+- Thứ tự ưu tiên trong tool (cột cây, phím 1–5, thẻ Chọn Lõi): **mk → jh → ky → sm → vn**. Đã bỏ `nk` (Neeko K/DA Reroll) ngày 13/12/2026. Thêm/bỏ bài: làm theo checklist trong `README.md`.
 
 ## 2. Thói quen & Yêu cầu của người chơi
 - Người mới chơi, không phải lập trình viên, **lười đọc chữ dài** → mọi hướng dẫn trên tool phải **siêu ngắn gọn (1 dòng/ý)**, chỉ rõ từng bước.
-- Chơi linh hoạt bộ **6 bài** (mục 3), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
+- Chơi linh hoạt bộ **5 bài** (mục 3), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
 - Người chơi **rất khó chịu khi AI đọc sai ảnh guide hoặc nói bừa**: trước khi sửa số liệu của một bài phải mở lại ảnh guide và đối chiếu từng chi tiết (mốc lên cấp, số vàng roll, số sao, đồ). Không chắc thì nói rõ là chưa chắc.
 - Bố cục giao diện:
   - Bên phải mỗi cấp: bàn cờ **lục giác 4×7 (`Xếp đội hình`)** kèm hộp xanh **`Làm gì ngay lúc này`** ngay phía dưới.
@@ -39,7 +39,7 @@
    - **Xếp bài bắt buộc**: Luôn đặt `Twisted Fate` **sát cạnh `Vayne`** để Tango buff `+15% Tốc đánh`.
    - **Đồ chuẩn**: `Vayne` (`Cuồng Đao` + `Vô Cực` + `Thịnh Nộ Thủy Quái`), `Swain` (`Thú Tượng` + `Giáp Tâm Linh` + `Warmog`), `Pyke` (`Huyết Kiếm` + `Sterak` + `Quyền Năng`), `Locke` (`Áo Choàng Bóng Tối` + `Bàn Tay Công Lý` + `Găng Bảo Thạch`).
 
-5. **`nk` — Neeko K/DA Reroll (Neeko's Fan Club · Reroll Cấp 5–6 · Bậc S · TB 4.29 · Top 4 53.3% · C7 2.53 / C9 1.66)** — thêm 11/12/2026, bài dễ nhất cho rank Bạc.
+5. **(ĐÃ BỎ 13/12/2026: người chơi thấy yếu ở Bạc I; MetaTFT 19.1c Bạc+: TB 4.67, top 4 46.6%, 608k trận. Giữ lại ghi chú để tra cứu)** **`nk` — Neeko K/DA Reroll (Neeko's Fan Club · Reroll Cấp 5–6 · Bậc S · TB 4.29 · Top 4 53.3% · C7 2.53 / C9 1.66)** — thêm 11/12/2026, bài dễ nhất cho rank Bạc.
    - **When to play**: Lõi `Sức Mạnh Siêu Sao` / `Tả Xung Hữu Đột` (cho Lillia + Neeko) / `Vòng Tròn K/DA` (cho Kai'Sa) hoặc mở `Lillia · Neeko · Gragas` + đồ `Đai → Nước Mắt → Gậy`.
    - **Lên cấp**: 4 ở 2-3 (Evelynn tự mở bằng 3 K/DA), 5 ở 3-2 bắt đầu roll tiền dư trên 50v, 6 ở 4-2 (Leona) roll tới khi 3★ Lillia/Neeko/Gragas, 7 ở 5-1.
    - **Mở khóa**: `Akali` (trước Cấp 7: 12★ K/DA khác nhau = 3 con 3★ + Leona 1★ + Evelynn 2★).
@@ -61,7 +61,7 @@
 - **Vòng + cấp (12/12/2026):** `read_round` (thanh trên cùng) và `read_level` (số sau chữ `Cấp`, chỉ game tiếng Việt). Thử trên ảnh 5 trận cũ (465 ảnh): vòng chỉ tiến, cấp chỉ tăng, không có số lạ; khớp với phần soát tay trận 11/12 (Cấp 5 ở 2-3, Cấp 6 ở 3-6). Trang tự theo cấp, nhắc mốc lên cấp (`capMoc` rút từ `RT` / `ROWS`), máy quét khoanh nút Mua XP. Chưa có ảnh nào ở Cấp 10 nên số 2 chữ số chưa được thử.
 - **Vàng + máu (12/12/2026):** `read_gold` đọc số cạnh đồng vàng trên shop, `read_hp` đọc số máu to của mình ở bảng xếp hạng bên phải (tìm hàng của mình nhờ vòng vàng quanh ảnh đại diện). So mẫu chữ số, không dùng tesseract, khoảng 1 ms. Đã thử trên ảnh 5 trận cũ: máu luôn bắt đầu 100 và chỉ giảm. Máu ≤ 40 → tool bảo ghép hết đồ, đừng giữ lãi (ngưỡng 40 là AI chọn).
 - **Điện thoại:** `chup.py` nhận kết nối trong mạng Wi-Fi nhà, in địa chỉ `http://192.168.x.x:18765` ra cửa sổ. Máy tính và điện thoại dùng chung một trạng thái giữ ở `chup.py` (`/state`).
-- **Nhắc bài reroll:** Neeko ở Cấp 5–6, vàng dưới 50, máu trên 40 → khoanh cam nút Đổi lại + dòng "CHƯA đổi shop".
+- **Nhắc bài reroll:** bài `kieu: "reroll"` (trước là Neeko, hiện chưa có) ở Cấp 5–6, vàng dưới 50, máu trên 40 → khoanh cam nút Đổi lại + dòng "CHƯA đổi shop".
 - **XP + khung roll / Mua XP (14/12/2026):** `read_xp` đọc "40/68" (mẫu riêng, khớp 457 khung của 6 trận). Khung Mua XP ghi "BẤM MUA XP k lần (…v) → còn …v" + "rồi ROLL ~Nv". Khung Đổi lại theo kế hoạch roll từng cấp (`rollPlan` đọc từ chữ `ECO`): "ROLL tới còn Xv / Tìm: …", "DỪNG ROLL", "KHÔNG roll ở Cấp n" khi vừa bấm Đổi lại sai lúc. Chữ đặt bên TRÁI nút (chỗ trống của bản đồ).
 - **Màn hình "Chọn Một" dưới đáy (14/12/2026):** lò rèn / tạo tác / ánh sáng / ấn: đọc tên thẻ, khoanh xanh "CHỌN → tướng", đỏ thẻ không hợp bài. Bảng điểm do trang tính (`doChonXep`, dữ liệu `data-items.js`). Đọc đúng 62/62 thẻ trên 15 màn hình thật. Luật chấm là của AI, chưa có số liệu thống kê tạo tác theo bài.
 - **Phần đồ dạng hình (14/12/2026):** người dùng nói "lười đọc chữ, cùng lắm hover chuột". Bảng ghép đồ kiểu cheat sheet, đồ → mặt tướng, chữ chỉ hiện khi rê chuột / chạm (`data-tip`). Làm thêm phần nào trên trang cũng nên theo kiểu này.
@@ -93,6 +93,7 @@
 
 - **Kết quả: hạng 2.** Mốc: Cấp 6 ở 3-2, Cấp 7 ở 3-6, Cấp 8 ở **4-3** (tool: 4-2; 4-2 còn 58v ở Cấp 7, mất 15 máu ở 4-3), Cấp 9 ở 6-1, Cấp 10 ở 6-7. Mất 54 máu ở giai đoạn 3–4 (94 → 40), rồi thắng liền 4-4 → 6-4 (Cấp 8 roll dần cả giai đoạn 5).
 - Từ 6-5 còn 2 người (mình 40, Shaco 48): thua 6-5 (−18), 6-6 (−6), thắng 6-7, thua 7-1. Shaco = đội reroll 5 tướng 3★ + 3 đồ mỗi tướng; mình 10 tướng 2★. Thresh đứng 1 mình hàng đầu (đúng bàn cờ guide), có Giáp Tâm Linh + Thú Tượng + Vương Miện nên hồi máu tốt.
+- Người chơi: 2 Shojin nên cho Vladimir 1 cái → đúng (Shojin là món thứ 3 của Vladimir, Lucian). Tool cũ chỉ tính 2 món chuẩn đầu của tướng phụ + coi đồ phép là sai loại trong bài vật lý. Đã sửa `doChoAi`. Bảng ghép đồ: Huyết Kiếm (đồ chuẩn Smeech) sáng dù không có mảnh → giờ đồ chuẩn chưa đủ mảnh chỉ mờ + viền vàng.
 - **Lỗi máy quét (đã sửa 13/12):** "Shop hay ra" ghi Vi ×19, Mel ×20. Thật: Vi hiện 1 lần. `cards.npz` có 1 mẫu chữ "Vi" bị lưu tên "Mel" (học nhầm khi OCR đọc sai) → thẻ Vi nằm yên bị đọc Vi / Mel xen kẽ mỗi giây, mỗi lần đổi bị đếm 1 thẻ mới. Trận top 1 lúc 15:45 cũng bị (Vi 56). Sửa trong `quet.py`: `ShopDeck.bo_hoc_nham` (1 lần mỗi lần mở, bỏ mẫu giống chữ tướng khác hơn chữ cùng tên: bỏ Mel#3 ≈ Vi, Kayle#1 ≈ Kayn), `learn` không học mẫu giống chữ tướng khác (< 0.3), `ScreenScanner.dem_moi` chỉ đếm khi ≥ 3 ô đổi cùng lúc (Đổi lại / vòng mới) + ô đọc chậm trong 3 giây sau đó.
 
 ## 5. Việc còn dở / chưa chắc (12/12/2026)
@@ -110,3 +111,8 @@
 - Bài **Exodia** (người dùng xin 13/12): chưa làm, chờ người dùng gửi ảnh guide (không tìm được guide Exodia Mùa 19 trên mạng).
 - Đồ món thứ 3 của Kayle: guide Kayle gợi ý `Đai + Găng`, ô đồ vẫn là `Trượng Hư Vô` (dùng chung với bài Morde).
 - Hai lõi có tên tiếng Việt trùng nhau (`Nhân Bản`, `Cộng Mệt Nghỉ`) chưa phân biệt được khi quét.
+
+## 4f. 13/12/2026 tối: gọn Bảng theo dõi, giữ khung lên cấp, bỏ Neeko
+- Người chơi: "tool báo lên cấp nhưng ấn xuống còn dưới 50 thì lại không báo nữa" → `quet.py` nhớ `_xp_bat = (cấp, vòng)`: khung LÊN CẤP đã hiện thì giữ tới khi lên xong trong vòng đó (luật cũ: Cấp 7+ chỉ nhắc khi ≥ 50v, nên bấm vài lần là khung tắt). Vòng mới chưa nhắc thì vẫn cần ≥ 50v.
+- "Đỡ phải scroll": `Bảng theo dõi` đưa việc cần làm (ghép ngay · gắn cho ai · giữ lại) lên TRƯỚC bảng nhập đồ; màn hình ≥ 1500px chia **2 cột** (620px: trái việc cần làm + tướng, phải bảng đồ), cây chừa lề theo bề rộng thật (`trkLe()` trong `tree.js`). Hàng Ấn chỉ hiện Ấn đúng tộc bài + Ấn đang có, còn lại thu vào "Ấn khác".
+- Bỏ Neeko (`nk`) theo checklist. Số liệu MetaTFT 19.1c (Bạc trở lên, tải 13/12) để chọn bài thêm: Ocean Song Ashe/Annie (reroll Cấp 6) TB 4.02 · top 4 60.9%; Jhin 4.04 / 58.4%; Ocean Song Zac Graves (Fast 8) 4.14 / 57.6%; Kayle Pentakill (Mel) 4.14; Morde Pentakill 4.17; Vệ Sĩ Renata (Cấp 6) 4.18 / 55%; Vệ Sĩ Jax chỉ 4.96 / 41.8%; K/DA Neeko 4.67 / 46.6%. TFTAcademy: Ashe Lulu bậc A (trung bình), JAXDD bậc A (dễ).

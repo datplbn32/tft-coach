@@ -238,7 +238,18 @@ function doChoAi(P) {
   const them = [];
   Object.keys(BUILT).forEach(f => { for (let n = (BUILT[f] || 0) - (used[f] || 0); n > 0; n--) them.push(f); });
   them.forEach(f => {
-    const g = thuaChoAi(f), xoa = ((EARLY.g || {})[f] || 0) > 0;
+    let g = thuaChoAi(f);
+    const xoa = ((EARLY.g || {})[f] || 0) > 0;
+    if (!g.an) {
+      // Đồ chuẩn (cả món thứ 3) của tướng đang đứng trên bàn, chưa cầm món này → đưa tướng đó trước.
+      // Trận Jhin 13/12: 2 Shojin, Shojin là món thứ 3 của Vladimir nhưng bị coi là "đồ phép, sai loại".
+      const chu = ban.filter(u => (UB[u] || []).some(([f2]) => f2 === f) && con(u) > 0 && !out.some(x => x.to === u && x.f === f))
+        .sort((a, b) => (dem[a] || 0) - (dem[b] || 0) || COST[b] - COST[a]);
+      if (chu.length) { dat({ ...g, f, to: chu[0], sai: false, chuan: true, note: `đồ chuẩn của ${chu[0]} (guide)`, xoa, kho: false }); return; }
+      // Đồ khác loại bài nhưng có tướng trên bàn dùng đúng loại đó (Vladimir / Mel trong bài Jhin dùng đồ phép) → không coi là sai
+      const c0 = catOf(f) || "TAM";
+      if (g.sai && ban.some(u => hopLoai(u, c0))) g = { ...g, sai: false, to: null, note: "hợp tướng dùng đồ cùng loại trên bàn" };
+    }
     let to = g.to && ban.includes(g.to) ? g.to : null, note = g.note;
     if (g.kho) to = null;
     else if (g.an) {                                                  // Ấn đúng tộc: tướng chưa có tộc đó, ít đồ nhất
@@ -366,15 +377,17 @@ function bangGhepHtml(P) {
   const db = typeof ITDB !== "undefined" ? Object.values(ITDB) : [];
   const an = db.filter(v => v[2] === "n" && v[1] !== "tft_emblem_changeme").map(v => [v[1], v[0].replace(/ Emblem$/, "")])
     .sort((x, y) => tocBai(y[1]) - tocBai(x[1]) || x[1].localeCompare(y[1]));
-  h += `<div class="bg-r"><span class="bg-rl"${tipA("Ấn: bấm khi nhận được (lõi, rơi ra, ghép Xẻng). Viền vàng = Ấn đúng tộc của bài. Tool chỉ gắn cho ai ở mục Đồ → gắn cho ai.")}>Ấn</span><div class="bg-ri">${an.map(([f, t]) =>
-    o(f, tocBai(t) ? " w" : "", `${itTen(f)} (${t})${tocBai(t) ? " · ĐÚNG tộc bài: gắn cho tướng chưa có tộc này" : " · không thuộc bài này"}`)).join("")}</div></div>`;
+  const anO = ([f, t]) => o(f, tocBai(t) ? " w" : "", `${itTen(f)} (${t})${tocBai(t) ? " · ĐÚNG tộc bài: gắn cho tướng chưa có tộc này" : " · không thuộc bài này"}`);
+  const anChinh = an.filter(([f, t]) => tocBai(t) || so(f)), anKhac = an.filter(x => !anChinh.includes(x));
+  h += `<div class="bg-r"><span class="bg-rl"${tipA("Ấn: bấm khi nhận được (lõi, rơi ra, ghép Xẻng). Viền vàng = Ấn đúng tộc của bài. Tool chỉ gắn cho ai ở mục Đồ → gắn cho ai.")}>Ấn</span><div class="bg-ri">${anChinh.map(anO).join("")}</div></div>`
+    + (anKhac.length ? `<details data-dk="bgan"${TRK.bgan ? " open" : ""}><summary${tipA("Ấn của tộc không thuộc bài này: bấm khi nhận được, tool bảo để kho.")}>Ấn khác (${anKhac.length})</summary><div class="bg-ri">${anKhac.map(anO).join("")}</div></details>` : "");
   // Tạo tác · ánh sáng · hỗ trợ (ít gặp hơn: thu gọn)
   const lk = { t: "tạo tác", a: "ánh sáng", h: "hỗ trợ" };
   const khac = db.filter(v => lk[v[2]]).sort((x, y) => "tah".indexOf(x[2]) - "tah".indexOf(y[2]) || x[0].localeCompare(y[0]));
   const nKhac = khac.reduce((s2, v) => s2 + so(v[1]), 0);
   h += `<details data-dk="bgk"${TRK.bgk || nKhac ? " open" : ""}><summary${tipA("Đồ tạo tác (lò rèn), đồ ánh sáng, đồ hỗ trợ: bấm khi nhận được.")}>✨ Tạo tác · Ánh sáng · Hỗ trợ${nKhac ? ` (${nKhac})` : ""}</summary><div class="bg-ri">${khac.map(v => o(v[1], "", `${itTen(v[1])} · ${lk[v[2]]}`)).join("")}</div></details>`;
   h += xtraHtml(P);
-  return `<details data-dk="bgd"${TRK.bgd !== false ? " open" : ""}><summary${tipA("Hàng trên: mảnh đồ đang có (bấm để thêm). Bấm 1 ô đồ = có thêm món đó (đủ mảnh thì tính là vừa ghép). Ô viền vàng = đồ chuẩn của bài, sáng xanh = ghép được ngay, có số = đang có.")}>⚒ Bảng đồ</summary>${h}</details>`;
+  return `<details data-dk="bgd"${TRK.bgd !== false ? " open" : ""}><summary${tipA("Hàng trên: mảnh đồ đang có (bấm để thêm). Bấm 1 ô đồ = có thêm món đó (đủ mảnh thì tính là vừa ghép). Chỉ ô SÁNG mới làm được ngay: viền xanh = đủ mảnh ghép ngay, viền trắng có số = đang có. Viền vàng mờ = đồ chuẩn của bài, chưa đủ mảnh.")}>⚒ Bảng đồ</summary>${h}</details>`;
 }
 
 // ----- Tướng hay ra ở shop (TFT Coach tự đếm): mặt tướng + số lần -----

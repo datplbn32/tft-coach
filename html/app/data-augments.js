@@ -132,30 +132,6 @@ const AB={
   txt:"Vayne 7 Rock (Devil Horns): Ưu tiên Rock Xuyên Màn Đêm, Tử Thần, Vòng Tròn/Vương Miện Rock, Chỉ Một Con Đường (7 Rock!), Lõi Vàng (Quỹ Phòng Hộ / Tăng Vốn để chạm 85v mở Pyke!) và Đồ Cung/Kiếm!",
   stat:"19.1c: Vayne giảm chống chịu 50%→40%, TF Tứ Quý 8v→6v · Blitz 19.1b: Vayne 7 Rock — Tiêu chuẩn · Cấp 8 TB 3.43 · Cấp 9 TB 2.49 · Cấp 10 + Vi & Nunu TB 1.89!"
  },
- nk:{
-  kieu:"reroll",
-  tr:["K/DA","Juggernaut","Prodigy","Bodyguard","Renegade"],
-  rec:[
-   ["Star Power","★ Lõi #1 Neeko: nâng 1 K/DA lên 2★ là được thêm 1 K/DA miễn phí + cho ngay Lillia & Neeko!"],
-   ["Running Wild","★ Lõi mở bài: 2 K/DA mạnh nhất nhận đồ tạm + 30 Máu, cho ngay Neeko & Lillia!"],
-   ["K/DA Circlet","★ Cho Ấn K/DA + Gậy + Kai'Sa — thêm sao K/DA!"],
-   ["K/DA Crown","★ Ấn K/DA tăng mốc K/DA!"],
-   ["K/DA Prismatic Tour","★ Cho tướng K/DA + nhiệm vụ K/DA!"],
-   ["K/DA Prismatic Tour+","★ Cho tướng K/DA + nhiệm vụ K/DA!"],
-   ["Rolling For Days","Lượt đổi miễn phí — cực hợp bài reroll!"],
-   ["Epic Rolldown","Roll 3★ ở Cấp 5–6 dễ hơn"],
-   ["Hedge Fund","Thêm vàng để roll 3★"],
-   ["Belt Overflow","Đai Khổng Lồ — Giáp Tâm Linh cho Gragas!"],
-   ["Wand Overflow","Gậy — Găng Bảo Thạch cho Neeko!"],
-   ["Big Grab Bag","Đủ đồ sớm giữ máu khi roll"]
-  ],
-  avoid:["Level Up!","Late Game Scaling"],
-  pri:["Econ","Items","Combat"],
-  advEarly:"Neeko K/DA Reroll (2-1 / 3-2): ưu tiên Sức Mạnh Siêu Sao, Tả Xung Hữu Đột, Vòng Tròn K/DA, lõi lượt đổi miễn phí / vàng. TRÁNH lõi lên cấp nhanh!",
-  advLate:"Neeko K/DA Reroll (4-2): ưu tiên Chiến đấu hoặc Trang bị cho Neeko + Gragas + Akali!",
-  txt:"Neeko K/DA Reroll (Fan Club): Ưu tiên Sức Mạnh Siêu Sao, Tả Xung Hữu Đột, Vòng Tròn K/DA, Xúc Xắc Vô Tận (lượt đổi miễn phí) và Đồ Đai/Nước Mắt/Gậy. Tránh lõi lên cấp nhanh (bài roll ở Cấp 5–6)!",
-  stat:"Blitz 19.1c: Neeko K/DA Reroll — Bậc S · TB 4.29 · Top 4 53.3% · Thắng 20% · Cấp 7 TB 2.53 · Cấp 9 TB 1.66"
- },
  jh:{
   kieu:"fast9",
   tr:["Classical","Jazz","Encore","Frontman","Arcanist","Bodyguard","Hitmaker"],
@@ -225,7 +201,7 @@ const LOIH=[
  ["Slayer Crown",["sm","ky"],"Ấn Đồ Tể bật 2 Đồ Tể với Smeech + thêm hệ Jazz → đi Smeech Session!"],
  ["Slayer Circlet",["sm","ky"],"Ấn Đồ Tể bật 2 Đồ Tể với Smeech + thêm hệ Jazz → đi Smeech Session!"],
  ["Level Up!",["sm","mk","jh","ky"],"Lên 9–10 cực sớm → đẩy nhanh bài Fast 9 (Morde / Jhin / Kayle / Smeech)!"],
- ["Hedge Fund",["vn","sm","nk","jh"],"Dư vàng chạm 85v mở Pyke (Vayne Rock) / roll 3★ (Neeko)!"],
+ ["Hedge Fund",["vn","sm","jh"],"Dư vàng chạm 85v mở Pyke (Vayne Rock) / lên cấp nhanh (Jhin, Smeech)!"],
  ["Gathering Storm",["mk"],"Lõi #1 Mordekaiser (cho Olaf + Gnar + Karthus!) → đi Mordekaiser Pentakill!"],
  ["Pentakill Prismatic Tour",["mk"],"Cho 3 tướng Pentakill + Nhiệm vụ Kim Cương → đi Mordekaiser Pentakill!"],
  ["Pentakill Prismatic Tour+",["mk"],"Cho 3 tướng Pentakill + 2 mảnh + 10v → đi Mordekaiser Pentakill!"],
@@ -238,16 +214,11 @@ const LOIH=[
  ["Stand United",["sm","ky"],"9–11 tộc/hệ — siêu mạnh cho Smeech!"],
  ["Bronze For Life",["sm"],"7–9 hệ bậc Đồng — siêu mạnh cho Smeech!"],
  ["Bronze For Life II",["sm"],"7–9 hệ bậc Đồng — siêu mạnh cho Smeech!"],
- ["Star Power",["nk"],"Cho Lillia + Neeko → đi Neeko K/DA Reroll!"],
- ["Running Wild",["nk"],"Cho Neeko + Lillia → đi Neeko K/DA Reroll!"],
- ["K/DA Circlet",["nk"],"Ấn K/DA + Kai'Sa → đi Neeko K/DA Reroll!"],
- ["K/DA Crown",["nk"],"Ấn K/DA → đi Neeko K/DA Reroll!"],
- ["Rolling For Days",["nk"],"Lượt đổi miễn phí → hợp Neeko K/DA Reroll!"],
  ["Immortalized in Theater",["jh"],"Cho Katarina + Renata (Cổ Điển) → đi Jhin Cổ Điển!"],
  ["Solo Plate",["jh"],"Cho Thú Tượng cho Thresh đứng 1 mình → đi Jhin Cổ Điển!"],
  ["Classical Circlet",["jh"],"Ấn Cổ Điển → đi Jhin Cổ Điển!"],
  ["Classical Crown",["jh"],"Ấn Cổ Điển → đi Jhin Cổ Điển!"],
  ["Portable Forge",["ky"],"Tạo Tác cho Kayle → hợp Kayle Pentakill Rock (không cần lõi tộc)!"]
 ];
-const TRB={Classical:["jh"],Encore:["jh"],"K/DA":["nk"],Prodigy:["nk"],Bodyguard:["nk","jh"],Jazz:["sm","jh","ky"],"Ionic Spark":["sm"],Illbeats:["sm"],Hitmaker:["sm","jh"],Arcanist:["sm","mk","jh","ky"],Slayer:["sm","vn","ky"],Swiftstriker:["mk","ky"],Frontman:["vn","jh","ky"],Juggernaut:["mk","vn","nk","ky"],Pentakill:["mk","ky"],Rock:["vn","mk","ky"],Marksman:["vn"],Renegade:["vn","nk"]};
+const TRB={Classical:["jh"],Encore:["jh"],Bodyguard:["jh"],Jazz:["sm","jh","ky"],"Ionic Spark":["sm"],Illbeats:["sm"],Hitmaker:["sm","jh"],Arcanist:["sm","mk","jh","ky"],Slayer:["sm","vn","ky"],Swiftstriker:["mk","ky"],Frontman:["vn","jh","ky"],Juggernaut:["mk","vn","ky"],Pentakill:["mk","ky"],Rock:["vn","mk","ky"],Marksman:["vn"],Renegade:["vn"]};
 const TR={S:0,A:1,B:2,C:3,D:4};

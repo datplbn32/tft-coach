@@ -4,11 +4,10 @@ function helpHtml() {
   return `<div class="help-card"><b>Nguyên tắc vàng: Chốt 1 bài khi ĐỦ dữ kiện + khớp "When to play"</b>
 <ul>
 <li><b>1. Mordekaiser Pentakill (7 Pentakill):</b> Mở <code>3 Pentakill</code> (<code>Olaf · Gnar · Karthus</code>) hoặc ra <code>Cuồng Phong Tích Tụ / Nhạc Hội Pentakill</code> + <code>Gậy/Cung/Đai</code>. Lên 2★ <code>Olaf + Gnar + Karthus</code> đạt 9★ mở Morde ở 7! <b>19.1c: mạnh lên — ưu tiên số 1!</b></li>
-<li><b>2. Neeko K/DA Reroll (dễ nhất cho rank thấp):</b> Mở <code>Lillia · Neeko · Gragas</code> hoặc ra <code>Sức Mạnh Siêu Sao / Tả Xung Hữu Đột / Vòng Tròn K/DA</code> + <code>Đai/Nước Mắt/Gậy</code>. Lên 5 ở 3-2 rồi <b>roll tiền dư trên 50v</b> tới khi đủ 3★ cả 3 con!</li>
-<li><b>3. Jhin Cổ Điển (Fast 9):</b> Không cần lõi. Mở <code>Katarina · Nasus · Renata · Samira</code> (4 Cổ Điển, đặt đủ từ đầu để mở Thresh) + <code>Kiếm B.F.</code>. Katarina cầm 2 đồ mở Samira; Cấp 8 để <b>Thresh đứng một mình hàng đầu</b> mở Vladimir!</li>
-<li><b>4. Kayle Pentakill Rock (Fast 9):</b> Mở giống Morde (<code>Karthus · Olaf · Gnar</code>) nhưng <b>KHÔNG có lõi Pentakill</b>. Thêm Bard ở Cấp 6 → Cấp 7 mở Kayle; Cấp 8 xả ~60v roll Kayle · Yorick · Mel 2★.</li>
-<li><b>5. Smeech Session (Jazz Jinx · Fast 9):</b> Lõi <code>Tận Hưởng Nào / Song Sát Tốc Hành</code>, mở <code>3 Ionic Spark</code> hoặc đồ <code>Cung/Đai/Nước Mắt</code> (bài dự phòng khỏe nhất nếu không có lõi đặc thù 3 bài kia).</li>
-<li><b>6. Vayne 7 Rock (Devil Horns):</b> Mở <code>4 Rock</code> sớm (<code>Olaf · Varus · Camille · Swain</code>) hoặc ra <code>Rock Xuyên Màn Đêm / Tử Thần / Vòng Tròn Rock</code> + <code>Cung/Kiếm/Áo Choàng</code>. Cấp 7 tích <b>85v 1 vòng mở Pyke</b>; đặt <b>TF sát cạnh Vayne</b>!</li>
+<li><b>2. Jhin Cổ Điển (Fast 9):</b> Không cần lõi. Mở <code>Katarina · Nasus · Renata · Samira</code> (4 Cổ Điển, đặt đủ từ đầu để mở Thresh) + <code>Kiếm B.F.</code>. Katarina cầm 2 đồ mở Samira; Cấp 8 để <b>Thresh đứng một mình hàng đầu</b> mở Vladimir!</li>
+<li><b>3. Kayle Pentakill Rock (Fast 9):</b> Mở giống Morde (<code>Karthus · Olaf · Gnar</code>) nhưng <b>KHÔNG có lõi Pentakill</b>. Thêm Bard ở Cấp 6 → Cấp 7 mở Kayle; Cấp 8 xả ~60v roll Kayle · Yorick · Mel 2★.</li>
+<li><b>4. Smeech Session (Jazz Jinx · Fast 9):</b> Lõi <code>Tận Hưởng Nào / Song Sát Tốc Hành</code>, mở <code>3 Ionic Spark</code> hoặc đồ <code>Cung/Đai/Nước Mắt</code> (bài dự phòng khỏe nhất nếu không có lõi đặc thù 3 bài kia).</li>
+<li><b>5. Vayne 7 Rock (Devil Horns):</b> Mở <code>4 Rock</code> sớm (<code>Olaf · Varus · Camille · Swain</code>) hoặc ra <code>Rock Xuyên Màn Đêm / Tử Thần / Vòng Tròn Rock</code> + <code>Cung/Kiếm/Áo Choàng</code>. Cấp 7 tích <b>85v 1 vòng mở Pyke</b>; đặt <b>TF sát cạnh Vayne</b>!</li>
 </ul></div>
 <div class="help-card"><b>Khi nào chốt bài? Khi ĐỦ dữ kiện</b>
 <ul>
@@ -34,7 +33,6 @@ function helpHtml() {
 <li><b>Không cần bấm cấp nữa</b>: bạn lên cấp trong game thì tool tự chuyển sang ô của cấp đó. Muốn xem trước cấp khác vẫn bấm được.</li>
 <li><b>Lên cấp đúng lúc</b>: tool ghi cấp tiếp theo lên ở vòng nào. Tới mốc mà chưa lên thì tool khoanh xanh nút <b>Mua XP</b> trong game (Cấp 7 trở lên: chỉ giục khi bạn đã có 50v hoặc máu thấp). Lên cấp sớm hơn mốc thì tool nhắc giữ vàng.</li>
 <li><b>Máu ≤ 40</b>: tool chuyển sang báo đỏ: dùng vàng mạnh lên ngay, <b>ghép hết đồ</b>, không giữ lãi nữa.</li>
-<li><b>Bài reroll (Neeko) ở Cấp 5–6</b>: chưa đủ 50v thì tool khoanh cam nút <b>Đổi lại</b> trong game: <b>đừng đổi shop</b>, chỉ tiêu phần vàng trên 50.</li>
 <li>Không thấy số? Shop hoặc bảng xếp hạng bên phải đang bị che, hoặc màn hình không phải 1920×1080. Cấp chỉ đọc được khi game để <b>tiếng Việt</b>.</li>
 </ul></div>
 <div class="help-card"><b>Xem trên điện thoại</b>
@@ -46,11 +44,11 @@ function helpHtml() {
 <div class="help-card"><b>Tool Chọn Lõi &amp; Quét Shop tự đổi theo bài</b>
 <ul>
 <li>Ở vòng 2-1 (chưa chọn bài): quét màn hình Lõi tự báo <b>Lõi nào mở thẳng bài nào</b>!</li>
-<li>Bấm chốt 1 bài (hoặc phím <code>1–6</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
+<li>Bấm chốt 1 bài (hoặc phím <code>1–5</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
 </ul></div>
 <div class="help-card"><b>Phím tắt</b>
 <ul>
-<li><code>1–6</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
+<li><code>1–5</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
 </ul></div>`;
 }
 
@@ -250,7 +248,7 @@ function nghieng() {
 function nghiengHtml() {
   const g = nghieng();
   if (!g) return "";
-  if (g.empty) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa có dữ kiện. Đầu trận cứ <b>mua tướng mạnh giữ máu</b>; bấm tộc / tướng / mảnh đồ đang có để tool chọn bài. Chưa rõ thì nghiêng <b>Neeko</b> (dễ nhất).</span></div></div>`;
+  if (g.empty) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa có dữ kiện. Đầu trận cứ <b>mua tướng mạnh giữ máu</b>; bấm tộc / tướng / mảnh đồ đang có để tool chọn bài. Chưa rõ thì nghiêng <b>Morde</b> (ưu tiên số 1).</span></div></div>`;
   const t = g.top, a = g.alt;
   const thieu = duKien().filter(x => !x.ok);
   const du = !!EARLY.lk || !thieu.length || hetHan();

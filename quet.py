@@ -924,6 +924,7 @@ class ScreenScanner:
         self.pending_buy = []   # [(slot_idx, name)] chờ xác nhận 2 khung liên tiếp
         self.slot_last = [""] * 5   # tên gần nhất của từng ô shop (để đếm lượt tướng xuất hiện)
         self._doi_luc = 0.0         # lúc cả shop vừa đổi (đếm thêm ô đọc chậm trong 3 giây sau đó)
+        self._xp_bat = None         # (cấp cần lên, vòng) khi đã hiện khung "LÊN CẤP": giữ khung tới khi lên xong trong vòng đó
         self._doi_o = set()         # ô đã đếm trong lần đổi shop đó
         self.prev_aug_sig = None
         self.last_aug = None
@@ -976,6 +977,7 @@ class ScreenScanner:
         self.vong = self.cap = self._vong_tam = self._cap_tam = None
         self.xp = self._xp_tam = self._g_doi = None
         self._roll = {}
+        self._xp_bat = None
 
     def step(self, img, ctx):
         if img.size != (1920, 1080):
@@ -1099,7 +1101,11 @@ class ScreenScanner:
                 # nhắc CẤP KẾ TIẾP (Cấp 8 mà đã qua mốc cả Cấp 9 lẫn 10 → vẫn nhắc "lên Cấp 9", không nhảy cóc)
                 if not dk and self.vong >= moc and cap_m > self.cap and (nen is None or cap_m < nen[0]):
                     nen = (cap_m, moc)
-            if nen and (nen[0] <= 6 or mau_thap or (self.gold is not None and self.gold >= 50)) and _nut_hien(img, NUT_XP, dx):
+            # Đã bắt đầu nhắc lên cấp này trong vòng này → giữ khung tới khi lên xong, dù bấm Mua XP làm vàng xuống dưới 50
+            # (13/12: bấm được vài lần, vàng < 50 thì khung biến mất, không biết bấm tiếp hay dừng)
+            dang = bool(nen and self._xp_bat and self._xp_bat == (nen[0], self.vong))
+            if nen and (dang or nen[0] <= 6 or mau_thap or (self.gold is not None and self.gold >= 50)) and _nut_hien(img, NUT_XP, dx):
+                self._xp_bat = (nen[0], self.vong)
                 x0, y0, x1, y1 = NUT_XP
                 mau_xp, nhan = "#38bdf8", f"LÊN CẤP {nen[0]} (mốc {nen[1][0]}-{nen[1][1]})"
                 can = XP_MAX.get(self.cap)

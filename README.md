@@ -25,7 +25,7 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
   - lượt chọn lõi (2-1 / 3-2 / 4-2) lấy theo vòng đọc được, không còn đoán theo cấp;
   - luật "bài reroll chưa đủ 50v" dùng cấp thật, không phụ thuộc ô người chơi đang bấm.
   - Mốc lên cấp lấy từ chữ đầu dòng của `RT[k][i]` (không có thì `ROWS[i].r`), hàm `capMoc` trong `html/app/items.js`.
-- **Bài reroll chưa đủ 50 vàng (12/12/2026):** bài có `AB[k].kieu === "reroll"` (Neeko) ở Cấp 5–6 mà vàng dưới 50 và máu trên 40 → `Bảng theo dõi` ghi "CHƯA đổi shop, còn thiếu Nv", và `quet.py` khoanh cam nút **Đổi lại** trong game. Lý do: trận 11/12 người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không chạm 50v.
+- **Bài reroll chưa đủ 50 vàng (12/12/2026):** bài có `AB[k].kieu === "reroll"` (trước là Neeko, đã bỏ 13/12/2026) ở Cấp 5–6 mà vàng dưới 50 và máu trên 40 → `Bảng theo dõi` ghi "CHƯA đổi shop, còn thiếu Nv", và `quet.py` khoanh cam nút **Đổi lại** trong game. Lý do: trận 11/12 người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không chạm 50v.
 - **Máy tính và điện thoại dùng chung dữ liệu (12/12/2026):** mọi trang đang mở gửi trạng thái (bài, cấp, tướng, đồ, lõi…) lên `chup.py` (`POST /state`) và tải về khi trang khác đổi (`/live` có `state_rev`, `state_by`; `GET /state`). Code ở cuối `html/app/live.js` (`stSnap`, `stApply`, `stPush`). Trạng thái chỉ nằm trong bộ nhớ của `chup.py`: đóng TFT Coach thì mỗi máy quay về bản lưu riêng của nó. Riêng việc bảng mở / đóng, nằm trái / phải (`TRK`) là của từng máy.
 - **Phần đồ dạng hình (14/12/2026):** người dùng lười đọc chữ, nên phần đồ trong `Bảng theo dõi` chủ yếu là **hình**; chữ giải thích nằm trong `data-tip` và chỉ hiện khi rê chuột (máy tính) hoặc chạm (điện thoại) (`#tipbox`, đoạn đầu `html/app/items.js`). Gồm:
   - **Bảng ghép đồ** kiểu "item cheat sheet" (`bangGhepHtml`): hàng trên = mảnh đang có (bấm để thêm, `−` để bớt), ô = đồ ghép ra; viền vàng = đồ chuẩn của bài, sáng xanh = ghép được ngay, mờ = bài không dùng. Thay ô "Mảnh đồ đang có" cũ.
@@ -37,6 +37,8 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
   - **Đếm "Shop hay ra"** (`quet.py` `ScreenScanner.dem_moi`): thẻ shop chỉ đổi khi CẢ shop đổi, nên chỉ đếm khi ≥ 3 ô đổi tên cùng lúc (+ ô đọc chậm trong 3 giây sau đó, mỗi ô 1 lần). 1–2 ô đổi lẻ = đọc nhầm, không đếm. Mẫu chữ học nhầm tên (`data/cards.npz`) được `ShopDeck.bo_hoc_nham` tự bỏ khi mở TFT Coach (13/12: Vi bị lưu thành Mel → Vi ×19).
   - **Tên tướng trên thẻ shop khác tên trong tool** (vd "Renata Glasc" / "Renata"): thêm vào `TEN_GAME` đầu `data-comps.js`. Trang gửi máy quét cả 2 tên (khoanh / đã có) và đổi tên máy quét về tên tool (đếm shop, tướng vừa mua). Tướng mới máy quét thấy mà tool chưa có → thêm vào `COST`.
   - **"Nên đổi sang …"** (Bảng theo dõi): chỉ hiện tới Cấp 5 (hạn chốt) và khi bài kia hơn bài đang chơi ≥ 3 điểm `wtpEval` (hoặc ra lõi mở bài). Từ Cấp 6 bị tranh / roll hụt thì dùng ô "Bấm xoay bài".
+  - **Món thừa là đồ chuẩn (cả món thứ 3 trong `UB`) của tướng đang đứng trên bàn** → đưa tướng đó trước, kể cả khi khác loại sát thương của bài (13/12: Shojin là món thứ 3 của Vladimir / Lucian trong bài Jhin, từng bị coi là "đồ phép, sai loại"). Đồ khác loại chỉ bị coi là SAI khi không tướng nào trên bàn dùng loại đó.
+  - **Bảng ghép đồ:** chỉ ô làm được ngay mới sáng (viền xanh = đủ mảnh, viền trắng có số = đang có); đồ chuẩn chưa đủ mảnh chỉ viền vàng, mờ.
   - **Món trùng đồ chuẩn của nhiều tướng** (`markDoneList`, `tracker.js`): chủ lực trước, rồi tướng ĐÃ CÓ (đắt hơn trước), rồi tướng chưa có (cầm hộ). Trận 13/12 (Jhin): Giáp Tâm Linh ghép tạm bị xếp cho K'Sante dù đã có Thresh 4v. Bảng đồ không tự gắn tên người nhận, để hàm này chia.
   - **Bàn cờ hiện đồ đang cầm:** ô cấp đang chơi của bài đang chọn vẽ đồ theo `doChoAi` (sáng), đồ chuẩn chưa có thì mờ. Các ô cấp khác vẫn vẽ đồ chuẩn như cũ.
   - **Shop hay ra** (`shopRaIcons`): mặt tướng + `×số lần`, viền màu = tướng mở bài. Hiện ở hộp `Bắt đầu trận` và trong `Bảng theo dõi`.
@@ -54,6 +56,9 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 - **Đừng cập nhật tool khi người dùng đang trong trận** nếu không thật cần: trang đang mở vẫn là bản cũ, và bản mới của `chup.py` chưa chạy.
 
 ---
+
+- **Khung LÊN CẤP giữ tới khi lên xong (13/12/2026):** `quet.py` nhớ `_xp_bat = (cấp cần lên, vòng)` lúc khung hiện. Trong cùng vòng đó khung vẫn hiện dù vàng xuống dưới 50 (Cấp 7+ chỉ BẮT ĐẦU nhắc khi ≥ 50v hoặc máu ≤ 40). Lên xong cấp hoặc sang vòng mới thì xóa.
+- **Bảng theo dõi gọn (13/12/2026):** thứ tự: bán / đứng tạm → ghép ngay → gắn cho ai → giữ lại → bảng nhập đồ. Màn hình ≥ 1500px: 2 cột (`.tc1` việc cần làm + tướng, `.tc2` bảng đồ), rộng 620px; cây chừa lề bằng `trkLe()` (bề rộng thật của khung). Hàng Ấn chỉ hiện Ấn đúng tộc bài + Ấn đang có, còn lại trong `<details data-dk="bgan">` "Ấn khác".
 
 # Checklist thêm / bỏ đội hình (dành cho AI)
 

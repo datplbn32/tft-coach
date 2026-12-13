@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_9i_doi";
+const COMP_VER = "top1_9n_bo_nk";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -845,6 +845,7 @@ let W = 0, H = 0, rowY = [];
 let sel = "all";
 let tx = 0, ty = 70, z = 1;
 const TOP = () => document.querySelector(".bar").offsetHeight + 10;
+const trkLe = () => { const t = document.getElementById("trk"); return (t && t.offsetWidth ? t.offsetWidth : 310) + 20; };
 
 const showTree = () => ALL || sel !== "all";
 const rowOn = i => showTree() && (ALL || (i >= STG && i <= STG + 1));
@@ -852,8 +853,8 @@ const vis = n => rowOn(n.row) && (ALL || n.b === sel);
 
 function centerRoot() {
   if (MOBI()) { z = Math.max(0.3, Math.min(1, (innerWidth - 12) / root.offsetWidth)); tx = 6; ty = TOP(); apply(); return; }
-  const lp = TRK.open && TRK.side === "l" ? 330 : 16;
-  const rp = TRK.open && TRK.side === "r" ? 330 : 16;
+  const lp = TRK.open && TRK.side === "l" ? trkLe() : 16;
+  const rp = TRK.open && TRK.side === "r" ? trkLe() : 16;
   tx = Math.max(lp, lp + (innerWidth - lp - rp - root.offsetWidth * z) / 2);
   ty = TOP();
   apply();
@@ -1117,8 +1118,8 @@ function pick(k) {
   } else if (k !== "all") {
     const e = els.find(x => x.n.b === k && !x.node.classList.contains("hid")) || els.find(x => x.n.b === k);
     if (e) {
-      const lp = TRK.open && TRK.side === "l" ? 330 : 16;
-      const rp = TRK.open && TRK.side === "r" ? 330 : 16;
+      const lp = TRK.open && TRK.side === "l" ? trkLe() : 16;
+      const rp = TRK.open && TRK.side === "r" ? trkLe() : 16;
       const span = e.hex ? (e.hex.offsetLeft + HW) : (e.node.offsetLeft + NW);
       tx = Math.max(lp - 12 * z, lp + (innerWidth - lp - rp - span * z) / 2);
     }
