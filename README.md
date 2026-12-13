@@ -89,6 +89,7 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `N` | Các nút trên cây: `{b, c, row, ch, bench, note}` | `c` = cột, **phải trùng thứ tự trong `BR`** (0,1,2…), mỗi bài đủ `row` 0–7 |
 | `UB` | 3 đồ chuẩn của từng chủ lực / tank | Theo tên tướng |
 | `HOLD` | Tướng cầm hộ đồ → chuyển cho ai | |
+| `GIUMANH` | Tướng mà guide dặn **giữ mảnh trên ghế** chờ mua (không ghép thả tạm cho tướng khác) | Không bắt buộc. Hiện có `zc: ["Zac","Graves"]` |
 | `LOCKT`, `LHINT`, `TASKS` | Tướng cần mở khóa (unlock) | `TASKS.id` nối với `LOCKT` |
 | `GOI` | Gợi ý tướng theo cấp: khóa `<mã>3`, `<mã>4`, `<mã>5` | |
 | `RL` | Vai trò tướng: `f` tuyến trước / `c` tuyến sau | Theo tên tướng |

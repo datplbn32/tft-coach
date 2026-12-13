@@ -8,7 +8,7 @@
 
 ## 2. Thói quen & Yêu cầu của người chơi
 - Người mới chơi, không phải lập trình viên, **lười đọc chữ dài** → mọi hướng dẫn trên tool phải **siêu ngắn gọn (1 dòng/ý)**, chỉ rõ từng bước.
-- Chơi linh hoạt bộ **5 bài** (mục 3), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
+- Chơi linh hoạt bộ **6 bài** (mục 3), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
 - Người chơi **rất khó chịu khi AI đọc sai ảnh guide hoặc nói bừa**: trước khi sửa số liệu của một bài phải mở lại ảnh guide và đối chiếu từng chi tiết (mốc lên cấp, số vàng roll, số sao, đồ). Không chắc thì nói rõ là chưa chắc.
 - Bố cục giao diện:
   - Bên phải mỗi cấp: bàn cờ **lục giác 4×7 (`Xếp đội hình`)** kèm hộp xanh **`Làm gì ngay lúc này`** ngay phía dưới.
@@ -53,6 +53,14 @@
    - **When to play**: không cần lõi; mở giống Morde (`Karthus · Olaf · Gnar`). **Có lõi Pentakill → Morde; không có → Kayle.** Đồ `Gậy + Cung` (Cuồng Đao), đi chợ ưu tiên `Đai x5`. Lõi Blitz gợi ý: `Lò Rèn Thần Thoại`.
    - **Lên cấp**: 4 ở 2-1 (Annie/Taric), 5 ở 2-5 (Varus + Camille), 6 ở 3-2 (Bard), 7 ở 3-5 (Kayle thay Gnar, + Galio, Swain), 8 ở 4-2 xả ~60v (Yorick + Mel, bỏ Karthus), 9 Viego → Smeech.
    - **Mở khóa**: `Kayle` (Cấp 7: 4 tướng Pentakill/Tốc Kích khác nhau = Karthus + Olaf + Gnar + Bard), `Smeech` (9 hệ, Viego 2 Đồ Tể với Camille).
+8. **`zc` — Zac Beach Pop (gộp Blitz "Zac's Belly Flop" (chính) + "Zac's Cannonball Drop" (bản Taliyah) · xả Cấp 8 · TB 4.40 · Top 4 52.8% · C8 3.43 / C9 2.86)** — thêm 13/12/2026.
+   - Người chơi gửi 3 guide: 2 guide Zac (cùng 1 bài) + "Renata's Hostile Measures". **Không thêm Renata**: số liệu guide là cả cụm Vệ Sĩ Reroll, người chơi chê "vệ sĩ reroll chán", bản Renata còn kém bản Seraphine (Cấp 6 TB 4.16 vs 3.75).
+   - **When to play**: không cần lõi; mở 3–4 Beach Pop (`Taric · Zoe · Renekton · Ashe`) + `Đai / Kiếm B.F.`. Lõi: `Cứu Hộ Sẵn Sàng`, `Vòng Tròn / Vương Miện Beach Pop`, `Lò Rèn Thần Thoại` (lấy Giáp Đại Hãn), `U.R.F` (Xẻng + Nước Mắt = Ấn Beach Pop).
+   - **Lên cấp (theo chữ + số liệu guide)**: 4 ở 2-1, 5 ở 2-5 (Syndra), 6 ở 3-2 (Swain, roll ~28v cho Syndra + Ashe 2★), 7 ở 3-5 (mở Zac, roll ~28v), 8 ở 4-2 xả ~54v (Graves, Zac + Graves 2★, dư thì Renekton + Ashe 3★). **Ô "Lên Cấp" của Blitz ghi 7 ở 4-1, 8 ở 5-1: mâu thuẫn với chữ, tool dùng 3-5 / 4-2.**
+   - **Mở khóa**: `Ashe` (1 tướng Beach Pop cầm 2 đồ → 2 đồ đầu cho Renekton), `Zac` (Cấp 7: 5 Beach Pop/Dũng Sĩ khác nhau), `Taliyah` (mỗi mức giá 1–5v có 1 tướng bắt đầu giao tranh kề nhạc cụ; 5v: Pyke hoặc tướng 5v bất kỳ 1 vòng), `Pyke` (Cấp 7, kết thúc vòng với ≥ 85v).
+   - **Đồ chuẩn (theo chữ guide)**: `Zac` (`Thú Tượng` + `Giáp Tâm Linh` + `Warmog`), `Renekton` (`Kiếm Tử Thần` + `Bàn Tay Công Lý` + `Vô Cực`), `Graves` (`Huyết Kiếm` + `Sterak` + `Quyền Năng`), `Ashe` (`Kiếm Tử Thần` + `Vô Cực` + `Cung Xanh`, **món giữa chưa chắc**: biểu tượng viền vàng không có mảnh, có thể là tạo tác), `Taliyah` (`Găng Bảo Thạch` + `Rabadon` + `Shojin` theo TFTAcademy). Ô "Chủ Lực và Trang Bị" của Blitz vẽ đồ khác chữ (Zac: Evenshroud/Protector's Vow; Graves: tạo tác…): tool theo chữ.
+   - **Luật mới `GIUMANH`** (data-comps.js): guide dặn giữ mảnh đồ tank trên ghế chờ Zac (và mảnh Graves) → tool không bảo ghép thả tạm cho Taric / Renekton, không ghép tạm món giữ máu ăn mất mảnh đó; máu thấp (≤ 40) thì bỏ luật. Đồ ĐÃ ghép sẵn của Zac vẫn được bảo gắn tạm cho tướng trên sân.
+   - Cấp 9: tool thêm Taliyah vào đội Cấp 8 (số liệu guide TB 2.86); chữ guide bảo đổi Zoe + Swain lấy Taliyah + Pyke + Yuumi nhưng số liệu cùng guide cho bản đó TB 3.20. Vị trí Cấp 9–10 AI tự xếp theo bàn Cannonball.
 
 ## 4. Quét màn hình (shop, lõi, vàng, máu)
 - `chup.py` (cổng `18765`) + `quet.py`. Tướng của cả 6 bài đều tự học vào `data/cards.npz`.
@@ -99,7 +107,7 @@
 ## 5. Việc còn dở / chưa chắc (12/12/2026)
 - Chưa thử trong **trận thật** các phần mới: quét vàng / máu, đội giữ máu tạm, hỏi "bạn vừa chọn lõi nào", phần đồ. Chưa thử trên **iPhone thật**.
 - Quét vàng / máu mới thử ở màn hình **1920×1080**. Độ phân giải khác có thể không đọc được (khi đó tool chỉ không hiện số, không báo sai).
-- Chưa biết mốc kích hoạt tộc Beach Pop: dữ liệu MetaTFT chỉ có chỗ giữ chỗ (mẹo nhạc cụ hiện khi có 2 tướng hoặc khi người chơi bấm tộc).
+- Mốc tộc Beach Pop: 3 / 5 / 7 (đọc từ guide Zac 13/12, đã ghi vào `TBP`).
 - Aatrox trên bàn cờ bài Kayle được thêm theo số tướng Rock. Ảnh guide Blitz **không vẽ Aatrox** nên không đối chiếu được; ô đang đặt (hàng 2, giữa) không trùng tướng nào trong guide.
 - Phần đồng bộ máy tính ↔ điện thoại và khung cam "chưa đủ 50v" mới thử bằng máy chủ giả và ảnh trận cũ, chưa thử trong trận thật / trên iPhone thật.
 - Đọc vòng + cấp, tự theo cấp, khoanh nút Mua XP: mới thử trên ảnh trận cũ và dữ liệu giả, **chưa thử trong trận thật**. Luật "Cấp 7+ chỉ giục khi có 50v hoặc máu ≤ 40" và "bài reroll không giục Cấp 7+" là AI tự đặt.

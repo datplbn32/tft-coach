@@ -157,9 +157,11 @@ function giuList(P) {
   P.slams.forEach(s => use(s.f));
   const giu = [];
   P.next.forEach(w => {
-    if (giu.length >= 3 || w.lv > 1) return;
     const [a, b] = REC[w.f];
     const na = left[a] || 0, nb = left[b] || 0;
+    // guide dặn giữ mảnh chờ tướng (GIUMANH): đủ 2 mảnh vẫn GIỮ trên ghế, chưa ghép
+    if (w.giu && giu.length < 4 && (a === b ? na >= 2 : na > 0 && nb > 0)) { left[a]--; left[b]--; giu.push({ co: a, thieu: b, w, du: true }); return; }
+    if (giu.length >= 3 || (w.lv > 1 && !w.giu)) return;
     const mot = a === b ? na === 1 : (na > 0) !== (nb > 0);
     if (!mot) return;
     const co = a === b ? a : na > 0 ? a : b, thieu = a === b ? a : na > 0 ? b : a;
@@ -177,8 +179,9 @@ function giuHtml(P) {
     return con >= 2 ? `<div class="warn">Máu còn ${hp}: KHÔNG giữ mảnh chờ đồ chuẩn nữa. Ghép hết thành đồ ngay để sống.</div>` : "";
   }
   if (!giu.length && !thua.length) return "";
-  const rows = giu.map(g =>
-    `<div class="gj keep"${tipA(`Giữ ${g.co}, chờ ${g.thieu} để ghép ${g.w.v} cho ${g.w.u}`)}>${cIcon(g.co)}<span class="ar">+</span><i class="ms">${cIcon(g.thieu)}</i><span class="ar">→</span>${itIc(g.w.f)}${faceIc(g.w.u)}</div>`
+  const rows = giu.map(g => g.du
+    ? `<div class="gj keep"${tipA(`Đủ ${g.co} + ${g.thieu} nhưng GIỮ trên ghế: mua được ${g.w.u} rồi mới ghép ${g.w.v} cho ${g.w.u} (guide dặn không ghép thả tạm cho tướng khác)`)}>${cIcon(g.co)}<span class="ar">+</span>${cIcon(g.thieu)}<span class="ar">→</span>${itIc(g.w.f)}${faceIc(g.w.u)}<b class="giu">✋</b></div>`
+    : `<div class="gj keep"${tipA(`Giữ ${g.co}, chờ ${g.thieu} để ghép ${g.w.v} cho ${g.w.u}`)}>${cIcon(g.co)}<span class="ar">+</span><i class="ms">${cIcon(g.thieu)}</i><span class="ar">→</span>${itIc(g.w.f)}${faceIc(g.w.u)}</div>`
   ).join("");
   const le = thua.length
     ? `<div class="lele"${tipA(`Mảnh lẻ chưa có việc: ${thua.map(([c, n]) => c + (n > 1 ? " ×" + n : "")).join(", ")}. Nhặt thêm mảnh ghép được món giữ máu thì ghép luôn, không cần chờ.`)}><small>Lẻ</small>${thua.map(([c, n]) => `<i>${cIcon(c)}${n > 1 ? `<b>${n}</b>` : ""}</i>`).join("")}</div>`

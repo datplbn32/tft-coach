@@ -8,6 +8,7 @@ function helpHtml() {
 <li><b>3. Kayle Pentakill Rock (Fast 9):</b> Mở giống Morde (<code>Karthus · Olaf · Gnar</code>) nhưng <b>KHÔNG có lõi Pentakill</b>. Thêm Bard ở Cấp 6 → Cấp 7 mở Kayle; Cấp 8 xả ~60v roll Kayle · Yorick · Mel 2★.</li>
 <li><b>4. Smeech Session (Jazz Jinx · Fast 9):</b> Lõi <code>Tận Hưởng Nào / Song Sát Tốc Hành</code>, mở <code>3 Ionic Spark</code> hoặc đồ <code>Cung/Đai/Nước Mắt</code> (bài dự phòng khỏe nhất nếu không có lõi đặc thù 3 bài kia).</li>
 <li><b>5. Vayne 7 Rock (Devil Horns):</b> Mở <code>4 Rock</code> sớm (<code>Olaf · Varus · Camille · Swain</code>) hoặc ra <code>Rock Xuyên Màn Đêm / Tử Thần / Vòng Tròn Rock</code> + <code>Cung/Kiếm/Áo Choàng</code>. Cấp 7 tích <b>85v 1 vòng mở Pyke</b>; đặt <b>TF sát cạnh Vayne</b>!</li>
+<li><b>6. Zac Beach Pop (xả Cấp 8):</b> Không cần lõi. Mở <code>Taric · Zoe · Renekton</code> (Beach Pop), <b>2 đồ đầu cho Renekton để mở Ashe</b>. Cấp 7: 5 Beach Pop / Dũng Sĩ khác nhau <b>mở Zac</b>; giữ mảnh đồ tank trên ghế chờ Zac. Cấp 8 thêm Graves (7 Beach Pop) rồi <b>xả tiền</b> Zac 2★ + Graves 2★. <b>Nhạc cụ đặt kề Zac</b>.</li>
 </ul></div>
 <div class="help-card"><b>Khi nào chốt bài? Khi ĐỦ dữ kiện</b>
 <ul>
@@ -44,11 +45,11 @@ function helpHtml() {
 <div class="help-card"><b>Tool Chọn Lõi &amp; Quét Shop tự đổi theo bài</b>
 <ul>
 <li>Ở vòng 2-1 (chưa chọn bài): quét màn hình Lõi tự báo <b>Lõi nào mở thẳng bài nào</b>!</li>
-<li>Bấm chốt 1 bài (hoặc phím <code>1–5</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
+<li>Bấm chốt 1 bài (hoặc phím <code>1–6</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
 </ul></div>
 <div class="help-card"><b>Phím tắt</b>
 <ul>
-<li><code>1–5</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
+<li><code>1–6</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
 </ul></div>`;
 }
 

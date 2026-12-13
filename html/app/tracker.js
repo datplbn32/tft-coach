@@ -106,16 +106,26 @@ function trkPlan() {
   const left = { ...EARLY.c };
   const want = allWant.filter(w => !doneSet.has(w.u + "|" + w.f));
   const now = [], next = [], keep = [{}, {}, {}];
+  const thap = typeof mauThap === "function" && mauThap();
+  const giuCho = new Set(thap ? [] : ((typeof GIUMANH !== "undefined" && GIUMANH[sel]) || []).filter(u => !HAVE[u]));     // guide dặn giữ mảnh chờ tướng này
+  const giuF = new Set(want.filter(w => giuCho.has(w.u)).map(w => w.f));
   const keptBefore = (lv, x) => { let n = 0; for (let i = 0; i < lv; i++) n += keep[i][x] || 0; return n; };
 
-  want.forEach(w => {
+  // món của tướng phải giữ mảnh xét SAU (tướng đang trên sân như Renekton được ghép trước, guide: "build them as the components drop")
+  [...want].sort((x, y) => giuCho.has(x.u) - giuCho.has(y.u)).forEach(w => {
     const [a, b] = REC[w.f];
     const canCraft = a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1;
     const reserved = !(typeof mauThap === "function" && mauThap()) && [a, b].some(x => { const k = keptBefore(w.lv, x); return k && (left[x] || 0) <= k; });
-    if (canCraft && !reserved) {
+    if (canCraft && !reserved && !giuCho.has(w.u)) {
       left[a]--; left[b]--;
       now.push(w);
     } else {
+      if (giuCho.has(w.u)) {                                            // giữ mảnh trên ghế: không cho món ghép tạm / món khác lấy mất
+        w.giu = true;
+        if (a === b) left[a] = Math.max(0, (left[a] || 0) - 2); else [a, b].forEach(x => { if ((left[x] || 0) > 0) left[x]--; });
+        next.push(w);
+        return;
+      }
       next.push(w);
       [a, b].forEach(x => { if (left[x]) keep[w.lv][x] = (keep[w.lv][x] || 0) + 1; });
     }
@@ -126,7 +136,7 @@ function trkPlan() {
   const leftCnt = Object.values(left).reduce((a, b) => a + b, 0);
   if (!now.length && leftCnt >= 2) {
     FLEX.forEach(([f, rl, g, why]) => {
-      if (slams.length >= 2 || (BUILT[f] || 0) > 0) return;
+      if (slams.length >= 2 || (BUILT[f] || 0) > 0 || giuF.has(f)) return;
       if (g !== "all" && g !== grp) return;
       const [a, b] = REC[f];
       const ok = a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1;

@@ -190,6 +190,31 @@ const AB={
   advLate:"Kayle Pentakill Rock (4-2): ưu tiên Nhất Thống / nhiều hệ, Ấn Đồ Tể (mở Smeech) hoặc Trang bị cho Kayle + Yorick + Mel!",
   txt:"Kayle Pentakill Rock (Fast 9): không bắt buộc lõi. Ưu tiên Lò Rèn Thần Thoại, Ấn Đồ Tể, Nhất Thống, Lõi Kinh Tế/XP và Đồ Gậy/Cung/Đai!",
   stat:"Blitz 19.1c: Kayle Pentakill Rock — Bậc S · TB 4.04 · Top 4 59.7% · Cấp 8 TB 3.58 · Cấp 9 TB 2.58 · Cấp 10 TB 1.95"
+ },
+ zc:{
+  kieu:"chuan",
+  tr:["Beach Pop","Juggernaut","Frontman","Arcanist","Renegade","Encore"],
+  rec:[
+   ["Lifeguard on Duty","★ Guide Blitz khuyên: cho ngay Renekton (chủ lực AD của bài)!"],
+   ["Beach Pop Circlet","★ Cả 2 guide Zac khuyên: Ấn Beach Pop + Găng Đấu Tập + Syndra!"],
+   ["Beach Pop Crown","★ Ấn Beach Pop + Bùa Xanh + Syndra (guide Blitz + TFTAcademy)!"],
+   ["Portable Forge","★ Chọn 1 Tạo Tác (lấy Giáp Đại Hãn nếu có)"],
+   ["U.R.F","Cho Xẻng Vàng: Xẻng + Nước Mắt = Ấn Beach Pop"],
+   ["Epic Rolldown","TFTAcademy #1: roll Zac 2★ + Graves 2★ ở Cấp 8"],
+   ["Bodyguard Training","TFTAcademy khuyên (#2)"],
+   ["Staffsmith II","TFTAcademy khuyên"],
+   ["Duo Queue","TFTAcademy khuyên"],
+   ["Gilded Steel","TFTAcademy khuyên"],
+   ["Baron's Lair","TFTAcademy khuyên"],
+   ["Belt Overflow","Đai Khổng Lồ — món đi chợ số 1 (Warmog + Giáp Tâm Linh cho Zac)"],
+   ["Sword Overflow","Kiếm B.F. — Kiếm Tử Thần + Vô Cực cho Renekton"]
+  ],
+  avoid:[],
+  pri:["Econ","Items","Combat"],
+  advEarly:"Zac Beach Pop (2-1 / 3-2): ưu tiên Cứu Hộ Sẵn Sàng, Vòng Tròn / Vương Miện Beach Pop, Lò Rèn Thần Thoại, Xúc Xắc Hoành Tráng hoặc Đồ (Đai / Kiếm B.F.)!",
+  advLate:"Zac Beach Pop (4-2): ưu tiên Chiến đấu hoặc Trang bị cho Zac + Renekton + Graves, hoặc Ấn Beach Pop (thêm tộc ở Cấp 8)!",
+  txt:"Zac Beach Pop (xả Cấp 8): không bắt buộc lõi. Ưu tiên Cứu Hộ Sẵn Sàng, Vòng Tròn / Vương Miện Beach Pop, Lò Rèn Thần Thoại, U.R.F và Đồ Đai / Kiếm B.F.!",
+  stat:"Blitz 19.1c: Beach Pop Zac Renekton (Zac's Belly Flop) — TB 4.40 · Top 4 52.8% · Cấp 7 TB 3.76 · Cấp 8 TB 3.43 · Cấp 9 TB 2.86 · Bản Taliyah (Zac's Cannonball Drop) — Bậc A · TB 4.34 · Top 4 53.7%"
  }
 };
 var AUGB="mk",AUGR="",AUGQ="";
@@ -218,7 +243,10 @@ const LOIH=[
  ["Solo Plate",["jh"],"Cho Thú Tượng cho Thresh đứng 1 mình → đi Jhin Cổ Điển!"],
  ["Classical Circlet",["jh"],"Ấn Cổ Điển → đi Jhin Cổ Điển!"],
  ["Classical Crown",["jh"],"Ấn Cổ Điển → đi Jhin Cổ Điển!"],
- ["Portable Forge",["ky"],"Tạo Tác cho Kayle → hợp Kayle Pentakill Rock (không cần lõi tộc)!"]
+ ["Portable Forge",["ky"],"Tạo Tác cho Kayle → hợp Kayle Pentakill Rock (không cần lõi tộc)!"],
+ ["Lifeguard on Duty",["zc"],"Cho Renekton → đi Zac Beach Pop!"],
+ ["Beach Pop Circlet",["zc"],"Ấn Beach Pop + Syndra → đi Zac Beach Pop!"],
+ ["Beach Pop Crown",["zc"],"Ấn Beach Pop + Syndra → đi Zac Beach Pop!"]
 ];
-const TRB={Classical:["jh"],Encore:["jh"],Bodyguard:["jh"],Jazz:["sm","jh","ky"],"Ionic Spark":["sm"],Illbeats:["sm"],Hitmaker:["sm","jh"],Arcanist:["sm","mk","jh","ky"],Slayer:["sm","vn","ky"],Swiftstriker:["mk","ky"],Frontman:["vn","jh","ky"],Juggernaut:["mk","vn","ky"],Pentakill:["mk","ky"],Rock:["vn","mk","ky"],Marksman:["vn"],Renegade:["vn"]};
+const TRB={"Beach Pop":["zc"],Classical:["jh"],Encore:["jh","zc"],Bodyguard:["jh"],Jazz:["sm","jh","ky"],"Ionic Spark":["sm"],Illbeats:["sm"],Hitmaker:["sm","jh"],Arcanist:["sm","mk","jh","ky","zc"],Slayer:["sm","vn","ky"],Swiftstriker:["mk","ky"],Frontman:["vn","jh","ky","zc"],Juggernaut:["mk","vn","ky","zc"],Pentakill:["mk","ky"],Rock:["vn","mk","ky"],Marksman:["vn"],Renegade:["vn","zc"]};
 const TR={S:0,A:1,B:2,C:3,D:4};
