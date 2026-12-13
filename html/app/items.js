@@ -213,7 +213,10 @@ function doChoAi(P) {
   const tren = hx ? new Set(hx.u.flatMap(x => split(x[2]))) : null;     // tướng vẽ trên bàn cờ của cấp này
   const nd = tren && N.find(q => q.b === sel && q.row === STG);
   if (nd) {                                                             // + tướng đứng thay (Rell thay Dr. Mundo) / đứng tạm (Taric)
-    try { swapPairs(nd).forEach(([, x]) => tren.add(x)); ownedSubsOf(nd).forEach(t => tren.add(t)); } catch (_) {}
+    try {
+      swapPairs(nd).forEach(([ra, vao]) => { split(ra).forEach(x => tren.delete(x)); tren.add(vao); });     // Nasus ra → Thresh vào
+      ownedSubsOf(nd).forEach(t => tren.add(t));
+    } catch (_) {}
   }
   const ban = trkUnits(sel).filter(x => HAVE[x] && cur.has(x) && (!tren || tren.has(x)));     // đã có + đang đứng trên bàn
   // đồ chuẩn của tướng phần lớn (≥ 2 món) cùng loại với món này
@@ -221,10 +224,12 @@ function doChoAi(P) {
   const anCo = {};                                                      // tướng → tộc đã được gắn Ấn (1 tộc chỉ 1 Ấn mỗi tướng)
   const con = u => 3 - (dem[u] || 0);
   const dat = x => { out.push(x); if (x.to) dem[x.to] = (dem[x.to] || 0) + (x.f === "da_thiefsgloves" ? 3 : 1); };
+  const hoCho = u => ban.find(x => RL[x] === RL[u] && con(x) > 0) || ban.find(x => con(x) > 0) || null;     // tướng cầm hộ
   P.allWant.forEach(w => {
     if (!P.doneSet.has(w.u + "|" + w.f)) return;
     used[w.f] = (used[w.f] || 0) + 1;
-    const h = HAVE[w.u] ? null : holder(w.u);
+    if (HAVE[w.u] && !ban.includes(w.u)) { used[w.f]--; return; }      // chủ món đang xuống bench / sắp bán → chia lại như món thừa
+    const h = HAVE[w.u] ? null : hoCho(w.u);
     dat({
       f: w.f, to: HAVE[w.u] ? w.u : h, chuan: true, hoCho: HAVE[w.u] ? "" : w.u,
       note: HAVE[w.u] ? "đồ chuẩn" : h ? `cầm hộ ${w.u}: mua được ${w.u} thì chuyển sang` : `chưa có ${w.u} → gắn tạm tướng ${w.tk ? "hàng đầu" : "sát thương"}`
@@ -234,7 +239,7 @@ function doChoAi(P) {
   Object.keys(BUILT).forEach(f => { for (let n = (BUILT[f] || 0) - (used[f] || 0); n > 0; n--) them.push(f); });
   them.forEach(f => {
     const g = thuaChoAi(f), xoa = ((EARLY.g || {})[f] || 0) > 0;
-    let to = g.to, note = g.note;
+    let to = g.to && ban.includes(g.to) ? g.to : null, note = g.note;
     if (g.kho) to = null;
     else if (g.an) {                                                  // Ấn đúng tộc: tướng chưa có tộc đó, ít đồ nhất
       to = ban.filter(u => !coToc(u, g.an) && !(anCo[u] || []).includes(g.an) && con(u) > 0)

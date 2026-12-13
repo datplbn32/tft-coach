@@ -85,6 +85,10 @@
 - Trận này chạy bản trang `top1_9d_log` và `chup.py` cũ (chưa có khung "ROLL tới còn 50v", chưa ghi hạng / mốc lõi).
 - Lỗi tool tìm ra (đã sửa 14/12): "Đồ → gắn cho ai" xếp 5 món cho Neeko; không có chỗ nhập Ấn (người chơi có 2 Ấn từ lõi mà không biết gắn đâu); Akali / Renata / Seraphine thiếu ảnh; bàn cờ chỉ vẽ đồ chuẩn, không vẽ đồ đang có; máu ≤ 40 thì khung roll bài reroll tắt hẳn (giờ là khung đỏ bảo roll tới 3★).
 
+## 4e. Trận `anh/2026-12-13_1738` (Jhin, đang chơi lúc sửa, 13/12/2026)
+- Người chơi hỏi "mất tool check shop?": máy quét VẪN chạy (log có dòng shop tới 18:12, khoanh Samira 18:06, Thresh 18:10). Bài Jhin giữa trận ít tướng cần mua nên ít khung. `chup.py` đang chạy là bản mở từ 12/12 22:00 (chưa có khung roll / XP / Chọn Một).
+- Lỗi chia đồ (đã sửa): Giáp Tâm Linh (ghép tạm) bị xếp cho K'Sante thay vì Thresh đã có; đồ Jhin "cầm hộ" bởi Samira / Katarina là tướng tool đang bảo thay ra / bán.
+
 ## 5. Việc còn dở / chưa chắc (12/12/2026)
 - Chưa thử trong **trận thật** các phần mới: quét vàng / máu, đội giữ máu tạm, hỏi "bạn vừa chọn lõi nào", phần đồ. Chưa thử trên **iPhone thật**.
 - Quét vàng / máu mới thử ở màn hình **1920×1080**. Độ phân giải khác có thể không đọc được (khi đó tool chỉ không hiện số, không báo sai).

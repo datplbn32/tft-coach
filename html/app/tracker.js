@@ -87,7 +87,10 @@ function markDoneList(allWant) {
     const k = w.u + "|" + w.f;
     if (IH[k]) { doneSet.add(k); usedB[w.f] = (usedB[w.f] || 0) + 1; }
   });
-  allWant.forEach(w => {
+  // Món ghép tạm / nhặt được trùng đồ chuẩn của nhiều tướng: chủ lực trước, rồi tướng ĐÃ CÓ (đắt hơn trước: Thresh 4v
+  // trước K'Sante 3v — trận 13/12 Giáp Tâm Linh bị xếp cho K'Sante dù đã có Thresh), rồi tướng chưa có (cầm hộ) theo thứ tự cũ
+  const nhom = w => w.u === CARRY[sel] ? 0 : HAVE[w.u] ? 1 : 2;
+  allWant.map((w, i) => [w, i]).sort((a, b) => nhom(a[0]) - nhom(b[0]) || (nhom(a[0]) === 1 ? COST[b[0].u] - COST[a[0].u] : 0) || a[1] - b[1]).forEach(([w]) => {
     const k = w.u + "|" + w.f;
     if (!doneSet.has(k) && (BUILT[w.f] || 0) > (usedB[w.f] || 0)) {
       doneSet.add(k);
@@ -349,17 +352,11 @@ trk.addEventListener("click", e => {
   if (b.dataset.gc) {                             // bảng đồ: bấm 1 ô = có thêm món đó
     const f = b.dataset.gc, rc = RECALL[f], C = EARLY.c;
     const duoc = rc && (rc[0] === rc[1] ? (C[rc[0]] || 0) >= 2 : (C[rc[0]] || 0) > 0 && (C[rc[1]] || 0) > 0);
-    if (duoc) {                                   // đủ 2 mảnh → vừa GHÉP: trừ mảnh, đồ chuẩn của ai thì đánh dấu người đó
-      const P = trkPlan();
-      const w = P.allWant.find(x => x.f === f && !P.doneSet.has(x.u + "|" + f));
-      IH[w ? w.u + "|" + f : "Flex|" + f] = 1;
+    if (duoc) {                                   // đủ 2 mảnh → vừa GHÉP: trừ mảnh (đồ chuẩn của ai: markDoneList tự chia theo ưu tiên)
       rc.forEach(c => { C[c] = Math.max(0, (C[c] || 0) - 1); if (!C[c]) delete C[c]; });
       EARLY.gh = EARLY.gh || {}; EARLY.gh[f] = (EARLY.gh[f] || 0) + 1;      // nhớ để bấm "−" thì trả lại 2 mảnh
     } else {                                      // không đủ mảnh → vừa NHẶT được món hoàn chỉnh (đồ chuẩn của ai thì đánh dấu người đó)
       EARLY.g = EARLY.g || {}; EARLY.g[f] = (EARLY.g[f] || 0) + 1;
-      const P = trkPlan();
-      const w = P.allWant.find(x => x.f === f && !P.doneSet.has(x.u + "|" + f));
-      if (w) IH[w.u + "|" + f] = 1;
     }
     BUILT[f] = (BUILT[f] || 0) + 1;
     saveE(); saveT(); refreshUI();
