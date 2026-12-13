@@ -91,6 +91,10 @@
 - Máy quét đọc tên thẻ "Renata Glasc", tool gọi "Renata" → Renata không được khoanh, mua không tự tick, không đếm shop. Đã thêm `TEN_GAME` (data-comps.js) + `tenTool` / `tenGame`. COST thêm Draven, Amumu (3v) máy quét có thấy.
 - Lỗi chia đồ (đã sửa): Giáp Tâm Linh (ghép tạm) bị xếp cho K'Sante thay vì Thresh đã có; đồ Jhin "cầm hộ" bởi Samira / Katarina là tướng tool đang bảo thay ra / bán.
 
+- **Kết quả: hạng 2.** Mốc: Cấp 6 ở 3-2, Cấp 7 ở 3-6, Cấp 8 ở **4-3** (tool: 4-2; 4-2 còn 58v ở Cấp 7, mất 15 máu ở 4-3), Cấp 9 ở 6-1, Cấp 10 ở 6-7. Mất 54 máu ở giai đoạn 3–4 (94 → 40), rồi thắng liền 4-4 → 6-4 (Cấp 8 roll dần cả giai đoạn 5).
+- Từ 6-5 còn 2 người (mình 40, Shaco 48): thua 6-5 (−18), 6-6 (−6), thắng 6-7, thua 7-1. Shaco = đội reroll 5 tướng 3★ + 3 đồ mỗi tướng; mình 10 tướng 2★. Thresh đứng 1 mình hàng đầu (đúng bàn cờ guide), có Giáp Tâm Linh + Thú Tượng + Vương Miện nên hồi máu tốt.
+- **Lỗi máy quét (đã sửa 13/12):** "Shop hay ra" ghi Vi ×19, Mel ×20. Thật: Vi hiện 1 lần. `cards.npz` có 1 mẫu chữ "Vi" bị lưu tên "Mel" (học nhầm khi OCR đọc sai) → thẻ Vi nằm yên bị đọc Vi / Mel xen kẽ mỗi giây, mỗi lần đổi bị đếm 1 thẻ mới. Trận top 1 lúc 15:45 cũng bị (Vi 56). Sửa trong `quet.py`: `ShopDeck.bo_hoc_nham` (1 lần mỗi lần mở, bỏ mẫu giống chữ tướng khác hơn chữ cùng tên: bỏ Mel#3 ≈ Vi, Kayle#1 ≈ Kayn), `learn` không học mẫu giống chữ tướng khác (< 0.3), `ScreenScanner.dem_moi` chỉ đếm khi ≥ 3 ô đổi cùng lúc (Đổi lại / vòng mới) + ô đọc chậm trong 3 giây sau đó.
+
 ## 5. Việc còn dở / chưa chắc (12/12/2026)
 - Chưa thử trong **trận thật** các phần mới: quét vàng / máu, đội giữ máu tạm, hỏi "bạn vừa chọn lõi nào", phần đồ. Chưa thử trên **iPhone thật**.
 - Quét vàng / máu mới thử ở màn hình **1920×1080**. Độ phân giải khác có thể không đọc được (khi đó tool chỉ không hiện số, không báo sai).

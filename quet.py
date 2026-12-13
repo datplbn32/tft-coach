@@ -84,6 +84,7 @@ def mask_gap(a, b):
 
 class ShopDeck:
     """Nhận tên 5 thẻ shop cực nhanh bằng mặt nạ chữ đã lưu."""
+    _da_don = False
     def __init__(self, path=CARDS_FILE):
         self.path, self.mem, self.cache = Path(path), {}, {}
         try:
@@ -92,6 +93,69 @@ class ShopDeck:
                     arr = np.unpackbits(z[k])[:28 * 145].reshape(28, 145).astype(bool)
                     self.mem.setdefault(k.rsplit("#", 1)[0], []).append(arr)
         except (OSError, ValueError):
+            pass
+        if not ShopDeck._da_don:        # chỉ dọn 1 lần mỗi lần mở TFT Coach
+            ShopDeck._da_don = True
+            self.bo_hoc_nham()
+
+    def bo_hoc_nham(self):
+        """Bỏ mẫu chữ học NHẦM tên: giống mẫu của tướng KHÁC (< 0.2) hơn giống các mẫu cùng tên.
+        13/12/2026: 1 mẫu chữ "Vi" bị lưu thành "Mel" → thẻ Vi nằm yên trong shop bị đọc Vi / Mel xen kẽ.
+        Tính 1 lần bằng nhân ma trận (~500 mẫu: dưới 2 giây), chỉ chạy lần đầu trong mỗi lần mở TFT Coach."""
+        ten = [n for n, qs in self.mem.items() for _ in qs]
+        if len(ten) < 2:
+            return []
+        M = np.stack([q for qs in self.mem.values() for q in qs]).astype(np.float32)
+        N = len(M)
+        A = M.reshape(N, -1)
+        sa = A.sum(1)
+        G = np.ones((N, N), np.float32)            # G[i, j] = mask_gap(mẫu i, mẫu j) (lệch ±1 điểm ảnh)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                B = np.roll(M, (dy, dx), (1, 2)).reshape(N, -1)
+                it = A @ B.T
+                un = sa[:, None] + B.sum(1)[None, :] - it
+                G = np.minimum(G, np.where(un > 0, (un - it) / np.maximum(un, 1), 0))
+        np.fill_diagonal(G, 1.0)
+        ten = np.array(ten, dtype=object)
+        con = np.ones(N, bool)
+        bo = []
+        while True:                     # bỏ từng mẫu tệ nhất rồi tính lại (cặp Vi / Mel giống nhau: chỉ bỏ mẫu lạc loài)
+            xau = None
+            for i in np.where(con)[0]:
+                km = con & (ten != ten[i])
+                cm = con & (ten == ten[i])
+                cm[i] = False
+                if not km.any():
+                    continue
+                j = np.where(km)[0][np.argmin(G[i, km])]
+                khac = float(G[i, j])
+                cung = float(G[i, cm].min()) if cm.any() else 1.0
+                if khac < 0.2 and khac < cung and (xau is None or khac - cung < xau[0]):
+                    xau = (khac - cung, i, ten[j])
+            if xau is None:
+                break
+            _, i, giong = xau
+            con[i] = False
+            bo.append((ten[i], giong))
+            print(f"Bỏ mẫu chữ học nhầm: {ten[i]} (giống chữ {giong})")
+        if bo:
+            mem = {}
+            for k in np.where(con)[0]:
+                mem.setdefault(ten[k], []).append(M[k].astype(bool))
+            self.mem = mem
+            self.cache.clear()
+            self.luu()
+        return bo
+
+    def luu(self):
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(
+                self.path,
+                **{f"{n}#{i}": np.packbits(q) for n, qs in self.mem.items() for i, q in enumerate(qs)},
+            )
+        except OSError:
             pass
 
     def match_mask(self, m):
@@ -117,16 +181,12 @@ class ShopDeck:
             return
         if self.match_mask(m) not in (None, name):
             return
+        # Chữ đọc ra giống mẫu của tướng KHÁC → chữ đọc (OCR) có thể sai, không học
+        if any(mask_gap(m, q) < 0.3 for n, qs in self.mem.items() if n != name for q in qs):
+            return
         self.mem.setdefault(name, []).append(m)
         self.cache.clear()
-        try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            np.savez_compressed(
-                self.path,
-                **{f"{n}#{i}": np.packbits(q) for n, qs in self.mem.items() for i, q in enumerate(qs)},
-            )
-        except OSError:
-            pass
+        self.luu()
 
 
 _dx_cache = {"dx": None, "mask": None}
@@ -863,6 +923,8 @@ class ScreenScanner:
         self.prev_dx = None
         self.pending_buy = []   # [(slot_idx, name)] chờ xác nhận 2 khung liên tiếp
         self.slot_last = [""] * 5   # tên gần nhất của từng ô shop (để đếm lượt tướng xuất hiện)
+        self._doi_luc = 0.0         # lúc cả shop vừa đổi (đếm thêm ô đọc chậm trong 3 giây sau đó)
+        self._doi_o = set()         # ô đã đếm trong lần đổi shop đó
         self.prev_aug_sig = None
         self.last_aug = None
         self.last_aug_time = 0.0
@@ -884,6 +946,29 @@ class ScreenScanner:
         self._chon_luc = 0.0         # màn hình Chọn Một dưới đáy: nhịp quét + kết quả nhớ theo dấu biểu tượng
         self._chon_sig = None
         self.last_chon = None
+
+    def dem_moi(self, shop_now, empties, now=None):
+        """Thẻ VỪA hiện ở shop (mỗi thẻ = 1 lượt). Thẻ chỉ đổi khi CẢ SHOP đổi (Đổi lại / sang vòng):
+        >= 3 ô đổi tên cùng lúc mới đếm. 1–2 ô đổi lẻ (đọc nhầm, vd Vi ↔ Mel 13/12) không đếm, không nhớ;
+        riêng ô đọc chậm trong 3 giây sau lần đổi shop thì đếm (mỗi ô 1 lần).
+        Ô bị che (tooltip / thanh bán tướng) đọc ra rỗng nhưng không tối → giữ tên cũ."""
+        now = time.time() if now is None else now
+        for i, (n, emp) in enumerate(zip(shop_now, empties)):
+            if not n and emp:
+                self.slot_last[i] = ""
+        doi = [i for i, n in enumerate(shop_now) if n and n != self.slot_last[i]]
+        if len(doi) >= 3:
+            self._doi_luc, self._doi_o = now, set(doi)
+        elif doi and now - self._doi_luc <= 3.0:
+            doi = [i for i in doi if i not in self._doi_o]
+            self._doi_o.update(doi)
+        else:
+            return []
+        moi = []
+        for i in doi:
+            moi.append(shop_now[i])
+            self.slot_last[i] = shop_now[i]
+        return moi
 
     def quen_tran(self):
         """Trận mới: quên vàng, máu, vòng, cấp của trận trước."""
@@ -932,15 +1017,7 @@ class ScreenScanner:
                 if len(disappeared) == 1 and changed_other == 0:
                     self.pending_buy = disappeared
 
-            # Đếm lượt xuất hiện: ô hiện tên KHÁC tên gần nhất của ô đó = 1 thẻ mới.
-            # Ô bị che (tooltip / thanh bán tướng) đọc ra rỗng nhưng không tối → giữ tên cũ, không đếm lại.
-            for i, (n, emp) in enumerate(zip(shop_now, empties)):
-                if n:
-                    if n != self.slot_last[i]:
-                        moi.append(n)
-                        self.slot_last[i] = n
-                elif emp:
-                    self.slot_last[i] = ""
+            moi = self.dem_moi(shop_now, empties)
 
             self.prev_shop = shop_now
             self.prev_afford = affords
