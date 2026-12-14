@@ -249,6 +249,11 @@ function nghieng() {
 function nghiengHtml() {
   const g = nghieng();
   if (!g) return "";
+  // Đã bấm chốt bài: đứng yên ở bài đó, KHÔNG xếp hạng lại theo shop nữa (trước đây nhảy Morde ↔ Kayle / Vayne liên tục)
+  if (sel !== "all" && BR[sel]) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:4px">
+    <div><b style="color:var(--bench)">✓ ĐÃ CHỐT:</b> <button type="button" class="gob" style="--c:${BR[sel][1]}" data-go="${sel}" aria-pressed="true"><b>${esc(BR[sel][0])}</b></button> <span class="sm">cứ theo bài này tới cuối, tool không đổi gợi ý theo shop nữa.</span></div>
+    <small class="sm">Muốn đổi bài thật thì bấm <b>Chốt bài này</b> ở bảng When to play bên dưới.</small>
+  </div></div>`;
   if (g.empty) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa có dữ kiện. Đầu trận cứ <b>mua tướng mạnh giữ máu</b>; bấm tộc / tướng / mảnh đồ đang có để tool chọn bài. Chưa rõ thì nghiêng <b>Morde</b> (ưu tiên số 1).</span></div></div>`;
   const t = g.top, a = g.alt;
   const thieu = duKien().filter(x => !x.ok);
@@ -346,7 +351,11 @@ function wtpEval(b) {
 
 function wtpHtml() {
   if (typeof WTP === "undefined" || Object.keys(BR).length <= 1) return "";
-  const cards = Object.keys(BR).map(wtpEval).filter(Boolean).sort((a, b) => (b.ready - a.ready) || (b.score - a.score));
+  // Đã chốt: bài đang chọn đứng đầu, các bài khác giữ thứ tự cố định (không xếp lại theo điểm → bảng không nhảy)
+  const ks = Object.keys(BR);
+  const cards = ks.map(wtpEval).filter(Boolean).sort(sel !== "all" && BR[sel]
+    ? (a, b) => ((b.b === sel) - (a.b === sel)) || (ks.indexOf(a.b) - ks.indexOf(b.b))
+    : (a, b) => (b.ready - a.ready) || (b.score - a.score));
   return `<div class="wtp-wrap"><div class="wtp-hd"><b>Điều kiện chốt bài (When to play)</b><small>Đủ <b>dữ kiện</b> rồi mới chốt bài khớp nhất (ra lõi mở bài thì bấm trong <b>Chọn Lõi</b> để chốt luôn!)</small></div>
   <div class="wtp-grid">${cards.map(x => {
     const [nm, col] = BR[x.b];
@@ -494,7 +503,7 @@ ${shopHtml()}
 ${duKienHtml()}
 ${nghiengHtml()}
 ${!c && sel === "all" && Object.keys(BR).length > 1 ? doiTamHtml() + doTamHtml(doiTam()) : ""}
-${c ? `<div class="rs"><span class="rl">Chốt bài</span><div class="pc"><button type="button" class="gob" style="--c:${BR[c.b][1]}" data-go="${c.b}" aria-pressed="${sel === c.b}"><b>CHỐT ${esc(BR[c.b][0])}</b></button><span class="sm" style="padding-top:6px">${esc(c.why)}</span></div></div>` : ""}
+${c && sel === "all" ? `<div class="rs"><span class="rl">Chốt bài</span><div class="pc"><button type="button" class="gob" style="--c:${BR[c.b][1]}" data-go="${c.b}" aria-pressed="${sel === c.b}"><b>CHỐT ${esc(BR[c.b][0])}</b></button><span class="sm" style="padding-top:6px">${esc(c.why)}</span></div></div>` : ""}
 ${xoayHtml(sel !== "all" ? sel : c ? c.b : "")}
 ${wtpHtml()}
 <div class="rs"><span class="rl">Ra 4–5 vàng sớm</span><div class="pc big">${early45Html}</div></div>
