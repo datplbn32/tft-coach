@@ -93,18 +93,94 @@ function augPickTheoCap() {
   return STG <= ((AB[sel] || {}).kieu === "reroll" ? 2 : 3) ? 2 : 3;
 }
 const TYV2 = { Econ: "Kinh tế", Items: "Trang bị", Combat: "Chiến đấu", Traits: "Tộc/hệ", Scaling: "Tăng tiến" };
-var AUG_HOI = null;      // 3 thẻ lõi vừa quét (để hỏi "bạn đã chọn lõi nào?" sau khi màn chọn lõi đóng)
+var _luotGui = 0;           // lượt chọn lõi đã gửi máy quét lần cuối
+var AUG_HOI = null;      // 3 thẻ lõi vừa quét (cũ; câu hỏi giờ lưu theo lượt trong EARLY.agq)
+// ----- Hỏi "lõi lượt này bạn chọn cái nào?" -----
+// Trận 13/12 19:39: câu hỏi lượt 2-1 chưa bấm thì bị 3 lõi lượt 3-2 đè mất → tool chỉ biết 1/3 lõi.
+// Giờ: mỗi lượt (2-1 / 3-2 / 4-2) giữ câu hỏi riêng trong EARLY.agq tới khi bấm chọn (hoặc Bỏ qua); bỏ qua rồi vẫn bấm + để hỏi lại.
+const AUG_EN = new Set(AUG_DB.map(a => a.en));
+const LUOT_TEN = { 1: "2-1", 2: "3-2", 3: "4-2" };
+// Lượt chọn lõi theo VÒNG đọc từ màn hình. Lúc màn chọn lõi hiện, thanh vòng còn ghi vòng trước (1-4 → lượt 2-1, 3-1 → 3-2, 4-1 → 4-2).
+function luotLoi() {
+  const v = typeof vongHienTai === "function" ? vongHienTai() : null;
+  if (v) return v[0] <= 2 ? 1 : v[0] === 3 ? 2 : 3;
+  return Math.min(3, Math.max(augCo().length + 1, augPickTheoCap()));
+}
+const augCo = () => EARLY.ag || [];
+const luotCua = (a, i) => a.l || i + 1;                                   // lõi lưu từ bản cũ không có lượt: đoán theo thứ tự
+const daTraLoi = l => augCo().some((a, i) => luotCua(a, i) === l);
+const augImg = en => { const v = AV[en]; return v && v[1] ? `<img src="https://cdn.metatft.com/file/metatft/augments/${v[1]}.png" alt="" onerror="this.replaceWith(document.createTextNode(this.parentNode.dataset.ten||''))">` : esc((v && v[0]) || en); };
+// Máy quét vừa đọc 3 thẻ lõi → ghi vào câu hỏi của lượt này (đổi thẻ thì cập nhật đúng ô thẻ đó)
+function hoiNhan(cards) {
+  const l = luotLoi();
+  if (daTraLoi(l)) return;
+  const q = EARLY.agq = EARLY.agq || [];
+  let e = q.find(x => x.l === l);
+  const truoc = JSON.stringify(e || null);
+  if (!e) { e = { l, c: [null, null, null] }; q.push(e); q.sort((a, b) => a.l - b.l); }
+  cards.forEach((x, i) => {
+    if (!x || !x.en || !AUG_EN.has(x.en)) return;                       // chữ đọc nhầm (không có trong danh sách lõi) → bỏ
+    const k = Number.isInteger(x.idx) && x.idx >= 0 && x.idx < 3 ? x.idx : i;
+    e.c[k] = { en: x.en, vi: x.name || (AV[x.en] || [x.en])[0], ty: x.types || [], tier: x.tier, act: x.action };
+  });
+  if (!e.c.some(Boolean)) { EARLY.agq = q.filter(x => x !== e); return; }
+  e.bq = 0;
+  if (JSON.stringify(e) !== truoc) { e.hoi = 0; saveE(); }
+}
+// Các lượt đã quét lõi mà chưa bấm chọn (cũ nhất trước)
+const augHoiCho = () => (EARLY.agq || []).filter(q => !daTraLoi(q.l) && q.c && q.c.some(Boolean));
+function chonLoi(c, l, nguon) {
+  EARLY.ag = augCo().map((a, i) => Object.assign({}, a, { l: luotCua(a, i) }))
+    .concat([{ en: c.en, vi: c.vi, ty: c.ty || [], tier: c.tier, l }])
+    .sort((a, b) => a.l - b.l).slice(0, 3);
+  EARLY.agq = (EARLY.agq || []).filter(x => x.l !== l);
+  EARLY.a1 = 1;
+  const e = { gio: new Date().toLocaleString("sv-SE"), phien_ban: COMP_VER, da_chon_loi: c.en, loai: c.ty || [], tool_khuyen: c.act || "", luot: LUOT_TEN[l], lan: EARLY.ag.length, nguon };
+  try {
+    const v = vongHienTai(), cp = capHienTai(), g = vangHienTai(), h = mauHienTai();
+    if (v) e.vong = v[0] + "-" + v[1];
+    if (cp) e.cap_quet = cp;
+    if (g >= 0) e.vang = g;
+    if (h) e.mau = h;
+  } catch (_) {}
+  sendLog(e);
+  saveE();
+}
+// Lượt còn thiếu đầu tiên (để bổ sung tay)
+const luotThieu = () => [1, 2, 3].find(l => !daTraLoi(l)) || 0;
 function augChonHtml() {
-  const ag = EARLY.ag || [];
-  if (!ag.length) return "";
+  const ag = augCo();
+  const cho = augHoiCho();
+  if (!ag.length && !cho.length) return "";
+  const them = ag.length < 3
+    ? `<button type="button" class="agadd" data-agadd="1"${tipA(cho.length ? "Hỏi lại lõi lượt " + LUOT_TEN[cho[0].l] + " (bấm ảnh lõi bạn đã chọn)" : "Thêm lõi đã chọn mà tool chưa biết")}>+</button>`
+    : "";
   return `<div class="ag-ds"><b>Lõi đã chọn (${ag.length}/3):</b> ${ag.map((a, i) =>
-    `<span>${esc(a.vi || a.en)} <small>${esc((a.ty || []).map(t => TYV2[t] || t).join("+") || "?")}</small><button type="button" data-agx="${i}" title="Bỏ lõi này">×</button></span>`).join("")}</div>`;
+    `<span data-ten="${esc(a.vi || a.en)}"${tipA((a.vi || a.en) + " · " + ((a.ty || []).map(t => TYV2[t] || t).join("+") || "?"))}>${a.l ? `<small>${LUOT_TEN[a.l]}</small>` : ""}${augImg(a.en)}<button type="button" data-agx="${i}" title="Bỏ lõi này">×</button></span>`).join("")}${them}</div>`;
+}
+// Bấm + : còn lượt đã quét mà chưa trả lời → hiện lại thanh hỏi; không thì ô gõ tên lõi
+function augThem() {
+  const cho = augHoiCho();
+  if (cho.length) { cho.forEach(q => { q.bq = 0; q.hoi = 0; }); saveE(); renderAugAsk(true); return; }
+  const l = luotThieu();
+  if (!l) return;
+  let dl = document.getElementById("agdl");
+  if (!dl) {
+    dl = document.createElement("datalist");
+    dl.id = "agdl";
+    dl.innerHTML = AUG_DB.map(a => `<option value="${esc(a.vi)}">${esc(a.en)}</option>`).join("");
+    document.body.appendChild(dl);
+  }
+  EARLY.agTay = l;                                                         // đang bổ sung tay lõi lượt l
+  renderAugAsk(true);
 }
 // Thanh hỏi nổi dưới thanh trên: bấm lõi vừa chọn để tool nhớ (tránh khuyên quá nhiều lõi cùng loại)
 function renderAugAsk() {
   let el = document.getElementById("augask");
-  const need = AUG_HOI && !LIVE_STATE.augments && (EARLY.ag || []).length < 3;
-  if (!need) { if (el) el.remove(); return; }
+  const cho = augHoiCho().filter(q => !q.bq);
+  const tay = EARLY.agTay && !daTraLoi(EARLY.agTay) ? EARLY.agTay : 0;
+  const need = (cho.length || tay) && !LIVE_STATE.augments && augCo().length < 3;
+  if (!need) { if (el) el.remove(); if (EARLY.agTay && !tay) delete EARLY.agTay; return; }
   if (!el) {
     el = document.createElement("div");
     el.id = "augask";
@@ -112,30 +188,46 @@ function renderAugAsk() {
     el.addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.agp != null && AUG_HOI) {
-        const c = AUG_HOI[+b.dataset.agp];
-        if (c) {
-          EARLY.ag = (EARLY.ag || []).concat([{ en: c.en, vi: c.name, ty: c.types || [], tier: c.tier }]).slice(0, 3);
-          EARLY.a1 = 1;
-          const e = { gio: new Date().toLocaleString("sv-SE"), phien_ban: COMP_VER, da_chon_loi: c.en, loai: c.types || [], tool_khuyen: c.action, lan: EARLY.ag.length };
-          try {
-            const v = vongHienTai(), cp = capHienTai(), g = vangHienTai(), h = mauHienTai();
-            if (v) e.vong = v[0] + "-" + v[1];
-            if (cp) e.cap_quet = cp;
-            if (g >= 0) e.vang = g;
-            if (h) e.mau = h;
-          } catch (_) {}
-          sendLog(e);
-        }
-      }
-      AUG_HOI = null;
+      const l = +(b.dataset.agl || 0);
+      const q = (EARLY.agq || []).find(x => x.l === l);
+      if (b.dataset.agp != null && q && q.c[+b.dataset.agp]) chonLoi(q.c[+b.dataset.agp], l, "hoi");
+      else if (b.dataset.agq != null) {
+        if (q) { q.bq = 1; sendLog({ gio: new Date().toLocaleString("sv-SE"), phien_ban: COMP_VER, bo_qua_loi: LUOT_TEN[l] }); }
+        if (EARLY.agTay === l) delete EARLY.agTay;
+        saveE();
+      } else return;
+      refreshUI();
+    });
+    el.addEventListener("change", e => {
+      const ip = e.target.closest("input[data-agtay]");
+      if (!ip) return;
+      const t = ip.value.trim().toLowerCase();
+      const a = AUG_DB.find(x => x.vi.toLowerCase() === t || x.en.toLowerCase() === t);
+      if (!a) return;
+      const l = +ip.dataset.agtay;
+      chonLoi({ en: a.en, vi: a.vi, ty: a.types || [], tier: a.tier }, l, "tay");
+      delete EARLY.agTay;
       saveE();
       refreshUI();
     });
   }
   el.style.top = (document.querySelector(".bar").offsetHeight + 6) + "px";
-  el.innerHTML = `<b>Bạn vừa chọn lõi nào?</b> ` + AUG_HOI.map((c, i) =>
-    `<button type="button" data-agp="${i}">${esc(c.name)}</button>`).join("") + `<button type="button" class="bq" data-agq="1">Bỏ qua</button>`;
+  if (!cho.length) {                                                       // bổ sung tay: gõ tên lõi
+    el.innerHTML = `<b>Lõi ${LUOT_TEN[tay]}:</b> <input data-agtay="${tay}" list="agdl" placeholder="gõ tên lõi…" autocomplete="off"> <button type="button" class="bq" data-agl="${tay}" data-agq="1" title="Thôi">✕</button>`;
+    return;
+  }
+  const q = cho[0];
+  if (!q.hoi) {                                                            // ghi nhật ký: tool hỏi lượt này lúc nào, 3 lõi nào, khuyên gì
+    q.hoi = 1;
+    const k = q.c.find(c => c && c.act === "CHỌN");
+    sendLog({ gio: new Date().toLocaleString("sv-SE"), phien_ban: COMP_VER, hoi_loi: LUOT_TEN[q.l], the: q.c.map(c => c ? c.en : ""), tool_khuyen: k ? k.en : "" });
+    saveE();
+  }
+  // Dạng hình: 3 ảnh lõi (giống trong game), tên chỉ hiện khi rê chuột / chạm. ★ = tool khuyên chọn
+  el.innerHTML = `<b${tipA("Lõi lượt " + LUOT_TEN[q.l] + ": bấm ảnh lõi bạn đã chọn trong game")}>Lõi ${LUOT_TEN[q.l]}?</b>` + q.c.map((c, i) => c
+    ? `<button type="button" class="agp${c.act === "CHỌN" ? " ok" : ""}" data-agl="${q.l}" data-agp="${i}" data-ten="${esc(c.vi)}"${tipA(c.vi + (c.act === "CHỌN" ? " · tool khuyên CHỌN" : ""))}>${augImg(c.en)}${c.act === "CHỌN" ? "<i>★</i>" : ""}</button>`
+    : "").join("") + (cho.length > 1 ? `<small${tipA("Còn lượt " + cho.slice(1).map(x => LUOT_TEN[x.l]).join(", ") + " chưa bấm")}>+${cho.length - 1}</small>` : "")
+    + `<button type="button" class="bq" data-agl="${q.l}" data-agq="1"${tipA("Bỏ qua (bấm + ở dòng Lõi đã chọn để hỏi lại)")}>✕</button>`;
 }
 
 function pushSync(force) {
@@ -147,7 +239,7 @@ function pushSync(force) {
   const doXong = Object.values(BUILT || {}).reduce((s, n) => s + (+n || 0), 0);
   const doManh = Object.values(EARLY.c || {}).reduce((s, n) => s + (+n || 0), 0);
   const sig = sel + "|" + STG + "|" + wanted.join(",") + "|" + have.map(x => x + ":" + HAVE[x]).join(",")
-    + "|" + ag.map(a => a.en).join(",") + "|" + doXong + "/" + doManh;
+    + "|" + ag.map(a => a.en).join(",") + "|" + doXong + "/" + doManh + "|" + luotLoi();
   if (!force && sig === _lastSyncSig) return;
   _lastSyncSig = sig;
   const spec = typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {};
@@ -190,7 +282,7 @@ function pushSync(force) {
       // Điểm từng món ở màn hình "Chọn Một" dưới đáy (lò rèn / tạo tác / ánh sáng / ấn): {tên VN: [điểm, tướng, lý do]}
       do_chon: hasB && typeof doChonXep === "function" ? doChonXep() : {},
       // Lượt chọn lõi thứ mấy (1 = 2-1 · 2 = 3-2 · 3 = 4-2): theo số lõi đã bấm "đã chọn", không thì đoán theo cấp
-      pick: Math.min(3, Math.max(ag.length + 1, augPickTheoCap())),
+      pick: luotLoi(),
       chosen: ag.map(a => ({ en: a.en, types: a.ty || [] })),
       items: { xong: doXong, manh: doManh },
       kieu: C.kieu || "",
@@ -337,6 +429,7 @@ async function pollLive() {
     const hadAug = !!LIVE_STATE.augments;
     LIVE_STATE.augments = d.augments || null;
     if (d.augments && d.augments.cards && d.augments.cards.length) AUG_HOI = d.augments.cards.filter(c => c.en);
+    const augThe = d.augments && d.augments.cards && d.augments.cards.length ? d.augments.cards : null;
     if (wasOff) pushSync(true);
     // Tướng hiện ở shop (chup.py đếm): đổi thì vẽ lại hộp Bắt đầu trận
     const seenSig = JSON.stringify(d.seen || {});
@@ -352,6 +445,9 @@ async function pollLive() {
 
     LIVE_STATE.round = typeof d.round === "string" && /^\d-\d$/.test(d.round) ? d.round : null;
     LIVE_STATE.level = typeof d.level === "number" && d.level >= 1 && d.level <= 10 ? d.level : null;
+    if (augThe) hoiNhan(augThe);
+    // Sang lượt chọn lõi mới (theo vòng) → gửi máy quét ngay, kể cả khi cấp không đổi (không thì lượt 4-2 bị chấm như 3-2)
+    if (LIVE_STATE.round && luotLoi() !== _luotGui) { _luotGui = luotLoi(); pushSync(false); }
 
     let capDoi = false;
     if (LIVE_STATE.level && LIVE_STATE.level !== LIVE_STATE.capTheo && typeof capHang === "function") {

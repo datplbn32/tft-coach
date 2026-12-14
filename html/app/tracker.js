@@ -349,6 +349,7 @@ trk.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.agx != null) { (EARLY.ag || []).splice(+b.dataset.agx, 1); saveE(); refreshUI(); return; }
+  if (b.dataset.agadd != null) { if (typeof augThem === "function") augThem(); return; }
   if (b.dataset.t === "open") { TRK.open = !TRK.open; saveT(); renderTrk(); return; }
   if (b.dataset.t === "side") { TRK.side = TRK.side === "l" ? "r" : "l"; saveT(); renderTrk(); return; }
   if (b.dataset.t === "seen") { TRK.seen = true; saveT(); renderTrk(); return; }

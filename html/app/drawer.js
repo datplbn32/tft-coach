@@ -19,7 +19,7 @@ function helpHtml() {
 <div class="help-card"><b>Chọn lõi: không chỉ nhìn bậc S</b>
 <ul>
 <li>Tool chấm theo: <b>hợp bài</b> → <b>giai đoạn</b> (2-1 kinh tế / đồ, 4-2 chiến đấu) → <b>lõi đã chọn</b> (đã 1–2 lõi kinh tế thì thôi) → <b>đồ đang có</b> (đủ đồ rồi thì không lấy lõi trang bị).</li>
-<li>Chọn lõi xong, tool hỏi <b>"Bạn vừa chọn lõi nào?"</b> → bấm để tool nhớ. Nhớ bấm <b>Mảnh đồ đang có</b> / <b>Đã ghép</b> để tool biết bạn đủ đồ chưa.</li>
+<li>Chọn lõi xong, tool hiện <b>3 ảnh lõi</b> (★ = tool khuyên) → bấm ảnh lõi bạn đã chọn để tool nhớ. Lượt nào chưa bấm vẫn được giữ lại; lỡ bỏ qua thì bấm <b>+</b> ở dòng "Lõi đã chọn". Nhớ bấm <b>Mảnh đồ đang có</b> / <b>Đã ghép</b> để tool biết bạn đủ đồ chưa.</li>
 </ul></div>
 <div class="help-card"><b>Đồ: giữ hay ghép ngay</b>
 <ul>
@@ -539,6 +539,7 @@ root.addEventListener("click", e => {
     return;
   }
   if (b.dataset.agx != null) { (EARLY.ag || []).splice(+b.dataset.agx, 1); saveE(); refreshUI(); return; }
+  if (b.dataset.agadd != null) { if (typeof augThem === "function") augThem(); return; }
   if (b.dataset.rslam) {                          // đã ghép món dùng chung lúc chưa chốt bài
     const f = b.dataset.rslam;
     IH["Flex|" + f] = 1;
