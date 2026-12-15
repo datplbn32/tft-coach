@@ -3,12 +3,16 @@
 function helpHtml() {
   return `<div class="help-card"><b>Nguyên tắc vàng: Chốt 1 bài khi ĐỦ dữ kiện + khớp "When to play"</b>
 <ul>
-<li><b>1. Mordekaiser Pentakill (7 Pentakill):</b> Mở <code>3 Pentakill</code> (<code>Olaf · Gnar · Karthus</code>) hoặc ra <code>Cuồng Phong Tích Tụ / Nhạc Hội Pentakill</code> + <code>Gậy/Cung/Đai</code>. Lên 2★ <code>Olaf + Gnar + Karthus</code> đạt 9★ mở Morde ở 7! <b>19.1c: mạnh lên — ưu tiên số 1!</b></li>
-<li><b>2. Jhin Cổ Điển (Fast 9):</b> Không cần lõi. Mở <code>Katarina · Nasus · Renata · Samira</code> (4 Cổ Điển, đặt đủ từ đầu để mở Thresh) + <code>Kiếm B.F.</code>. Katarina cầm 2 đồ mở Samira; Cấp 8 để <b>Thresh đứng một mình hàng đầu</b> mở Vladimir!</li>
-<li><b>3. Kayle Pentakill Rock (Fast 9):</b> Mở giống Morde (<code>Karthus · Olaf · Gnar</code>) nhưng <b>KHÔNG có lõi Pentakill</b>. Thêm Bard ở Cấp 6 → Cấp 7 mở Kayle; Cấp 8 xả ~60v roll Kayle · Yorick · Mel 2★.</li>
-<li><b>4. Smeech Session (Jazz Jinx · Fast 9):</b> Lõi <code>Tận Hưởng Nào / Song Sát Tốc Hành</code>, mở <code>3 Ionic Spark</code> hoặc đồ <code>Cung/Đai/Nước Mắt</code> (bài dự phòng khỏe nhất nếu không có lõi đặc thù 3 bài kia).</li>
-<li><b>5. Vayne 7 Rock (Devil Horns):</b> Mở <code>4 Rock</code> sớm (<code>Olaf · Varus · Camille · Swain</code>) hoặc ra <code>Rock Xuyên Màn Đêm / Tử Thần / Vòng Tròn Rock</code> + <code>Cung/Kiếm/Áo Choàng</code>. Cấp 7 tích <b>85v 1 vòng mở Pyke</b>; đặt <b>TF sát cạnh Vayne</b>!</li>
-<li><b>6. Zac Beach Pop (xả Cấp 8):</b> Không cần lõi. Mở <code>Taric · Zoe · Renekton</code> (Beach Pop), <b>2 đồ đầu cho Renekton để mở Ashe</b>. Cấp 7: 5 Beach Pop / Dũng Sĩ khác nhau <b>mở Zac</b>; giữ mảnh đồ tank trên ghế chờ Zac. Cấp 8 thêm Graves (7 Beach Pop) rồi <b>xả tiền</b> Zac 2★ + Graves 2★. <b>Nhạc cụ đặt kề Zac</b>.</li>
+<li><b>1. Jhin Cổ Điển (bậc S · xả Cấp 8 rồi lên 9):</b> Không cần lõi. Mở <code>Katarina · Nasus · Renata · Samira</code> (4 Cổ Điển, đặt đủ từ đầu để mở Thresh) + <code>Kiếm B.F.</code>. Katarina cầm 2 đồ mở Samira; Cấp 8 để <b>Thresh đứng một mình hàng đầu</b> mở Vladimir!</li>
+<li><b>2. Ashe Reroll (bậc S · reroll Cấp 6):</b> Không cần lõi. Mở <code>Ziggs 2★</code> + <code>Taric · Renekton · Annie</code>, đồ <code>Nước Mắt/Gậy/Kiếm B.F.</code>. Mở khóa 3 con: <b>Ziggs 2★ cầm 1 đồ → Kobuko</b>; <b>Ziggs + Kobuko tung chiêu 10 lần → Lulu</b>; <b>1 tướng Beach Pop cầm 2 đồ → Ashe</b>. Cấp 6 ở 3-2 rồi <b>chỉ roll phần vàng trên 50v</b> tới khi Ashe · Annie · Lulu 3★, sau đó mới lên 7–8.</li>
+<li><b>3. Kayle Pentakill Rock (bậc S · xả Cấp 8 rồi lên 9):</b> Mở giống Morde (<code>Karthus · Olaf · Gnar</code>) nhưng <b>KHÔNG có lõi Pentakill</b>. Thêm Bard ở Cấp 6 → Cấp 7 mở Kayle; Cấp 8 xả ~60v roll Kayle · Yorick · Mel 2★.</li>
+<li><b>4. Vayne Dũng Sĩ (bậc A · xả Cấp 8 rồi lên 9):</b> Không cần lõi. Mở <code>Olaf · Gnar · Taric</code> + đồ <code>Cung/Kiếm B.F./Găng</code>. Gnar cầm 2 đồ mở Samira. Cấp 7: <b>5★ Rock / Xạ Thuật Sư mở Vayne</b>, <b>5 Dũng Sĩ / Beach Pop khác nhau mở Zac</b>, <b>85v cuối 1 vòng mở Pyke</b>. Cấp 8 xả ~50v roll Vayne · Zac · Graves 2★, rồi <b>phải lên Cấp 9</b> thêm Twisted Fate sát Vayne.</li>
+<li><b>5. Mordekaiser Pentakill (bậc A · 7 Pentakill):</b> Mở <code>3 Pentakill</code> (<code>Olaf · Gnar · Karthus</code>) hoặc ra <code>Cuồng Phong Tích Tụ / Nhạc Hội Pentakill</code> + <code>Gậy/Cung/Đai</code>. Lên 2★ <code>Olaf + Gnar + Karthus</code> đạt 9★ mở Morde ở 7!</li>
+<li><b>6. Smeech Session (bậc A · Jazz Jinx):</b> Lõi <code>Tận Hưởng Nào / Song Sát Tốc Hành</code>, mở <code>3 Ionic Spark</code> hoặc đồ <code>Cung/Đai/Nước Mắt</code> (bài dự phòng khi không hợp bài nào ở trên).</li>
+<li><b>7. 🎲 Xayah Cổ Phong (có điều kiện · săn Top 1):</b> CHỈ chơi khi có <code>Xayah</code> <b>trước vòng đi chợ 3-4</b> + đồ <code>Nước Mắt/Kiếm B.F.</code> + đang thắng. Để Xayah trên sân suốt để mở <b>Wukong · Janna · Lee Sin</b>. Đủ 4 Cổ Phong thì chọn Cuộn: <b>Quái Thú</b> = đường lên Cấp 11 (thua 2 trận liên tiếp là bị loại), <b>Thỉnh Nguyện</b> = an toàn.</li>
+<li><b>8. 🎲 Ionic Spark (có điều kiện · săn Top 1):</b> CHỈ chơi khi ra <code>lõi Ionic Spark</code>, hoặc có 3 Ionic Spark mà 2 con đã 2★ và đang thắng. Cấp 7 mở Jinx = <b>7 Ionic Spark</b> (được vàng + Encore). Có lõi <code>Nhạc Hội Muôn Màu</code>: giữ 7 Ionic Spark 10 vòng rồi xếp đủ 10.</li>
+<li><b>9. 🎲 Illaoi Máy In Tiền (có điều kiện · reroll Cấp 7):</b> CHỈ chơi khi có <code>Illaoi 2★</code> + <code>Draven / Kai'Sa</code> sớm + đang thắng. <b>Ôm 50–70v</b>: Illaoi tung chiêu tích Danh Vọng theo vàng đang giữ, đủ thì tung chiêu ra vàng. Cấp 7 ở 3-6 rồi <b>chỉ roll phần vàng trên 50v</b> tới khi <b>Draven + Kai'Sa 3★</b>, sau đó mới lên 8 (rank thấp: về nhất 38%).</li>
+<li><b>10. 🎲 Ban Nhạc Gọi Baron (tự chế · reroll Cấp 7):</b> CHỈ chơi khi có <code>Malzahar + Syndra</code> sớm + đồ <code>Gậy</code>. Cấp 7 roll phần vàng trên 50v tới khi Malzahar + Syndra 3★. <b>Mua đủ 5 nhạc cụ Baron</b> ở shop (tool khoanh ♪) + Malzahar gây 60.000 sát thương → mở <b>Baron 7v</b> (chiếm 2 ô). Bài AI tự ghép, chưa ai thử trong trận thật.</li>
 </ul></div>
 <div class="help-card"><b>Khi nào chốt bài? Khi ĐỦ dữ kiện</b>
 <ul>
@@ -45,11 +49,11 @@ function helpHtml() {
 <div class="help-card"><b>Tool Chọn Lõi &amp; Quét Shop tự đổi theo bài</b>
 <ul>
 <li>Ở vòng 2-1 (chưa chọn bài): quét màn hình Lõi tự báo <b>Lõi nào mở thẳng bài nào</b>!</li>
-<li>Bấm chốt 1 bài (hoặc phím <code>1–6</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
+<li>Bấm chốt 1 bài (hoặc phím <code>1–9</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
 </ul></div>
 <div class="help-card"><b>Phím tắt</b>
 <ul>
-<li><code>1–6</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
+<li><code>1–9</code>: Chọn bài (bài thứ 10 bấm chuột) · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
 </ul></div>`;
 }
 
@@ -57,6 +61,7 @@ function helpHtml() {
 function loiAll() {
   const fromHero = LOIH.map(([n, bs, why]) => [AUG.find(a => a.n === n), bs, why]);
   const fromTrait = AUG
+    .filter(a => !LOIH.some(x => x[0] === a.n))                           // đã ghi riêng ở LOIH thì không lặp lại theo tộc
     .filter(a => / (Crown|Circlet|Prismatic Tour\+?)$/.test(a.n) && Object.keys(TRB).some(t => a.n.startsWith(t + " ")))
     .map(a => {
       const t = Object.keys(TRB).find(k => a.n.startsWith(k + " "));
@@ -233,7 +238,8 @@ function nghieng() {
     && !Object.values(EARLY.t || {}).some(Boolean) && !Object.keys(HAVE).length && !EARLY.lk
     && !ks.some(b => shopHit(b).some(x => x.n >= 2));
   if (empty) return { empty: true };
-  const list = ks.map(wtpEval).filter(Boolean)
+  // Bài có điều kiện (SANTOP) không xếp hạng chung: có dòng 🎲 riêng, trừ khi đã chốt theo lõi của bài đó
+  const list = ks.filter(b => !SANTOP[b] || EARLY.lk === b).map(wtpEval).filter(Boolean)
     .map(x => ({ ...x, s2: x.score + (x.ready ? 5 : 0) - ks.indexOf(x.b) * 0.05 }))
     .sort((a, b) => b.s2 - a.s2);
   const why = x => [
@@ -254,7 +260,7 @@ function nghiengHtml() {
     <div><b style="color:var(--bench)">✓ ĐÃ CHỐT:</b> <button type="button" class="gob" style="--c:${BR[sel][1]}" data-go="${sel}" aria-pressed="true"><b>${esc(BR[sel][0])}</b></button> <span class="sm">cứ theo bài này tới cuối, tool không đổi gợi ý theo shop nữa.</span></div>
     <small class="sm">Muốn đổi bài thật thì bấm <b>Chốt bài này</b> ở bảng When to play bên dưới.</small>
   </div></div>`;
-  if (g.empty) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa có dữ kiện. Đầu trận cứ <b>mua tướng mạnh giữ máu</b>; bấm tộc / tướng / mảnh đồ đang có để tool chọn bài. Chưa rõ thì nghiêng <b>Morde</b> (ưu tiên số 1).</span></div></div>`;
+  if (g.empty) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa có dữ kiện. Đầu trận cứ <b>mua tướng mạnh giữ máu</b>; bấm tộc / tướng / mảnh đồ đang có để tool chọn bài. Chưa rõ thì nghiêng <b>${esc(BR[Object.keys(BR)[0]][0])}</b> (ưu tiên số 1).</span></div></div>`;
   const t = g.top, a = g.alt;
   const thieu = duKien().filter(x => !x.ok);
   const du = !!EARLY.lk || !thieu.length || hetHan();
@@ -268,6 +274,19 @@ function nghiengHtml() {
     ${g.le.length ? `<small class="sm">${esc(g.le.join(", "))}: không thuộc bài nào trong tool → Ấn này gắn tạm cho ai cũng được, không quyết định bài.</small>` : ""}
     <small class="sm">${esc(t.r.note)}</small>
   </div></div>`;
+}
+// Dòng 🎲 "Săn Top 1": bài có điều kiện nào ĐỦ điều kiện thì hiện hình + nút bấm. Chưa đủ: hiện mờ còn thiếu gì (chữ nằm ở data-tip).
+// gon = true: bản gọn cho Bảng theo dõi khi đang theo bài khác (chỉ hiện khi ĐỦ và chưa có chủ lực của bài đang theo).
+function santopHtml(gon) {
+  if (typeof SANTOP === "undefined" || STG > 3) return "";
+  if (gon && (sel === "all" || SANTOP[sel] || HAVE[CARRY[sel]])) return "";
+  const rows = Object.keys(SANTOP).filter(b => BR[b]).map(b => ({ b, dk: SANTOP[b].dk(), du: santopDu(b) })).filter(x => gon ? x.du : true);
+  if (!rows.length) return "";
+  const ic = ([ten, ok, tip]) => `<span class="stk${ok ? " ok" : ""}"${tipA((ok ? "✓ " : "Còn thiếu: ") + tip)}>${COST[ten] ? faceIc(ten) : `<b>${esc(ten)}</b>`}<i>${ok ? "✓" : "?"}</i></span>`;
+  const body = rows.map(x => `<div class="str${x.du ? " du" : ""}" style="--c:${BR[x.b][1]}">${x.dk.map(ic).join("")}<span class="ar">→</span>${x.dk.some(d => d[0] === CARRY[x.b]) ? "" : faceIc(CARRY[x.b])}<button type="button" class="gob" style="--c:${BR[x.b][1]}" data-go="${x.b}" aria-pressed="${sel === x.b}"${tipA(SANTOP[x.b].loi)}><b>${esc(BR[x.b][0].split(" (")[0])}</b></button></div>`).join("");
+  return gon
+    ? `<div class="stb"><b${tipA("Bài có điều kiện: về nhất nhiều hơn nhưng thua cũng đậm hơn. Muốn liều thì bấm, không thì cứ theo bài đang chơi.")}>🎲 Đủ điều kiện săn Top 1</b>${body}</div>`
+    : `<div class="rs"><span class="rl"${tipA("Bài có điều kiện: chỉ chơi khi đủ hết các ô ✓. Về nhất nhiều hơn nhưng thua cũng đậm hơn bài thường.")}>🎲 Săn Top 1</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:5px">${body}</div></div>`;
 }
 function tocChip(t) {
   const n = (EARLY.t || {})[t] || 0;
@@ -339,7 +358,7 @@ function wtpEval(b) {
   const iHit = r.items.reduce((s, c) => s + (EARLY.c[c] || 0), 0);
   const unitOk = uHit.length >= r.minU;
   const itemOk = iHit >= 2;
-  const ready = augOk || (!r.needAug && unitOk) || (!r.needAug && uHit.length >= 2 && itemOk);
+  const ready = SANTOP[b] ? santopDu(b) : augOk || (!r.needAug && unitOk) || (!r.needAug && uHit.length >= 2 && itemOk);
   const tHit = tocHit(b);
   const tScore = tHit.reduce((s, x) => s + x.w * x.n, 0);
   // Tướng mở bài hay ra ở shop: tối đa +6 điểm (mỗi tướng tính tối đa 4 lượt), chia đều theo số tướng mở bài
@@ -363,6 +382,7 @@ function wtpHtml() {
       ? `<span class="wtp-st ok">★ ĐÚNG LÕI MỞ BÀI!</span>`
       : x.ready
         ? `<span class="wtp-st ok">✓ KHỚP ĐIỀU KIỆN MỞ BÀI</span>`
+        : SANTOP[x.b] ? `<span class="wtp-st warn">🎲 Chưa đủ điều kiện</span>`
         : (x.r.needAug ? `<span class="wtp-st warn">Cần Lõi Kinh Tế / 5v</span>` : `<span class="wtp-st">Chưa đủ</span>`);
     return `<div class="wtp-c${x.ready ? " rdy" : ""}${sel === x.b ? " on" : ""}" style="--c:${col}">
       <div class="wtp-top"><b>${esc(nm)}</b>${stBadge}</div>
@@ -502,6 +522,7 @@ ${typeof augChonHtml === "function" && augChonHtml() ? `<div class="rs"><span cl
 ${shopHtml()}
 ${duKienHtml()}
 ${nghiengHtml()}
+${sel === "all" || SANTOP[sel] ? santopHtml(false) : ""}
 ${!c && sel === "all" && Object.keys(BR).length > 1 ? doiTamHtml() + doTamHtml(doiTam()) : ""}
 ${c && sel === "all" ? `<div class="rs"><span class="rl">Chốt bài</span><div class="pc"><button type="button" class="gob" style="--c:${BR[c.b][1]}" data-go="${c.b}" aria-pressed="${sel === c.b}"><b>CHỐT ${esc(BR[c.b][0])}</b></button><span class="sm" style="padding-top:6px">${esc(c.why)}</span></div></div>` : ""}
 ${xoayHtml(sel !== "all" ? sel : c ? c.b : "")}

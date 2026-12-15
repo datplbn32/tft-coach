@@ -91,6 +91,20 @@ def chup(tay=False):
         print(f"Đã chụp: {ten}")
 
 
+def tach_tran():
+    """Vòng quay về 1-x với máu 100 = TRẬN MỚI, dù chưa nghỉ quá 3 phút → mở thư mục ảnh + nhật ký mới.
+    (13/12/2026: trận Jhin bắt đầu sau trận Vayne chưa tới 3 phút nên 2 trận ghi chung 1 thư mục.)"""
+    with lock:
+        moi = ROOT / "anh" / datetime.now().strftime("%Y-%m-%d_%H%M")
+        if tran["thu_muc"] is None or moi == tran["thu_muc"]:
+            return False
+        tran["thu_muc"] = moi
+        tran["lan_cuoi"] = time.time()
+        moi.mkdir(parents=True, exist_ok=True)
+    print(f"Trận mới (vòng về 1-1): {moi}")
+    return True
+
+
 def log_file():
     with lock:
         if tran["thu_muc"] and time.time() - tran["lan_cuoi"] <= TRAN_MOI:
@@ -295,6 +309,14 @@ def log_quet(res, cur_ctx, nho, seen=None):
         print(f"Kết thúc trận: HẠNG {res['hang']}")
     # Sang vòng mới → 1 dòng mốc (vòng, cấp, vàng, máu): xem lại trận là thấy ngay từng vòng mình có gì
     if vong and vong != nho.get("vong"):
+        # Đang ở giai đoạn 3 trở lên (hoặc vừa ghi hạng cuối trận) mà vòng về lại 1-x, máu 100, cấp ≤ 3 → trận mới
+        cu = str(nho.get("vong") or "")
+        if (str(vong).startswith("1-") and ((cu[:1] != "" and cu[:1] in "3456789") or nho.get("hang"))
+                and mau in (None, 100) and (cap or 1) <= 3 and tach_tran()):
+            nho["tach"] = True          # vòng quét thấy thư mục đổi sẽ quên shop / vàng / máu trận trước (giữ vòng: dòng mốc ghi ngay dưới đây)
+            nho.pop("cap", None)
+            nho.pop("mau", None)
+            cuoi.clear()
         nho["vong"] = vong
         nho.pop("hang", None)
         nho["nhac"] = set()
@@ -344,7 +366,7 @@ def log_quet(res, cur_ctx, nho, seen=None):
             k = None            # thẻ Chọn Một đã có dòng chon_do riêng
         if k and k not in nho.setdefault("nhac", set()):
             nho["nhac"].add(k)
-            e = {"nguon": "quet", "nhac": nhan, "bai": bai}
+            e = {"nguon": "quet", "nhac": nhan, "loai": k, "bai": bai}
             for kk, v in (("vong", vong), ("cap", cap), ("vang", vang), ("mau", mau)):
                 if v is not None:
                     e[kk] = v
@@ -381,8 +403,10 @@ def log_quet(res, cur_ctx, nho, seen=None):
         })
     # Màn hình "Chọn Một" dưới đáy (lò rèn / tạo tác / ánh sáng / ấn): ghi các thẻ + điểm + thẻ tool khuyên, 1 lần mỗi màn hình
     ch = res.get("chon")
-    sig = ch and tuple((c.get("name"), c.get("diem")) for c in ch)
-    if ch and sig != nho.get("chon"):
+    sig = ch and tuple((c.get("ten") or "?", c.get("diem")) for c in ch)
+    if ch:
+        nho["chon_luc"] = time.time()
+    if ch and sig != nho.get("chon") and any(c.get("ten") for c in ch):
         nho["chon"] = sig
         co = [c for c in ch if "diem" in c]
         tot = max(co, key=lambda c: c["diem"]) if co else None
@@ -392,7 +416,7 @@ def log_quet(res, cur_ctx, nho, seen=None):
             "khuyen": tot and {"ten": tot.get("ten"), "cho": tot.get("u")}, "bai": bai,
             "vong": vong, "cap": cap, "vang": vang, "mau": mau,
         })
-    elif not ch:
+    elif not ch and time.time() - nho.get("chon_luc", 0) > 3:
         nho.pop("chon", None)
 
 
@@ -417,8 +441,10 @@ def vong_quet():
                 van_moi = live.pop("van_moi", False)
             if tran_moi or van_moi:
                 scanner.quen_tran()
+                giu_vong = nho.pop("tach", False)      # trận mới nhận ra nhờ vòng về 1-1: dòng mốc 1-1 đã ghi, đừng ghi lần nữa
                 for k in ("mau", "vong", "cap", "mau_cho"):
-                    nho.pop(k, None)
+                    if not (giu_vong and k == "vong"):
+                        nho.pop(k, None)
             res = scanner.step(img, cur_ctx)
             overlay.update(res["boxes"], True)
             with live_lock:

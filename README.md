@@ -25,7 +25,7 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
   - lượt chọn lõi (2-1 / 3-2 / 4-2) lấy theo vòng đọc được, không còn đoán theo cấp;
   - luật "bài reroll chưa đủ 50v" dùng cấp thật, không phụ thuộc ô người chơi đang bấm.
   - Mốc lên cấp lấy từ chữ đầu dòng của `RT[k][i]` (không có thì `ROWS[i].r`), hàm `capMoc` trong `html/app/items.js`.
-- **Bài reroll chưa đủ 50 vàng (12/12/2026):** bài có `AB[k].kieu === "reroll"` (trước là Neeko, đã bỏ 13/12/2026) ở Cấp 5–6 mà vàng dưới 50 và máu trên 40 → `Bảng theo dõi` ghi "CHƯA đổi shop, còn thiếu Nv", và `quet.py` khoanh cam nút **Đổi lại** trong game. Lý do: trận 11/12 người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không chạm 50v.
+- **Bài reroll chưa đủ 50 vàng (12/12/2026):** bài có `AB[k].kieu === "reroll"` (trước là Neeko, đã bỏ 13/12/2026) ở Cấp 5 tới cấp reroll (`AB[k].rrCap`, mặc định 6: Ashe Cấp 5–6, Illaoi / Baron Cấp 5–7) mà vàng dưới 50 và máu trên 40 → `Bảng theo dõi` ghi "CHƯA đổi shop, còn thiếu Nv", và `quet.py` khoanh cam nút **Đổi lại** trong game. Lý do: trận 11/12 người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không chạm 50v.
 - **Máy tính và điện thoại dùng chung dữ liệu (12/12/2026):** mọi trang đang mở gửi trạng thái (bài, cấp, tướng, đồ, lõi…) lên `chup.py` (`POST /state`) và tải về khi trang khác đổi (`/live` có `state_rev`, `state_by`; `GET /state`). Code ở cuối `html/app/live.js` (`stSnap`, `stApply`, `stPush`). Trạng thái chỉ nằm trong bộ nhớ của `chup.py`: đóng TFT Coach thì mỗi máy quay về bản lưu riêng của nó. Riêng việc bảng mở / đóng, nằm trái / phải (`TRK`) là của từng máy.
 - **Phần đồ dạng hình (14/12/2026):** người dùng lười đọc chữ, nên phần đồ trong `Bảng theo dõi` chủ yếu là **hình**; chữ giải thích nằm trong `data-tip` và chỉ hiện khi rê chuột (máy tính) hoặc chạm (điện thoại) (`#tipbox`, đoạn đầu `html/app/items.js`). Gồm:
   - **Bảng ghép đồ** kiểu "item cheat sheet" (`bangGhepHtml`): hàng trên = mảnh đang có (bấm để thêm, `−` để bớt), ô = đồ ghép ra; viền vàng = đồ chuẩn của bài, sáng xanh = ghép được ngay, mờ = bài không dùng. Thay ô "Mảnh đồ đang có" cũ.
@@ -44,7 +44,7 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
   - **Shop hay ra** (`shopRaIcons`): mặt tướng + `×số lần`, viền màu = tướng mở bài. Hiện ở hộp `Bắt đầu trận` và trong `Bảng theo dõi`.
 - **Khung roll / Mua XP trong game (14/12/2026, `quet.py` mục 1d–1e):**
   - Trang gửi `aug.roll` = kế hoạch roll từng ô cấp, **đọc từ chữ trong bảng `ECO`** (`rollPlan` trong `items.js`): `khong` / `nhe` (~v) / `xa` (xả tiền chính, ~v) / `reroll` (chỉ tiêu phần trên 50v) / `roll` (guide không ghi số). Sửa chữ `ECO` là kế hoạch roll đổi theo.
-  - Tới mốc của cấp (`lv_moc` có thêm vòng sớm `[cấp, vòng muộn, lượt, dk, vòng sớm, lượt]`), nút **Đổi lại** được khoanh tím, chữ bên trái nút: "ROLL tới còn Xv (~Nv) / Tìm: A, B, C" (X = vàng lúc vào lượt roll − số vàng guide ghi; Tìm = 3 tướng đầu của `wanted`). Về tới X thì "DỪNG ROLL · giữ …v" (xanh). Mỗi cấp chỉ khoanh trong **1 vòng** (vòng đầu tới mốc). Bài reroll: "ROLL tới còn 50v" khi có từ 52v.
+  - Tới mốc của cấp (`lv_moc` có thêm vòng sớm `[cấp, vòng muộn, lượt, dk, vòng sớm, lượt]`), nút **Đổi lại** được khoanh tím, chữ bên trái nút: "ROLL tới còn Xv (~Nv) / Tìm: A, B, C" (X = vàng lúc vào lượt roll − số vàng guide ghi; Tìm = 3 tướng đầu của `aug.tim`, do `timRoll` trong `live.js` xếp: chủ lực trước, rồi con cầm đồ; trống thì lấy `wanted`). Tướng có trong `aug.sao3` (đã 2★, bài cần 3★) được khoanh "↑ LÊN 3★". Về tới X thì "DỪNG ROLL · giữ …v" (xanh). Mỗi cấp chỉ khoanh trong **1 vòng** (vòng đầu tới mốc). Bài reroll: "ROLL tới còn 50v" khi có từ 52v.
   - Bài reroll máu ≤ 40 và có từ 14v: khung đỏ "MÁU n: ROLL tới khi đủ 3★ / giữ ~10v" (`loai` = `roll_mau_thap`). Luật do AI đặt sau trận 13/12 (Neeko giữ 50–66v cả giai đoạn 3, máu 78 → 28, hạng 4).
   - Vừa bấm Đổi lại (cả shop đổi + vàng giảm đúng 2 trong cùng vòng) ở cấp guide ghi KHÔNG roll, hoặc đã qua lượt roll của cấp → khung cam "KHÔNG roll ở Cấp n" 4 giây. Máu ≤ 40 thì thôi nhắc.
   - Khung **Mua XP** ghi "LÊN CẤP n (mốc) / BẤM MUA XP k lần (4k v) → còn Xv" (đọc XP "40/68" bằng `read_xp`; thiếu vàng thì khung cam "Thiếu …v") và "rồi ROLL ~Nv" nếu cấp tới có lượt roll.
@@ -62,7 +62,7 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 
 # Checklist thêm / bỏ đội hình (dành cho AI)
 
-Mỗi bài có một **mã 2 chữ** (ví dụ `mk`, `sm`, `vn`, `zv`). Gần như mọi bảng dữ liệu dùng mã này làm khóa.
+Mỗi bài có một **mã 2 chữ** (ví dụ `mk`, `sm`, `jh`, `ah`). Gần như mọi bảng dữ liệu dùng mã này làm khóa.
 **Thiếu một bảng là tool lỗi im lặng:** thẻ trống, cây mất cột, lõi bị báo "sai bài".
 Làm đủ từng mục dưới đây, rồi chạy bước **Kiểm tra** ở cuối.
 
@@ -79,7 +79,7 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `WTP` | When to play: `augs`, `units`, `minU`, `items`, `needAug`, `note` | |
 | `POS` | Mẹo xếp vị trí đội hình cuối | |
 | `SUMMON` | Tướng triệu hồi (nếu bài có) | Chỉ khi cần |
-| `HEX` | Bàn cờ lục giác 4×7 theo từng cấp | Cấp nào có **3 tướng Rock trở lên** thì phải vẽ thêm `Aatrox` (ô `[1,3]`, hàng 2 sau tướng đỡ đòn) |
+| `HEX` | Bàn cờ lục giác 4×7 theo từng cấp | Cấp nào có **3 tướng Rock trở lên** thì phải vẽ thêm `Aatrox` (ô `[1,3]`, hàng 2 sau tướng đỡ đòn). Một cấp có thể có **2 kiểu xếp**: thêm `pre:{khi:"<tướng cần mở khóa>", u:[…], tip}` = bàn cờ lúc CHƯA mở khóa tướng đó (hiện chỉ có `jh` Cấp 8: Vladimir). `hexOf(b,row)` trong `tree.js` tự chọn theo `locked()`; 2 thẻ phía trên bàn cờ để xem kiểu còn lại. Thêm `alt:{u,tip,nhan,title,goc,gocNhan,mat}` = kiểu xếp NGƯỜI CHƠI tự chọn bằng thẻ (`nhan` = chữ trên thẻ, `mat` = hình trên thẻ, `goc` / `gocNhan` = hình / chữ của kiểu gốc; lưu ở `EARLY.hxa`): `jh` Cấp 8 "⬆ Lên hàng 1", `io` Cấp 10 "🎲 10 Ionic" |
 | `UTR`, `UFRONT` | Tộc của từng tướng; tướng nào đứng hàng đầu | **Tướng mới phải có trong `UTR`**, nếu không: đội giữ máu tạm và mẹo xếp theo tộc không tính tướng đó |
 | `TBP`, `TVI0`, `TIPTOC` | Mốc kích hoạt tộc; tên tộc tiếng Việt; mẹo xếp theo tộc | Chỉ thêm khi bài có tộc mới |
 | `ITALL`, `XTRA` | Mọi món ghép được (tên Việt, 2 mảnh, loại AD/AP/tank); đồ dùng 1 lần | Không theo bài. Chỉ sửa khi game đổi đồ |
@@ -89,7 +89,7 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `N` | Các nút trên cây: `{b, c, row, ch, bench, note}` | `c` = cột, **phải trùng thứ tự trong `BR`** (0,1,2…), mỗi bài đủ `row` 0–7 |
 | `UB` | 3 đồ chuẩn của từng chủ lực / tank | Theo tên tướng |
 | `HOLD` | Tướng cầm hộ đồ → chuyển cho ai | |
-| `GIUMANH` | Tướng mà guide dặn **giữ mảnh trên ghế** chờ mua (không ghép thả tạm cho tướng khác) | Không bắt buộc. Hiện có `zc: ["Zac","Graves"]` |
+| `GIUMANH` | Tướng mà guide dặn **giữ mảnh trên ghế** chờ mua (không ghép thả tạm cho tướng khác) | Không bắt buộc. Hiện để trống `{}` (trước 14/12/2026 bài Zac cũ dùng `zc: ["Zac","Graves"]`) |
 | `LOCKT`, `LHINT`, `TASKS` | Tướng cần mở khóa (unlock) | `TASKS.id` nối với `LOCKT` |
 | `GOI` | Gợi ý tướng theo cấp: khóa `<mã>3`, `<mã>4`, `<mã>5` | |
 | `RL` | Vai trò tướng: `f` tuyến trước / `c` tuyến sau | Theo tên tướng |
@@ -101,7 +101,9 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `IR` | Mảnh đồ mở bài | |
 | `FLEX` | Đồ dùng chung nhiều bài (cột 3 = `"all"` hoặc mã bài) | Kiểm tra chú thích có nhắc bài bị bỏ |
 | `CARRY`, `TANKFIRST` | Chủ lực chính, có ưu tiên đồ tank trước không | |
+| `SANTOP` | Bài **có điều kiện** (săn Top 1, hiện có `gf`, `io`, `il`, `bn`): `dk()` = danh sách ô điều kiện `[hình / chữ, đã đủ?, lời giải thích]`, `khoanh` = tướng khoanh sớm ở shop khi chưa chốt, `giuLoi` = có lõi này thì giữ thêm các tướng kia | Bài thường thì KHÔNG thêm. Bài có trong `SANTOP` không được xếp hạng trong "Nên đi" (trừ khi đã chốt bằng lõi), chỉ hiện dòng 🎲 (`santopHtml` trong `drawer.js`) tới Cấp 6. Mốc máu 60, "2 con 2★", "2 mảnh đồ" là AI đặt |
 | `IMGU` | Ảnh đặc biệt khi tên tướng không khớp CDN | Chỉ khi ảnh lỗi |
+| `NHACCU`, `nhacCan` | 5 nhạc cụ Baron (tên thẻ shop → giá) của bài `bn` | Không phải tướng, không có trong `COST`. Còn thiếu thì thêm vào `wanted` + `aug.nhac`, máy quét khoanh "♪ NHẠC CỤ BARON". Tướng chiếm 2 ô đội hình (Baron) khai ở `O2` trong `tree.js` |
 
 ## B. `html/app/data-augments.js`: lõi
 
@@ -111,9 +113,9 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `AUGB` | Bài mở sẵn ở tab Chọn Lõi | Đặt bằng bài ưu tiên số 1 |
 | `LOIH` | "Ra lõi này thì đi bài nào" | Xóa mã bài bỏ khỏi mọi mảng; dòng nào rỗng thì xóa cả dòng |
 | `TRB` | Tộc → các bài dùng tộc đó | |
-| `TRAIT_SPEC` | Lõi đặc thù tộc → tộc | Thêm lõi của tộc mới nếu thiếu |
+| `TRAIT_SPEC` | Lõi đặc thù tộc → tộc | Thêm lõi của tộc mới nếu thiếu. **Đối chiếu với dữ liệu game** (mục `associatedTraits` của lõi), đừng đoán theo tên: 15/12/2026 thấy 2 lõi gán sai tộc |
 
-Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết định lõi lên cấp nhanh có bị trừ điểm không).
+Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết định lõi lên cấp nhanh có bị trừ điểm không). Bài reroll có thêm `rrCap` = cấp reroll (mặc định 6; `il`, `bn` = 7): quyết định cấp nào còn nhắc "chưa đủ 50v, đừng đổi shop" (`aug.rr_o` gửi máy quét), cấp nào trở lên mới "có điều kiện" (đủ 3★ mới lên).
 
 ### B2. `html/app/data-augfit.js`: số liệu lõi theo bài
 
@@ -134,7 +136,7 @@ Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết đị
 
 ## D. Bắt trình duyệt tải bản mới
 
-- `html/Cây lên cấp TFT.html`: đổi mọi `?v=...` sang mã mới (9 chỗ). Lệnh nhanh, chạy trong `html/app/`: `sed -i 's/MÃ_CŨ/MÃ_MỚI/g' tree.js "../Cây lên cấp TFT.html"`.
+- `html/Cây lên cấp TFT.html`: đổi mọi `?v=...` sang mã mới (10 chỗ). Lệnh nhanh, chạy trong `html/app/`: `sed -i 's/MÃ_CŨ/MÃ_MỚI/g' tree.js "../Cây lên cấp TFT.html"`.
 - `html/app/tree.js` → `COMP_VER`: đổi cùng mã đó. Mã này ghi vào mỗi dòng log (`phien_ban`).
 - **Dữ liệu người dùng đã lưu** (bài đã chốt, cấp, tướng, đồ): từ 12/12/2026 chỉ bị xóa khi **danh sách mã bài đổi** (`Object.keys(BR)` khác `tftCompKeys` đã lưu), tức là khi thêm / bỏ bài. Đổi `COMP_VER` đơn thuần **không** xóa nữa (trước đây mỗi lần cập nhật giữa trận là người dùng mất hết ô đã tick). Nếu đổi **cấu trúc** dữ liệu lưu (không phải thêm / bỏ bài) thì phải tự viết đoạn chuyển đổi hoặc xóa khóa đó.
 
@@ -158,7 +160,13 @@ Mọi thứ ghi chung vào `anh/<trận>/html_log.jsonl` (ngoài trận: `anh/ht
 
   - Thêm từ 13/12/2026 (máy quét):
     - **Hạng cuối trận:** `{"ket_thuc": true, "hang": 1, "bai", "vong", "cap", "mau", "vang"}` đọc từ màn hình kết thúc trận (hàng của mình tô vàng, `quet.read_hang`). Mỗi trận 1 dòng, ghi vào log **của chính trận đó**; nếu màn hình kết thúc bị chụp sang thư mục mới (để lâu hơn 3 phút) thì dòng có thêm `"tran": "<thư mục trận>"`. **Đọc dòng này đầu tiên** khi xem lại trận.
-    - **Tool nhắc:** `{"nhac": "LÊN CẤP 9 (mốc 4-7)\nBẤM MUA XP 4 lần (16v) → còn 36v" | "CHƯA ĐỦ 50v (…)\nđừng đổi shop" | "ROLL tới còn 4v (~42v)\nTìm: …" | "DỪNG ROLL · giữ 5v" | "KHÔNG roll ở Cấp 5\n…", "vong", "cap", "vang", "mau"}` (từ 14/12/2026 loại nhắc lấy từ `loai` của khung: `len_cap`, `khong_doi_shop`, `roll`, `dung_roll`, `khong_roll`), mỗi loại tối đa 1 dòng mỗi vòng → so với dòng `len_cap` là biết người chơi có làm theo không. Nhắc lên cấp luôn là **cấp kế tiếp** (Cấp 8 mà đã qua mốc cả Cấp 9 lẫn 10 vẫn nhắc "Cấp 9").
+    - **Tool nhắc:** `{"nhac": "LÊN CẤP 9 (mốc 4-7)\nBẤM MUA XP 4 lần (16v) → còn 36v" | "CHƯA ĐỦ 50v (…)\nđừng đổi shop" | "ROLL tới còn 4v (~42v)\nTìm: …" | "DỪNG ROLL · giữ 5v" | "KHÔNG roll ở Cấp 5\n…", "vong", "cap", "vang", "mau"}` (từ 14/12/2026 loại nhắc lấy từ `loai` của khung và ghi vào dòng log ở trường `loai`: `len_cap`, `om_vang`, `khong_doi_shop`, `roll`, `dung_roll`, `khong_roll`, `roll_mau_thap`), mỗi loại tối đa 1 dòng mỗi vòng → so với dòng `len_cap` là biết người chơi có làm theo không. Nhắc lên cấp luôn là **cấp kế tiếp** (Cấp 8 mà đã qua mốc cả Cấp 9 lẫn 10 vẫn nhắc "Cấp 9").
+    - **Sửa 14/12/2026 tối (sau trận Vayne hạng 7 + Jhin hạng 1 trong `anh/2026-12-13_1939`):**
+      - `read_hang` đọc được cả bảng kết thúc trận **Đấu Thường** (thanh của 8 người dài hơn, hàng của mình tô vàng ở khúc khác; hằng số `HANG_T_*`). Thử lại trên mọi ảnh kết thúc đã lưu: ra đúng hạng 7, 1, 2, 4, 5, 5.
+      - `chup.py` → `tach_tran()`: thấy vòng quay về 1-x với máu 100 thì mở **thư mục trận mới**, không chờ ngừng chụp 3 phút (trước đó 2 trận liền nhau ghi chung 1 thư mục).
+      - Khung đỏ **`om_vang`** ở nút Mua XP: "MÁU n: LÊN CẤP k NGAY (trễ mốc …) / BẤM MUA XP … / rồi ROLL số vàng còn lại · ĐỪNG ôm vàng". Hiện khi đã QUA vòng mốc, đủ vàng lên cấp ngay, và máu ≤ 60 hoặc vàng thừa hẳn 30v. Luật do AI đặt (trận Vayne: 4-5 → 5-1 vàng 57 → 101, máu 49 → 27).
+      - Cấp 7 trở lên còn thiếu hơn 12v thì **thôi nhắc lên cấp** (trận Jhin: 7v vẫn bị nhắc "thiếu 50v" 9 vòng liền). Máu ≤ 40 mà cấp kế là 9+: chỉ nhắc lên cấp khi lên xong còn ≥ 30v, không thì khung đỏ `roll_mau_thap` "ROLL nâng 2★ / giữ ~10v" ở nút Đổi lại (bài thường, từ Cấp 6, còn ≥ 20v).
+      - Dòng `chon_do` không còn ghi lặp 5–11 dòng cho cùng một màn hình.
     - **Màn hình Chọn Một dưới đáy (14/12/2026):** `{"chon_do": [{"doc": chữ đọc được, "ten": tên khớp, "diem", "cho": tướng, "ly_do"}], "khuyen": {"ten", "cho"}, "vong", "cap", "vang", "mau"}`, 1 dòng mỗi màn hình. Chưa biết người chơi chọn món nào (chỉ biết tool khuyên gì).
     - Dòng lõi có `moc` ("2-1" / "3-2" / "4-2"); `vong` của dòng lõi thường là vòng TRƯỚC (màn chọn lõi hiện trước khi thanh vòng đổi).
     - Dòng máu chỉ ghi khi số máu **đứng yên 2,5 giây** (số tụt dần 100 → 93 → 83 chỉ ghi 1 dòng 100 → 83) và **không ghi lần đọc đầu** (dòng mốc vòng đã có máu).

@@ -69,12 +69,12 @@ const hangNow = () => (capHienTai() ? capHang(capHienTai()) : STG);     // ô đ
 const vongThu = v => (v[0] <= 1 ? v[1] : 4 + (v[0] - 2) * 7 + v[1]);   // vòng thứ mấy tính từ đầu trận (giai đoạn 1 có 4 vòng, sau đó mỗi giai đoạn 7 vòng)
 // Mốc lên cấp của bài b, rút từ dòng mốc của từng ô (RT[b], không có thì ROWS): [{cap, som, muon, dk}]
 //  som / muon = vòng sớm nhất / muộn nhất ghi ở đầu dòng ("4-7 / 5-1" → 4-7 và 5-1).
-//  dk = có điều kiện: bài reroll chỉ lên Cấp 7 trở đi khi chủ lực đã đủ 3★.
+//  dk = có điều kiện: bài reroll chỉ lên cấp CAO HƠN cấp reroll (AB[b].rrCap, mặc định 6) khi chủ lực đã đủ 3★.
 function capMoc(b) {
   const out = [];
   for (let i = 1; i < ROWS.length; i++) {
     const ms = [...String(rowR(b, i) || "").split(/→|\(/)[0].matchAll(/(\d)-(\d)/g)].map(m => [+m[1], +m[2]]);
-    if (ms.length) out.push({ cap: HANG_CAP[i], som: ms[0], muon: ms[ms.length - 1], dk: !!(AB[b] && AB[b].kieu === "reroll" && i >= 4) });
+    if (ms.length) out.push({ cap: HANG_CAP[i], som: ms[0], muon: ms[ms.length - 1], dk: !!(AB[b] && AB[b].kieu === "reroll" && HANG_CAP[i] > (AB[b].rrCap || 6)) });
   }
   return out;
 }
@@ -120,8 +120,8 @@ function vmLoi() {
   const hang = hangNow();
   const eL = sel !== "all" && (ECO[sel] || [])[hang];
   const xa = !!(eL && eL[0] === "r");          // cấp này bài bảo đổi shop → không nhắc "đừng tiêu lẻ"
-  // Bài reroll ở cấp đổi shop chậm (Cấp 5–6): chỉ đổi shop bằng phần vàng TRÊN 50
-  const cham = sel !== "all" && AB[sel] && AB[sel].kieu === "reroll" && (hang === 2 || hang === 3);
+  // Bài reroll ở cấp đổi shop chậm (Cấp 5 tới cấp reroll: Ashe Cấp 5–6, Illaoi / Baron Cấp 5–7): chỉ đổi shop bằng phần vàng TRÊN 50
+  const cham = sel !== "all" && AB[sel] && AB[sel].kieu === "reroll" && hang >= 2 && hang <= capHang(AB[sel].rrCap || 6);
   let loi = "", cls = "";
   if (mauThap()) {
     cls = "nguy";
@@ -212,7 +212,7 @@ function thuaChoAi(f) {
 function doChoAi(P) {
   const out = [], used = {}, dem = {};
   const cur = curUnits(sel);
-  const hx = typeof HEX !== "undefined" && HEX[sel] && HEX[sel][STG];
+  const hx = typeof hexOf === "function" ? hexOf(sel, STG, true) : (typeof HEX !== "undefined" && HEX[sel] && HEX[sel][STG]);
   const tren = hx ? new Set(hx.u.flatMap(x => split(x[2]))) : null;     // tướng vẽ trên bàn cờ của cấp này
   const nd = tren && N.find(q => q.b === sel && q.row === STG);
   if (nd) {                                                             // + tướng đứng thay (Rell thay Dr. Mundo) / đứng tạm (Taric)
@@ -289,7 +289,7 @@ function choAiHtml(P) {
 // ----- Đồ dùng 1 lần: nhân bản tướng (nhỏ / vừa / lớn), đập đồ, hút đồ -----
 function nhanBanAi(cap) {
   const need = new Map();
-  N.filter(n => n.b === sel && n.row >= Math.max(STG, 3) && n.row <= 6).forEach(n => n.ch.forEach(c => {
+  N.filter(n => n.b === sel && n.row >= Math.max(STG, 3) && n.row <= Math.max(6, STG)).forEach(n => n.ch.forEach(c => {
     const u = PICK[c[0]] || split(c[0])[0];
     if (COST[u] && COST[u] <= cap) need.set(u, Math.max(need.get(u) || 0, c[1] || 1));
   }));

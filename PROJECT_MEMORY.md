@@ -1,14 +1,14 @@
-# Bộ nhớ dự án TFT Coach (Cập nhật: 12/12/2026)
+# Bộ nhớ dự án TFT Coach (Cập nhật: 15/12/2026)
 
 ## 1. Bản cập nhật game hiện tại
 - **TFT Mùa 19 (Prismatic Tour) — Patch 19.1c** (≈8–9/12/2026). Người chơi đang ở **rank Bạc**.
 - 19.1c ảnh hưởng 4 bài: ⬆ Pentakill 15/35/40%, Morde 1250 Máu (Kayle cũng tăng ở 19.1b) · ⬇ Smeech ST diện rộng 315/475→225/350 (bù Ionic Spark 5 mạnh hơn) · ⬇ Vayne chống chịu 50%→40%, TF Tứ Quý 8v→6v · ⬇ Zeri xuyên giáp 40%→35%.
 - Đồ 19.1c: ⬆ Cuồng Đao/Mũ Phù Thủy 60%, Shojin 18%, Bùa Xanh, Ionic Spark, Crownguard · ⬇ Huyết Kiếm 15%, The Collector.
-- Thứ tự ưu tiên trong tool (cột cây, phím 1–5, thẻ Chọn Lõi): **mk → jh → ky → sm → vn**. Đã bỏ `nk` (Neeko K/DA Reroll) ngày 13/12/2026. Thêm/bỏ bài: làm theo checklist trong `README.md`.
+- Thứ tự ưu tiên trong tool (cột cây, phím 1–6, thẻ Chọn Lõi) từ 14/12/2026: **jh → ah → ky → jv → mk → sm** (bậc S trước, rồi bậc A của MetaTFT). Đã bỏ `vn`, `zc` (14/12), `nk` (13/12), `zv` (11/12). Chi tiết ở mục 4h. Thêm/bỏ bài: làm theo checklist trong `README.md`.
 
 ## 2. Thói quen & Yêu cầu của người chơi
 - Người mới chơi, không phải lập trình viên, **lười đọc chữ dài** → mọi hướng dẫn trên tool phải **siêu ngắn gọn (1 dòng/ý)**, chỉ rõ từng bước.
-- Chơi linh hoạt bộ **6 bài** (mục 3), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
+- Chơi linh hoạt bộ **6 bài thường + 4 bài có điều kiện** (mục 3, 4j, 4k), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
 - Người chơi **rất khó chịu khi AI đọc sai ảnh guide hoặc nói bừa**: trước khi sửa số liệu của một bài phải mở lại ảnh guide và đối chiếu từng chi tiết (mốc lên cấp, số vàng roll, số sao, đồ). Không chắc thì nói rõ là chưa chắc.
 - Bố cục giao diện:
   - Bên phải mỗi cấp: bàn cờ **lục giác 4×7 (`Xếp đội hình`)** kèm hộp xanh **`Làm gì ngay lúc này`** ngay phía dưới.
@@ -16,7 +16,8 @@
   - Phân biệt rõ `1★ đủ` vs `★★` (tướng 4–5v phụ chỉ cần 1★ là ngừng khoanh shop).
   - Tool **Chọn Lõi** (HTML + quét trực tiếp `quet.py`) tự nhận diện lõi mở bài ở 2-1 và tự chấm điểm / đuổi lõi sai tộc ngay khi chọn nhánh.
 
-## 3. Bộ 6 đội hình (Blitz 19.1b–19.1c)
+## 3. Bộ 10 đội hình (Blitz 19.1b–19.1c; `ah`, `jv` lấy từ MetaTFT + TFTAcademy, xem mục 4h; `gf`, `io` là bài có điều kiện, xem mục 4j; `il`, `bn` là bài có điều kiện tự chế, xem mục 4k)
+> **Bộ bài hiện tại (16/12/2026): `jh`, `ah`, `ky`, `jv`, `mk`, `sm`, và 4 bài có điều kiện `gf`, `io`, `il`, `bn`.** Mô tả `vn`, `zc`, `nk`, `zv` bên dưới là bài ĐÃ BỎ, chỉ để tra cứu.
 > **Đã bỏ `zv` Zeri Vi (11/12/2026)**: Fast 10 khó, Zeri bị giảm ở 19.1c. Mô tả cũ bên dưới chỉ để tham khảo, không còn trong tool.
 1. **`sm` — Smeech Session (Ionic Spark Jazz Jinx · Fast 9, xả chính ở Cấp 8 · TB C9 2.58 / C10 1.90)**
    - **When to play**: Lõi `Tận Hưởng Nào` / `Song Sát Tốc Hành` / `May Mắn Nhân Bốn`, mở `3 Ionic Spark` (`Elise · Yunara · Annie`) hoặc đồ `Cung · Đai · Nước Mắt`. **Bài dự phòng khỏe nhất** khi không có lõi đặc thù của 3 bài kia.
@@ -33,7 +34,7 @@
    - **Mở khóa**: `Kayle 4v` (Cấp 7 + 4 tướng Pentakill duy nhất), `Mordekaiser 5v` (9★ Pentakill duy nhất → lên 2★ `Olaf + Gnar + Karthus` = 6★ + `Viego/Kayle/Yorick` = 3★ là mở ngay ở 7!).
    - **Đồ chuẩn**: `Kayle` (`Cuồng Đao` + `Găng Bảo Thạch` + `Trượng Hư Vô`), `Yorick` (`Thú Tượng` + `Giáp Tâm Linh` + `Warmog`), `Mordekaiser` (`Huyết Kiếm` + `Áo Choàng Bóng Tối` + `Quyền Năng`).
 
-4. **`vn` — Vayne 7 Rock (Devil Horns · Tiêu chuẩn · TB C8 3.43 / C9 2.49 / C10 1.89)**
+4. **(ĐÃ BỎ 14/12/2026: MetaTFT 19.1c bậc D · TB 5.08; người chơi hạng 7 với bài này tối 13/12)** **`vn` — Vayne 7 Rock (Devil Horns · Tiêu chuẩn · TB C8 3.43 / C9 2.49 / C10 1.89)**
    - **When to play**: Mở `4 Rock` ở Cấp 4 (`Olaf · Varus · Camille · Swain`) hoặc Lõi `Rock Xuyên Màn Đêm` / `Tử Thần` / `Vòng Tròn Rock` + đồ `Cung · Kiếm · Áo Choàng · Đai`.
    - **Mở khóa**: `Vayne 4v` (Cấp 7 + 5★ Rock/Xạ Thuật Sư → 2★ `Olaf + Varus + Camille` = 6★ tự mở!), `Pyke 5v` (Cấp 7 + kết thúc 1 giao tranh với **≥ 85 vàng**).
    - **Xếp bài bắt buộc**: Luôn đặt `Twisted Fate` **sát cạnh `Vayne`** để Tango buff `+15% Tốc đánh`.
@@ -53,7 +54,7 @@
    - **When to play**: không cần lõi; mở giống Morde (`Karthus · Olaf · Gnar`). **Có lõi Pentakill → Morde; không có → Kayle.** Đồ `Gậy + Cung` (Cuồng Đao), đi chợ ưu tiên `Đai x5`. Lõi Blitz gợi ý: `Lò Rèn Thần Thoại`.
    - **Lên cấp**: 4 ở 2-1 (Annie/Taric), 5 ở 2-5 (Varus + Camille), 6 ở 3-2 (Bard), 7 ở 3-5 (Kayle thay Gnar, + Galio, Swain), 8 ở 4-2 xả ~60v (Yorick + Mel, bỏ Karthus), 9 Viego → Smeech.
    - **Mở khóa**: `Kayle` (Cấp 7: 4 tướng Pentakill/Tốc Kích khác nhau = Karthus + Olaf + Gnar + Bard), `Smeech` (9 hệ, Viego 2 Đồ Tể với Camille).
-8. **`zc` — Zac Beach Pop (gộp Blitz "Zac's Belly Flop" (chính) + "Zac's Cannonball Drop" (bản Taliyah) · xả Cấp 8 · TB 4.40 · Top 4 52.8% · C8 3.43 / C9 2.86)** — thêm 13/12/2026.
+8. **(ĐÃ BỎ 14/12/2026: MetaTFT 19.1c bậc D · TB 5.48, số 4.40 của guide Blitz là nguồn khác)** **`zc` — Zac Beach Pop (gộp Blitz "Zac's Belly Flop" (chính) + "Zac's Cannonball Drop" (bản Taliyah) · xả Cấp 8 · TB 4.40 · Top 4 52.8% · C8 3.43 / C9 2.86)** — thêm 13/12/2026.
    - Người chơi gửi 3 guide: 2 guide Zac (cùng 1 bài) + "Renata's Hostile Measures". **Không thêm Renata**: số liệu guide là cả cụm Vệ Sĩ Reroll, người chơi chê "vệ sĩ reroll chán", bản Renata còn kém bản Seraphine (Cấp 6 TB 4.16 vs 3.75).
    - **When to play**: không cần lõi; mở 3–4 Beach Pop (`Taric · Zoe · Renekton · Ashe`) + `Đai / Kiếm B.F.`. Lõi: `Cứu Hộ Sẵn Sàng`, `Vòng Tròn / Vương Miện Beach Pop`, `Lò Rèn Thần Thoại` (lấy Giáp Đại Hãn), `U.R.F` (Xẻng + Nước Mắt = Ấn Beach Pop).
    - **Lên cấp (theo chữ + số liệu guide)**: 4 ở 2-1, 5 ở 2-5 (Syndra), 6 ở 3-2 (Swain, roll ~28v cho Syndra + Ashe 2★), 7 ở 3-5 (mở Zac, roll ~28v), 8 ở 4-2 xả ~54v (Graves, Zac + Graves 2★, dư thì Renekton + Ashe 3★). **Ô "Lên Cấp" của Blitz ghi 7 ở 4-1, 8 ở 5-1: mâu thuẫn với chữ, tool dùng 3-5 / 4-2.**
@@ -63,7 +64,7 @@
    - Cấp 9: tool thêm Taliyah vào đội Cấp 8 (số liệu guide TB 2.86); chữ guide bảo đổi Zoe + Swain lấy Taliyah + Pyke + Yuumi nhưng số liệu cùng guide cho bản đó TB 3.20. Vị trí Cấp 9–10 AI tự xếp theo bàn Cannonball.
 
 ## 4. Quét màn hình (shop, lõi, vàng, máu)
-- `chup.py` (cổng `18765`) + `quet.py`. Tướng của cả 6 bài đều tự học vào `data/cards.npz`.
+- `chup.py` (cổng `18765`) + `quet.py`. Tướng của cả 6 bài đều tự học vào `data/cards.npz` (tướng mới 14/12: Kobuko, Lulu… sẽ tự học sau vài lần thấy trên shop).
 - **Shop:** khoanh tướng nên mua, tự tick tướng vừa mua, đếm số lượt mỗi tướng hiện ở shop (`seen`) để gợi ý bài và xếp đội giữ máu tạm.
 - **Lõi:** `rank_augments` chấm theo lượt (`pick` 1/2/3 = 2-1/3-2/4-2), bậc theo lượt (`AUGST`), lõi hợp bài (`AUGFIT`), loại lõi nên lấy từng lượt (`AUGSETUP`), lõi đã chọn (đã có 2 lõi kinh tế thì trừ điểm), số đồ đang có (đủ đồ thì lõi trang bị kém đi). Hai luật cuối là suy luận của AI, không phải từ nguồn.
 - **Vòng + cấp (12/12/2026):** `read_round` (thanh trên cùng) và `read_level` (số sau chữ `Cấp`, chỉ game tiếng Việt). Thử trên ảnh 5 trận cũ (465 ảnh): vòng chỉ tiến, cấp chỉ tăng, không có số lạ; khớp với phần soát tay trận 11/12 (Cấp 5 ở 2-3, Cấp 6 ở 3-6). Trang tự theo cấp, nhắc mốc lên cấp (`capMoc` rút từ `RT` / `ROWS`), máy quét khoanh nút Mua XP. Chưa có ảnh nào ở Cấp 10 nên số 2 chữ số chưa được thử.
@@ -128,5 +129,46 @@
 ## 4g. 13/12/2026 tối: hỏi lõi theo lượt (trận `anh/2026-12-13_1939`, Vayne)
 - Người chơi: "Mới thấy hỏi 1 lõi nhỉ?" (đang 3-2, tool ghi 1/3). Nhật ký: lượt 2-1 tool đọc được Cung Dự Phòng · Lò Rèn Tiềm Ẩn · Giữ Nhịp (khuyên Lò Rèn Tiềm Ẩn) nhưng không có lần bấm nào; lượt 3-2 thanh hỏi bị 3 lõi mới ĐÈ MẤT câu hỏi 2-1, người chơi bấm Kết Nối Gián Đoạn → tool tưởng là lõi thứ 1.
 - Sửa (`live.js`): mỗi lượt giữ câu hỏi riêng trong `EARLY.agq` tới khi bấm chọn / ✕ (dùng chung máy tính ↔ điện thoại, mất khi Ván mới); thanh hỏi dạng **3 ảnh lõi** (★ = tool khuyên, tên khi rê chuột), "+1" khi còn lượt khác chưa bấm; dòng "Lõi đã chọn" thêm nút **+** (hỏi lại lượt đã bỏ qua, hoặc gõ tên lõi cho lượt chưa quét); lõi lưu kèm lượt `l`; lượt gửi máy quét (`pick`) tính theo vòng nên thiếu 1 lõi vẫn chấm đúng lượt 4-2. Nhật ký: `hoi_loi`, `bo_qua_loi`, `da_chon_loi.luot/nguon` (README mục F).
-- Cùng trận: trận trước kết thúc lúc TFT không ở trước màn hình (không có dòng `ket_thuc` / hạng), trận sau bắt đầu chưa tới 3 phút nên **ghi chung thư mục** `anh/2026-12-13_1939` (chup.py chỉ tách thư mục khi ngắt chụp > 3 phút). Khi xem lại thư mục này: trận 1 tới 20:09:45 (Vayne, 10 máu ở 5-3), trận 2 từ 20:12:51 (vòng 1-1).
+- Cùng trận: trận trước (Vayne) **có** chụp màn hình kết thúc (hạng 7) nhưng là trận **Đấu Thường**, bảng kết quả xếp khác bảng Xếp Hạng nên tool không đọc ra hạng (câu "TFT không ở trước màn hình" AI nói lúc đầu là SAI; đã sửa 14/12, mục 4h). Trận sau bắt đầu chưa tới 3 phút nên **ghi chung thư mục** `anh/2026-12-13_1939` (chup.py chỉ tách thư mục khi ngắt chụp > 3 phút). Khi xem lại thư mục này: trận 1 tới 20:09:45 (Vayne, 10 máu ở 5-3), trận 2 từ 20:12:51 (vòng 1-1).
 
+## 4h. 14/12/2026 tối: đổi bộ bài theo bậc MetaTFT, sửa 4 lỗi máy quét, cảnh báo ôm vàng
+- Người chơi: "Sửa đi, và bỏ các bài yếu, thêm vào tool của mình full bài mạnh" rồi "Chơi bài hạng S thôi, ít bài S quá thì lấy thêm A".
+- **Nguồn (tải 14/12, 19.1c, 3 ngày, Bạch Kim+):** MetaTFT `api-hc.metatft.com/tft-comps-api` + `data.metatft.com/lookups/TFTSet19_latest_en_us.json`; TFTAcademy `tftacademy.com/api/tierlist/comps?set=19`. Người chơi ở Bạc nên số có thể lệch.
+- **MetaTFT chỉ có 4 bài bậc S:** Ashe reroll 4.13 · Jhin (Classical Thresh) 4.20 · Kayle (Swiftstriker Kayle) 4.20 · Bodyguard Jax. **Bỏ qua Jax** vì người chơi chê Vệ Sĩ Reroll chán (chưa hỏi lại; có thể mời thêm). Bậc A lấy thêm: Vayne Dũng Sĩ 4.36 · Morde 4.39 (cụm 430025; lúc đầu AI nói "không thấy trên MetaTFT" là sai) · Smeech (Jazz Jinx) 4.42. Bậc A chưa thêm: Kobuko reroll 4.36, K/DA Ahri 4.37, Zac Graves Fast 8 (4.48). **TFTAcademy không xếp bài nào bậc S** (mấy bài này đều bậc A ở đó).
+- **Bỏ:** `vn` Vayne 7 Rock (D · 5.08), `zc` Zac Beach Pop (D · 5.48).
+- **`ah` — Ashe Reroll (Ashe · Lulu), `kieu:"reroll"`:** lên 4 ở 2-1, 5 tự lên ở 3-1 (không mua XP), 6 ở 3-2 rồi roll phần vàng trên 50v tới khi Ashe · Annie · Lulu 3★, sau đó 7 ở 5-1, 8 ở 5-6. Chuỗi mở khóa: `Kobuko` (Ziggs 2★ cầm 1 đồ) → `Lulu` (bật Hyperpop = Ziggs + Kobuko, tung chiêu 10 lần) ; `Ashe` (1 tướng Beach Pop cầm 2 đồ, Renekton cầm hộ) ; `Zac` (Cấp 7, 5 Beach Pop / Dũng Sĩ khác nhau). MetaTFT: dừng Cấp 7 TB 5.27, tới Cấp 8 TB 3.38. **Độ khó Trung bình** (MetaTFT + TFTAcademy); AI từng nói "dễ" là sai.
+- **`jv` — Vayne Dũng Sĩ (Vayne · Graves), `kieu:"chuan"`:** mốc như bài thường, xả ~50v ở Cấp 8 (4-2) tìm Vayne · Zac · Graves 2★, **phải lên Cấp 9** (dừng Cấp 8 TB 6.17, tới Cấp 9 TB 3.75). Mở khóa: `Samira` (2 đồ trên tướng Cổ Điển / Renegade / Xạ Thuật), `Vayne` (Cấp 7, 5 mức sao Rock / Xạ Thuật), `Zac`, `Pyke` (85 vàng cuối giao tranh).
+- `jh`, `ky`: cách chơi giữ nguyên (đã khớp bản "Fast 8" bậc S của MetaTFT), chỉ đổi chữ "Fast 9" thành "Xả ở Cấp 8 rồi lên 9".
+- **AI tự đặt, guide không ghi:** ô Aatrox `[1,5]` và ô nhạc cụ trên bàn `jv`; ô Taliyah `[3,2]` ở Cấp 9 của `ah`; `HOLD` (Taric cầm hộ Zac, Gnar cầm hộ Vayne, Renekton cầm hộ Ashe, Ziggs cầm hộ Lulu); `TIPTOC` Beach Pop `n` 2 → 3. Bàn cờ có thêm vật triệu hồi `"Nhạc cụ"` trong `SUMMON` (ảnh `tft19_maracas`). `GIUMANH` giờ để trống.
+- **Máy quét (chi tiết ở README mục F):** đọc hạng trận Đấu Thường (`HANG_T_*`); `tach_tran()` mở thư mục mới khi vòng về 1-x; khung đỏ `om_vang`; thôi nhắc lên Cấp 7+ khi thiếu hơn 12v; `roll_mau_thap` cho bài thường; dòng `chon_do` hết ghi lặp. Dòng `nhac` có thêm trường `loai`.
+- **Đã thử:** trang (`?nolive=1`) không lỗi console, đủ 6 bài × 8 cấp, phím 1–6, bề rộng điện thoại, dữ liệu giả vòng / cấp / vàng cho `ah` và `jv`; máy quét chạy trên ảnh trận 13/12 với dữ liệu 2 bài mới (bài reroll hiện "đừng đổi shop" dưới 50v, `om_vang` hiện đúng đoạn 4-5 → 5-1). **Chưa thử trong trận thật.** Máy này không có `node`, kiểm tra JS phải qua trình duyệt.
+- Đã sửa tên 2 món trong `UB` cho khớp `ITALL` (đồ có sẵn từ trước, hiện sai tên): `da_crownguard` = Vương Miện Hoàng Gia, `da_strikersflail` = Chùy Đoản Côn.
+
+## 4i. 15/12/2026: bài Jhin, Cấp 8 có 2 kiểu xếp (chưa mở / đã mở Vladimir)
+- Người chơi: "hình như team cổ điển cách xếp bài trước khi hoàn thành nhiệm vụ vladimir và sau khác nhau á".
+- **Điều kiện mở Vladimir (dữ liệu game):** Cấp 8, "Only 1 champion in the 2 front rows". Tool cũ vẽ Cấp 8 có sẵn Vladimir trong lúc dặn "chỉ Thresh ở 2 hàng đầu để mở Vladimir" (sai: lúc đó chưa có Vladimir, Renata còn đứng).
+- **Sau khi mở thì sao (đã tra 15/12):** TFTAcademy (bàn cuối "Jazz Jhin") và ảnh guide Blitz đều vẽ Thresh một mình hàng 1 kể cả khi đã có Vladimir; TFTAcademy ghi "Positioning in this way will naturally unlock Vlad but you can move up units if needed". MetaTFT (bàn cuối trận, Bạch Kim+, ~98% bàn đã có Vladimir): Thresh 99% hàng 1; đứng hàng 1 cùng Thresh: K'Sante 44% · Nasus 41% · Galio 24%; Vladimir 84% hàng 3, 16% hàng 2. Không có số liệu kiểu nào thắng nhiều hơn. Trận top 1 của người chơi (13/12) vẫn giữ Thresh một mình sau khi mua Vladimir.
+- **Sửa:** `HEX.jh[5]` thêm `pre` (chưa mở: Thresh một mình, K'Sante · Nasus · Galio hàng 3, Jhin · Mel · Renata · Lucian hàng cuối); `u` (đã mở) giữ kiểu guide, lời nhắc ghi "hết bắt buộc, cần thì kéo K'Sante · Nasus lên hàng 1". `tree.js`: `hexOf()` + `HEXV` + 2 thẻ "🔒 Chưa mở / ✓ Đã mở" (chấm xanh = kiểu đang áp dụng, tự đổi khi tick Vladimir hoặc tick nhiệm vụ `vljh`). Phần chia đồ (`doChoAi`) luôn tính theo kiểu đang áp dụng. Ô Renata trong bàn "chưa mở" là AI đặt (hàng cuối, cạnh Mel).
+- **Đã vẽ thêm (người chơi: "Có, vẽ thêm"):** thẻ thứ 3 "⬆ Lên hàng 1" ở Cấp 8 (`HEX.jh[5].alt`, nhớ lựa chọn ở `EARLY.hxa`), chỉ dùng sau khi đã mở Vladimir.
+
+## 4j. 15/12/2026: 2 bài CÓ ĐIỀU KIỆN để săn Top 1 (`gf` Xayah Cổ Phong, `io` Ionic Spark)
+- Người chơi: "Bài mà mình muốn là bài kiểu dễ top 1 nếu đủ điều kiện ấy (nhiều vàng hoặc điều kiện gì đó) … kiểu dễ ra 4,5 vàng 3 sao. Nếu bạn nghĩ ra nhiều bài có thể tự thêm vào nhé", và dặn kiểm tra lại tướng / lõi / đồ ở thời điểm hiện tại.
+- **Đây KHÔNG phải bài AI tự nghĩ ra từ đầu:** là 2 cụm bài có thật (TFTAcademy "BEAST Gu Feng", "Ionic Spark"), AI chọn vì tỉ lệ về nhất cao khi đủ điều kiện, rồi ghép cách đi theo điều kiện.
+- **Số liệu (tải 15/12, MetaTFT 19.1c, 3 ngày; Sắt–Vàng / Bạch Kim+):** `gf` (cụm 430022) TB 4.35 · nhất 19.0% / 4.66 · 15.8%. `io` (430028) TB 4.22 · nhất 13.1% / 4.48 · 12.8%. So sánh ở Sắt–Vàng: Vayne Dũng Sĩ 4.16 · 13.0%, Ashe 3.96 · 12.8%. Nghĩa là `gf` về nhất nhiều hơn nhưng trung bình kém hơn.
+- **`gf`:** Xayah trên sân để mở Wukong (đồng minh gây 25.000 sát thương), Janna (25 vàng lợi tức), Lee Sin (40 sát thương lên người chơi); Alune (Cấp 7, 4 tướng Heartsteel / Phi Thường). Đủ 4 Cổ Phong được chọn 1 trong 2 Cuộn: **Quái Thú** (XP, đường lên Cấp 11; thua 2 trận người chơi liên tiếp = bị loại) hoặc **Thỉnh Nguyện** (TB 3.27, an toàn). Dừng Cấp 8 TB 6.61 · 9: 4.35 · 10: 2.14 · 11: 1.00 (99,7% nhất).
+- **`io`:** 7 Ionic Spark từ Cấp 7 (cần Jinx), cứ 2 trận người chơi được vàng + 1 vật phẩm (có Encore nhân bản tướng). **10 Ionic Spark chỉ có tác dụng khi có lõi Nhạc Hội Muôn Màu + đủ chữ ký (10 vòng giữ 7 Ionic Spark)**: 93% về nhất. Không có lõi đó thì xếp 10 con không chắc kích mốc 10 (lúc đầu AI nói nhầm là cứ 10 con là 93%).
+- **Tướng 4–5v 3★:** chỉ khoảng 3/100 ván. Không có bài nào "dễ" ra; tool ghi là đích khi dư vàng, không phải bắt buộc.
+- **AI tự đặt (guide không ghi):** bàn cờ Cấp 3–7 (tướng theo bàn đầu trận MetaTFT, ô đứng do AI), ô con thứ 10, bàn 10 Ionic, các mốc trong `SANTOP` (máu 60, 2 mảnh đồ, 2 con 2★), `HOLD`, lời dặn chọn Cuộn nào.
+- **Sửa kèm:** (1) bài Ashe tới 2★ là ngừng khoanh dù cần 3★ → giờ khoanh tiếp "↑ LÊN 3★" (`need3`, `aug.sao3`, `HAVE` có mức 3, bấm lần 3 = 3★); (2) lõi Hành Trình Bất Tử gán sai tộc Heartsteel (đúng: Cổ Phong), Lưu Danh Nhà Hát gán sai True Damage (đúng: Cổ Điển); (3) dòng "Tìm: …" lúc roll xếp chủ lực trước (`timRoll`, `aug.tim`), trước đây theo thứ tự bàn cờ nên ghi K'Sante trước Jhin / Xayah; (4) dòng "Chưa rõ thì nghiêng Morde" → bài ưu tiên số 1; (5) thêm tộc cho Amumu.
+- **Nguồn tra lại được:** `api-hc.metatft.com/tft-comps-api` (cụm bài), `data.metatft.com/lookups/TFTSet19_latest_en_us.json` (tướng, điều kiện mở khóa), `tftacademy.com` (guide `set-19-gu-feng`, `set-19-ionic-spark`). MetaTFT không có số liệu theo lõi, đừng ghi hạng trung bình của lõi. mobalytics / blitz.gg chặn tải tự động.
+- **Đã thử:** trang (`?nolive=1`) không lỗi console, 8 bài × 8 cấp khớp bàn cờ, phím 1–8, điều kiện đủ / thiếu / quá muộn, bề rộng điện thoại; chấm lõi 8 bài; máy quét trên ảnh trận 13/12. **Chưa thử trong trận thật.** Khi chạy bản sao `quet.py` ở thư mục khác phải trỏ lại `quet.TESS`, không thì không đọc được cấp / vàng.
+
+## 4k. 16/12/2026: 2 bài có điều kiện "tự chế" (`il` Illaoi Máy In Tiền, `bn` Ban Nhạc Gọi Baron)
+- Người chơi: thích **tự chế** hơn ("mùa mới nên nhiều bài có thể chế lắm"), lấy ví dụ trên TikTok "illaoi 3 sao kiếm tiền, kathus lõi mũ phù thủy". Đồng ý thêm cả 2 bài ("Có, thêm cả 2"). Bài Karthus lõi Mũ Tử Thần **chưa thêm** (người chơi chưa bảo).
+- **Nói thật về nguồn:** `il` KHÔNG hoàn toàn tự chế: là cụm có thật (MetaTFT 430032 "Illbeats Draven", TB 4.46 Bạch Kim+; TFTAcademy "Draven Kai'Sa" bậc B), AI đặt điều kiện chơi + cách ôm vàng cho Illaoi. `bn` mới là **tự chế thật**: MetaTFT không có cụm riêng (gần nhất 430011 "Malzahar lvl 7 reroll or 9 push for Baron", TB 4.66; TFTAcademy "Malzahar Prodigy" bậc B); bàn Cấp 6–10 + chỗ đứng do AI ghép. Cả 2 bài **chưa ai thử trong trận thật**.
+- **Số liệu rank thấp (Sắt–Vàng, MetaTFT 3 ngày, đội cuối):** `il`: Draven + Kai'Sa 3★ Cấp 7 TB 3.80 · Cấp 8 TB 2.11, nhất 38% · Cấp 9 TB 1.57, nhất 57%; cả hai mới 2★ ở Cấp 8 TB 4.61. `bn`: Malzahar + Syndra 3★ Cấp 7 TB 4.42 · + Baron Cấp 8 TB 2.20, nhất 34% (225 ván) · Cấp 9 TB 1.58, nhất 58% (177 ván) · không Baron Cấp 8 TB 2.81. Đây là số của **ván đã đạt** 3★, không phải xác suất đạt được.
+- **Illaoi (tiếng Việt: "Tiền Bản Quyền Bom Tấn"):** tung chiêu trong trận với người chơi được Danh Vọng theo vàng đang giữ (+1 mỗi 10v, tối đa 70v); đủ thì thành "Đĩa Bạch Kim": thêm Chống Chịu và mỗi lần tung chiêu ra vàng. Vì vậy bài `il` ôm 50–70v ở Cấp 6 rồi chỉ roll phần trên 50v ở Cấp 7. Bàn Phối Nhạc (2 Illbeats): giai đoạn 2–3 dồn vào VÀNG, từ 4-1 chuyển MÁU cho Braum (guide MetaTFT). Vayne mở bằng Draven 2★ + Kai'Sa 2★ + Olaf 2★ (`vyil`).
+- **Baron:** 5 **nhạc cụ Baron** là đơn vị trong shop (tên tiếng Việt lấy từ dữ liệu MetaTFT: Trống 1v · Phong Cầm 2v · Cello 3v · Trumpet 4v · Sứ Giả Khe Nứt 5v), nằm ghế, không ra sân. Có đủ 5 cùng lúc + Malzahar mạnh nhất gây 60.000 sát thương → mở Baron 7v, **chiếm 2 ô đội hình** (`O2` / `soO` trong `tree.js`). Khác với "nhạc cụ Beach Pop" (triệu hồi trên bàn cờ). Zac (Cấp 7) mở bằng 5 Beach Pop / Dũng Sĩ khác nhau → Annie đứng thay khi chưa mở (`zcbn`).
+- **Code mới:** `AB[k].rrCap` = cấp reroll (mặc định 6). `items.js` (`capMoc` dk, `cham`), `live.js` (`augPickTheoCap`, `aug.rr_o` = ô cao nhất còn nhắc "đừng đổi shop"), `quet.py` (luật 1c đọc `rr_o`). `NHACCU` + `nhacCan()` (data-comps.js): từ Cấp 6 khi Baron chưa mở, gửi `aug.nhac` + thêm vào `wanted` / `roster` / `costs` → máy quét khoanh "♪ NHẠC CỤ BARON"; mua rồi ghi `EARLY.nc` để thôi khoanh.
+- **AI tự đặt:** điều kiện `SANTOP` (Illaoi 2★ trước 3-2, Draven / Kai'Sa, máu 60; Malzahar, Syndra, 1 Gậy, máu 60), bàn `bn` Cấp 6–10, ô con thứ 9–10 của `il`, Ấn Beach Pop cho Braum / Ekko, số vàng roll ở Cấp 8–9 (= số lần đổi shop TB của cụm × 2v).
+- **Đã thử:** trang (`?nolive=1`) không lỗi console, 10 bài × 8 cấp khớp bàn cờ / số ô (Baron 2 ô), 2 kiểu xếp chưa mở Zac / Baron, phím 9, `capMoc` (Cấp 8+ có điều kiện), `rollPlan`, gói gửi máy quét (`rr_o` 4, `nhac`), Ashe vẫn `rr_o` 3, bề rộng điện thoại; máy quét bản sao trên ảnh trận 13/12: Cấp 7 dưới 50v bài `il` / `bn` nhắc "đừng đổi shop", Jhin không. **Chưa thử:** đọc chữ thẻ nhạc cụ thật trong shop (chưa có ảnh nào), tự ghi "đã mua nhạc cụ".

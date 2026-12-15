@@ -2,7 +2,7 @@
 // - Gửi danh sách tướng cần mua & dữ liệu Lõi để khoanh trên màn hình TFT.
 // - Nhận tướng vừa mua (tự tick Đã có) & kết quả quét 3 thẻ Lõi (tư vấn chọn/đổi).
 const AUG_DB = AUG.map(a => ({ en: a.n, vi: (AV[a.n] && AV[a.n][0]) || a.n, tier: a.t, types: a.ty }));
-const ROSTER_ALL = Object.keys(COST);
+const ROSTER_ALL = [...Object.keys(COST), ...Object.keys(typeof NHACCU !== "undefined" ? NHACCU : {})];     // + nhạc cụ Baron (bài bn)
 
 var LIVE_STATE = { ok: false, in_game: false, augments: null, lastBuy: "", lastBuyAt: 0, seen: {} };  // seen: tướng → số lượt đã hiện ở shop (chup.py đếm)
 var _lastSyncSig = "";
@@ -35,17 +35,23 @@ function getWantedUnits() {
       const dt = doiTam();
       if (dt) dt.team.forEach(u => { if ((HAVE[u] || 0) < 2) s.add(u); });
     }
+    // Bài có điều kiện: khoanh sớm tướng quyết định (Xayah) khi các điều kiện còn lại đã đủ, để biết mà mua (1★ bán lại không lỗ)
+    if (STG <= 3) Object.values(SANTOP).forEach(x => (x.khoanh || []).forEach(u => {
+      if (!HAVE[u] && x.dk().every(d => d[1] || d[0] === u)) s.add(u);
+    }));
     return [...s];
   }
   const s = new Set();
   const futNodes = branchNodes(sel, STG);
   const need2 = new Set();
+  const need3 = new Set();      // cần 3★ ở cấp này / cấp kế tiếp: đã 2★ vẫn khoanh tiếp (trước 15/12/2026 bài Ashe tới 2★ là ngừng khoanh)
   // Tướng 1–3 vàng chỉ khoanh khi cần trong 2 cấp tới (đỡ ôm tướng của cấp rất xa); tướng 4–5 vàng thấy là khoanh.
   const gan = (n, x) => (COST[x] || 0) >= 4 || n.row <= STG + 2;
   futNodes.forEach(n => {
     n.ch.forEach(c => {
       const ps = split(c[0]);
       if (c[1] >= 2) ps.forEach(x => need2.add(x));
+      if (c[1] >= 3 && n.row <= STG + 1) ps.forEach(x => need3.add(x));
       if (ps.length > 1) {
         const ch = pickedOf(c[0]);
         if (ch && COST[ch]) { if (gan(n, ch)) s.add(ch); }
@@ -63,16 +69,30 @@ function getWantedUnits() {
   activeUnlockTasks(sel, STG).forEach(t =>
     [...(t.k || []), ...(UHOLD[t.id] || [])].forEach(u => { if (COST[u]) s.add(u); })
   );
-  // Bỏ khoanh tướng đã 2★; tướng 4–5v chỉ cần 1★ (như Leona, Rell) có 1 con là ngừng khoanh để đỡ tốn vàng!
+  giuTheoLoi(sel).forEach(u => s.add(u));     // lõi Nhạc Hội Ionic Spark: cần đủ cả 10 con
+  nhacCan(sel).forEach(u => s.add(u));       // bài Ban Nhạc: nhạc cụ Baron chưa mua (Baron chưa mở khóa)
+  // Bỏ khoanh tướng đã 2★ (trừ con cần 3★); tướng 4–5v chỉ cần 1★ (như Leona, Rell) có 1 con là ngừng khoanh để đỡ tốn vàng!
   return [...s].filter(u => {
     const cur = HAVE[u] || 0;
-    if (cur >= 2) return false;
+    if (cur >= 3) return false;
+    if (cur === 2) return need3.has(u);
     if (cur >= 1 && (COST[u] || 0) >= 4 && !need2.has(u)) return false;
     return true;
   });
 }
 
-const ALL_TRAITS = ["Classical","Hitmaker","Jazz","Pentakill","Swiftstriker","Rock","Beach Pop","Choreographer","Heartsteel","K/DA","Ionic Spark","True Damage","Arcanist","Illbeats","Renegade","Slayer","Bodyguard","Frontman","Manager","Juggernaut","Prodigy","Encore"];
+// Roll ở cấp này là để TÌM AI: con cần lên sao mà chưa đủ, chủ lực trước, rồi con cầm đồ, rồi con đắt tiền
+function timRoll() {
+  const n = sel !== "all" && N.find(x => x.b === sel && x.row === STG);
+  if (!n) return [];
+  const diem = (u, c) => (u === CARRY[sel] ? 100 : 0) + (c[2] ? 20 : 0) + (c[1] >= 3 ? 10 : 0) + (COST[u] || 0);
+  return n.ch.filter(c => c[1] >= 2)
+    .map(c => ({ c, u: split(c[0]).length > 1 ? pickedOf(c[0]) : c[0] }))
+    .filter(x => x.u && COST[x.u] && (HAVE[x.u] || 0) < x.c[1])
+    .sort((a, b) => diem(b.u, b.c) - diem(a.u, a.c)).map(x => x.u);
+}
+
+const ALL_TRAITS = ["Classical","Hitmaker","Jazz","Pentakill","Swiftstriker","Rock","Beach Pop","Choreographer","Heartsteel","K/DA","Ionic Spark","True Damage","Arcanist","Illbeats","Renegade","Slayer","Bodyguard","Frontman","Manager","Juggernaut","Prodigy","Encore","Hyperpop","Trickshot","Gu Feng"];
 // Lõi mở bài: chỉ lõi hợp 1–2 bài mới QUYẾT ĐỊNH bài ("chốt bài X"); lõi hợp ≥ 3 bài chỉ là "hợp nhiều bài".
 const tenNgan = k => BR[k][0].split(" ")[0];
 const [LOI_HINTS, LOI_NHE] = (() => {
@@ -87,10 +107,11 @@ const [LOI_HINTS, LOI_NHE] = (() => {
   return [m, nhe];
 })();
 
-// Đoán lượt chọn lõi theo cấp đang đứng (bài reroll đứng Cấp 5–6 lâu hơn các bài khác)
+// Đoán lượt chọn lõi theo cấp đang đứng (bài reroll Cấp 6 đứng Cấp 5–6 lâu hơn các bài khác; reroll Cấp 7 thì như bài thường)
 function augPickTheoCap() {
   if (STG <= 1) return 1;
-  return STG <= ((AB[sel] || {}).kieu === "reroll" ? 2 : 3) ? 2 : 3;
+  const a = AB[sel] || {};
+  return STG <= (a.kieu === "reroll" && (a.rrCap || 6) <= 6 ? 2 : 3) ? 2 : 3;
 }
 const TYV2 = { Econ: "Kinh tế", Items: "Trang bị", Combat: "Chiến đấu", Traits: "Tộc/hệ", Scaling: "Tăng tiến" };
 var _luotGui = 0;           // lượt chọn lõi đã gửi máy quét lần cuối
@@ -243,7 +264,8 @@ function pushSync(force) {
   if (!force && sig === _lastSyncSig) return;
   _lastSyncSig = sig;
   const spec = typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {};
-  const allOurTraits = new Set(Object.values(AB).flatMap(x => x.tr || []));
+  // Chưa chốt bài: bài có điều kiện chỉ góp TỘC CHÍNH (tộc phụ của nó không làm lõi lạc tộc thành "hợp")
+  const allOurTraits = new Set(Object.entries(AB).flatMap(([k, x]) => SANTOP[k] ? (x.tr || []).slice(0, 1) : x.tr || []));
   const myTrSet = hasB ? new Set(C.tr || []) : allOurTraits;
   const recNames = new Set((C.rec || []).map(x => x[0]));
   const recWhy = Object.fromEntries((C.rec || []).map(([n, w]) => [n, w]));
@@ -254,6 +276,7 @@ function pushSync(force) {
   ])];
   const costsG = { ...COST };
   Object.entries(TEN_GAME).forEach(([g, t]) => { if (COST[t]) costsG[g] = COST[t]; });
+  Object.assign(costsG, typeof NHACCU !== "undefined" ? NHACCU : {});
   const payload = {
     roster: ROSTER_ALL,
     wanted: wanted.flatMap(tenGame),
@@ -275,6 +298,9 @@ function pushSync(force) {
       adv_early: C.advEarly || "",
       adv_late: C.advLate || "",
       stage: STG,
+      // Tướng đã 2★ và đang cần lên 3★: máy quét ghi "↑ LÊN 3★" thay vì "↑ LÊN 2★"
+      sao3: wanted.filter(u => HAVE[u] === 2).flatMap(tenGame),
+      tim: hasB ? timRoll() : [],
       // Mốc lên cấp của bài: [cấp, vòng, lượt, có điều kiện?]. Máy quét đọc được vòng + cấp thì khoanh nút Mua XP khi đã qua mốc
       lv_moc: typeof capMoc === "function" ? capMoc(sel).map(m => [m.cap, m.muon[0], m.muon[1], m.dk ? 1 : 0, m.som[0], m.som[1]]) : [],
       // Kế hoạch roll từng ô cấp (rollPlan trong items.js): máy quét khoanh nút "Đổi lại" ghi roll tới còn bao nhiêu vàng + tìm ai
@@ -286,6 +312,10 @@ function pushSync(force) {
       chosen: ag.map(a => ({ en: a.en, types: a.ty || [] })),
       items: { xong: doXong, manh: doManh },
       kieu: C.kieu || "",
+      // Bài reroll: ô (hàng) cao nhất còn nhắc "chưa đủ 50v, đừng đổi shop" (Ashe: Cấp 6 → 3 · Illaoi / Baron: Cấp 7 → 4)
+      rr_o: C.kieu === "reroll" ? capHang(C.rrCap || 6) : 3,
+      // Nhạc cụ Baron còn thiếu (bài bn): máy quét ghi "♪ NHẠC CỤ BARON" thay vì "★ MUA"
+      nhac: hasB ? nhacCan(sel) : [],
       // Số liệu từ các trang (data-augfit.js): bậc lõi theo lượt · lõi hợp bài đang chơi · loại lõi bài nên lấy từng lượt
       by_stage: typeof AUGST !== "undefined" ? AUGST : {},
       fit: sel !== "all" && typeof AUGFIT !== "undefined" ? AUGFIT[sel] || {} : {},
@@ -463,12 +493,19 @@ async function pollLive() {
       const notes = [];
       d.bought.forEach(u0 => {
         const u = tenTool(u0);
+        if (typeof NHACCU !== "undefined" && NHACCU[u]) {          // mua nhạc cụ Baron: ghi lại để thôi khoanh
+          if (!(EARLY.nc || []).includes(u)) { EARLY.nc = [...(EARLY.nc || []), u]; notes.push(`nhạc cụ ${u} (${EARLY.nc.length}/5)`); changed = true; }
+          return;
+        }
         if (!COST[u]) return;
         const cnt = (EARLY.u[u] || 0) + 1;
         EARLY.u[u] = cnt;
-        if (cnt >= 3) {
-          HAVE[u] = 2;
-          notes.push(`${u} (đã lên 2★!)`);
+        if (cnt >= 9) {
+          HAVE[u] = 3;
+          notes.push(`${u} (đã lên 3★!)`);
+        } else if (cnt >= 3) {
+          if (!(HAVE[u] >= 3)) HAVE[u] = 2;
+          notes.push(cnt === 3 ? `${u} (đã lên 2★!)` : `${u} (${cnt}/9)`);
         } else {
           if (!HAVE[u]) HAVE[u] = 1;
           notes.push(`${u} (${cnt}/3)`);

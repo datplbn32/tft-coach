@@ -882,6 +882,11 @@ def read_xp(img, dx, cap):
 HANG_NUT = (1620, 975, 1800, 1010)  # nút "CHƠI LẠI" (sảnh chờ cũng có nút xanh ở đây nhưng không có hàng vàng)
 HANG_Y0, HANG_DY = 111, 86          # tâm hàng 1, khoảng cách giữa 8 hàng
 HANG_X = (300, 500)                 # khúc giữa hàng (sau ảnh đại diện, chỗ tên người chơi)
+# Trận ĐẤU THƯỜNG: bảng không có ô điểm xếp hạng bên phải nên 8 hàng cao hơn, thanh kéo dài tới x≈1820, hàng của mình chỉ
+# phủ vàng MỜ (14/12/2026: trận hạng 7 không ghi được hạng, 1 trận hạng 2 bị đọc thành 3 vì dùng nhầm toạ độ xếp hạng)
+HANG_T_Y0, HANG_T_DY = 130, 100.7   # tâm hàng 1, khoảng cách giữa 8 hàng
+HANG_T_X = (440, 660)               # khúc sau tên người chơi, trước ảnh tướng
+HANG_T_PHAI = (1640, 1760)          # khúc cuối thanh: chỉ kiểu Đấu Thường mới có thanh tối ở đây
 
 
 def _trung_vi(img, box):
@@ -893,6 +898,21 @@ def read_hang(img):
     r, g, b = _trung_vi(img, HANG_NUT)
     if not (b > 160 and 90 <= g <= 175 and r < 70):
         return None
+    # Kiểu Đấu Thường? Ở cuối thanh (x≈1700): chỗ có hàng thì TỐI, khe giữa 2 hàng thì SÁNG (đo 78 ảnh cũ: 7/7 hàng, kiểu xếp hạng ≤ 3/7)
+    a = np.asarray(img.convert("RGB")).astype(int)
+    ys = [round(HANG_T_Y0 + HANG_T_DY * i) for i in range(8)]
+    x0, x1 = HANG_T_PHAI
+    toi = sum(a[y - 8:y + 9, x0:x1].mean() < a[y + 42:y + 59, x0:x1].mean() - 12 for y in ys[:7])
+    if toi >= 6:
+        x0, x1 = HANG_T_X
+        ds = []
+        for y in ys:
+            r, g, b = np.median(a[y - 10:y + 11, x0:x1].reshape(-1, 3), axis=0)
+            ds.append((r + g) / 2 - b)
+        to = [i for i, d in enumerate(ds) if d >= 34]          # hàng của mình đo được 41–47, hàng khác ≤ 23
+        if len(to) != 1 or any(d > 28 for i, d in enumerate(ds) if i != to[0]):
+            return None
+        return to[0] + 1
     vang = []
     for i in range(8):
         y = HANG_Y0 + HANG_DY * i
@@ -1027,14 +1047,18 @@ class ScreenScanner:
 
             # Tạo khung khoanh quanh tướng nên mua (bỏ qua thẻ 1-3v bị xám do thiếu vàng)
             costs = ctx.get("costs") or {}
+            sao3 = set((ctx.get("aug") or {}).get("sao3") or [])     # đã 2★, bài cần 3★ (bài reroll)
+            nhac = set((ctx.get("aug") or {}).get("nhac") or [])     # nhạc cụ Baron còn thiếu (bài Ban Nhạc)
             for name, x, afford in zip(shop_now, SHOP_X, affords):
                 if name and name in wanted:
                     if not afford:
                         if (costs.get(name) or 1) >= 4:
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#f97316", "Thiếu vàng"))
                         continue
-                    if name in have:
-                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15", "↑ LÊN 2★"))
+                    if name in nhac:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e", "♪ NHẠC CỤ BARON\nMUA (đã có thì thôi)"))
+                    elif name in have:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15", "↑ LÊN 3★" if name in sao3 else "↑ LÊN 2★"))
                     else:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e", "★ MUA"))
         else:
@@ -1079,18 +1103,21 @@ class ScreenScanner:
                 self.xp = x
             self._xp_tam = x
 
-        # 1c. Bài reroll đang ở cấp đổi shop chậm (Cấp 5–6) mà CHƯA đủ 50 vàng → khoanh nút "Đổi lại" để nhắc đừng đổi shop.
+        # 1c. Bài reroll đang ở cấp đổi shop chậm (Cấp 5 tới cấp reroll: aug.rr_o, Ashe 3 = Cấp 6, Illaoi / Baron 4 = Cấp 7) mà CHƯA đủ 50 vàng
+        #     → khoanh nút "Đổi lại" để nhắc đừng đổi shop.
         #     (Trận 11/12/2026: người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không lần nào chạm 50v.) Máu ≤ 40 thì thôi nhắc.
         aug_k = ctx.get("aug") or {}
         hang = CAP_HANG.get(self.cap) if self.cap else aug_k.get("stage")     # đọc được cấp thật thì dùng, không thì theo ô người chơi bấm
         mau_thap = self.hp is not None and self.hp <= 40
-        if (shop_now is not None and aug_k.get("kieu") == "reroll" and hang in (2, 3)
+        rr_o = aug_k.get("rr_o") if isinstance(aug_k.get("rr_o"), int) else 3
+        if (shop_now is not None and aug_k.get("kieu") == "reroll" and hang is not None and 2 <= hang <= rr_o
                 and self.gold is not None and self.gold < 50 and not mau_thap and _nut_hien(img, NUT_DOI, dx)):
             x0, y0, x1, y1 = NUT_DOI
             boxes.append((x0 + dx, y0, x1 + dx, y1, "#f97316", f"CHƯA ĐỦ 50v ({self.gold}v)\nđừng đổi shop", {"cho": "trai", "loai": "khong_doi_shop"}))
 
         # 1d. Đã qua mốc lên cấp của bài (trang web gửi trong aug.lv_moc: [cấp, vòng, lượt, có điều kiện?]) mà cấp còn thấp
         #     → khoanh nút "Mua XP". Cấp 7 trở lên tốn nhiều vàng nên chỉ nhắc khi đã có 50v hoặc máu ≤ 40 (luật do AI đặt, không lấy từ guide).
+        nhac_xp = False
         if shop_now is not None and self.cap and self.vong and (self.gold is None or self.gold >= 4):
             nen = None
             for m in aug_k.get("lv_moc") or []:
@@ -1104,24 +1131,44 @@ class ScreenScanner:
             # Đã bắt đầu nhắc lên cấp này trong vòng này → giữ khung tới khi lên xong, dù bấm Mua XP làm vàng xuống dưới 50
             # (13/12: bấm được vài lần, vàng < 50 thì khung biến mất, không biết bấm tiếp hay dừng)
             dang = bool(nen and self._xp_bat and self._xp_bat == (nen[0], self.vong))
-            if nen and (dang or nen[0] <= 6 or mau_thap or (self.gold is not None and self.gold >= 50)) and _nut_hien(img, NUT_XP, dx):
+            can = XP_MAX.get(self.cap)
+            lan = None                                      # số lần bấm Mua XP còn thiếu để lên cấp (mỗi lần 4 vàng = 4 XP)
+            if nen and self.xp is not None and can and nen[0] == self.cap + 1 and self.gold is not None:
+                lan = -(-(can - self.xp) // 4)
+            thieu = lan * 4 - self.gold if lan is not None else 0
+            # ÔM VÀNG: đã QUA vòng mốc, đủ vàng lên cấp ngay mà chưa bấm, trong khi máu đang tụt (≤ 60) hoặc vàng thừa hẳn 30v.
+            # Trận 13/12 (Vayne, hạng 7): từ 4-5 tới 5-1 vàng 57 → 101, máu 49 → 27, khung xanh nhắc 4 vòng mà chưa bấm
+            # (chờ đủ vàng cho cả "lên cấp + roll 40v"). Luật do AI đặt, guide không ghi mốc máu.
+            om = bool(nen and lan is not None and thieu <= (0 if nen[0] <= 8 else -20) and self.vong > nen[1]
+                      and ((self.hp is not None and self.hp <= 60) or self.gold >= lan * 4 + 30))
+            # Cấp 7 trở lên mà còn thiếu hơn 12v thì thôi nhắc (trận Jhin 13/12: 7v vẫn nhắc "thiếu 50v" suốt 9 vòng)
+            xa_qua = bool(nen and nen[0] >= 7 and thieu > 12)
+            # Máu ≤ 40 mà cấp kế là Cấp 9 trở lên: chỉ nhắc lên cấp khi lên xong còn ≥ 30v để roll; không thì ở lại roll nâng 2★
+            # (khung đỏ ở nút Đổi lại bên dưới). Luật do AI đặt, guide không ghi mốc máu.
+            o_lai = bool(nen and nen[0] >= 9 and mau_thap and lan is not None and thieu > -30)
+            if (nen and not xa_qua and not o_lai and (dang or om or nen[0] <= 6 or mau_thap or (self.gold is not None and self.gold >= 50))
+                    and _nut_hien(img, NUT_XP, dx)):
                 self._xp_bat = (nen[0], self.vong)
+                nhac_xp = True
                 x0, y0, x1, y1 = NUT_XP
-                mau_xp, nhan = "#38bdf8", f"LÊN CẤP {nen[0]} (mốc {nen[1][0]}-{nen[1][1]})"
-                can = XP_MAX.get(self.cap)
-                if self.xp is not None and can and nen[0] == self.cap + 1 and self.gold is not None:
-                    lan = -(-(can - self.xp) // 4)          # mỗi lần Mua XP: 4 vàng = 4 XP
-                    if self.gold >= lan * 4:
+                mau_xp, nhan, loai_xp = "#38bdf8", f"LÊN CẤP {nen[0]} (mốc {nen[1][0]}-{nen[1][1]})", "len_cap"
+                if om:
+                    mau_xp, loai_xp = "#ef4444", "om_vang"
+                    nhan = (f"MÁU {self.hp}: " if self.hp is not None and self.hp <= 60 else "") + f"LÊN CẤP {nen[0]} NGAY (trễ mốc {nen[1][0]}-{nen[1][1]})"
+                if lan is not None:
+                    if thieu <= 0:
                         nhan += f"\nBẤM MUA XP {lan} lần ({lan * 4}v) → còn {self.gold - lan * 4}v"
                     else:
-                        mau_xp, nhan = "#f97316", nhan + f"\nThiếu {lan * 4 - self.gold}v (cần bấm {lan} lần = {lan * 4}v)"
+                        mau_xp, nhan = "#f97316", nhan + f"\nThiếu {thieu}v (cần bấm {lan} lần = {lan * 4}v)"
                 else:
                     nhan += "\nBẤM MUA XP tới khi lên cấp"
                 rp = aug_k.get("roll") or []
                 o = CAP_HANG.get(nen[0])
-                if o is not None and o < len(rp) and rp[o] and rp[o][0] in ("nhe", "xa") and rp[o][1]:
+                if om:
+                    nhan += "\nrồi ROLL số vàng còn lại · ĐỪNG ôm vàng"
+                elif o is not None and o < len(rp) and rp[o] and rp[o][0] in ("nhe", "xa") and rp[o][1]:
                     nhan += f"\nrồi ROLL ~{rp[o][1]}v"
-                boxes.append((x0 + dx, y0, x1 + dx, y1, mau_xp, nhan, {"cho": "trai", "loai": "len_cap"}))
+                boxes.append((x0 + dx, y0, x1 + dx, y1, mau_xp, nhan, {"cho": "trai", "loai": loai_xp}))
 
         # 1e. Kế hoạch roll của bài ở cấp đang chơi (trang web gửi aug.roll[ô] = [kiểu, số vàng]) → khoanh nút "Đổi lại":
         #     "ROLL tới còn Xv + Tìm: A, B, C" (X = vàng lúc vào lượt roll trừ số vàng guide ghi), tới nơi thì "DỪNG ROLL".
@@ -1140,7 +1187,7 @@ class ScreenScanner:
                 except (TypeError, ValueError):
                     pass
             toi = som is not None and self.vong >= som      # cấp không có mốc riêng (Cấp 3) → không khoanh
-            tim = ", ".join(u for u in (ctx.get("wanted") or [])[:3])
+            tim = ", ".join(u for u in (aug_k.get("tim") or ctx.get("wanted") or [])[:3])      # trang web xếp sẵn: chủ lực trước
             tim = f"\nTìm: {tim}" if tim else ""
             loai, so = plan[0], int(plan[1] or 0)
             x0, y0, x1, y1 = NUT_DOI
@@ -1167,6 +1214,9 @@ class ScreenScanner:
                 boxes.append((x0 + dx, y0, x1 + dx, y1, "#ef4444", f"MÁU {self.hp}: ROLL tới khi đủ 3★\ngiữ ~10v{tim}", dict(o_r, loai="roll_mau_thap")))
             elif loai == "roll" and dang and tim:
                 boxes.append((x0 + dx, y0, x1 + dx, y1, "#a855f7", f"ROLL (guide không ghi số vàng){tim}", o_r))
+            elif mau_thap and self.gold >= 20 and not nhac_xp and not dang and self.cap >= 6 and loai != "reroll":
+                # Máu ≤ 40, còn ≥ 20v, không có gì để lên cấp ngay: roll nâng 2★ thay vì ôm vàng (luật do AI đặt, không lấy từ guide)
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#ef4444", f"MÁU {self.hp}: ROLL nâng 2★\ngiữ ~10v · ĐỪNG ôm vàng{tim}", dict(o_r, loai="roll_mau_thap")))
             elif vua_roll and not mau_thap and (loai == "khong" or (loai in ("nhe", "xa") and not dang)):
                 ly_do = ("giữ vàng lấy lãi" if loai == "khong" else f"chờ mốc {som[0]}-{som[1]}" if not toi and som
                          else "đã qua lượt roll của cấp này: giữ vàng lên cấp")

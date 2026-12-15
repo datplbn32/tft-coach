@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_9t_gop";
+const COMP_VER = "top1_12_ilbn";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -81,6 +81,34 @@ const AP_SLUGS = new Set([
 const isFront = name => RL[split(name)[0]] === "f";
 const haveAny = name => !!name && split(name).some(u => HAVE[u]);
 const locked = u => !!LOCKT[u] && !LOCKT[u].some(id => DONE[id]) && !HAVE[u];
+
+// Bàn cờ của 1 cấp có thể có NHIỀU KIỂU XẾP (thẻ chọn phía trên bàn cờ):
+//   `pre` = lúc CHƯA mở khóa tướng `pre.khi` (vd. Vladimir: 2 hàng đầu chỉ được có 1 tướng) · `u` / `tip` = kiểu của guide (đã mở)
+//   `alt` = kiểu thay thế sau khi mở (vd. kéo tank lên hàng 1), người chơi tự chọn; nhớ theo bài trong `EARLY.hxa` (hết khi Ván mới).
+// Tool tự chọn kiểu ĐANG ÁP DỤNG (ap) theo trạng thái mở khóa + lựa chọn alt; bấm thẻ khác lúc chưa mở chỉ là xem tạm (HEXV, không lưu).
+// thuc = true: bỏ qua phần xem tạm (phần chia đồ luôn tính theo bàn cờ đang áp dụng).
+const HEXV = {};
+function hexOf(b, row, thuc) {
+  const hd = typeof HEX !== "undefined" && HEX[b] && HEX[b][row];
+  if (!hd) return null;
+  if (!hd.pre && !hd.alt) return hd;
+  const k = b + row, tu = hd.pre && locked(hd.pre.khi) ? 0 : 1;           // 0 = chưa mở, 1 = đã mở
+  const ap = tu === 0 ? 0 : hd.alt && (EARLY.hxa || {})[b] ? 2 : 1;       // kiểu đang áp dụng
+  if (HEXV[k] && HEXV[k][0] !== tu) delete HEXV[k];                       // vừa mở khóa / bỏ tick: quay về kiểu đang áp dụng
+  const v = !thuc && HEXV[k] ? HEXV[k][1] : ap;
+  const x = v === 0 ? hd.pre : v === 2 ? hd.alt : hd;
+  return { u: x.u, tip: x.tip, pre: hd.pre, alt: hd.alt, v, tu, ap };
+}
+
+function hexTabsHtml(n, hd) {
+  if (!hd.pre && !hd.alt) return "";
+  const tabs = [];
+  if (hd.pre) tabs.push([0, [hd.pre.khi], "🔒 Chưa mở", "Kiểu xếp khi CHƯA mở " + hd.pre.khi]);
+  tabs.push(hd.pre ? [1, [hd.pre.khi], "✓ Đã mở", "Kiểu xếp khi ĐÃ mở " + hd.pre.khi + " (theo guide)"] : [1, hd.alt.goc || [], hd.alt.gocNhan || "Theo guide", "Kiểu xếp theo guide"]);
+  if (hd.alt) tabs.push([2, hd.alt.mat || [], hd.alt.nhan || "Kiểu khác", hd.alt.title || "Kiểu xếp khác"]);
+  return `<div class="hxv">${tabs.map(([i, mat, nhan, tt]) => `<button type="button" class="hxvb${hd.v === i ? " on" : ""}${hd.ap === i ? " now" : ""}" data-hexv="${esc(n.b + n.row)}:${i}" title="${esc(tt + (hd.ap === i ? " (đang áp dụng)" : hd.tu === 1 && i ? " (bấm để chọn)" : " (bấm để xem)"))}">${mat.map(u => `<img src="${face(u)}" alt="" ${FBI}>`).join("")}${esc(nhan)}</button>`).join("")}</div>`;
+}
+
 const lockTag = u => locked(u) ? `<div class="it lk"><span>🔒 chưa mở</span></div>` : "";
 
 function branchNodes(branch, minRow = 0) {
@@ -186,13 +214,15 @@ function chip([name, stars, items, holdFor], node, onBoard, usedSubs) {
   const sub = showMiss ? tempSub(node, single || parts[0], onBoard, usedSubs) : null;
   const subTag = sub ? `<div class="it sub${sub.own ? " own" : ""}" title="${esc(sub.tip)}"><span>${esc(sub.txt)}</span></div>` : "";
   const title = canTog
-    ? (HAVE[single] >= 2 ? `${single} (đã 2★ — bấm để bỏ)` : hasIt ? `${single} (1★ — bấm lần nữa để đánh dấu 2★)` : `${single} (chưa có — bấm nếu đã mua)`)
+    ? (HAVE[single] >= 2 ? `${single} (đã ${HAVE[single]}★ — bấm để ${HAVE[single] === 2 && can3(single) ? "đánh dấu 3★" : "bỏ"})` : hasIt ? `${single} (1★ — bấm lần nữa để đánh dấu 2★)` : `${single} (chưa có — bấm nếu đã mua)`)
     : "";
   const faceImg = single && COST[single] && !isAlt ? `<img class="fc" src="${face(single)}" alt="" ${FBI}>` : "";
-  const mark = HAVE[single] >= 2 ? ` <span class="okm s2">2★</span>` : hasIt ? ` <span class="okm">✓</span>` : "";
+  const mark = HAVE[single] >= 2 ? ` <span class="okm s2">${HAVE[single]}★</span>` : hasIt ? ` <span class="okm">✓</span>` : "";
   const label = isAlt ? altHtml(name) : `${esc(name)}${mark}`;
 
-  const starHtml = stars >= 2
+  const starHtml = stars >= 3
+    ? `<div class="st s2" title="Cần nâng lên 3★">★★★</div>`
+    : stars === 2
     ? `<div class="st s2" title="Cần nâng lên 2★">★★</div>`
     : `<div class="st s1" title="1★ là đủ — KHÔNG cố đốt tiền roll 2★">1★ đủ</div>`;
   return `<div class="ch">
@@ -225,6 +255,9 @@ function ownedSubsOf(n) {
 }
 
 // ===== 4. Tính toán ô trống, tự đưa tướng 4–7v có sớm lên sân, bán/đổi tướng =====
+// Tướng chiếm nhiều ô đội hình (Baron Nashor: 2 ô) → đếm số ô thật của 1 cấp
+const O2 = { "Baron Nashor": 2 };
+const soO = ch => ch.reduce((s, c) => s + (O2[PICK[c[0]] || split(c[0])[0]] || 1), 0);
 function slotPool(n) {
   const real = n.ch;
   const realHas = x => real.some(c => split(c[0]).includes(x));
@@ -239,7 +272,7 @@ function slotPool(n) {
     .filter(x => HAVE[x])
     .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? COST[b] - COST[a] : 0));
 
-  return { g, later, own0, k: Math.max(0, (SLOTS[n.row] || 0) - real.length) };
+  return { g, later, own0, k: Math.max(0, (SLOTS[n.row] || 0) - soO(real)) };
 }
 
 function fillers(n) {
@@ -344,7 +377,7 @@ function board0(n) {
     const it = futIt(swapIn);
     return `<div class="ch">
       ${c[1] >= 2 ? `<div class="st s2">★★</div>` : `<div class="st s1">1★ đủ</div>`}
-      <div class="nm hasf tog" style="--k:${col}" data-tog="${esc(swapIn)}" title="${esc(swapIn)} (${HAVE[swapIn] >= 2 ? "đã 2★ — bấm để bỏ" : "1★ — bấm lần nữa để đánh dấu 2★"})"><img class="fc" src="${face(swapIn)}" alt="" ${FBI}>${esc(swapIn)} ${HAVE[swapIn] >= 2 ? `<span class="okm s2">2★</span>` : `<span class="okm">✓</span>`}</div>
+      <div class="nm hasf tog" style="--k:${col}" data-tog="${esc(swapIn)}" title="${esc(swapIn)} (${HAVE[swapIn] >= 2 ? "đã lên sao — bấm để bỏ" : "1★ — bấm lần nữa để đánh dấu 2★"})"><img class="fc" src="${face(swapIn)}" alt="" ${FBI}>${esc(swapIn)} ${HAVE[swapIn] >= 2 ? `<span class="okm s2">2★</span>` : `<span class="okm">✓</span>`}</div>
       <div class="was">${pic(key)}<s>${esc(key)}</s></div>
       ${itemIcons(swapIn, it.length ? it : [defaultItemCat(swapIn)])}
     </div>`;
@@ -355,13 +388,13 @@ function board0(n) {
       <div class="chips">${n.ch.map(c => chip(c, n, onBoard, usedSubs)).join("")}</div>`;
   }
 
-  const k = Math.max(0, lv - real.length);
+  const k = Math.max(0, lv - soO(real));
   const missF = real.filter(c => { const key = PICK[c[0]] || c[0]; return !swMap.has(key) && !haveAny(c[0]) && isFront(c[0]); }).length;
   const missB = real.filter(c => { const key = PICK[c[0]] || c[0]; return !swMap.has(key) && !haveAny(c[0]) && !isFront(c[0]); }).length;
   const needTxt = (missF || missB)
     ? ` · Thiếu: ${missF ? missF + " hàng đầu" : ""}${missF && missB ? ", " : ""}${missB ? missB + " hàng sau" : ""}`
     : " · Đủ tướng ✓";
-  const cap = (real.length > lv
+  const cap = (soO(real) > lv
     ? `Sân ${lv} ô: chọn ${lv}/${real.length}`
     : k ? `Sân ${lv} ô: ${real.length} chính + ${k} ${fillLabel === "Tự chọn" ? "tự chọn" : "Cổ Điển"}` : `Sân ${lv} ô`) + needTxt;
   const { g, own0 } = slotPool(n);
@@ -375,8 +408,8 @@ function board0(n) {
     const fillChips = show.map(x => {
       const col = KC[cost(x)] || "#8a94a6";
       if (HAVE[x]) {
-        const mk = HAVE[x] >= 2 ? `<span class="okm s2">2★</span>` : `<span class="okm">✓</span>`;
-        return `<div class="ch"><div class="nm hasf tog" style="--k:${col}" data-tog="${esc(x)}" title="${esc(x)} (${HAVE[x] >= 2 ? "đã 2★ — bấm để bỏ" : "1★ — bấm lần nữa để đánh dấu 2★"})"><img class="fc" src="${face(x)}" alt="" ${FBI}>${esc(x)} ${mk}</div>${futIt(x).length ? itemIcons(x, futIt(x)) : '<div class="it"><span>đã có</span></div>'}</div>`;
+        const mk = HAVE[x] >= 2 ? `<span class="okm s2">${HAVE[x]}★</span>` : `<span class="okm">✓</span>`;
+        return `<div class="ch"><div class="nm hasf tog" style="--k:${col}" data-tog="${esc(x)}" title="${esc(x)} (${HAVE[x] >= 2 ? "đã lên sao — bấm để bỏ" : "1★ — bấm lần nữa để đánh dấu 2★"})"><img class="fc" src="${face(x)}" alt="" ${FBI}>${esc(x)} ${mk}</div>${futIt(x).length ? itemIcons(x, futIt(x)) : '<div class="it"><span>đã có</span></div>'}</div>`;
       }
       return `<div class="ch"><div class="nm sug hasf tog" style="--k:${col}" data-tog="${esc(x)}" title="${esc(x)} (bấm nếu đã mua)"><img class="fc" src="${face(x)}" alt="" ${FBI}>${esc(x)}</div></div>`;
     }).join("");
@@ -657,7 +690,7 @@ function board(n) {
 }
 
 function hexGridHtml(n) {
-  const hd = typeof HEX !== "undefined" && HEX[n.b] && HEX[n.b][n.row];
+  const hd = hexOf(n.b, n.row);
   if (!hd) return "";
   const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
   const tam = ownedSubsOf(n);     // Viego → Taric: ô của Viego vẽ Taric (đang đứng tạm)
@@ -671,6 +704,7 @@ function hexGridHtml(n) {
   }
   const tenDo = f => (typeof itTen === "function" ? itTen(f) : f);
   const occ = new Map();
+  const trenBan = new Set(hd.u.flatMap(x => split(x[2])));
   hd.u.forEach(([r, c, raw]) => occ.set(r + "," + c, raw));
   const sx = 50, sy = 41, pad = 6;
   const cells = [];
@@ -698,7 +732,7 @@ function hexGridHtml(n) {
       const col = KC[COST[u]] || "#8a94a6";
       const st = HAVE[u] || 0;
       const sName = (typeof SHORT_NM !== "undefined" && SHORT_NM[u]) || u;
-      const badge = st >= 2 ? `<span class="hxst s2">2★</span>` : st === 1 ? `<span class="hxst">✓</span>` : "";
+      const badge = st >= 2 ? `<span class="hxst s2">${st}★</span>` : st === 1 ? `<span class="hxst">✓</span>` : "";
 
       let its = [];
       if (sw) {
@@ -710,7 +744,8 @@ function hexGridHtml(n) {
         if (ch && ch[2] && !(ch[3] && HAVE[ch[3]])) its = (UB[ch[3] || u] || []).slice(0, 3);
         else if (r6ch) its = (UB[u] || []).slice(0, 3);
       }
-      const t = !sw && !st ? tam.get(u) : null;
+      const t0 = !sw && !st ? tam.get(u) : null;
+      const t = t0 && !trenBan.has(t0) ? t0 : null;     // tướng đã có ô riêng trên bàn này thì không vẽ thêm lần nữa ở ô "tạm"
       let itHtml = its.length
         ? `<div class="hxits">${its.map(([f, v]) => `<img src="${CDNI("items/" + f)}" alt="${esc(v)}" title="${esc(v)}" ${FBI}>`).join("")}</div>`
         : "";
@@ -730,7 +765,7 @@ function hexGridHtml(n) {
         </div>`);
         continue;
       }
-      const tip = `${u}${sw ? ` (thay sớm cho ${picked})` : ""} · ${COST[u]}v (${st >= 2 ? "đã 2★ — bấm bỏ" : st === 1 ? "1★ — bấm lên 2★" : "chưa có — bấm đánh dấu"})`;
+      const tip = `${u}${sw ? ` (thay sớm cho ${picked})` : ""} · ${COST[u]}v (${st >= 2 ? `đã ${st}★ — bấm ${st === 2 && can3(u) ? "đánh dấu 3★" : "bỏ"}` : st === 1 ? "1★ — bấm lên 2★" : "chưa có — bấm đánh dấu"})`;
       cells.push(`<div class="hx occ tog${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${col}" data-tog="${esc(u)}" title="${esc(tip)}">
         <div class="hxf"><div class="hxi"><img src="${face(u)}" alt="${esc(u)}" ${FBI}><span class="hxn">${esc(sName)}</span></div></div>
         ${badge}${itHtml}
@@ -741,7 +776,7 @@ function hexGridHtml(n) {
 }
 
 function hexBoxHtml(n) {
-  const hd = typeof HEX !== "undefined" && HEX[n.b] && HEX[n.b][n.row];
+  const hd = hexOf(n.b, n.row);
   if (!hd) return "";
   const curR = ROWS[n.row] || ROWS[0];
   const actTasks = activeUnlockTasks(n.b, n.row);
@@ -749,12 +784,14 @@ function hexBoxHtml(n) {
   const tips = [...tipList, ...actTasks.slice(0, 1).map(t => "🔒 " + t.t.split("\n")[0])];
   let selNow = "all";
   try { selNow = sel; } catch (_) {}     // lần vẽ đầu tiên chạy trước khi khai báo sel (let) → coi như "all"
-  if (n.row === STG && (selNow === "all" || n.b === selNow)) ownedSubsOf(n).forEach((t, u) => tips.unshift(`${t} đứng TẠM ở ô của ${u} (ô ghi "tạm" trên bàn cờ). Mua được ${u} thì đổi vào, rồi mới bán ${t}.`));
+  const trenBan = new Set(hd.u.flatMap(x => split(x[2])));     // kiểu xếp "chưa mở khóa" không vẽ ô của tướng chưa mở → không nhắc "đứng tạm"
+  if (n.row === STG && (selNow === "all" || n.b === selNow)) ownedSubsOf(n).forEach((t, u) => trenBan.has(u) && tips.unshift(`${t} đứng TẠM ở ô của ${u} (ô ghi "tạm" trên bàn cờ). Mua được ${u} thì đổi vào, rồi mới bán ${t}.`));
   if (n.row === STG && typeof mauThap === "function" && mauThap()) tips.unshift(`⚠ Máu còn ${mauHienTai()}: dùng vàng để mạnh lên NGAY, ghép hết đồ, đừng giữ lãi.`);
   const nowBox = tips.length
     ? `<div class="nowbox"><b>Làm gì ngay lúc này (${esc(curR.l)} · ${esc(rowR(n.b, n.row))})</b><ul>${tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`
     : "";
   return `<h3>Xếp đội hình · ${esc(curR.l)} <small>Hàng 1 trên · Hàng 4 dưới</small></h3>
+    ${hexTabsHtml(n, hd)}
     ${hexGridHtml(n)}
     ${hd.tip ? `<div class="hxtip">${esc(hd.tip)}</div>` : ""}
     ${typeof tipTocHtml === "function" ? tipTocHtml(hd.u.flatMap(x => split(x[2]).slice(0, 1))) : ""}
@@ -1152,9 +1189,12 @@ function goStg() {
 
 function syncHave(u, val) {
   const lv = val === true ? 1 : val === false ? 0 : (+val || 0);
-  if (lv >= 2) {
+  if (lv >= 3) {
+    HAVE[u] = 3;
+    EARLY.u[u] = Math.max(9, EARLY.u[u] || 0);
+  } else if (lv === 2) {
     HAVE[u] = 2;
-    EARLY.u[u] = Math.max(3, EARLY.u[u] || 0);
+    EARLY.u[u] = Math.min(8, Math.max(3, EARLY.u[u] || 0));
   } else if (lv === 1) {
     HAVE[u] = 1;
     EARLY.u[u] = Math.min(2, Math.max(1, EARLY.u[u] || 1));
@@ -1166,9 +1206,11 @@ function syncHave(u, val) {
   saveE();
 }
 
+// Bài đang chọn có cần tướng này lên 3★ không (Ashe · Annie · Lulu của bài reroll; Shyvana · Jinx ở Cấp 10 của Ionic Spark)
+function can3(u) { return sel !== "all" && N.some(n => n.b === sel && n.ch.some(c => c[1] >= 3 && split(c[0]).includes(u))); }
 function cycleHave(u) {
   const cur = HAVE[u] || 0;
-  syncHave(u, cur === 0 ? 1 : cur === 1 ? 2 : 0);
+  syncHave(u, cur === 0 ? 1 : cur === 1 ? 2 : cur === 2 && can3(u) ? 3 : 0);
 }
 
 fl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(b.dataset.k); });
@@ -1192,6 +1234,20 @@ w.addEventListener("change", e => {
 });
 
 w.addEventListener("click", e => {
+  const hv = e.target.closest("[data-hexv]");
+  if (hv) {                                                              // đổi kiểu xếp trên bàn cờ
+    const [k, i0] = hv.dataset.hexv.split(":"), i = +i0, m = /^([a-z]+)(\d)$/.exec(k), hd = m && hexOf(m[1], +m[2]);
+    if (hd && (hd.pre || hd.alt)) {
+      delete HEXV[k];
+      if (hd.tu === 1 && i >= 1) {                                       // đã mở: chọn hẳn kiểu guide / kiểu thay thế cho cả bài (nhớ trong ván)
+        EARLY.hxa = EARLY.hxa || {};
+        if (i === 2) EARLY.hxa[m[1]] = 1; else delete EARLY.hxa[m[1]];
+        saveE();
+      } else if (i !== hd.ap) HEXV[k] = [hd.tu, i];                      // còn lại: chỉ xem tạm
+      refreshUI();
+    }
+    return;
+  }
   const tg = e.target.closest(".tog");
   if (tg) { cycleHave(tg.dataset.tog); refreshUI(); return; }
 

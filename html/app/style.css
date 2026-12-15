@@ -285,6 +285,13 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 .hxits{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);display:flex;gap:1px;z-index:4;pointer-events:none}
 .hxits img{width:15px;height:15px;border-radius:3px;border:1px solid #0b0e14;background:#0b0e14;display:block;box-shadow:0 1px 2px rgb(0 0 0/.6)}
 .hxtip{margin-top:9px;font-size:12px;color:var(--mute);line-height:1.35}
+/* 2 kiểu xếp của 1 cấp (chưa mở / đã mở khóa tướng): thẻ chọn phía trên bàn cờ, chấm xanh = kiểu đang áp dụng */
+.hxv{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 7px}
+.hxvb{display:flex;align-items:center;gap:5px;margin:0;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid #263042;background:#141923;color:var(--mute);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.hxvb img{width:20px;height:20px;border-radius:50%;object-fit:cover}
+.hxvb img+img{margin-left:-9px}
+.hxvb.on{border-color:var(--c,#7c3aed);background:#1c2331;color:#fff}
+.hxvb.now::after{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;margin-left:2px}
 /* Bảng điều kiện When to play trong Bắt đầu trận */
 .wtp-wrap{margin-top:12px;padding-top:10px;border-top:1.5px solid var(--edge)}
 .wtp-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-bottom:6px}
@@ -441,3 +448,14 @@ details[data-dk="bgk"] > summary{font-size:11px;color:var(--mute);cursor:pointer
   #trk .tc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
   #trk .tc2>details:first-child{margin-top:8px}
 }
+/* 🎲 Săn Top 1 (bài có điều kiện) */
+.str{display:flex;align-items:center;gap:6px;flex-wrap:wrap;opacity:.62}
+.str.du{opacity:1}
+.str .sp{width:34px;height:34px}
+.stk{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;filter:grayscale(1)}
+.stk.ok{filter:none}
+.stk>b{border:2px solid var(--edge);border-radius:8px;padding:0 6px;height:30px;display:grid;place-items:center;font-size:12px}
+.stk.ok>b{border-color:var(--bench)}
+.stk>i{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:10px;font-weight:800;line-height:15px;width:15px;text-align:center;border-radius:50%;background:#9ca3af;color:#fff}
+.stk.ok>i{background:var(--bench)}
+.stb{border:2px dashed #b45309;border-radius:10px;padding:6px 8px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px}
