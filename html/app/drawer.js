@@ -258,6 +258,7 @@ function nghiengHtml() {
   // Đã bấm chốt bài: đứng yên ở bài đó, KHÔNG xếp hạng lại theo shop nữa (trước đây nhảy Morde ↔ Kayle / Vayne liên tục)
   if (sel !== "all" && BR[sel]) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:4px">
     <div><b style="color:var(--bench)">✓ ĐÃ CHỐT:</b> <button type="button" class="gob" style="--c:${BR[sel][1]}" data-go="${sel}" aria-pressed="true"><b>${esc(BR[sel][0])}</b></button> <span class="sm">cứ theo bài này tới cuối, tool không đổi gợi ý theo shop nữa.</span></div>
+    ${santopCanhBaoHtml()}
     <small class="sm">Muốn đổi bài thật thì bấm <b>Chốt bài này</b> ở bảng When to play bên dưới.</small>
   </div></div>`;
   if (g.empty) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa có dữ kiện. Đầu trận cứ <b>mua tướng mạnh giữ máu</b>; bấm tộc / tướng / mảnh đồ đang có để tool chọn bài. Chưa rõ thì nghiêng <b>${esc(BR[Object.keys(BR)[0]][0])}</b> (ưu tiên số 1).</span></div></div>`;
@@ -287,6 +288,23 @@ function santopHtml(gon) {
   return gon
     ? `<div class="stb"><b${tipA("Bài có điều kiện: về nhất nhiều hơn nhưng thua cũng đậm hơn. Muốn liều thì bấm, không thì cứ theo bài đang chơi.")}>🎲 Đủ điều kiện săn Top 1</b>${body}</div>`
     : `<div class="rs"><span class="rl"${tipA("Bài có điều kiện: chỉ chơi khi đủ hết các ô ✓. Về nhất nhiều hơn nhưng thua cũng đậm hơn bài thường.")}>🎲 Săn Top 1</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:5px">${body}</div></div>`;
+}
+// Đang theo bài 🎲 mà CHƯA đủ điều kiện (chỉ xét tới Cấp 6; chốt theo lõi mở bài của chính bài đó thì thôi) → danh sách ô còn thiếu.
+// Trận 16/12/2026: chọn Ban Nhạc Gọi Baron từ 1-2 khi chưa có Malzahar / Syndra → hạng 8; trước đây tool coi "đã chọn" là đủ, không báo gì.
+function santopThieu() {
+  if (typeof SANTOP === "undefined" || !SANTOP[sel] || STG > 3 || EARLY.lk === sel) return null;
+  const th = SANTOP[sel].dk().filter(x => !x[1]);
+  return th.length ? th : null;
+}
+// Khung đỏ: hình các ô còn thiếu → bài thường nên đi (chữ giải thích chỉ hiện khi rê chuột / chạm)
+function santopCanhBaoHtml() {
+  const th = santopThieu();
+  if (!th) return "";
+  const g = nghieng();
+  const t = (g && g.top && g.top.b) || Object.keys(BR).find(b => !SANTOP[b]);
+  if (!t) return "";
+  const ic = ([ten, , tip]) => `<span class="stk"${tipA("Còn thiếu: " + tip)}>${COST[ten] ? faceIc(ten) : `<b>${esc(ten)}</b>`}<i>?</i></span>`;
+  return `<div class="stw"${tipA("Bài 🎲 chỉ chơi khi đủ HẾT điều kiện. Chưa đủ mà vẫn chơi thì dễ về chót (16/12: Baron chưa có Malzahar / Syndra → hạng 8). Bấm bài bên phải để đổi sang bài thường.")}><b>⚠ 🎲 CHƯA ĐỦ</b>${th.map(ic).join("")}<span class="ar">→</span>${faceIc(CARRY[t])}<button type="button" class="gob" style="--c:${BR[t][1]}" data-go="${t}"><b>${esc(BR[t][0].split(" (")[0])}</b></button></div>`;
 }
 function tocChip(t) {
   const n = (EARLY.t || {})[t] || 0;

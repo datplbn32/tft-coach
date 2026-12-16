@@ -327,7 +327,7 @@ function renderTrk() {
     ? `<div class="tamb"><b>Đang đứng tạm: GIỮ, chưa bán</b>${[...tamMap].map(([u, t]) => `<div>${pic(t)}<span><b>${esc(t)}</b> đứng ô của <b>${esc(u)}</b>: mua được ${esc(u)} thì đổi vào rồi mới bán ${esc(t)}</span></div>`).join("")}</div>`
     : "";
   // 13/12: việc cần làm (ghép ngay · gắn cho ai · giữ lại) đứng TRƯỚC bảng nhập đồ để mở ra là thấy, đỡ phải cuộn
-  trk.innerHTML = head + `<div class="tc"><div class="tc1">` + recBox + (typeof santopHtml === "function" ? santopHtml(true) : "") + tamBox + sellBox + pivBox
+  trk.innerHTML = head + `<div class="tc"><div class="tc1">` + recBox + (typeof santopCanhBaoHtml === "function" ? santopCanhBaoHtml() : "") + (typeof santopHtml === "function" ? santopHtml(true) : "") + tamBox + sellBox + pivBox
     + craftBox + choAiHtml(P) + giuHtml(P) + chk
     + (nx ? `<h4>Đồ cần ghép tiếp</h4>${nx}` : P.want.length ? "" : `<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính!</div>`)
     + `<h4>Tướng trong bài <span style="text-transform:none">(${us.filter(x => HAVE[x]).length}/${us.length} · bấm lần 2 = 2★)</span></h4>`

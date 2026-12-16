@@ -260,7 +260,9 @@ function pushSync(force) {
   const doXong = Object.values(BUILT || {}).reduce((s, n) => s + (+n || 0), 0);
   const doManh = Object.values(EARLY.c || {}).reduce((s, n) => s + (+n || 0), 0);
   const sig = sel + "|" + STG + "|" + wanted.join(",") + "|" + have.map(x => x + ":" + HAVE[x]).join(",")
-    + "|" + ag.map(a => a.en).join(",") + "|" + doXong + "/" + doManh + "|" + luotLoi();
+    + "|" + ag.map(a => a.en).join(",") + "|" + doXong + "/" + doManh + "|" + luotLoi()
+    // ô mở khóa đã tick (Pyke → thôi nhắc ôm 85v) + nhạc cụ Baron đã mua (thôi khoanh ♪): đổi cũng phải gửi lại máy quét
+    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",");
   if (!force && sig === _lastSyncSig) return;
   _lastSyncSig = sig;
   const spec = typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {};
@@ -316,6 +318,10 @@ function pushSync(force) {
       rr_o: C.kieu === "reroll" ? capHang(C.rrCap || 6) : 3,
       // Nhạc cụ Baron còn thiếu (bài bn): máy quét ghi "♪ NHẠC CỤ BARON" thay vì "★ MUA"
       nhac: hasB ? nhacCan(sel) : [],
+      // Bài Vayne chưa mở Pyke: ở Cấp 7 máy quét nhắc "ÔM VÀNG MỞ PYKE x/85v" thay cho "LÊN CẤP 8 · ĐỪNG ôm vàng"
+      pyke: hasB && sel === "jv" && typeof locked === "function" && locked("Pyke") ? 1 : 0,
+      // Chủ lực của bài còn 1★ (chưa tới 2★): máu < 50 ở mốc Cấp 9 thì máy quét bảo ở lại roll nâng 2★ trước
+      chu_1: hasB && typeof chuMot === "function" ? chuMot() : "",
       // Số liệu từ các trang (data-augfit.js): bậc lõi theo lượt · lõi hợp bài đang chơi · loại lõi bài nên lấy từng lượt
       by_stage: typeof AUGST !== "undefined" ? AUGST : {},
       fit: sel !== "all" && typeof AUGFIT !== "undefined" ? AUGFIT[sel] || {} : {},
@@ -476,6 +482,12 @@ async function pollLive() {
     LIVE_STATE.round = typeof d.round === "string" && /^\d-\d$/.test(d.round) ? d.round : null;
     LIVE_STATE.level = typeof d.level === "number" && d.level >= 1 && d.level <= 10 ? d.level : null;
     if (augThe) hoiNhan(augThe);
+    // Máy quét tự nhận ra đã mở khóa tướng (Pyke: hết 1 vòng giao tranh còn ≥ 85v từ Cấp 7) → tự tick ô nhiệm vụ mở khóa đó
+    let moDoi = false;
+    (Array.isArray(d.mo_khoa) ? d.mo_khoa : []).forEach(u => {
+      (typeof LOCKT !== "undefined" && LOCKT[u] || []).forEach(id => { if (!DONE[id]) { DONE[id] = 1; moDoi = true; } });
+    });
+    if (moDoi) saveJSON("tftDone", DONE);
     // Sang lượt chọn lõi mới (theo vòng) → gửi máy quét ngay, kể cả khi cấp không đổi (không thì lượt 4-2 bị chấm như 3-2)
     if (LIVE_STATE.round && luotLoi() !== _luotGui) { _luotGui = luotLoi(); pushSync(false); }
 
@@ -521,7 +533,7 @@ async function pollLive() {
         return;
       }
     }
-    if ((seenDoi && sel === "all") || a1Doi || wasOff || thapDoi || capDoi) { refreshUI(); return; }
+    if ((seenDoi && sel === "all") || a1Doi || wasOff || thapDoi || capDoi || moDoi) { refreshUI(); return; }
     renderLiveBox();
     stPush();
   } catch (_) {

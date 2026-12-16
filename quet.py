@@ -967,6 +967,9 @@ class ScreenScanner:
         self._chon_luc = 0.0         # màn hình Chọn Một dưới đáy: nhịp quét + kết quả nhớ theo dấu biểu tượng
         self._chon_sig = None
         self.last_chon = None
+        self.mo_khoa = set()        # tướng mở khóa máy quét tự nhận ra trong trận (Pyke: hết 1 vòng giao tranh còn ≥ 85v, từ Cấp 7)
+        self._pk_vong = None        # vòng đang ghi + các lần đọc (vàng, cấp) trong vòng đó → biết vàng lúc hết giao tranh
+        self._pk_ls = []
 
     def dem_moi(self, shop_now, empties, now=None):
         """Thẻ VỪA hiện ở shop (mỗi thẻ = 1 lượt). Thẻ chỉ đổi khi CẢ SHOP đổi (Đổi lại / sang vòng):
@@ -998,6 +1001,8 @@ class ScreenScanner:
         self.xp = self._xp_tam = self._g_doi = None
         self._roll = {}
         self._xp_bat = None
+        self.mo_khoa = set()
+        self._pk_vong, self._pk_ls = None, []
 
     def step(self, img, ctx):
         if img.size != (1920, 1080):
@@ -1103,6 +1108,19 @@ class ScreenScanner:
                 self.xp = x
             self._xp_tam = x
 
+        # 1b3. Mở khóa Pyke (bài Vayne Dũng Sĩ): từ Cấp 7, hết 1 vòng giao tranh mà vẫn còn ≥ 85 vàng.
+        #      Sang vòng mới thì xét vàng cuối của vòng trước: lấy số NHỎ hơn trong 2 lần đọc cuối (lần cuối có khi đã cộng
+        #      tiền của vòng mới vì vàng đọc xong trước số vòng) → không báo mở nhầm.
+        if self.vong and self.vong != self._pk_vong:
+            if self._pk_vong and self.vong > self._pk_vong and self._pk_ls:
+                g_c, cap_c = min(self._pk_ls[-2:])
+                if g_c >= 85 and cap_c >= 7:
+                    self.mo_khoa.add("Pyke")
+            self._pk_vong, self._pk_ls = self.vong, []
+        if self.vong and self.gold is not None and self.cap and (not self._pk_ls or self._pk_ls[-1] != (self.gold, self.cap)):
+            self._pk_ls.append((self.gold, self.cap))
+            del self._pk_ls[:-6]
+
         # 1c. Bài reroll đang ở cấp đổi shop chậm (Cấp 5 tới cấp reroll: aug.rr_o, Ashe 3 = Cấp 6, Illaoi / Baron 4 = Cấp 7) mà CHƯA đủ 50 vàng
         #     → khoanh nút "Đổi lại" để nhắc đừng đổi shop.
         #     (Trận 11/12/2026: người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không lần nào chạm 50v.) Máu ≤ 40 thì thôi nhắc.
@@ -1118,6 +1136,7 @@ class ScreenScanner:
         # 1d. Đã qua mốc lên cấp của bài (trang web gửi trong aug.lv_moc: [cấp, vòng, lượt, có điều kiện?]) mà cấp còn thấp
         #     → khoanh nút "Mua XP". Cấp 7 trở lên tốn nhiều vàng nên chỉ nhắc khi đã có 50v hoặc máu ≤ 40 (luật do AI đặt, không lấy từ guide).
         nhac_xp = False
+        o_chu = ""                  # tên chủ lực còn 1★ khi tool bảo ở lại cấp này roll nâng 2★ thay vì lên Cấp 9 (khung đỏ ở mục 1e)
         if shop_now is not None and self.cap and self.vong and (self.gold is None or self.gold >= 4):
             nen = None
             for m in aug_k.get("lv_moc") or []:
@@ -1146,12 +1165,35 @@ class ScreenScanner:
             # Máu ≤ 40 mà cấp kế là Cấp 9 trở lên: chỉ nhắc lên cấp khi lên xong còn ≥ 30v để roll; không thì ở lại roll nâng 2★
             # (khung đỏ ở nút Đổi lại bên dưới). Luật do AI đặt, guide không ghi mốc máu.
             o_lai = bool(nen and nen[0] >= 9 and mau_thap and lan is not None and thieu > -30)
-            if (nen and not xa_qua and not o_lai and (dang or om or nen[0] <= 6 or mau_thap or (self.gold is not None and self.gold >= 50))
+            # Chủ lực còn 1★ (trang web gửi tên ở aug.chu_1) mà máu < 50: CHƯA lên Cấp 9, ở lại roll nâng 2★ (khung đỏ ở nút Đổi lại, mục 1e).
+            # Trận 16/12 (Vayne hạng 3): 5-5 máu 43, Vayne vẫn 1★ vì bị tranh, lên 9 xong còn 7v không roll được. Mốc máu 50 do AI đặt.
+            chu_1 = aug_k.get("chu_1") or ""
+            if nen and nen[0] >= 9 and chu_1 and self.hp is not None and self.hp < 50 and (lan is None or thieu > -30):
+                o_lai, o_chu = True, chu_1
+            # Bài Vayne ở Cấp 7, chưa mở Pyke (trang web gửi aug.pyke): guide dặn ôm tới 85v, hết 1 vòng giao tranh là mở Pyke,
+            # RỒI mới lên Cấp 8 xả tiền. Trận 16/12 (hạng 3): ôm 59 → 97v từ 4-3 tới 4-7 đúng để mở Pyke mà tool vẫn nhắc đỏ
+            # "LÊN CẤP 8 NGAY · ĐỪNG ôm vàng". Chỉ ôm khi máu > 50 và chưa quá 4-7 (2 mốc này AI đặt, guide không ghi).
+            cho_pyke = bool(nen and nen[0] == 8 and self.cap == 7 and aug_k.get("pyke") and "Pyke" not in self.mo_khoa
+                            and (self.hp is None or self.hp > 50) and self.vong <= (4, 7))
+            pyke_xong = bool(nen and nen[0] == 8 and self.cap == 7 and aug_k.get("branch") == "jv" and "Pyke" in self.mo_khoa)
+            if pyke_xong:
+                om = False              # ôm vàng là để mở Pyke, không phải quên lên cấp
+            if cho_pyke:
+                if _nut_hien(img, NUT_XP, dx):
+                    x0, y0, x1, y1 = NUT_XP
+                    if self.gold is not None and self.gold >= 85:
+                        nhan = f"ĐỦ 85v ({self.gold}v): GIỮ NGUYÊN\nhết giao tranh vòng này → mở Pyke\nvòng sau LÊN CẤP 8 + ROLL"
+                    else:
+                        nhan = f"ÔM VÀNG MỞ PYKE: {'?' if self.gold is None else self.gold}/85v\nhết 1 vòng còn ≥ 85v là mở\nrồi mới LÊN CẤP 8 + ROLL"
+                    boxes.append((x0 + dx, y0, x1 + dx, y1, "#facc15", nhan, {"cho": "trai", "loai": "om_pyke"}))
+            elif (nen and not xa_qua and not o_lai and (dang or om or nen[0] <= 6 or mau_thap or (self.gold is not None and self.gold >= 50))
                     and _nut_hien(img, NUT_XP, dx)):
                 self._xp_bat = (nen[0], self.vong)
                 nhac_xp = True
                 x0, y0, x1, y1 = NUT_XP
                 mau_xp, nhan, loai_xp = "#38bdf8", f"LÊN CẤP {nen[0]} (mốc {nen[1][0]}-{nen[1][1]})", "len_cap"
+                if pyke_xong:
+                    nhan = "ĐÃ MỞ PYKE → LÊN CẤP 8"
                 if om:
                     mau_xp, loai_xp = "#ef4444", "om_vang"
                     nhan = (f"MÁU {self.hp}: " if self.hp is not None and self.hp <= 60 else "") + f"LÊN CẤP {nen[0]} NGAY (trễ mốc {nen[1][0]}-{nen[1][1]})"
@@ -1214,6 +1256,9 @@ class ScreenScanner:
                 boxes.append((x0 + dx, y0, x1 + dx, y1, "#ef4444", f"MÁU {self.hp}: ROLL tới khi đủ 3★\ngiữ ~10v{tim}", dict(o_r, loai="roll_mau_thap")))
             elif loai == "roll" and dang and tim:
                 boxes.append((x0 + dx, y0, x1 + dx, y1, "#a855f7", f"ROLL (guide không ghi số vàng){tim}", o_r))
+            elif o_chu and self.gold >= 20 and not nhac_xp and not dang and loai != "reroll":
+                # Chủ lực còn 1★, máu < 50, đã tới mốc Cấp 9: ở lại roll nâng 2★ trước (luật do AI đặt, xem mục 1d)
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#ef4444", f"MÁU {self.hp}: {o_chu} chưa 2★\nCHƯA lên 9 · ROLL nâng 2★\ngiữ ~10v{tim}", dict(o_r, loai="roll_chu_1")))
             elif mau_thap and self.gold >= 20 and not nhac_xp and not dang and self.cap >= 6 and loai != "reroll":
                 # Máu ≤ 40, còn ≥ 20v, không có gì để lên cấp ngay: roll nâng 2★ thay vì ôm vàng (luật do AI đặt, không lấy từ guide)
                 boxes.append((x0 + dx, y0, x1 + dx, y1, "#ef4444", f"MÁU {self.hp}: ROLL nâng 2★\ngiữ ~10v · ĐỪNG ôm vàng{tim}", dict(o_r, loai="roll_mau_thap")))
@@ -1306,4 +1351,5 @@ class ScreenScanner:
             "level": self.cap,
             "xp": self.xp,
             "chon": self.last_chon,
+            "mo_khoa": sorted(self.mo_khoa),
         }

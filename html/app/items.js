@@ -94,6 +94,20 @@ function rollPlan(b) {
     return ["khong", 0];
   });
 }
+// Bài Vayne ở Cấp 7, chưa mở Pyke: guide dặn ôm tới 85v (hết 1 vòng giao tranh còn ≥ 85v là mở) RỒI mới lên Cấp 8 xả tiền.
+// Máu ≤ 50 hoặc đã quá 4-7 thì thôi, lên 8 luôn (2 mốc này AI đặt, guide không ghi). Máy quét dùng cùng luật (quet.py mục 1d).
+const choPyke = () => {
+  if (sel !== "jv" || typeof locked !== "function" || !locked("Pyke") || capHienTai() !== 7) return false;
+  const h = mauHienTai(), v = vongHienTai();
+  return (!h || h > 50) && (!v || vongThu(v) <= vongThu([4, 7]));
+};
+// Chủ lực của bài đang chơi chưa 2★ → tên chủ lực, không thì "". Bài reroll không tính (đã có luật riêng: chỉ lên cấp khi đủ 3★).
+// Máu < 50 ở mốc Cấp 9 mà chủ lực chưa 2★ → ở lại roll nâng 2★ trước (luật do AI đặt sau trận Vayne 16/12, guide không ghi).
+const chuMot = () => {
+  if (sel === "all" || !AB[sel] || AB[sel].kieu === "reroll") return "";
+  const c = CARRY[sel];
+  return c && COST[c] && COST[c] <= 4 && !(HAVE[c] >= 2) ? c : "";
+};
 // Lời khuyên lên cấp theo vòng + cấp quét được. null nếu chưa quét được cả hai.
 // Luật "Cấp 7 trở lên chỉ giục khi đã có 50v hoặc máu thấp" là do AI đặt cho rank thấp, không lấy từ guide.
 function capLoi() {
@@ -102,6 +116,12 @@ function capLoi() {
   const moc = capMoc(sel), g = vangHienTai(), ten = x => x[0] + "-" + x[1], n = vongThu(v);
   const qua = moc.filter(m => m.cap > cap && vongThu(m.muon) <= n);          // các mốc đã tới mà chưa có cấp đó
   const tre = qua.filter(m => !m.dk).pop() || qua[0];
+  const h = mauHienTai(), chu = chuMot();
+  if (tre && tre.cap === 8 && choPyke()) return g >= 85
+    ? { cls: "pk", loi: `Bài Vayne: đủ 85v (${g}v) → GIỮ NGUYÊN tới hết giao tranh vòng này là mở Pyke 🔒, vòng sau lên Cấp 8 xả tiền.` }
+    : { cls: "pk", loi: `Bài Vayne: chưa lên Cấp 8 vội. ÔM VÀNG tới 85v${g >= 0 ? ` (đang ${g}v)` : ""}: hết 1 vòng giao tranh còn ≥ 85v là mở Pyke 🔒, rồi mới lên Cấp 8 xả tiền. Máu xuống ≤ 50 thì bỏ Pyke, lên 8 luôn.` };
+  if (tre && tre.cap >= 9 && chu && h > 0 && h < 50)
+    return { cls: "do", loi: `Máu ${h}, ${chu} chưa 2★: CHƯA lên Cấp ${tre.cap}. Ở Cấp ${cap} roll nâng ${chu} 2★ trước (giữ ~10v), rồi mới lên.` };
   if (tre) {
     if (tre.dk) return { cls: "", loi: `Mốc của bài: Cấp ${tre.cap} ở ${ten(tre.muon)}, nhưng CHỈ lên khi chủ lực đã đủ 3★. Chưa đủ thì đổi shop tiếp (máu thấp thì lên cấp luôn).` };
     if (tre.cap <= 6 || mauThap() || g >= 50) return { cls: "len", loi: `ĐẾN LÚC LÊN CẤP ${tre.cap} (mốc ${ten(tre.muon)}): mua XP.` };
@@ -126,6 +146,9 @@ function vmLoi() {
   if (mauThap()) {
     cls = "nguy";
     loi = `Máu còn ${h}: NGUY HIỂM. Dùng vàng để mạnh lên NGAY (đổi shop lên 2★ hoặc lên cấp), ghép hết đồ. Đừng giữ vàng lấy lãi nữa.`;
+  } else if (choPyke() && g >= 0) {
+    cls = "giu";
+    loi = g < 85 ? `Đang ôm vàng mở Pyke: ${g}/85v. Đừng tiêu, đừng đổi shop.` : `Đủ 85v: GIỮ NGUYÊN tới hết giao tranh vòng này để mở Pyke, chưa tiêu.`;
   } else if (cham && g >= 0 && g < 50) {
     cls = "giu";
     loi = `Bài reroll: chỉ đổi shop bằng phần vàng TRÊN 50. Đang có ${g}v → CHƯA đổi shop, còn thiếu ${50 - g}v.`;

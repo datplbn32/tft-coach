@@ -68,7 +68,7 @@ class MayChu(ThreadingHTTPServer):
 
 live_lock = threading.Lock()
 ctx = {"roster": [], "wanted": [], "have": [], "costs": {}, "aug": {}}
-live = {"in_game": False, "shop": None, "augments": None, "bought": [], "seq": 0, "seen": {}, "events": [], "lan": "", "gold": None, "hp": None, "round": None, "level": None}  # seen: tướng → số lượt đã hiện ở shop trong trận
+live = {"in_game": False, "shop": None, "augments": None, "bought": [], "seq": 0, "seen": {}, "events": [], "lan": "", "gold": None, "hp": None, "round": None, "level": None, "mo_khoa": []}  # seen: tướng → số lượt đã hiện ở shop trong trận
 overlay = vien.VienOverlay()
 
 
@@ -160,6 +160,7 @@ class NhatKy(BaseHTTPRequestHandler):
                     "hp": live["hp"],
                     "round": live["round"],     # vòng đang chơi ("3-2") và cấp của mình, đọc từ màn hình
                     "level": live["level"],
+                    "mo_khoa": list(live["mo_khoa"]),   # tướng mở khóa máy quét tự nhận ra (Pyke): trang web tự tick ô nhiệm vụ
                     "state_rev": chung["rev"],  # trạng thái dùng chung: số hiệu + trang vừa gửi
                     "state_by": chung["by"],
                 }
@@ -243,6 +244,7 @@ class NhatKy(BaseHTTPRequestHandler):
                     if data.get("van_moi"):
                         live["seen"].clear()      # bấm "Ván mới" trên web → đếm shop lại từ đầu
                         live["gold"] = live["hp"] = live["round"] = live["level"] = None
+                        live["mo_khoa"] = []
                         live["van_moi"] = True    # vòng quét thấy cờ này sẽ quên vàng / máu trận trước
                     if "roster" in data:
                         ctx["roster"] = data["roster"]
@@ -337,6 +339,15 @@ def log_quet(res, cur_ctx, nho, seen=None):
                 e[k] = v
         nho["cap"] = cap
         ghi_log(e)
+    # Máy quét vừa nhận ra mở khóa tướng (Pyke: hết 1 vòng giao tranh còn ≥ 85v từ Cấp 7) → 1 dòng mo_khoa
+    for u in res.get("mo_khoa") or []:
+        if u not in nho.setdefault("mo_khoa", set()):
+            nho["mo_khoa"].add(u)
+            e = {"nguon": "quet", "mo_khoa": u, "bai": bai}
+            for k, v in (("vong", vong), ("cap", cap), ("vang", vang), ("mau", mau)):
+                if v is not None:
+                    e[k] = v
+            ghi_log(e)
     # Máu đổi (vừa thua 1 vòng / trận mới) → ghi 1 dòng riêng: biết mất bao nhiêu máu, lúc đó còn bao nhiêu vàng
     if mau is not None and nho.get("mau") is None:
         nho["mau"] = mau
@@ -442,7 +453,7 @@ def vong_quet():
             if tran_moi or van_moi:
                 scanner.quen_tran()
                 giu_vong = nho.pop("tach", False)      # trận mới nhận ra nhờ vòng về 1-1: dòng mốc 1-1 đã ghi, đừng ghi lần nữa
-                for k in ("mau", "vong", "cap", "mau_cho"):
+                for k in ("mau", "vong", "cap", "mau_cho", "mo_khoa"):
                     if not (giu_vong and k == "vong"):
                         nho.pop(k, None)
             res = scanner.step(img, cur_ctx)
@@ -464,6 +475,7 @@ def vong_quet():
                 live["hp"] = res.get("hp")
                 live["round"] = res.get("round")
                 live["level"] = res.get("level")
+                live["mo_khoa"] = res.get("mo_khoa") or []
                 if res["bought"]:
                     live["bought"].extend(res["bought"])
                     del live["bought"][:-50]

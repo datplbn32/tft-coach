@@ -244,6 +244,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 .lb-vm span{flex:1 1 180px}
 .lb-vm span.cl{flex:1 1 100%;padding-top:3px;border-top:1px dashed color-mix(in srgb,var(--edge) 60%,transparent)}
 .lb-vm span.cl.len{font-weight:700;color:var(--k,#38bdf8)}
+.lb-vm span.cl.pk{font-weight:700;color:#b45309}
+.lb-vm span.cl.do{font-weight:700;color:var(--line)}
 .lb-vm.giu{background:color-mix(in srgb,var(--bench) 14%,var(--panel));border-left:3.5px solid var(--bench);font-weight:600}
 .lb-vm.nguy{background:color-mix(in srgb,var(--line) 16%,var(--panel));border-left:3.5px solid var(--line);font-weight:600}
 .lb-buy{padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--bench) 16%,var(--panel));border-left:3.5px solid var(--bench);font-size:12px;margin-bottom:4px}
@@ -459,3 +461,7 @@ details[data-dk="bgk"] > summary{font-size:11px;color:var(--mute);cursor:pointer
 .stk>i{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:10px;font-weight:800;line-height:15px;width:15px;text-align:center;border-radius:50%;background:#9ca3af;color:#fff}
 .stk.ok>i{background:var(--bench)}
 .stb{border:2px dashed #b45309;border-radius:10px;padding:6px 8px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px}
+/* Đang theo bài 🎲 mà chưa đủ điều kiện: khung đỏ (hình ô còn thiếu → bài thường nên đi) */
+.stw{border:2px solid var(--line);border-radius:10px;padding:6px 8px;margin:4px 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:color-mix(in srgb,var(--line) 10%,var(--panel))}
+.stw>b{color:var(--line);font-size:13px;white-space:nowrap}
+.stw .sp{width:34px;height:34px}
