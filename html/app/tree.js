@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_16_p192";
+const COMP_VER = "top1_17_mo2sao";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -43,6 +43,9 @@ let HAVE = loadJSON("tftHave", {});
 let L2 = "";
 let STG = 0;
 let ALL = false;
+// Bài đang chọn. PHẢI khai báo ở đây, trước lần vẽ cây đầu tiên: can3() đọc sel khi có tướng 2★ đã lưu,
+// khai báo muộn hơn thì mở lại trang là lỗi, vỡ cả trang (lỗi thấy 17/12/2026).
+let sel = "all";
 try {
   L2 = localStorage.getItem("tftL2") || "";
   STG = Math.min(ROWS.length - 1, +localStorage.getItem("tftStg") || 0);
@@ -695,10 +698,8 @@ function hexGridHtml(n) {
   const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
   const tam = ownedSubsOf(n);     // Viego → Taric: ô của Viego vẽ Taric (đang đứng tạm)
   // Ô cấp đang chơi của bài đang chọn: vẽ ĐỒ ĐANG CÓ trên từng tướng (theo mục "Đồ → gắn cho ai"), đồ chuẩn chưa có thì mờ
-  let selNow = "all";
-  try { selNow = sel; } catch (_) {}
   let coDo = null;
-  if (n.row === STG && n.b === selNow && typeof doChoAi === "function" && typeof trkPlan === "function") {
+  if (n.row === STG && n.b === sel && typeof doChoAi === "function" && typeof trkPlan === "function") {
     coDo = new Map();
     try { doChoAi(trkPlan()).forEach(x => { if (x.to) { if (!coDo.has(x.to)) coDo.set(x.to, []); coDo.get(x.to).push(x.f); } }); } catch (_) { coDo = null; }
   }
@@ -782,10 +783,8 @@ function hexBoxHtml(n) {
   const actTasks = activeUnlockTasks(n.b, n.row);
   const tipList = Array.isArray(NOW_TIPS) ? (NOW_TIPS[n.row] || []) : ((NOW_TIPS[n.b] && NOW_TIPS[n.b][n.row]) || []);
   const tips = [...tipList, ...actTasks.slice(0, 1).map(t => "🔒 " + t.t.split("\n")[0])];
-  let selNow = "all";
-  try { selNow = sel; } catch (_) {}     // lần vẽ đầu tiên chạy trước khi khai báo sel (let) → coi như "all"
   const trenBan = new Set(hd.u.flatMap(x => split(x[2])));     // kiểu xếp "chưa mở khóa" không vẽ ô của tướng chưa mở → không nhắc "đứng tạm"
-  if (n.row === STG && (selNow === "all" || n.b === selNow)) ownedSubsOf(n).forEach((t, u) => trenBan.has(u) && tips.unshift(`${t} đứng TẠM ở ô của ${u} (ô ghi "tạm" trên bàn cờ). Mua được ${u} thì đổi vào, rồi mới bán ${t}.`));
+  if (n.row === STG && (sel === "all" || n.b === sel)) ownedSubsOf(n).forEach((t, u) => trenBan.has(u) && tips.unshift(`${t} đứng TẠM ở ô của ${u} (ô ghi "tạm" trên bàn cờ). Mua được ${u} thì đổi vào, rồi mới bán ${t}.`));
   if (n.row === STG && typeof mauThap === "function" && mauThap()) tips.unshift(`⚠ Máu còn ${mauHienTai()}: dùng vàng để mạnh lên NGAY, ghép hết đồ, đừng giữ lãi.`);
   const nowBox = tips.length
     ? `<div class="nowbox"><b>Làm gì ngay lúc này (${esc(curR.l)} · ${esc(rowR(n.b, n.row))})</b><ul>${tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`
@@ -879,7 +878,6 @@ const els = N.map(n => {
 
 // ===== 6. Bố cục, nối dây SVG & điều khiển góc nhìn =====
 let W = 0, H = 0, rowY = [];
-let sel = "all";
 let tx = 0, ty = 70, z = 1;
 const TOP = () => document.querySelector(".bar").offsetHeight + 10;
 const trkLe = () => { const t = document.getElementById("trk"); return (t && t.offsetWidth ? t.offsetWidth : 310) + 20; };
