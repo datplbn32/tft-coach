@@ -116,7 +116,7 @@ class VienOverlay:
                     elif label:
                         tx, ty = ax1 + 6, ay1 + 5
                         tw = max(56, len(label) * 9 + 14)
-                        txt_col = "#111827" if color == "#facc15" else "#ffffff"
+                        txt_col = "#111827" if color in ("#facc15", "#94a3b8") else "#ffffff"
                         canvas.create_rectangle(tx - 3, ty - 2, tx + tw, ty + 20, fill=color, outline="")
                         canvas.create_text(tx + 3, ty + 9, text=label, anchor="w", fill=txt_col, font=("Segoe UI", 10, "bold"))
                 last_drawn = boxes

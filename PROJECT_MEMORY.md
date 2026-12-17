@@ -1,7 +1,8 @@
-# Bộ nhớ dự án TFT Coach (Cập nhật: 15/12/2026)
+# Bộ nhớ dự án TFT Coach (Cập nhật: 17/12/2026)
 
 ## 1. Bản cập nhật game hiện tại
-- **TFT Mùa 19 (Prismatic Tour) — Patch 19.1c** (≈8–9/12/2026). Người chơi đang ở **rank Bạc**.
+- **TFT Mùa 19 (Prismatic Tour) — Patch 19.2** (17/12/2026). Người chơi đang ở **rank Bạc**. Bậc 10 bài + thay đổi: mục 4m.
+- Trước đó: Patch 19.1c (≈8–9/12/2026).
 - 19.1c ảnh hưởng 4 bài: ⬆ Pentakill 15/35/40%, Morde 1250 Máu (Kayle cũng tăng ở 19.1b) · ⬇ Smeech ST diện rộng 315/475→225/350 (bù Ionic Spark 5 mạnh hơn) · ⬇ Vayne chống chịu 50%→40%, TF Tứ Quý 8v→6v · ⬇ Zeri xuyên giáp 40%→35%.
 - Đồ 19.1c: ⬆ Cuồng Đao/Mũ Phù Thủy 60%, Shojin 18%, Bùa Xanh, Ionic Spark, Crownguard · ⬇ Huyết Kiếm 15%, The Collector.
 - Thứ tự ưu tiên trong tool (cột cây, phím 1–6, thẻ Chọn Lõi) từ 14/12/2026: **jh → ah → ky → jv → mk → sm** (bậc S trước, rồi bậc A của MetaTFT). Đã bỏ `vn`, `zc` (14/12), `nk` (13/12), `zv` (11/12). Chi tiết ở mục 4h. Thêm/bỏ bài: làm theo checklist trong `README.md`.
@@ -29,7 +30,7 @@
    - **Điểm then chốt**: Cấp 7 đặt `Bard` và **bán Meep lấy XP**; Cấp 8 chỉ giữ `Leona 1★` (không đốt tiền roll) rồi phi thẳng Cấp 9 ở 4-7 xả ~66v.
    - **Đồ chuẩn**: `Zeri` (`Vô Cực` + `Cung Xanh` + `Shojin`), `Vi` (`Huyết Kiếm` + `Sterak` + `Quyền Năng`), `Dr. Mundo` (`Giáp Gai` + `Giáp Tâm Linh` + `Warmog`).
 
-3. **`mk` — Mordekaiser Pentakill (7 Pentakill 3 Rock · Xả ở Cấp 8 · TB C9 2.87 / C10 2.03)**
+3. **`mk` — Mordekaiser Pentakill** (mô tả dưới là bản 19.1; **từ 19.2 bàn Cấp 8–10 đổi sang Garen · Mel · Nidalee, xem mục 4m**)
    - **When to play**: Mở `3 Pentakill` (`Olaf · Gnar · Karthus`) hoặc Lõi `Cuồng Phong Tích Tụ` / `Nhạc Hội Muôn Màu Pentakill` / `Ấn Pentakill` + đồ `Gậy · Cung · Đai`.
    - **Mở khóa**: `Kayle 4v` (Cấp 7 + 4 tướng Pentakill duy nhất), `Mordekaiser 5v` (9★ Pentakill duy nhất → lên 2★ `Olaf + Gnar + Karthus` = 6★ + `Viego/Kayle/Yorick` = 3★ là mở ngay ở 7!).
    - **Đồ chuẩn**: `Kayle` (`Cuồng Đao` + `Găng Bảo Thạch` + `Trượng Hư Vô`), `Yorick` (`Thú Tượng` + `Giáp Tâm Linh` + `Warmog`), `Mordekaiser` (`Huyết Kiếm` + `Áo Choàng Bóng Tối` + `Quyền Năng`).
@@ -183,3 +184,12 @@
   3. **Chủ lực chưa 2★ + máu < 50 ở mốc Cấp 9** (`items.js` `chuMot`, `aug.chu_1`, `quet.py`): không nhắc lên 9, khung đỏ `roll_chu_1` ở nút Đổi lại "MÁU n: Vayne chưa 2★ / CHƯA lên 9 · ROLL nâng 2★". Bài reroll và chủ lực 5v không tính. Mốc 50 do AI đặt.
   4. Lỗi cũ: `pushSync` chỉ gửi lại máy quét khi tướng / đồ / lõi đổi → tick ô mở khóa hay mua nhạc cụ Baron không tới máy quét. Giờ tính cả `DONE` và `EARLY.nc`.
 - **Đã thử:** trang `?nolive=1` không lỗi console (cảnh báo 🎲 hiện / ẩn đúng, bấm nút đổi sang Jhin; lời khuyên Pyke ở 62v / 92v / máu 45 / đã mở; chủ lực chưa 2★ máu 43; mua nhạc cụ làm `aug.nhac` bớt 1). Máy quét bản sao trên ảnh trận Vayne 16/12: 4-2 → 4-5 "ÔM VÀNG MỞ PYKE 46…79/85v", 4-6 "ĐỦ 85v", 4-7 nhận ra mở Pyke → "ĐÃ MỞ PYKE → LÊN CẤP 8"; 5-5 máu 43 → "CHƯA lên 9"; ép máu 45 thì bỏ Pyke, nhắc lên 8 như cũ; máu 55 ở 5-5 vẫn nhắc lên 9. **Chưa thử trong trận thật.**
+
+## 4m. 17/12/2026: Patch 19.2, sửa đếm shop, chốt bài công bằng hơn, giữ máu + mua ai trước
+- **Bậc MetaTFT 19.2 (3 ngày, Bạch Kim+; trong ngoặc là Sắt–Vàng):** S: `ah` 4.10 (3.95). A: `il` 4.26 (4.02) · `ky` 4.30 (4.20) · `jv` 4.30 (4.20) · `mk` bản mới 4.31 (4.01) · `jh` 4.33 (4.06, tụt từ S) · `bn` ≈ 4.35 (cụm gần nhất) · `io` 4.40 (4.20) · `sm` 4.40 (4.17) · `gf` 4.49 (4.28). Cả 10 bài còn trong danh sách S / A nên không bỏ bài nào. Bậc S chưa có trong tool: Vệ Sĩ Jax (người chơi chê chán), **Ngoại Đạo Qiyana** (reroll Cấp 6, TB 4.17, Sắt–Vàng 4.06; mới đề xuất, chưa thêm).
+- **`mk` đổi bàn (cụm 431001):** Cấp 7 Olaf · Gnar · Karthus · Viego · Kayle · Yorick · Mordekaiser (TB 3.76); Cấp 8 bỏ Gnar, thêm Garen · Mel (xả ~30v, Yorick 2★ trước); Cấp 9 thêm Nidalee (TB 3.43; không có thì Rell 3.76); Cấp 10 Rell / Rakan. Bàn cũ (Locke · Swain) TB 4.52, rớt khỏi danh sách. `CARRY.mk` = Mordekaiser. Số TB trong ghi chú các bài khác vẫn là của 19.1c.
+- **Người chơi nghi "tướng ra nhiều ở shop bị đếm sai": ĐÚNG.** Kéo tướng → bảng "Bán được n vàng" che shop → tool tưởng 5 ô đã mua → thả ra đếm lại. Trận 14/12 đếm 360 lượt, thật 167, có cả "mua" ảo. Sửa ở `quet.py` (`bi_che`, `slot_is_empty`, `dem_moi`), chạy lại ảnh kéo tướng: hết đếm lặp.
+- **Người chơi hỏi "có chốt mấy bài dễ quá sớm không": ĐÚNG.** 2.000 trận giả, cách cũ: `jv` 38% · `sm` 21 · `ah` 20 · `ky` 11 · `jh` 6 · `mk` 4, chốt luôn ở 2-3. Cách mới (800 trận giả): `sm` 26 · `jh` 25 · `ky` 22 · `ah` 12 · `jv` 9 · `mk` 6 (chưa tính lõi Pentakill, có lõi thì chốt Morde thẳng), đa số chốt ở 3-2. Người mua tướng ngẫu nhiên: 4–27%. Trận giả do AI dựng, chưa phải trận thật.
+- **`early.js` mới:** đội giữ máu theo tỉ lệ thắng thật ở Cấp 4–5, điểm mua từng tướng, "ƯU TIÊN 1, 2, 3" trên thẻ shop khi ít vàng. README mục B3.
+- **Lỗi nhỏ đã sửa:** bỏ tick mở khóa (Pyke) bị tick lại; đọc được Cấp 11; gõ tên lõi bị xóa giữa chừng; nút "Xóa đồ & tướng" làm mất lõi mà còn đồ ghép; trang khuyên "chưa lên 9" dù đủ vàng (khác máy quét); tick đồ không làm mới hộp bên phải.
+- **Đã thử:** trang `?nolive=1` 10 bài × 8 cấp không lỗi, máy quét chạy lại ảnh trận 14/12. **Chưa thử trong trận thật.**

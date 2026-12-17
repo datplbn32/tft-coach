@@ -465,3 +465,23 @@ details[data-dk="bgk"] > summary{font-size:11px;color:var(--mute);cursor:pointer
 .stw{border:2px solid var(--line);border-radius:10px;padding:6px 8px;margin:4px 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:color-mix(in srgb,var(--line) 10%,var(--panel))}
 .stw>b{color:var(--line);font-size:13px;white-space:nowrap}
 .stw .sp{width:34px;height:34px}
+/* 17/12: đội giữ máu tạm (bàn cờ nhỏ 2 hàng) + mua ai trước */
+.hgrid.tam2{height:122px;margin:0}
+.hxst.mua{background:#22c55e;color:#052e16}
+.hgrid.tam2 .hx.miss .hxf{background:repeating-linear-gradient(45deg,#22c55e 0 4px,var(--k,#8a94a6) 4px 8px)}
+.mtr{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.mtr>em{font-style:normal;font-size:19px}
+.shf.mt{border-color:#22c55e}
+.shf.mt b{left:-6px;right:auto;top:-7px;bottom:auto;font-size:12px;min-width:17px;text-align:center;background:#22c55e;color:#052e16}
+.shf.mt.n1 .sp{width:44px;height:44px}
+.shf.mt.n1{box-shadow:0 0 0 3px color-mix(in srgb,#22c55e 35%,transparent)}
+.shf.mt i{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:10px;font-weight:800;padding:0 3px;border-radius:5px;background:#111827;color:#fff}
+.shf.bn{--c:transparent;background:none;cursor:pointer;padding:1px}
+.shf.bn .sp{filter:grayscale(.6)}
+.shf.bn b{background:#9ca3af}
+.tcc{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;border:1.5px solid var(--bench);color:var(--bench)}
+#trk .chotn{width:100%;margin:6px 0;padding:9px;font-size:15px}
+#trk .rs{display:block}
+#trk .rs>.rl{display:block;width:auto;margin:0 0 4px}
+#trk .hgrid.tam2{zoom:.62}
+@media (min-width:1200px){#trk .hgrid.tam2{zoom:1}}

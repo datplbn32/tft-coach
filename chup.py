@@ -390,6 +390,8 @@ def log_quet(res, cur_ctx, nho, seen=None):
         dem = {n: seen.get(n, 0) for n in shop if n}
         if dem:
             e["dem"] = dem      # số lượt mỗi tướng đã hiện ở shop từ đầu trận
+        if res.get("uu_tien"):
+            e["uu_tien"] = res["uu_tien"]       # không đủ vàng mua hết: thứ tự tool đã đánh số ƯU TIÊN 1, 2, 3
         if vang is not None:
             e["vang"] = vang
         if mau is not None:

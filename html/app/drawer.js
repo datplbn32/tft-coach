@@ -3,11 +3,11 @@
 function helpHtml() {
   return `<div class="help-card"><b>Nguyên tắc vàng: Chốt 1 bài khi ĐỦ dữ kiện + khớp "When to play"</b>
 <ul>
-<li><b>1. Jhin Cổ Điển (bậc S · xả Cấp 8 rồi lên 9):</b> Không cần lõi. Mở <code>Katarina · Nasus · Renata · Samira</code> (4 Cổ Điển, đặt đủ từ đầu để mở Thresh) + <code>Kiếm B.F.</code>. Katarina cầm 2 đồ mở Samira; Cấp 8 để <b>Thresh đứng một mình hàng đầu</b> mở Vladimir!</li>
+<li><b>1. Jhin Cổ Điển (bậc A · xả Cấp 8 rồi lên 9):</b> Không cần lõi. Mở <code>Katarina · Nasus · Renata · Samira</code> (4 Cổ Điển, đặt đủ từ đầu để mở Thresh) + <code>Kiếm B.F.</code>. Katarina cầm 2 đồ mở Samira; Cấp 8 để <b>Thresh đứng một mình hàng đầu</b> mở Vladimir!</li>
 <li><b>2. Ashe Reroll (bậc S · reroll Cấp 6):</b> Không cần lõi. Mở <code>Ziggs 2★</code> + <code>Taric · Renekton · Annie</code>, đồ <code>Nước Mắt/Gậy/Kiếm B.F.</code>. Mở khóa 3 con: <b>Ziggs 2★ cầm 1 đồ → Kobuko</b>; <b>Ziggs + Kobuko tung chiêu 10 lần → Lulu</b>; <b>1 tướng Beach Pop cầm 2 đồ → Ashe</b>. Cấp 6 ở 3-2 rồi <b>chỉ roll phần vàng trên 50v</b> tới khi Ashe · Annie · Lulu 3★, sau đó mới lên 7–8.</li>
-<li><b>3. Kayle Pentakill Rock (bậc S · xả Cấp 8 rồi lên 9):</b> Mở giống Morde (<code>Karthus · Olaf · Gnar</code>) nhưng <b>KHÔNG có lõi Pentakill</b>. Thêm Bard ở Cấp 6 → Cấp 7 mở Kayle; Cấp 8 xả ~60v roll Kayle · Yorick · Mel 2★.</li>
+<li><b>3. Kayle Pentakill Rock (bậc A · xả Cấp 8 rồi lên 9):</b> Mở giống Morde (<code>Karthus · Olaf · Gnar</code>) nhưng <b>KHÔNG có lõi Pentakill</b>. Thêm Bard ở Cấp 6 → Cấp 7 mở Kayle; Cấp 8 xả ~60v roll Kayle · Yorick · Mel 2★.</li>
 <li><b>4. Vayne Dũng Sĩ (bậc A · xả Cấp 8 rồi lên 9):</b> Không cần lõi. Mở <code>Olaf · Gnar · Taric</code> + đồ <code>Cung/Kiếm B.F./Găng</code>. Gnar cầm 2 đồ mở Samira. Cấp 7: <b>5★ Rock / Xạ Thuật Sư mở Vayne</b>, <b>5 Dũng Sĩ / Beach Pop khác nhau mở Zac</b>, <b>85v cuối 1 vòng mở Pyke</b>. Cấp 8 xả ~50v roll Vayne · Zac · Graves 2★, rồi <b>phải lên Cấp 9</b> thêm Twisted Fate sát Vayne.</li>
-<li><b>5. Mordekaiser Pentakill (bậc A · 7 Pentakill):</b> Mở <code>3 Pentakill</code> (<code>Olaf · Gnar · Karthus</code>) hoặc ra <code>Cuồng Phong Tích Tụ / Nhạc Hội Pentakill</code> + <code>Gậy/Cung/Đai</code>. Lên 2★ <code>Olaf + Gnar + Karthus</code> đạt 9★ mở Morde ở 7!</li>
+<li><b>5. Mordekaiser Pentakill (bậc A · xả Cấp 8 rồi lên 9):</b> Mở <code>3 Pentakill</code> (<code>Olaf · Gnar · Karthus</code>) hoặc ra <code>Cuồng Phong Tích Tụ / Nhạc Hội Pentakill</code> + <code>Gậy/Cung/Đai</code>. Lên 2★ <code>Olaf + Gnar + Karthus</code> đạt 9★ mở Morde ở 7! Cấp 8 thêm <b>Garen · Mel</b>, Cấp 9 thêm <b>Nidalee</b>.</li>
 <li><b>6. Smeech Session (bậc A · Jazz Jinx):</b> Lõi <code>Tận Hưởng Nào / Song Sát Tốc Hành</code>, mở <code>3 Ionic Spark</code> hoặc đồ <code>Cung/Đai/Nước Mắt</code> (bài dự phòng khi không hợp bài nào ở trên).</li>
 <li><b>7. 🎲 Xayah Cổ Phong (có điều kiện · săn Top 1):</b> CHỈ chơi khi có <code>Xayah</code> <b>trước vòng đi chợ 3-4</b> + đồ <code>Nước Mắt/Kiếm B.F.</code> + đang thắng. Để Xayah trên sân suốt để mở <b>Wukong · Janna · Lee Sin</b>. Đủ 4 Cổ Phong thì chọn Cuộn: <b>Quái Thú</b> = đường lên Cấp 11 (thua 2 trận liên tiếp là bị loại), <b>Thỉnh Nguyện</b> = an toàn.</li>
 <li><b>8. 🎲 Ionic Spark (có điều kiện · săn Top 1):</b> CHỈ chơi khi ra <code>lõi Ionic Spark</code>, hoặc có 3 Ionic Spark mà 2 con đã 2★ và đang thắng. Cấp 7 mở Jinx = <b>7 Ionic Spark</b> (được vàng + Encore). Có lõi <code>Nhạc Hội Muôn Màu</code>: giữ 7 Ionic Spark 10 vòng rồi xếp đủ 10.</li>
@@ -240,7 +240,7 @@ function nghieng() {
   if (empty) return { empty: true };
   // Bài có điều kiện (SANTOP) không xếp hạng chung: có dòng 🎲 riêng, trừ khi đã chốt theo lõi của bài đó
   const list = ks.filter(b => !SANTOP[b] || EARLY.lk === b).map(wtpEval).filter(Boolean)
-    .map(x => ({ ...x, s2: x.score + (x.ready ? 5 : 0) - ks.indexOf(x.b) * 0.05 }))
+    .map(x => ({ ...x, s2: x.score + (x.ready ? .6 : 0) - ks.indexOf(x.b) * 0.01 }))
     .sort((a, b) => b.s2 - a.s2);
   const why = x => [
     x.augOk ? "đúng lõi mở bài" : "",
@@ -264,10 +264,10 @@ function nghiengHtml() {
   if (g.empty) return `<div class="rs"><span class="rl">Nên đi</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa có dữ kiện. Đầu trận cứ <b>mua tướng mạnh giữ máu</b>; bấm tộc / tướng / mảnh đồ đang có để tool chọn bài. Chưa rõ thì nghiêng <b>${esc(BR[Object.keys(BR)[0]][0])}</b> (ưu tiên số 1).</span></div></div>`;
   const t = g.top, a = g.alt;
   const thieu = duKien().filter(x => !x.ok);
-  const du = !!EARLY.lk || !thieu.length || hetHan();
+  const du = !!chot();
   const tt = du
-    ? `<b style="color:var(--bench)">✓ CHỐT ĐƯỢC${EARLY.lk ? " (lõi mở bài)" : thieu.length ? " (hết hạn chờ)" : " (đủ dữ kiện)"}:</b>`
-    : `<b style="color:#b45309">⏳ CHƯA CHỐT</b> <small>còn thiếu ${esc(thieu.map(x => x.t).join(" · "))}. Tạm nghiêng:</small>`;
+    ? `<b style="color:var(--bench)">✓ CHỐT ĐƯỢC${EARLY.lk ? " (lõi mở bài)" : roRang(g) ? " (hơn hẳn)" : " (tới hạn 3-2)"}:</b>`
+    : `<b style="color:#b45309">⏳ CHƯA CHỐT</b> <small>${esc(thieu.length ? "còn thiếu " + thieu.map(x => x.t).join(" · ") : "chưa bài nào hơn hẳn")}. Tạm nghiêng:</small>`;
   const btn = x => `<button type="button" class="gob" style="--c:${BR[x.b][1]}" data-go="${x.b}" aria-pressed="${sel === x.b}"><b>${esc(BR[x.b][0])}</b></button>`;
   return `<div class="rs"><span class="rl">Nên đi</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:4px">
     <div>${tt} ${btn(t)} <span class="sm">${esc(g.why(t))}${t.ready ? " · <b>khớp điều kiện mở bài</b>" : ""}</span></div>
@@ -340,11 +340,14 @@ function shopHtml() {
   return `<div class="rs"><span class="rl"${tipA("TFT Coach tự đếm số lần mỗi tướng hiện ở shop từ đầu trận. Hiện nhiều = sau này roll dễ ra. Viền màu = tướng mở bài của bài đó. (Tướng mở khóa: bỏ lần hiện đầu tiên.)")}>🔁 Shop hay ra</span><div class="pc">${body}</div></div>`;
 }
 
-// ----- Dữ kiện để chốt bài: ĐỦ HẾT mới chốt (hạn chót: lên Cấp 5, khoảng vòng 3-2) -----
+// ----- Dữ kiện để chốt bài: ĐỦ HẾT + một bài HƠN HẲN mới chốt (hạn chót: vòng 3-2) -----
+// Trước 17/12/2026 đủ dữ kiện là chốt luôn bài đứng đầu (thường ở 2-3, hơn kém nhau chút xíu cũng chốt) → cứ ra mấy bài dễ khớp.
+const HON_HAN = 1;                               // bài đứng đầu phải hơn bài thứ nhì từng này điểm (AI đặt, thử bằng trận giả)
 function duKien() {
   const nU = Object.keys(HAVE).filter(u => HAVE[u] && COST[u]).length;
-  const nC = Object.values(EARLY.c).reduce((s, n) => s + n, 0);
+  const nC = Object.values(EARLY.c).reduce((s, n) => s + n, 0) + 2 * Object.values(BUILT || {}).reduce((s, n) => s + (+n || 0), 0);
   const nS = shopTotal();
+  const v = typeof vongHienTai === "function" ? vongHienTai() : null;
   const L = [
     { k: "loi", ok: !!(EARLY.lk || EARLY.a1), t: "Lõi 2-1", tip: "Chọn xong lõi đầu (vòng 2-1) thì bấm ô này. TFT Coach quét được lõi thì tự tick." },
     { k: "tuong", ok: nU >= 3, t: `Tướng ${Math.min(nU, 3)}/3`, tip: "Bấm tướng đang có ở hàng Tướng có (TFT Coach tự tick khi bạn mua)." },
@@ -352,9 +355,13 @@ function duKien() {
   ];
   if (nS > 0 || (typeof LIVE_STATE !== "undefined" && LIVE_STATE.ok))
     L.push({ k: "shop", ok: nS >= 30, t: `Shop ${Math.min(6, Math.floor(nS / 5))}/6 lượt`, tip: "TFT Coach tự đếm tướng hiện ở shop (đủ 6 lượt là khoảng vòng 2-3)." });
+  if (v) L.push({ k: "cho", ok: vongThu(v) > vongThu([2, 4]), t: "Đi chợ 2-4", tip: "Chờ qua vòng đi chợ 2-4: lấy thêm 1 tướng + 1 mảnh đồ rồi mới chốt." });
   return L;
 }
-const hetHan = () => STG >= 2;   // đã lên Cấp 5 (~3-2): hết hạn chờ, phải chốt
+// Hết hạn chờ: vòng 3-2 (đọc trên màn hình), không đọc được vòng thì tính từ ô Cấp 6
+const hetHan = () => { const v = typeof vongHienTai === "function" ? vongHienTai() : null; return v ? vongThu(v) >= vongThu([3, 2]) : STG >= 3; };
+// Bài đứng đầu đã rõ ràng chưa: khớp điều kiện mở bài VÀ hơn hẳn bài thứ nhì
+const roRang = g => !!(g && g.top && g.top.ready && (!g.alt || g.top.s2 - g.alt.s2 >= HON_HAN));
 function duKienHtml() {
   if (Object.keys(BR).length <= 1) return "";
   const L = duKien(), thieu = L.filter(x => !x.ok);
@@ -362,28 +369,74 @@ function duKienHtml() {
     ? `<button type="button" class="${x.ok ? "ok" : ""}" data-a1="1" title="${esc(x.tip)}">${x.ok ? "✓" : "○"} ${esc(x.t)}</button>`
     : `<span class="${x.ok ? "ok" : ""}" title="${esc(x.tip)}">${x.ok ? "✓" : "○"} ${esc(x.t)}</span>`).join("");
   const kl = EARLY.lk ? "Đã ra lõi mở bài → chốt luôn."
-    : !thieu.length ? "<b>ĐỦ dữ kiện → chốt bài được rồi.</b>"
-    : hetHan() ? "<b>Hết hạn chờ (đã Cấp 5 / 3-2) → chốt bài đang nghiêng nhất.</b>"
-    : "Chưa đủ → <b>CHƯA chốt</b>, cứ mua tướng mạnh giữ máu. Hạn chót: lên Cấp 5 (≈ 3-2).";
+    : hetHan() ? "<b>Tới hạn (3-2) → chốt bài đang nghiêng nhất.</b>"
+    : thieu.length ? "Chưa đủ → <b>CHƯA chốt</b>, lo giữ máu trước. Hạn chót: 3-2."
+    : roRang(nghieng()) ? "<b>ĐỦ, có 1 bài hơn hẳn → chốt được rồi.</b>"
+    : "Đủ dữ kiện nhưng <b>chưa bài nào hơn hẳn</b> → giữ máu tiếp, hạn chót 3-2.";
   return `<div class="rs"><span class="rl">Dữ kiện chốt bài</span><div class="pc dk">${chips}<small class="sm" style="width:100%">${kl}</small></div></div>`;
 }
 
+// ----- Chấm điểm "hợp bài nào" (viết lại 17/12/2026 cho CÔNG BẰNG) -----
+// Trước đây cộng điểm theo số tướng trúng: bài có 5 tướng mở bài rẻ (Vayne, Ashe, Smeech) gần như lúc nào cũng trúng nhiều,
+// bài có 3 tướng (Jhin) hay tướng 3v (Morde, Kayle) thua oan. Đo 2000 trận giả: Vayne 38%, Jhin 6%, Morde 4%.
+// Giờ so với MỨC TRÚNG TÌNH CỜ: "đang có nhiều hơn bao nhiêu so với người cầm bừa ngần ấy tướng / mảnh đồ". Trúng con khó gặp thì nhiều điểm hơn.
+// Trọng số (tướng 1 · đồ 0,8 · shop 0,4 · Ấn 0,6 · lõi 0,5) do AI đặt.
+const BE_TUONG = c => Object.keys(COST).filter(u => COST[u] === c && !KHOA.has(u)).length;
+const _BE = [1, 2, 3, 4, 5].reduce((m, c) => (m[c] = Math.max(1, BE_TUONG(c)), m), {});
+// Đồ chuẩn của từng bài (để món ĐÃ GHÉP cũng tính là dữ kiện)
+const DO_BAI = Object.fromEntries(Object.keys(BR).map(b => [b, new Set(N.filter(n => n.b === b && n.row >= 4).flatMap(n => n.ch.filter(c => c[2]).flatMap(c => split(c[0]).flatMap(u => (UB[u] || []).slice(0, 3).map(x => x[0])))))]));
+// Lõi hợp bài: trừ đi điểm trung bình của bài đó, để bài có danh sách lõi dài không được lợi
+const LOI_TB = Object.fromEntries(Object.keys(BR).map(b => [b, typeof AUGFIT !== "undefined" && AUGFIT[b] ? Object.values(AUGFIT[b]).reduce((s, x) => s + x[0], 0) / Math.max(1, AUG.length) : 0]));
+function tiLeCo() {                                // người cầm ngần này tướng thì trung bình có sẵn 1 con giá c với xác suất bao nhiêu
+  const p = {};
+  [1, 2, 3, 4, 5].forEach(c => {
+    const n = Object.keys(COST).filter(u => COST[u] === c && !KHOA.has(u) && (HAVE[u] || (EARLY.u || {})[u])).length;
+    p[c] = Math.max(.04, Math.min(.6, (n + .5) / (_BE[c] + 2)));
+  });
+  return p;
+}
 function wtpEval(b) {
   const r = typeof WTP !== "undefined" && WTP[b];
   if (!r) return null;
+  const co = u => HAVE[u] || EARLY.u[u];
   const augOk = EARLY.lk === b;
-  const uHit = r.units.filter(u => HAVE[u] || EARLY.u[u]);
+  const uHit = r.units.filter(co);
   const iHit = r.items.reduce((s, c) => s + (EARLY.c[c] || 0), 0);
-  const unitOk = uHit.length >= r.minU;
-  const itemOk = iHit >= 2;
-  const ready = SANTOP[b] ? santopDu(b) : augOk || (!r.needAug && unitOk) || (!r.needAug && uHit.length >= 2 && itemOk);
+  // 1. Tướng: có / không có so với mức tình cờ. Con phải mở khóa thì không có cũng không trừ.
+  const p = tiLeCo();
+  let tong = 0, lech = 0;
+  r.units.forEach(u => {
+    if (KHOA.has(u) && !co(u)) return;
+    const q = p[COST[u]] || .1;
+    tong += (co(u) ? (HAVE[u] >= 2 ? 1.5 : 1) : 0) - q;
+    lech += q * (1 - q);
+  });
+  const zU = lech ? tong / Math.sqrt(lech + .1) : 0;
+  // 2. Đồ: mảnh đang có + món đã ghép
+  const L = r.items.length / 8;
+  let nC = Object.entries(EARLY.c || {}).reduce((s, [c, n]) => s + (c === "Xẻng" || c === "Chảo" ? 0 : n), 0), hC = iHit;
+  Object.entries(BUILT || {}).forEach(([f, n]) => { if (REC[f] && n) { nC += 2 * n; if (DO_BAI[b].has(f)) hC += 2 * n; else hC += n * REC[f].filter(c => r.items.includes(c)).length * .5; } });
+  const zI = (hC - nC * L) / Math.sqrt(nC * L * (1 - L) + .5);
+  // 3. Shop hay ra: so với số lượt trung bình của tướng cùng giá
+  const sHit = shopHit(b), seen = shopSeen(), tc = {};
+  Object.keys(seen).forEach(u => { if (COST[u] && !KHOA.has(u)) tc[COST[u]] = (tc[COST[u]] || 0) + seen[u]; });
+  let sT = 0, sE = 0;
+  r.units.forEach(u => { if (KHOA.has(u)) return; const e = (tc[COST[u]] || 0) / _BE[COST[u]]; sT += Math.min(shopN(u), 5) - e; sE += e; });
+  const sScore = Math.max(-2, Math.min(2, sT / Math.sqrt(sE + 1)));
+  // 4. Ấn / tộc đã bấm · 5. Lõi đã chọn · 6. bài mạnh hơn ở rank thấp thì nhỉnh hơn chút
   const tHit = tocHit(b);
-  const tScore = tHit.reduce((s, x) => s + x.w * x.n, 0);
-  // Tướng mở bài hay ra ở shop: tối đa +6 điểm (mỗi tướng tính tối đa 4 lượt), chia đều theo số tướng mở bài
-  const sHit = shopHit(b);
-  const sScore = r.units.length ? 6 * sHit.reduce((s, x) => s + Math.min(x.n, 4), 0) / (4 * r.units.length) : 0;
-  const score = (augOk ? 10 : 0) + uHit.length * 2.2 + iHit * 1.3 + tScore + sScore - (r.needAug && !augOk ? 3 : 0);
-  return { b, r, augOk, uHit, iHit, tHit, sHit, sScore, unitOk, itemOk, ready, score };
+  const tScore = tHit.reduce((s, x) => s + x.w * x.n, 0) * .6;
+  const lScore = Math.max(-1, Math.min(2, (EARLY.ag || []).reduce((s, a) => s + (((typeof AUGFIT !== "undefined" && AUGFIT[b] || {})[a.en] || [0])[0] - LOI_TB[b]), 0) * .5));
+  const nen = METAL[b] ? (4.1 - METAL[b]) * 1.5 : 0;
+  const unitOk = uHit.length >= r.minU, itemOk = iHit >= 2;
+  const sao2 = uHit.some(u => HAVE[u] >= 2);
+  // Khớp điều kiện mở bài: đủ số tướng VÀ (1 con đã 2★ hoặc có đồ hợp) · hoặc thiếu 1 con nhưng đủ đồ + 1 con 2★
+  const ready = SANTOP[b] ? santopDu(b)
+    : augOk || (!r.needAug && ((unitOk && (sao2 || hC >= 1)) || (uHit.length >= Math.max(2, r.minU - 1) && hC >= 2 && sao2)));
+  // Morde và Kayle mở bài giống hệt nhau: chọn lõi 2-1 xong mà KHÔNG phải lõi Pentakill thì nghiêng Kayle (ghi chú WTP)
+  const doi = (EARLY.a1 || (EARLY.ag || []).length) && !EARLY.lk ? (b === "mk" ? -.4 : b === "ky" ? .4 : 0) : 0;
+  const score = doi + (augOk ? 10 : 0) + zU + zI * .8 + sScore * .4 + tScore + lScore + nen - (r.needAug && !augOk ? 3 : 0);
+  return { b, r, augOk, uHit, iHit, tHit, sHit, sScore, unitOk, itemOk, ready, score, z: { zU, zI, sScore, tScore, lScore, nen } };
 }
 
 function wtpHtml() {
@@ -413,89 +466,7 @@ function wtpHtml() {
   }).join("")}</div></div>`;
 }
 
-// ----- Đội giữ máu tạm -----
-// CHƯA chốt được bài (kể cả đã qua 2-1) thì KHÔNG ngồi chờ mất máu: đánh tạm đội ghép từ tướng ĐANG CÓ
-// + tướng SHOP HAY RA (dễ gặp đôi → lên 2★ sớm). Khi chốt được bài mới bắt đầu xoay: giữ tướng bài dùng, bán dần phần còn lại.
-const compU = b => new Set(typeof trkUnits === "function" ? trkUnits(b) : [...(EARLYU[b] || [])]);
-var _DT = { k: "", v: null };
-function doiTam() {
-  if (typeof UTR === "undefined") return null;
-  const key = [STG, JSON.stringify(HAVE), JSON.stringify(shopSeen()), JSON.stringify(EARLY.t || {}), EARLY.lk || "", JSON.stringify(EARLY.c), JSON.stringify(EARLY.u)].join("|");
-  if (_DT.k === key) return _DT.v;
-  _DT.k = key;
-  return (_DT.v = doiTamTinh());
-}
-function doiTamTinh() {
-  const cap = STG >= 2 ? 5 : 4;                 // Cấp 4 (≈ 2-3) đánh 4 con · Cấp 5 (≈ 3-2) đánh 5 con
-  const maxCost = STG >= 2 ? 4 : 3;
-  const g = nghieng();
-  const lean = g && g.top ? g.top.b : null;
-  const leanU = lean ? compU(lean) : new Set();
-  const anyU = new Set(Object.keys(BR).flatMap(b => [...compU(b)]));
-  const ok = u => UTR[u] && COST[u] <= maxCost;
-  const base = u => {
-    const h = HAVE[u] || 0, n = shopN(u);
-    return (h >= 2 ? 9 : h ? 5 : 0)             // đang có (2★ đầu trận rất khỏe)
-      + Math.min(n, 6) * 1.1                    // shop hay ra → dễ gặp đôi, lên 2★
-      + (COST[u] - 1) * 0.6                     // tướng đắt hơn thì khỏe hơn
-      + (leanU.has(u) ? 1.5 : anyU.has(u) ? 0.5 : 0);   // bài đang nghiêng cũng dùng → lúc xoay không phải bán
-  };
-  let cand = Object.keys(COST).filter(u => ok(u) && ((HAVE[u] || 0) > 0 || shopN(u) >= 2));
-  if (cand.length < cap) cand = cand.concat(Object.keys(COST).filter(u => ok(u) && !cand.includes(u) && shopN(u) === 1));
-  let them = [];
-  if (cand.length < cap && lean) {              // thiếu dữ liệu shop: bù bằng tướng mở đầu của bài đang nghiêng
-    them = [...(EARLYU[lean] || [])].filter(u => ok(u) && !cand.includes(u));
-    cand = cand.concat(them);
-  }
-  if (cand.length < 2) return null;
-  // Tướng thật (đang có / shop đã ra) luôn được ưu tiên; tướng "bù" chỉ lấp chỗ còn trống
-  const that = cand.filter(u => !them.includes(u)).sort((a, b) => base(b) - base(a)).slice(0, 14);
-  const co = that.length >= cap ? [] : that;      // chưa đủ người: giữ hết tướng thật, chỉ chọn thêm tướng bù
-  cand = that.length >= cap ? that : them.sort((a, b) => base(b) - base(a)).slice(0, 12);
-  const k = Math.min(cap, that.length + (that.length >= cap ? 0 : them.length));
-  const cham = team => {
-    let s = 0;
-    const cnt = {};
-    team.forEach(u => { s += base(u); UTR[u].forEach(t => { cnt[t] = (cnt[t] || 0) + 1; }); });
-    const act = [];
-    Object.entries(cnt).forEach(([t, n]) => {
-      const lv = (TBP[t] || []).filter(x => x <= n).length;
-      if (lv) { s += 2.5 + (lv - 1) * 1.5; act.push({ t, n: TBP[t][lv - 1] }); }
-    });
-    const fr = team.filter(u => UFRONT.has(u)).length;
-    s += fr >= 2 ? 1.5 : fr === 1 ? 0 : -3;     // cần ít nhất 1–2 tướng đỡ đòn
-    if (fr === team.length) s -= 2;             // toàn đỡ đòn thì không có sát thương
-    return { s, act };
-  };
-  let best = null;
-  const thu = (i, team) => {
-    if (team.length === k) {
-      const r = cham(team);
-      if (!best || r.s > best.s) best = { s: r.s, act: r.act, team: team.slice() };
-      return;
-    }
-    for (let j = i; j <= cand.length - (k - team.length); j++) { team.push(cand[j]); thu(j + 1, team); team.pop(); }
-  };
-  thu(0, co.slice());
-  if (!best) return null;
-  const team = best.team.sort((a, b) => (UFRONT.has(b) - UFRONT.has(a)) || ((HAVE[b] || 0) - (HAVE[a] || 0)) || (COST[b] - COST[a]));
-  return { team, act: best.act, k, lean, bu: team.filter(u => them.includes(u)), keep: team.filter(u => leanU.has(u)) };
-}
-function doiTamHtml() {
-  const d = doiTam();
-  if (!d) return `<div class="rs"><span class="rl">Đội giữ máu tạm</span><div class="pc"><span class="sm" style="padding-top:6px">Chưa chốt bài thì vẫn phải <b>giữ máu</b>: bấm <b>Tướng có</b> hoặc bật TFT Coach (tool tự đếm shop) để tool xếp đội tạm cho bạn.</span></div></div>`;
-  const fr = d.team.filter(u => UFRONT.has(u)), bk = d.team.filter(u => !UFRONT.has(u));
-  const tag = u => (HAVE[u] || 0) >= 2 ? "2★" : HAVE[u] ? "có" : shopN(u) ? "×" + shopN(u) : "mua";
-  const dem = shopTotal();
-  return `<div class="rs"><span class="rl">Đội giữ máu tạm</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:4px">
-    <div class="sm"><b style="color:#b45309">Chưa chốt được bài → đánh tạm ${d.k} con này để giữ máu</b> (tướng đang có + tướng shop hay ra, dễ lên 2★).</div>
-    <div class="pc big">${d.team.map(u => tile("u", u, KC[COST[u]], uimg(u), tag(u))).join("")}</div>
-    <div class="sm">${fr.length ? `<b>Tuyến trước:</b> ${esc(fr.join(", "))}` : `<b style="color:var(--line)">Chưa có tướng đỡ đòn</b>: gặp tướng tuyến trước 1–2 vàng thì mua`}${bk.length ? ` · <b>Tuyến sau:</b> ${esc(bk.join(", "))}` : ""}${d.act.length ? ` · <b>Kích tộc:</b> ${esc(d.act.map(a => a.n + " " + (TVI[a.t] || a.t)).join(", "))}` : ""}</div>
-    <div class="sm">Gặp là mua, có <b>đôi</b> thì giữ để lên 2★ · ghép đồ dùng chung gắn cho ${esc(fr[0] || d.team[0])} · vẫn tích vàng, <b>chưa roll</b>.${d.bu.length ? ` (${esc(d.bu.join(", "))}: tool chưa đủ số liệu shop nên bù bằng tướng mở đầu của bài đang nghiêng.)` : ""}${dem ? "" : " TFT Coach chưa đếm được shop: bấm Tướng có để tool xếp sát hơn."}</div>
-    ${tipTocHtml(d.team)}
-    <div class="sm">Khi tool báo <b style="color:var(--bench)">✓ CHỐT ĐƯỢC</b> mới bắt đầu xoay${d.keep.length && d.lean ? `: nếu chốt ${esc(BR[d.lean][0])} thì giữ được <b>${esc(d.keep.join(", "))}</b>, bán dần phần còn lại` : ""}.</div>
-  </div></div>`;
-}
+// (Đội giữ máu tạm + điểm mua: early.js)
 // Đã chốt được (hoặc đã bấm chọn bài): chỉ cách xoay từ đội tạm sang bài
 function xoayHtml(b) {
   if (!b || !BR[b] || STG > 3) return "";
@@ -513,12 +484,12 @@ function xoayHtml(b) {
 function chot() {
   if (Object.keys(BR).length <= 1) return null;
   if (EARLY.lk && BR[EARLY.lk]) return { b: EARLY.lk, why: "đúng Lõi mở bài (When to play)" };
-  // Chỉ chốt khi ĐỦ HẾT dữ kiện (lõi 2-1, tướng, mảnh đồ, shop) — hoặc đã hết hạn chờ (Cấp 5 / 3-2)
-  const thieu = duKien().filter(x => !x.ok);
-  if (thieu.length && !hetHan()) return null;
+  // Chỉ chốt khi ĐỦ HẾT dữ kiện (lõi 2-1, tướng, mảnh đồ, shop, qua đi chợ 2-4) và 1 bài hơn hẳn — hoặc đã tới hạn 3-2
+  const han = hetHan();
+  if (!han && duKien().some(x => !x.ok)) return null;
   const g = nghieng();
-  if (!g || g.empty) return null;
-  return { b: g.top.b, why: (thieu.length ? "hết hạn chờ (Cấp 5 / 3-2) · " : "đủ dữ kiện · ") + g.why(g.top) };
+  if (!g || g.empty || (!han && !roRang(g))) return null;
+  return { b: g.top.b, why: (roRang(g) ? "hơn hẳn các bài khác · " : "tới hạn 3-2 · ") + g.why(g.top) };
 }
 
 function rootHtml() {
@@ -558,8 +529,11 @@ root.style.textAlign = "left";
 root.innerHTML = rootHtml();
 
 root.addEventListener("click", e => {
+  const tg = e.target.closest(".tog");
+  if (tg && tg.dataset.tog) { cycleHave(tg.dataset.tog); refreshUI(); return; }
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.bantam) { syncHave(b.dataset.bantam, false); refreshUI(); return; }
   if (b.dataset.rk) {
     const isU = b.dataset.rk === "u";
     if (!EARLY.t) EARLY.t = {};
@@ -568,7 +542,8 @@ root.addEventListener("click", e => {
     box[n] = Math.max(0, (box[n] || 0) + +b.dataset.d);
     if (!box[n]) delete box[n];
     if (isU) {
-      if (box[n] >= 3) HAVE[n] = 2;
+      if (box[n] >= 9) HAVE[n] = 3;
+      else if (box[n] >= 3) HAVE[n] = 2;
       else if (box[n]) HAVE[n] = 1;
       else delete HAVE[n];
       saveJSON("tftHave", HAVE);
@@ -594,8 +569,10 @@ root.addEventListener("click", e => {
     return;
   }
   if (b.dataset.rclr) {
-    EARLY = { c: {}, u: {}, t: {} };
-    HAVE = {};
+    // Xóa hết đồ + tướng đã bấm (cả món đã ghép / đã gắn), GIỮ lõi đã chọn (trước đây ngược lại: mất lõi, còn đồ ghép)
+    EARLY = { ...EARLY, c: {}, u: {}, t: {} };
+    HAVE = {}; IH = {}; BUILT = {};
+    if (typeof saveT === "function") saveT();
     try { localStorage.removeItem("tftHave"); } catch (_) {}
     saveE();
     refreshUI();

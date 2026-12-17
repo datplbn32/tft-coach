@@ -105,7 +105,7 @@ const choPyke = () => {
 // Máu < 50 ở mốc Cấp 9 mà chủ lực chưa 2★ → ở lại roll nâng 2★ trước (luật do AI đặt sau trận Vayne 16/12, guide không ghi).
 const chuMot = () => {
   if (sel === "all" || !AB[sel] || AB[sel].kieu === "reroll") return "";
-  const c = CARRY[sel];
+  const c = sel === "mk" ? "Yorick" : CARRY[sel];      // Morde: Mordekaiser là tướng 5v, ở Cấp 8 cần Yorick 2★ trước (1★ TB 5.73, 2★ TB 3.83)
   return c && COST[c] && COST[c] <= 4 && !(HAVE[c] >= 2) ? c : "";
 };
 // Lời khuyên lên cấp theo vòng + cấp quét được. null nếu chưa quét được cả hai.
@@ -120,7 +120,9 @@ function capLoi() {
   if (tre && tre.cap === 8 && choPyke()) return g >= 85
     ? { cls: "pk", loi: `Bài Vayne: đủ 85v (${g}v) → GIỮ NGUYÊN tới hết giao tranh vòng này là mở Pyke 🔒, vòng sau lên Cấp 8 xả tiền.` }
     : { cls: "pk", loi: `Bài Vayne: chưa lên Cấp 8 vội. ÔM VÀNG tới 85v${g >= 0 ? ` (đang ${g}v)` : ""}: hết 1 vòng giao tranh còn ≥ 85v là mở Pyke 🔒, rồi mới lên Cấp 8 xả tiền. Máu xuống ≤ 50 thì bỏ Pyke, lên 8 luôn.` };
-  if (tre && tre.cap >= 9 && chu && h > 0 && h < 50)
+  // Đủ vàng lên cấp xong còn ≥ 30v thì cứ lên (cùng luật với máy quét, quet.py mục o_lai)
+  const xp = { 8: 68, 9: 68 }[cap] || 0;
+  if (tre && tre.cap >= 9 && chu && h > 0 && h < 50 && !(xp && g >= xp + 30))
     return { cls: "do", loi: `Máu ${h}, ${chu} chưa 2★: CHƯA lên Cấp ${tre.cap}. Ở Cấp ${cap} roll nâng ${chu} 2★ trước (giữ ~10v), rồi mới lên.` };
   if (tre) {
     if (tre.dk) return { cls: "", loi: `Mốc của bài: Cấp ${tre.cap} ở ${ten(tre.muon)}, nhưng CHỈ lên khi chủ lực đã đủ 3★. Chưa đủ thì đổi shop tiếp (máu thấp thì lên cấp luôn).` };

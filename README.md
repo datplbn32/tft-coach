@@ -12,8 +12,11 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 ## Tool làm được gì (tóm tắt)
 
 - **Chốt bài khi đủ dữ kiện:** hộp `Bắt đầu trận` hiện dòng "Dữ kiện chốt bài" (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra). Chưa đủ thì tool chỉ nói "nghiêng về", chưa bảo chốt.
+  - **Từ 17/12/2026:** đủ dữ kiện (gồm cả qua vòng đi chợ 2-4) **và** có 1 bài hơn hẳn (`HON_HAN`) mới bảo chốt; hạn chót vòng 3-2. Điểm từng bài (`wtpEval` trong `drawer.js`) so với **mức trúng tình cờ** của số tướng / mảnh đồ đang cầm, để bài có nhiều tướng mở bài rẻ không lấn bài khác. Trọng số do AI đặt. Thử lại bằng trận giả: xem PROJECT_MEMORY mục 4m.
 - **Shop hay ra:** `chup.py` đếm số lượt mỗi tướng hiện ở shop (`seen`). Tướng phải mở khóa thì bỏ lượt hiện đầu tiên.
 - **Đội giữ máu tạm:** qua 2-1 chưa chốt được thì tool xếp một đội tạm từ tướng đang có + shop hay ra; chốt xong thì hiện "Bắt đầu xoay" (giữ ai, bán dần ai).
+- **Mua ai trước khi ít vàng (17/12/2026):** trang tính điểm mua từng tướng (`html/app/early.js` → `diemMua`, gửi máy quét ở `aug.diem_mua`), `quet.py` → `uu_tien_mua` chọn nhóm thẻ đáng nhất trong số vàng đang có rồi ghi **ƯU TIÊN 1, 2, 3** ngay trên thẻ shop; thẻ quá tầm vàng thì khung xám "hết vàng". Đủ vàng mua hết thì khoanh như cũ.
+- **Bảng 🛡 Giữ máu (17/12/2026):** chưa chốt bài thì đầu Bảng theo dõi là bàn cờ nhỏ (ai đứng trước / sau, ai cầm đồ), hàng 🛒 mua ai trước, hàng 💰 bán được ai (bấm ✕ khi đã bán).
 - **Lõi:** chấm theo lượt (2-1 / 3-2 / 4-2), theo bài, theo lõi đã chọn và số đồ đang có. Số liệu ở `html/app/data-augfit.js` (xem mục "Số liệu lõi").
 - **Đồ** (`html/app/items.js`): món nào ghép ngay, mảnh nào giữ, đồ nhặt được gắn cho ai, đồ dùng 1 lần (Máy Sao Chép Tướng Tí Hon / Cỡ Nhỏ / thường, Búa Rèn = đập đồ, Nam Châm Ma Thuật = hút đồ; tên lấy từ bản dịch trong game), mẹo xếp theo tộc (Aatrox của Rock, nhạc cụ của Beach Pop).
 - **Vàng và máu:** `quet.py` đọc số vàng (cạnh đồng vàng trên shop) và máu của mình (bảng xếp hạng bên phải) ngay trên màn hình. Nút trạng thái hiện `💰 vàng · ❤ máu`; đầu `Bảng theo dõi` có 1 câu nên làm gì; máu ≤ 40 thì tool bảo ghép hết đồ, không giữ lãi.
@@ -129,6 +132,11 @@ Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết đị
 | `AUGSRC[k]` | Bài tương ứng ở từng trang nguồn | Như trên |
 | `AUGST` | Bậc của từng lõi ở 2-1 / 3-2 / 4-2 | Không theo bài |
 
+### B3. `html/app/early.js`: giữ máu khi chưa chốt + điểm mua
+- `MANH` (sức mạnh từng tướng ở Cấp 4–5) và `MANHT` (tộc đang bật): tính bằng hồi quy trên **383 đội hình đầu trận thật** (MetaTFT 19.2, tỉ lệ thắng ở Cấp 4–5). Thử trên phần dữ liệu để riêng: tương quan với tỉ lệ thắng thật 0,65 (Cấp 4) / 0,58 (Cấp 5), cách chấm cũ chỉ 0,29 / 0,22. Đổi patch lớn thì tính lại.
+- `SM`: các hệ số **AI đặt** (lên 2★, lên 3★, có đôi, bài đang nghiêng có dùng…), không có trong số liệu.
+- Không theo bài: thêm / bỏ bài không phải sửa file này. Tướng mới chưa có trong `MANH` thì tính 0 điểm (4v trở lên: `SM.dat`).
+
 ## C. Chỗ ghi chữ cứng
 
 - `html/app/drawer.js` → `helpHtml()`: danh sách "Nguyên tắc vàng" đánh số 1., 2., … (đánh lại số) và "phím **1–n**".
@@ -161,6 +169,8 @@ Mọi thứ ghi chung vào `anh/<trận>/html_log.jsonl` (ngoài trận: `anh/ht
 - Từ máy quét (`chup.py` → `log_quet`, có `"nguon":"quet"`): `shop` + `khoanh` (tướng được khoanh), `mua`, `loi` (3 lõi: tên, hạng, điểm, CHỌN/ĐỔI/TRÁNH, lý do) + `khuyen`. Dòng `loi` chỉ ghi lại khi **bộ 3 lõi, lời khuyên hoặc bài đổi** (trước 12/12/2026 một màn chọn lõi ghi lặp hơn 10 dòng).
   - Thêm từ 12/12/2026: `dem` (số lượt mỗi tướng đã hiện ở shop), `luot_loi` (1 = 2-1, 2 = 3-2, 3 = 4-2), `da_chon`, `do`, `vang`, `mau`. Mỗi lần **máu đổi** có 1 dòng riêng `{"mau": mới, "mau_truoc": cũ, "vang": …}`: đọc các dòng này là biết thua vòng nào, mất bao nhiêu máu.
 
+  - Thêm từ 17/12/2026 (máy quét): `uu_tien` trong dòng `shop` = thứ tự mua tool đã đánh số khi không đủ vàng mua hết.
+  - `dem` **trước 17/12/2026 bị đếm dư** (kéo tướng là bảng "Bán được n vàng" che shop, thả ra đếm lại từ đầu: trận 14/12 đếm 360 lượt, thật ra 167), và có thể có dòng `mua` ảo. Đừng tin `dem` / `shop_hay_ra` của trận cũ.
   - Thêm từ 13/12/2026 (máy quét):
     - **Hạng cuối trận:** `{"ket_thuc": true, "hang": 1, "bai", "vong", "cap", "mau", "vang"}` đọc từ màn hình kết thúc trận (hàng của mình tô vàng, `quet.read_hang`). Mỗi trận 1 dòng, ghi vào log **của chính trận đó**; nếu màn hình kết thúc bị chụp sang thư mục mới (để lâu hơn 3 phút) thì dòng có thêm `"tran": "<thư mục trận>"`. **Đọc dòng này đầu tiên** khi xem lại trận.
     - **Tool nhắc:** `{"nhac": "LÊN CẤP 9 (mốc 4-7)\nBẤM MUA XP 4 lần (16v) → còn 36v" | "CHƯA ĐỦ 50v (…)\nđừng đổi shop" | "ROLL tới còn 4v (~42v)\nTìm: …" | "DỪNG ROLL · giữ 5v" | "KHÔNG roll ở Cấp 5\n…", "vong", "cap", "vang", "mau"}` (từ 14/12/2026 loại nhắc lấy từ `loai` của khung và ghi vào dòng log ở trường `loai`: `len_cap`, `om_vang`, `khong_doi_shop`, `roll`, `dung_roll`, `khong_roll`, `roll_mau_thap`; từ 16/12/2026 thêm `om_pyke`, `roll_chu_1`), mỗi loại tối đa 1 dòng mỗi vòng → so với dòng `len_cap` là biết người chơi có làm theo không. Nhắc lên cấp luôn là **cấp kế tiếp** (Cấp 8 mà đã qua mốc cả Cấp 9 lẫn 10 vẫn nhắc "Cấp 9").

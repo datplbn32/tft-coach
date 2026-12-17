@@ -70,7 +70,7 @@ const AB={
   advEarly:"Smeech Session (2-1 / 3-2): ưu tiên Tận Hưởng Nào, Song Sát Tốc Hành, Lõi Kinh Tế (lên 8–9) hoặc Đồ (Cuồng Đao/Đai/Nước Mắt). ĐỔI NGAY lõi sai tộc!",
   advLate:"Smeech Session (4-2): ưu tiên Chiến đấu nhiều hệ (Nhất Thống, Tất Tay Bậc Đồng), Lõi Ấn thêm hệ (Đồ Tể/Jazz) hoặc Xúc Xắc Hoành Tráng / May Mắn Nhân Bốn!",
   txt:"Smeech Session (Jazz Jinx): Ưu tiên Tận Hưởng Nào, Song Sát Tốc Hành, Xúc Xắc Hoành Tráng, May Mắn Nhân Bốn, Nhất Thống, Tất Tay Bậc Đồng, Ấn Đồ Tể/Jazz & Lõi Kinh Tế. Đổi ngay lõi tộc khác & Chỉ Một Con Đường!",
-  stat:"19.1c: Smeech giảm ST diện rộng (315/475→225/350), bù Ionic Spark mạnh hơn · Blitz 19.1b: Smeech Session (Jazz Jinx) — S-tier Fast 9 · Cấp 8 TB 3.65 · Cấp 9 + Smeech TB 2.58 · Cấp 10 + Yone TB 1.90!"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A · TB 4.40 · Sắt–Vàng TB 4.17 · dừng ở Cấp 8 TB 6.00 · tới Cấp 9 TB 3.93 · Cấp 10 TB 2.23 · 19.2: 4 Jazz làm lại (mạnh hơn cho tướng Jazz)"
  },
  mk:{
   kieu:"fast9",
@@ -81,28 +81,28 @@ const AB={
    ["Pentakill Prismatic Tour+","★ Cho 3 tướng Pentakill + 2 mảnh đồ + 10v & nhiệm vụ Kim Cương 7 Pentakill!"],
    ["Pentakill Crown","★ Ấn Pentakill bật 7 Pentakill siêu sớm ngay ở Cấp 7–8!"],
    ["Pentakill Circlet","★ Ấn Pentakill bật 7 Pentakill sớm!"],
-   ["Rock Crown","Ấn Rock đẩy mốc Rock cho Olaf + Swain + Locke"],
+   ["Rock Crown","Ấn Rock đẩy mốc Rock cho Olaf"],
    ["Rock Circlet","Ấn Rock tăng sức mạnh khung Rock-Pentakill"],
-   ["Deathbringer","Lõi Rock tăng sát thương cực tốt cho Olaf / Locke"],
+   ["Deathbringer","Lõi Rock tăng sát thương cực tốt cho Olaf"],
    ["Rock All Nite","Lõi Rock tăng chống chịu & sát thương cho tuyến trước"],
    ["Verticality","★ Đội chơi dọc 7 Pentakill — cực hợp bài này!"],
    ["Verticality II","★ Đội chơi dọc 7 Pentakill — buff cực mạnh!"],
    ["Verticality III","★ Đội chơi dọc 7 Pentakill — buff cực mạnh!"],
-   ["Backup Bows","3 Cung Gỗ — chuẩn 2 Cuồng Đao (Kayle + Morde) & Trượng Hư Vô!"],
-   ["Wand Overflow","3 Gậy Quá Khổ — chuẩn Cuồng Đao + Găng Bảo Thạch cho Kayle!"],
+   ["Backup Bows","3 Cung Gỗ — chuẩn Cuồng Đao (Morde) & Trượng Hư Vô (Mel)!"],
+   ["Wand Overflow","3 Gậy Quá Khổ — Cuồng Đao cho Morde, Morello + Hư Vô cho Mel!"],
    ["Belt Overflow","3 Đai Khổng Lồ — chuẩn Warmog + Giáp Tâm Linh cho Yorick!"],
    ["Big Grab Bag","Đủ đồ sớm giữ máu lên 8–9"],
-   ["Jeweled Lotus","Tất cả kỹ năng chí mạng — cực mạnh cho Kayle & Mordekaiser!"],
-   ["Jeweled Lotus II","Tất cả kỹ năng chí mạng — siêu khỏe cho 7 Pentakill!"],
-   ["Epic Rolldown","Roll Kayle 2★ + Yorick 2★ ở 8 & Mordekaiser 2★ ở 9!"],
-   ["Level Up!","Lên 8–9 sớm hoàn thiện 7 Pentakill + Mordekaiser 2★"]
+   ["Jeweled Lotus","Tất cả kỹ năng chí mạng — cực mạnh cho Mel & Mordekaiser!"],
+   ["Jeweled Lotus II","Tất cả kỹ năng chí mạng — siêu khỏe cho Mel & Mordekaiser!"],
+   ["Epic Rolldown","Roll Yorick · Garen · Mel 2★ ở 8 & Mordekaiser 2★ ở 9!"],
+   ["Level Up!","Lên 8–9 sớm thêm Nidalee + Mordekaiser 2★"]
   ],
   avoid:[],
   pri:["Combat","Items","Econ"],
   advEarly:"Mordekaiser Pentakill (2-1 / 3-2): ưu tiên Cuồng Phong Tích Tụ, Nhạc Hội Muôn Màu Pentakill, Ấn Pentakill hoặc Đồ (Cung/Gậy/Đai). ĐỔI NGAY lõi sai tộc!",
-  advLate:"Mordekaiser Pentakill (4-2): ưu tiên Chiến đấu (Khảm Bảo Thạch, Chỉ Một Con Đường, Lõi Pentakill/Rock) hoặc Trang Bị cho Kayle + Mordekaiser!",
-  txt:"Mordekaiser Pentakill (7 Pentakill 3 Rock): Ưu tiên Cuồng Phong Tích Tụ, Nhạc Hội Muôn Màu Pentakill, Ấn Pentakill, Chỉ Một Con Đường (chơi dọc 7 Pentakill!), Khảm Bảo Thạch và Đồ Cung/Gậy/Đai!",
-  stat:"19.1c: ⬆ Pentakill 15/35/40% SMCK/SMPT, Morde +50 Máu, Kayle mạnh lên — ƯU TIÊN SỐ 1 · Blitz 19.1b: Mordekaiser Pentakill — Fast 9 / Tiêu chuẩn · Cấp 8 TB 3.79 · Cấp 9 TB 2.87 (33.958 bàn cờ) · Cấp 10 + Nunu TB 2.03!"
+  advLate:"Mordekaiser Pentakill (4-2): ưu tiên Chiến đấu (Khảm Bảo Thạch, Chỉ Một Con Đường, Lõi Pentakill/Rock) hoặc Trang Bị cho Mordekaiser + Mel!",
+  txt:"Mordekaiser Pentakill: Ưu tiên Cuồng Phong Tích Tụ, Nhạc Hội Muôn Màu Pentakill, Ấn Pentakill, Chỉ Một Con Đường (chơi dọc 7 Pentakill!), Khảm Bảo Thạch và Đồ Cung/Gậy/Đai!",
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): phiên bản mới Garen · Mel · Nidalee · Bậc A · TB 4.31 · Sắt–Vàng TB 4.01 · dừng ở Cấp 8 TB 6.30 · tới Cấp 9 TB 3.95 · Cấp 10 TB 1.94"
  },
  jv:{
   kieu:"chuan",
@@ -128,7 +128,7 @@ const AB={
   advEarly:"Vayne Dũng Sĩ (2-1 / 3-2): ưu tiên Kinh tế (dễ chạm 85v mở Pyke), rồi Trang bị (Thợ Rèn Kiếm, Đam Mê Kiếm, Quà Tặng Thêm) hoặc Huấn Luyện Cận Vệ.",
   advLate:"Vayne Dũng Sĩ (4-2): ưu tiên Chiến đấu / Trang bị cho Vayne + Zac + Graves. Đang nghèo, chưa mở Pyke thì lấy lõi Kinh tế (TFTAcademy).",
   txt:"Vayne Dũng Sĩ (xả Cấp 8 rồi lên 9): không bắt buộc lõi. Loại lõi theo TFTAcademy: Kinh tế → Trang bị → Chiến đấu. MetaTFT bậc S: Quà Tặng Thêm, Huấn Luyện Cận Vệ, Thợ Rèn Kiếm, Đam Mê Kiếm.",
-  stat:"MetaTFT 19.1c (3 ngày, Bạch Kim+): Juggernaut Vayne Graves · Bậc A · TB 4.36 · dừng ở Cấp 8 TB 6.17 · tới Cấp 9 TB 3.75 · Cấp 10 TB 2.22 · TFTAcademy: Vayne Graves bậc A"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Juggernaut Vayne Graves · Bậc A · TB 4.30 · Sắt–Vàng TB 4.20 · dừng ở Cấp 8 TB 6.14 · tới Cấp 9 TB 3.72 · Cấp 10 TB 2.21 · 19.2: Graves yếu đi chút, Twisted Fate mạnh lên"
  },
  jh:{
   kieu:"fast9",
@@ -154,7 +154,7 @@ const AB={
   advEarly:"Jhin Cổ Điển (2-1 / 3-2): ưu tiên Lưu Danh Nhà Hát, Khiên Đơn Đấu, May Mắn Nhân Bốn, Lõi Kinh Tế/XP (Fast 9) hoặc Đồ (Kiếm B.F.)!",
   advLate:"Jhin Cổ Điển (4-2): ưu tiên Chiến đấu nhiều hệ (Nhất Thống), Ấn Cổ Điển / Hitmaker hoặc Trang bị cho Jhin + Thresh + Vladimir!",
   txt:"Jhin Cổ Điển (Fast 9): không bắt buộc lõi. Ưu tiên Lưu Danh Nhà Hát, Khiên Đơn Đấu, May Mắn Nhân Bốn, Ấn Cổ Điển, Lõi Kinh Tế/XP và Đồ Kiếm B.F.!",
-  stat:"Blitz 19.1c: Jhin Cổ Điển — Bậc S · TB 3.90 · Top 4 60.3% · Cấp 8 TB 3.39 · Cấp 9 TB 2.12 · Cấp 10 TB 1.67"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A (tụt từ S) · TB 4.33 · Sắt–Vàng TB 4.06 · dừng ở Cấp 8 TB 6.13 · tới Cấp 9 TB 3.66 · Cấp 10 TB 1.92 · 19.2: 4 Cổ Điển hồi máu 10 → 8%"
  },
  ky:{
   kieu:"fast9",
@@ -165,11 +165,11 @@ const AB={
    ["Slayer Circlet","★ Ấn Đồ Tể — thêm hệ cho Smeech!"],
    ["Rock Crown","Ấn Rock — thêm mốc Rock"],
    ["Rock Circlet","Ấn Rock — thêm mốc Rock"],
-   ["Gathering Storm","★ Lấy rồi ĐỔI sang bài Morde (phím 1)"],
-   ["Pentakill Prismatic Tour","★ Lấy rồi ĐỔI sang bài Morde (phím 1)"],
-   ["Pentakill Prismatic Tour+","★ Lấy rồi ĐỔI sang bài Morde (phím 1)"],
-   ["Pentakill Crown","★ Lấy rồi ĐỔI sang bài Morde (phím 1)"],
-   ["Pentakill Circlet","★ Lấy rồi ĐỔI sang bài Morde (phím 1)"],
+   ["Gathering Storm","★ Lấy rồi ĐỔI sang bài Morde (phím 5)"],
+   ["Pentakill Prismatic Tour","★ Lấy rồi ĐỔI sang bài Morde (phím 5)"],
+   ["Pentakill Prismatic Tour+","★ Lấy rồi ĐỔI sang bài Morde (phím 5)"],
+   ["Pentakill Crown","★ Lấy rồi ĐỔI sang bài Morde (phím 5)"],
+   ["Pentakill Circlet","★ Lấy rồi ĐỔI sang bài Morde (phím 5)"],
    ["Level Up!","Fast 9 nhanh hơn"],
    ["Hedge Fund","Dư vàng lên 9 sớm"],
    ["Patient Study","Cày XP lên 8–9"],
@@ -187,7 +187,7 @@ const AB={
   advEarly:"Kayle Pentakill Rock (2-1 / 3-2): không cần lõi. Ưu tiên Lò Rèn Thần Thoại, Lõi Kinh Tế/XP (Fast 9) hoặc Đồ (Gậy/Cung/Đai). Ra lõi Pentakill → đổi sang Morde!",
   advLate:"Kayle Pentakill Rock (4-2): ưu tiên Nhất Thống / nhiều hệ, Ấn Đồ Tể (mở Smeech) hoặc Trang bị cho Kayle + Yorick + Mel!",
   txt:"Kayle Pentakill Rock (Fast 9): không bắt buộc lõi. Ưu tiên Lò Rèn Thần Thoại, Ấn Đồ Tể, Nhất Thống, Lõi Kinh Tế/XP và Đồ Gậy/Cung/Đai!",
-  stat:"Blitz 19.1c: Kayle Pentakill Rock — Bậc S · TB 4.04 · Top 4 59.7% · Cấp 8 TB 3.58 · Cấp 9 TB 2.58 · Cấp 10 TB 1.95"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A · TB 4.30 · Sắt–Vàng TB 4.20 · dừng ở Cấp 8 TB 5.78 · tới Cấp 9 TB 3.69 · Cấp 10 TB 2.12"
  },
  ah:{
   kieu:"reroll",
@@ -207,7 +207,7 @@ const AB={
   advEarly:"Ashe Reroll (2-1 / 3-2): ưu tiên Trang bị rồi Kinh tế (TFTAcademy). Lõi guide khuyên: Ngàn Nhát Cắt, Khu Giao Dịch, Lệ Lưu Ly, Trượng Đại Thiên Sứ, Kim Long Lấp Lánh, Vé Kim Cương.",
   advLate:"Ashe Reroll (4-2): ưu tiên Chiến đấu hoặc Trang bị cho Ashe + Lulu + Annie.",
   txt:"Ashe Reroll (reroll Cấp 6): không bắt buộc lõi. Loại lõi theo TFTAcademy: Trang bị → Kinh tế → Chiến đấu.",
-  stat:"MetaTFT 19.1c (3 ngày, Bạch Kim+): Ashe reroll Cấp 6 · Bậc S · TB 4.13 · dừng ở Cấp 7 TB 5.27 · tới Cấp 8 TB 3.38 · Cấp 9 TB 2.27 · TFTAcademy: Ashe Lulu bậc A"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Ashe reroll Cấp 6 · Bậc S · TB 4.10 · Sắt–Vàng TB 3.95 · dừng ở Cấp 7 TB 5.23 · tới Cấp 8 TB 3.33 · Cấp 9 TB 2.25"
  },
  gf:{
   kieu:"fast9",
@@ -228,7 +228,7 @@ const AB={
   advEarly:"Xayah Cổ Phong (2-1 / 3-2): ưu tiên Trang bị rồi Kinh tế (TFTAcademy). Ra Hành Trình Bất Tử là lấy: cho luôn Xayah + Shojin.",
   advLate:"Xayah Cổ Phong (4-2): ưu tiên Chiến đấu / Trang bị cho Xayah + Wukong.",
   txt:"Xayah Cổ Phong (bài có điều kiện): không bắt buộc lõi, nhưng phải có Xayah SỚM và đang thắng. Loại lõi theo TFTAcademy: Trang bị → Kinh tế → Chiến đấu.",
-  stat:"MetaTFT 19.1c (3 ngày): Bạch Kim+ TB 4.66, nhất 15.8% · Sắt–Vàng TB 4.35, nhất 19.0% · dừng Cấp 8 TB 6.61 · Cấp 9 TB 4.35 · Cấp 10 TB 2.14 · Cấp 11 gần như luôn nhất · TFTAcademy: BEAST Gu Feng bậc X (khó)"
+  stat:"MetaTFT 19.2 (3 ngày): Bạch Kim+ TB 4.49 · Sắt–Vàng TB 4.28 · dừng Cấp 8 TB 6.60 · Cấp 9 TB 4.29 · Cấp 10 TB 2.11 · Cấp 11 gần như luôn nhất"
  },
  io:{
   kieu:"fast9",
@@ -239,7 +239,7 @@ const AB={
    ["Light up the Sky","★ MetaTFT bậc S cho bài này + TFTAcademy khuyên (#1): cho Elise + Yunara + Annie"],
    ["Our Hearts Aligned","★ MetaTFT bậc S cho bài này + TFTAcademy khuyên: cho Elise + Yunara + Annie"],
    ["Forever Burning Brighter","★ Cho Elise + Yunara + Annie, Ionic Spark mạnh dần cả trận"],
-   ["Ionic Spark Crown","★ Ấn Ionic Spark + Elise: đủ 7 Ionic Spark sớm (TFTAcademy khuyên)"],
+   ["Ionic Spark Crown","★ Ấn Ionic Spark + Elise + Annie: đủ 7 Ionic Spark sớm (TFTAcademy khuyên)"],
    ["Ionic Spark Circlet","★ Ấn Ionic Spark + Briar: đủ 7 Ionic Spark sớm"],
    ["Verticality","MetaTFT bậc S cho bài này (đội chơi dọc 1 tộc)"],
    ["Verticality II","MetaTFT bậc S cho bài này + TFTAcademy khuyên"],
@@ -255,7 +255,7 @@ const AB={
   advEarly:"Ionic Spark (2-1 / 3-2): ưu tiên lõi Ionic Spark, rồi Kinh tế (lên Cấp 7 sớm bật 7 Ionic Spark), rồi Trang bị.",
   advLate:"Ionic Spark (4-2): ưu tiên Thắp Sáng Bầu Trời / Trái Tim Hòa Nhịp / Chỉ Một Con Đường, rồi Chiến đấu.",
   txt:"Ionic Spark (bài có điều kiện): cần lõi Ionic Spark hoặc mở 3 Ionic Spark 2★ đang thắng. Không có thì đi Smeech (mở giống hệt). Loại lõi theo TFTAcademy: Kinh tế → Trang bị → Chiến đấu.",
-  stat:"MetaTFT 19.1c (3 ngày): Bạch Kim+ TB 4.48, nhất 12.8% · Sắt–Vàng TB 4.22, nhất 13.1% · dừng Cấp 8 TB 6.29 · Cấp 9 TB 4.24 · Cấp 10 TB 2.27 · đủ 10 Ionic Spark nhờ lõi Nhạc Hội: TB 1.09 (17.102 bàn) · TFTAcademy: Ionic Spark bậc C"
+  stat:"MetaTFT 19.2 (3 ngày): Bạch Kim+ TB 4.40 · Sắt–Vàng TB 4.20 · dừng Cấp 8 TB 6.34 · Cấp 9 TB 4.19 · Cấp 10 TB 2.20 · 19.2: lõi Nhạc Hội Ionic Spark giờ phải dùng tướng 2★ để ký tên"
  },
  il:{
   kieu:"reroll",
@@ -279,7 +279,7 @@ const AB={
   advEarly:"Illaoi Máy In Tiền (2-1 / 3-2): ưu tiên Trang bị (đồ Draven / Kai'Sa) rồi Kinh tế (TFTAcademy). Ra Ấn Illbeats là lấy.",
   advLate:"Illaoi Máy In Tiền (4-2): ưu tiên Chiến đấu / Trang bị cho Draven + Kai'Sa.",
   txt:"Illaoi Máy In Tiền (bài có điều kiện, reroll Cấp 7): không bắt buộc lõi. Loại lõi theo TFTAcademy: Trang bị → Kinh tế → Chiến đấu.",
-  stat:"MetaTFT 19.1c (3 ngày): cụm 430032 Illbeats Draven, Bạch Kim+ TB 4.46 · rank thấp (Sắt–Vàng): Draven + Kai'Sa 3★ ở Cấp 7 TB 3.80 · Cấp 8 TB 2.11, nhất 38% · Cấp 9 TB 1.57, nhất 57% · cả hai mới 2★ ở Cấp 8: TB 4.61 · TFTAcademy: Draven Kai'Sa bậc B"
+  stat:"MetaTFT 19.2 (3 ngày): Bậc A · Bạch Kim+ TB 4.26 · Sắt–Vàng TB 4.02 · dừng Cấp 7 TB 6.07 · Cấp 8 TB 3.15 · Cấp 9 TB 1.97 · (19.1c, rank thấp: Draven + Kai'Sa 3★ ở Cấp 8 TB 2.11)"
  },
  bn:{
   kieu:"reroll",
@@ -301,7 +301,7 @@ const AB={
   advEarly:"Ban Nhạc Gọi Baron (2-1 / 3-2): ưu tiên Kinh tế rồi Trang bị (theo guide Malzahar của TFTAcademy). Lõi Gậy / Mũ là đẹp.",
   advLate:"Ban Nhạc Gọi Baron (4-2): ưu tiên Chiến đấu / Trang bị cho Malzahar + Syndra.",
   txt:"Ban Nhạc Gọi Baron (bài TỰ CHẾ, có điều kiện, reroll Cấp 7): không bắt buộc lõi. Loại lõi theo guide Malzahar của TFTAcademy: Kinh tế → Trang bị → Chiến đấu.",
-  stat:"Bài tự chế: MetaTFT KHÔNG có cụm riêng. Rank thấp (Sắt–Vàng, 3 ngày): Malzahar + Syndra 3★ ở Cấp 7 TB 4.42 · thêm Baron ở Cấp 8 TB 2.20, nhất 34% (225 ván) · Cấp 9 TB 1.58, nhất 58% (177 ván) · Bài Malzahar Phi Thường gốc (cụm 430011): Bạch Kim+ TB 4.66"
+  stat:"Bài tự chế, MetaTFT KHÔNG có cụm riêng. Cụm gần nhất ở 19.2 (Malzahar Phi Thường): Bạch Kim+ TB 4.35 · Sắt–Vàng TB 4.13 · (19.1c, rank thấp: Malzahar + Syndra 3★ ở Cấp 7 TB 4.42 · thêm Baron ở Cấp 8 TB 2.20, 225 ván)"
  }
 };
 var AUGB="jh",AUGR="",AUGQ="";
@@ -309,7 +309,7 @@ const LOIH=[
  ["The Immortal Journey",["gf"],"🎲 Cho Xayah + Shojin + 10v → đi Xayah Cổ Phong (săn Top 1)"],
  ["Ionic Spark Prismatic Tour",["io"],"🎲 Săn Top 1: giữ 7 Ionic Spark 10 vòng rồi xếp đủ 10 = 93% về nhất (khó)"],
  ["Ionic Spark Prismatic Tour+",["io"],"🎲 Săn Top 1: giữ 7 Ionic Spark 10 vòng rồi xếp đủ 10 = 93% về nhất (khó)"],
- ["Ionic Spark Crown",["io","sm"],"Ấn Ionic Spark + Elise → Ionic Spark (hoặc Smeech)"],
+ ["Ionic Spark Crown",["io","sm"],"Ấn Ionic Spark + Elise + Annie → Ionic Spark (hoặc Smeech)"],
  ["Ionic Spark Circlet",["io","sm"],"Ấn Ionic Spark + Briar → Ionic Spark (hoặc Smeech)"],
  ["Light up the Sky",["io","sm"],"Cho Elise + Yunara + Annie → Ionic Spark (hoặc Smeech)"],
  ["Our Hearts Aligned",["io","sm"],"Cho Elise + Yunara + Annie → Ionic Spark (hoặc Smeech)"],

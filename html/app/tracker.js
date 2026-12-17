@@ -256,7 +256,12 @@ function renderTrk() {
     const pickBtns = Object.entries(BR).map(([k, v]) =>
       `<button type="button" data-go="${k}" style="border-color:${v[1]};color:${v[1]}"><b>${esc(v[0])}</b><small>${esc(v[3])} · ${esc(v[2])}</small></button>`
     ).join("");
-    trk.innerHTML = head + `<div class="bpick">${pickBtns}</div>`;
+    // Chưa chốt: việc quan trọng nhất là giữ máu → bàn cờ giữ máu + mua ai trước đứng ĐẦU bảng
+    const c0 = typeof chot === "function" ? chot() : null;
+    const tam = !c0 && typeof doiTamHtml === "function" ? doiTamHtml() + doTamHtml(doiTam()) : "";
+    const di = c0 ? `<button type="button" class="gob chotn" style="--c:${BR[c0.b][1]}" data-go="${c0.b}"><b>✓ CHỐT ${esc(BR[c0.b][0])}</b></button>` : "";
+    trk.innerHTML = head + di + tam + `<details data-dk="bp"${TRK.bp !== false && !tam ? " open" : TRK.bp ? " open" : ""}><summary>Chọn bài</summary><div class="bpick">${pickBtns}</div></details>`;
+    trk.scrollTop = sc;
     return;
   }
 
@@ -266,10 +271,10 @@ function renderTrk() {
 
   const rec = typeof chot === "function" ? chot() : null;
   // Từ Cấp 6 đã chốt & đầu tư bài → không khuyên đổi (bị tranh / roll hụt thì dùng ô "Bấm xoay bài").
-  // Trước đó: chỉ khuyên khi bài kia hơn hẳn (≥ 3 điểm) — trận 13/12: Cấp 8 Jhin 2★ + Thresh 2★ vẫn bị bảo đổi Smeech
+  // Trước đó: chỉ khuyên khi bài kia hơn hẳn (≥ 2 điểm) — trận 13/12: Cấp 8 Jhin 2★ + Thresh 2★ vẫn bị bảo đổi Smeech
   // vì shop cả trận ra nhiều tướng 1–2 vàng của Smeech.
   const hon = rec && rec.b !== sel && typeof wtpEval === "function" ? (wtpEval(rec.b) || { score: 0 }).score - (wtpEval(sel) || { score: 0 }).score : 0;
-  const recBox = rec && rec.b !== sel && STG <= 2 && (EARLY.lk === rec.b || hon >= 3)
+  const recBox = rec && rec.b !== sel && STG <= 2 && (EARLY.lk === rec.b || hon >= 2)
     ? `<div class="recb" style="--c:${BR[rec.b][1]}"><div><b>💡 Nên đổi sang ${esc(BR[rec.b][0])}</b><small>${esc(rec.why)}</small></div><button type="button" data-go="${rec.b}">Đổi ngay ▶</button></div>`
     : "";
 
@@ -354,6 +359,8 @@ trk.addEventListener("click", e => {
   if (b.dataset.t === "side") { TRK.side = TRK.side === "l" ? "r" : "l"; saveT(); renderTrk(); return; }
   if (b.dataset.t === "seen") { TRK.seen = true; saveT(); renderTrk(); return; }
   if (b.dataset.go) { pick(b.dataset.go); return; }
+  if (b.dataset.bantam) { syncHave(b.dataset.bantam, false); refreshUI(); return; }
+  if (b.dataset.rslam) { const x = root.querySelector(`[data-rslam="${b.dataset.rslam}"]`); if (x) x.click(); return; }
   if (b.dataset.cyc) { cycleHave(b.dataset.cyc); refreshUI(); return; }
   if (b.dataset.sell) { syncHave(b.dataset.sell, false); refreshUI(); return; }
   if (b.dataset.piv) { const [nb, nu] = b.dataset.piv.split("|"); syncHave(nu, true); refreshUI(); pick(nb); return; }
@@ -415,7 +422,7 @@ trk.addEventListener("click", e => {
   if (b.dataset.hasit) {
     const k = b.dataset.hasit, f = k.split("|")[1];
     IH[k] = 1; BUILT[f] = (BUILT[f] || 0) + 1;
-    saveT(); renderTrk();
+    saveT(); refreshUI();
     return;
   }
   if (b.dataset.built || b.dataset.slam) {
@@ -435,7 +442,7 @@ trk.addEventListener("change", e => {
     const k = t.dataset.ih, f = k.split("|")[1];
     if (t.checked) { IH[k] = 1; BUILT[f] = (BUILT[f] || 0) + 1; }
     else { delete IH[k]; if (BUILT[f]) { BUILT[f]--; if (!BUILT[f]) delete BUILT[f]; } }
-    saveT(); renderTrk();
+    saveT(); refreshUI();
   }
 });
 

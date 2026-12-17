@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_13_pyke";
+const COMP_VER = "top1_16_p192";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -376,7 +376,7 @@ function board0(n) {
     const col = KC[cost(swapIn)] || "#8a94a6";
     const it = futIt(swapIn);
     return `<div class="ch">
-      ${c[1] >= 2 ? `<div class="st s2">★★</div>` : `<div class="st s1">1★ đủ</div>`}
+      ${c[1] >= 3 ? `<div class="st s2">★★★</div>` : c[1] >= 2 ? `<div class="st s2">★★</div>` : `<div class="st s1">1★ đủ</div>`}
       <div class="nm hasf tog" style="--k:${col}" data-tog="${esc(swapIn)}" title="${esc(swapIn)} (${HAVE[swapIn] >= 2 ? "đã lên sao — bấm để bỏ" : "1★ — bấm lần nữa để đánh dấu 2★"})"><img class="fc" src="${face(swapIn)}" alt="" ${FBI}>${esc(swapIn)} ${HAVE[swapIn] >= 2 ? `<span class="okm s2">2★</span>` : `<span class="okm">✓</span>`}</div>
       <div class="was">${pic(key)}<s>${esc(key)}</s></div>
       ${itemIcons(swapIn, it.length ? it : [defaultItemCat(swapIn)])}
@@ -1107,7 +1107,7 @@ const brKeys = onlyOne
   ? Object.entries(BR).map(([k, v], i) => [k, v[0], v[1], String(i + 1)])
   : [["all", "Tất cả", "var(--ink)", "0"], ...Object.entries(BR).map(([k, v], i) => [k, v[0], v[1], String(i + 1)])];
 fl.innerHTML = brKeys.map(([k, l, c, hk]) =>
-  `<button data-k="${k}" style="color:${c}" aria-pressed="${onlyOne || k === "all"}" title="Phím ${hk}${BR[k] ? " · " + BR[k][3] : ""}">${esc(l)}${onlyOne ? "" : `<span class="key">${hk}</span>`}</button>`
+  `<button data-k="${k}" style="color:${c}" aria-pressed="${onlyOne || k === "all"}" title="${+hk <= 9 ? "Phím " + hk + (BR[k] ? " · " : "") : ""}${BR[k] ? BR[k][3] : ""}">${esc(l)}${onlyOne ? "" : `<span class="key">${hk}</span>`}</button>`
 ).join(" ");
 
 const stg = document.getElementById("stg");

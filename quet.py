@@ -63,9 +63,10 @@ def card_affordable(img, x, dx):
 
 
 def slot_is_empty(img, x, dx):
-    """Ô shop đã mua xong có nền rất tối (độ sáng TB ~10), khác hẳn thanh bán tướng / tooltip che lên."""
+    """Ô shop đã mua xong có nền rất tối: đo 53 ô trong trận 14/12/2026 đều đúng 12. Bảng "Bán được n vàng" (lúc kéo tướng) là 20–36
+    → mốc 16 (trước đây 26: bảng bán tướng bị tưởng là đã mua hết cả 5 thẻ)."""
     arr = np.asarray(img.crop((x + dx + 8, 952, x + dx + 185, 1038)).convert("RGB"), dtype=np.int16)
-    return float(arr.mean()) < 26.0
+    return float(arr.mean()) < 16.0
 
 
 def slot_mask(img, x, dx):
@@ -659,6 +660,50 @@ def doc_so(img, box, toi_da=3, cao=(9, 18)):
     return int(s)
 
 
+def uu_tien_mua(the, vang, diem, nhac=()):
+    """Shop có nhiều tướng nên mua mà không đủ vàng: xếp thứ tự mua.
+    the = [(ô, tên, giá)] các thẻ đáng mua và đủ tiền mua riêng lẻ · diem = {tên: [số bản đang cầm, điểm bản 1, 2, 3]} (trang tính, early.js).
+    Trả về ({ô: số thứ tự}, {ô nên mua}). Đủ vàng mua hết (hoặc chỉ 1 thẻ) → ({}, set()): khoanh như thường."""
+    if len(the) < 2 or (vang is not None and sum(c for _, _, c in the) <= vang):
+        return {}, set()
+
+    def gia_tri(ten, lan):              # điểm khi mua bản thứ `lan` (1, 2, 3) của cùng một tướng trong shop này
+        if ten in nhac:
+            return 2.0 if lan == 1 else 0.0
+        d = diem.get(ten)
+        return float(d[min(lan, 3)] or 0) if d and len(d) >= 4 else (0.2 if lan == 1 else 0.05)
+
+    def cham(nhom):
+        dem, tong = {}, 0.0
+        for _, ten, _ in nhom:
+            dem[ten] = dem.get(ten, 0) + 1
+            tong += gia_tri(ten, dem[ten])
+        return tong
+
+    if vang is None:
+        chon = list(the)                # chưa đọc được vàng: đánh số hết theo điểm
+    else:
+        chon, hon = [], (-1.0, 0)
+        for m in range(1, 1 << len(the)):
+            nhom = [t for i, t in enumerate(the) if m >> i & 1]
+            gia = sum(c for _, _, c in nhom)
+            if gia <= vang and (cham(nhom), -gia) > hon:
+                chon, hon = nhom, (cham(nhom), -gia)
+
+    def xep(ds, dem):
+        ds, kq = list(ds), []
+        while ds:
+            t = max(ds, key=lambda t: (gia_tri(t[1], dem.get(t[1], 0) + 1), -t[2], -t[0]))
+            dem[t[1]] = dem.get(t[1], 0) + 1
+            ds.remove(t)
+            kq.append(t)
+        return kq
+
+    dem = {}
+    thu_tu = xep(chon, dem) + xep([t for t in the if t not in chon], dem)
+    return {t[0]: i + 1 for i, t in enumerate(thu_tu)}, {t[0] for t in chon}
+
+
 def read_gold(img, dx):
     """Số vàng đang có (cạnh biểu tượng đồng vàng, phía trên shop). Chỉ đọc được khi shop đang mở."""
     if dx is None:
@@ -975,11 +1020,14 @@ class ScreenScanner:
         """Thẻ VỪA hiện ở shop (mỗi thẻ = 1 lượt). Thẻ chỉ đổi khi CẢ SHOP đổi (Đổi lại / sang vòng):
         >= 3 ô đổi tên cùng lúc mới đếm. 1–2 ô đổi lẻ (đọc nhầm, vd Vi ↔ Mel 13/12) không đếm, không nhớ;
         riêng ô đọc chậm trong 3 giây sau lần đổi shop thì đếm (mỗi ô 1 lần).
-        Ô bị che (tooltip / thanh bán tướng) đọc ra rỗng nhưng không tối → giữ tên cũ."""
+        Ô bị che (tooltip / thanh bán tướng) đọc ra rỗng nhưng không tối → giữ tên cũ.
+        Mua thì mỗi lần chỉ 1 ô trống đi: nhiều ô "trống" cùng lúc = shop đang bị che → cũng giữ tên cũ.
+        (Trận 14/12/2026: mỗi lần kéo tướng là cả 5 thẻ bị quên rồi đếm lại, Lillia ghi ×10 mà thật ra 1 lượt;
+        cả trận đếm 360 lượt, thật 167.)"""
         now = time.time() if now is None else now
-        for i, (n, emp) in enumerate(zip(shop_now, empties)):
-            if not n and emp:
-                self.slot_last[i] = ""
+        trong = [i for i, (n, emp) in enumerate(zip(shop_now, empties)) if not n and emp and self.slot_last[i]]
+        if len(trong) == 1:
+            self.slot_last[trong[0]] = ""
         doi = [i for i, n in enumerate(shop_now) if n and n != self.slot_last[i]]
         if len(doi) >= 3:
             self._doi_luc, self._doi_o = now, set(doi)
@@ -1014,12 +1062,18 @@ class ScreenScanner:
         bought = []
         moi = []        # tướng VỪA xuất hiện ở shop trong khung này (mỗi thẻ mới = 1 lượt)
         boxes = []      # [(x1, y1, x2, y2, color, label)]
+        uu_tien = []    # shop này không đủ vàng mua hết: tên tướng theo thứ tự nên mua
         shop_now = None
         dx = None
 
         # 1. Quét 5 ô Shop TRƯỚC (chỉ ~2-5ms bằng cards.npz, ưu tiên tốc độ khi roll!)
         dx, shop_now = read_shop(img, self.deck, roster)
-        if shop_now is not None:
+        # Đang kéo tướng: bảng "Bán được n vàng" che cả shop lẫn 2 nút bên trái. Bỏ qua khung này, giữ nguyên trí nhớ về shop
+        # (trận 14/12/2026: shop còn mỗi Kai'Sa, kéo tướng 3 lần → ghi "mua Kai'Sa" 3 lần, thành 2★ ảo).
+        bi_che = shop_now is not None and not _nut_hien(img, NUT_XP, dx) and not _nut_hien(img, NUT_DOI, dx)
+        if bi_che:
+            shop_now = [""] * 5
+        elif shop_now is not None:
             affords = [bool(n) and card_affordable(img, x, dx) for n, x in zip(shop_now, SHOP_X)]
             empties = [n == "" and slot_is_empty(img, x, dx) for n, x in zip(shop_now, SHOP_X)]
 
@@ -1054,11 +1108,26 @@ class ScreenScanner:
             costs = ctx.get("costs") or {}
             sao3 = set((ctx.get("aug") or {}).get("sao3") or [])     # đã 2★, bài cần 3★ (bài reroll)
             nhac = set((ctx.get("aug") or {}).get("nhac") or [])     # nhạc cụ Baron còn thiếu (bài Ban Nhạc)
-            for name, x, afford in zip(shop_now, SHOP_X, affords):
+            # Không đủ vàng mua hết → đánh số ƯU TIÊN 1, 2, 3 theo điểm trang gửi (early.js diemMua)
+            diem = (ctx.get("aug") or {}).get("diem_mua") or {}
+            g_shop = read_gold(img, dx)
+            vang = g_shop if g_shop is not None and g_shop in (self.gold, self._gold_tam) else self.gold
+            so, mua_duoc = uu_tien_mua([(i, n, costs.get(n) or 1) for i, (n, a) in enumerate(zip(shop_now, affords)) if n and n in wanted and a],
+                                       vang, diem, nhac)
+            uu_tien = [shop_now[i] for i in sorted(so, key=so.get) if i in mua_duoc]
+            for i, (name, x, afford) in enumerate(zip(shop_now, SHOP_X, affords)):
                 if name and name in wanted:
                     if not afford:
                         if (costs.get(name) or 1) >= 4:
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#f97316", "Thiếu vàng"))
+                        continue
+                    if i in so:
+                        if i not in mua_duoc:
+                            boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#94a3b8", f"{so[i]} · hết vàng"))
+                        else:
+                            du3 = ((diem.get(name) or [0])[0] or 0) % 3 == 2
+                            viec = "♪ NHẠC CỤ" if name in nhac else "LÊN SAO" if du3 else "MUA"
+                            boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e" if so[i] == 1 else "#facc15", f"ƯU TIÊN {so[i]} · {viec}"))
                         continue
                     if name in nhac:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e", "♪ NHẠC CỤ BARON\nMUA (đã có thì thôi)"))
@@ -1343,6 +1412,7 @@ class ScreenScanner:
             "shop": shop_now,
             "bought": bought,
             "moi": moi,
+            "uu_tien": uu_tien,
             "augments": self.last_aug,
             "boxes": boxes,
             "gold": self.gold,

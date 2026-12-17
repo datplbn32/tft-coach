@@ -22,18 +22,15 @@ var _lastSyncSig = "";
 
 function getWantedUnits() {
   if (sel === "all") {
-    const s = new Set(Object.keys(HAVE).filter(x => HAVE[x] === 1 && COST[x]));
-    // Chưa chốt: khoanh tướng đầu trận của bài đã đủ dữ kiện, hoặc bài đang nghiêng rõ (≥ 4 điểm)
-    let rec = typeof chot === "function" ? chot() : null;
-    if (!rec && typeof nghieng === "function") {
-      const g = nghieng();
-      if (g && g.top && g.top.score >= 4) rec = { b: g.top.b };
-    }
-    if (rec && EARLYU[rec.b]) EARLYU[rec.b].forEach(u => { if ((HAVE[u] || 0) < 2) s.add(u); });
-    // Chưa chốt được: khoanh thêm tướng của "Đội giữ máu tạm" (đang có + shop hay ra) để mua đôi lên 2★
-    if (typeof chot === "function" && !chot() && typeof doiTam === "function") {
-      const dt = doiTam();
-      if (dt) dt.team.forEach(u => { if ((HAVE[u] || 0) < 2) s.add(u); });
+    const s = new Set();
+    const rec = typeof chot === "function" ? chot() : null;
+    if (rec && EARLYU[rec.b]) {
+      // Tool đã bảo chốt mà chưa bấm: khoanh tướng của bài đó + con đang có 1★
+      EARLYU[rec.b].forEach(u => { if ((HAVE[u] || 0) < 2) s.add(u); });
+      Object.keys(HAVE).forEach(x => { if (HAVE[x] === 1 && COST[x]) s.add(x); });
+    } else if (typeof muaTruoc === "function") {
+      // CHƯA chốt: khoanh những con làm đội MẠNH LÊN NGAY để giữ máu (early.js), không khoanh tràn lan theo bài đang nghiêng
+      muaTruoc().slice(0, 16).forEach(x => s.add(x.u));
     }
     // Bài có điều kiện: khoanh sớm tướng quyết định (Xayah) khi các điều kiện còn lại đã đủ, để biết mà mua (1★ bán lại không lỗ)
     if (STG <= 3) Object.values(SANTOP).forEach(x => (x.khoanh || []).forEach(u => {
@@ -234,6 +231,7 @@ function renderAugAsk() {
   }
   el.style.top = (document.querySelector(".bar").offsetHeight + 6) + "px";
   if (!cho.length) {                                                       // bổ sung tay: gõ tên lõi
+    if (el.contains(document.activeElement) && document.activeElement.dataset.agtay === String(tay)) return;      // đang gõ dở: đừng vẽ lại
     el.innerHTML = `<b>Lõi ${LUOT_TEN[tay]}:</b> <input data-agtay="${tay}" list="agdl" placeholder="gõ tên lõi…" autocomplete="off"> <button type="button" class="bq" data-agl="${tay}" data-agq="1" title="Thôi">✕</button>`;
     return;
   }
@@ -259,10 +257,11 @@ function pushSync(force) {
   const ag = EARLY.ag || [];
   const doXong = Object.values(BUILT || {}).reduce((s, n) => s + (+n || 0), 0);
   const doManh = Object.values(EARLY.c || {}).reduce((s, n) => s + (+n || 0), 0);
+  const diem = typeof diemMua === "function" ? diemMua(wanted) : {};      // mua ai trước khi không đủ vàng (early.js)
   const sig = sel + "|" + STG + "|" + wanted.join(",") + "|" + have.map(x => x + ":" + HAVE[x]).join(",")
     + "|" + ag.map(a => a.en).join(",") + "|" + doXong + "/" + doManh + "|" + luotLoi()
     // ô mở khóa đã tick (Pyke → thôi nhắc ôm 85v) + nhạc cụ Baron đã mua (thôi khoanh ♪): đổi cũng phải gửi lại máy quét
-    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",");
+    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",") + "|" + JSON.stringify(diem);
   if (!force && sig === _lastSyncSig) return;
   _lastSyncSig = sig;
   const spec = typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {};
@@ -303,6 +302,8 @@ function pushSync(force) {
       // Tướng đã 2★ và đang cần lên 3★: máy quét ghi "↑ LÊN 3★" thay vì "↑ LÊN 2★"
       sao3: wanted.filter(u => HAVE[u] === 2).flatMap(tenGame),
       tim: hasB ? timRoll() : [],
+      // {tướng: [số bản đang cầm, điểm mua bản 1, 2, 3]}: không đủ vàng mua hết thì máy quét đánh số ƯU TIÊN 1, 2, 3 theo điểm này
+      diem_mua: Object.fromEntries(Object.entries(diem).flatMap(([u, d]) => tenGame(u).map(g => [g, d]))),
       // Mốc lên cấp của bài: [cấp, vòng, lượt, có điều kiện?]. Máy quét đọc được vòng + cấp thì khoanh nút Mua XP khi đã qua mốc
       lv_moc: typeof capMoc === "function" ? capMoc(sel).map(m => [m.cap, m.muon[0], m.muon[1], m.dk ? 1 : 0, m.som[0], m.som[1]]) : [],
       // Kế hoạch roll từng ô cấp (rollPlan trong items.js): máy quét khoanh nút "Đổi lại" ghi roll tới còn bao nhiêu vàng + tìm ai
@@ -480,11 +481,15 @@ async function pollLive() {
     // muốn xem trước ô khác vẫn bấm được, tool chỉ kéo về khi cấp trong game đổi lần nữa)
 
     LIVE_STATE.round = typeof d.round === "string" && /^\d-\d$/.test(d.round) ? d.round : null;
-    LIVE_STATE.level = typeof d.level === "number" && d.level >= 1 && d.level <= 10 ? d.level : null;
+    LIVE_STATE.level = typeof d.level === "number" && d.level >= 1 && d.level <= 11 ? d.level : null;
     if (augThe) hoiNhan(augThe);
     // Máy quét tự nhận ra đã mở khóa tướng (Pyke: hết 1 vòng giao tranh còn ≥ 85v từ Cấp 7) → tự tick ô nhiệm vụ mở khóa đó
     let moDoi = false;
+    // Mỗi tướng chỉ tự tick 1 lần: người chơi bỏ tick thì không tick lại nữa
+    const mk0 = LIVE_STATE.moKhoa || (LIVE_STATE.moKhoa = new Set());
     (Array.isArray(d.mo_khoa) ? d.mo_khoa : []).forEach(u => {
+      if (mk0.has(u)) return;
+      mk0.add(u);
       (typeof LOCKT !== "undefined" && LOCKT[u] || []).forEach(id => { if (!DONE[id]) { DONE[id] = 1; moDoi = true; } });
     });
     if (moDoi) saveJSON("tftDone", DONE);
@@ -548,6 +553,7 @@ async function pollLive() {
 // Bấm "Ván mới": báo chup.py đếm shop lại từ đầu
 function vanMoiLive() {
   LIVE_STATE.seen = {};
+  LIVE_STATE.moKhoa = null;
   LIVE_STATE.gold = LIVE_STATE.hp = LIVE_STATE.round = LIVE_STATE.level = LIVE_STATE.capTheo = null;
   if (NOLIVE) { if (window.LIVE_MOCK) { window.LIVE_MOCK.seen = {}; window.LIVE_MOCK.round = window.LIVE_MOCK.level = null; } return; }
   fetch(LIVE_URL + "/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ van_moi: true }) }).catch(() => {});
