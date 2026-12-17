@@ -13,7 +13,8 @@ WS_EX_NOACTIVATE = 0x08000000
 
 class VienOverlay:
     """Chạy trong luồng riêng, nhận danh sách khung [(x1, y1, x2, y2, color, label[, tuỳ chọn])] ở hệ 1920x1080.
-    Tuỳ chọn {"cho": "trai"}: chữ (nhiều dòng, cách bằng "\\n") đặt bên TRÁI khung, chữ to hơn, không che nút."""
+    Tuỳ chọn {"cho": "trai"}: chữ (nhiều dòng, cách bằng "\\n") đặt bên TRÁI khung, chữ to hơn, không che nút.
+    {"cho": "bang"}: không vẽ khung, chỉ vẽ bảng chữ nền tối, góc trên trái ở (x1, y1) (vòng đi chợ)."""
     def __init__(self):
         self._lock = threading.Lock()
         self._boxes = []
@@ -96,6 +97,14 @@ class VienOverlay:
                     x1, y1, x2, y2, color, label = b[:6]
                     opt = b[6] if len(b) > 6 and isinstance(b[6], dict) else {}
                     ax1, ay1, ax2, ay2 = x1 * sx, y1 * sy, x2 * sx, y2 * sy
+                    if opt.get("cho") == "bang":
+                        dong = label.split("\n")
+                        rong = max(len(d) for d in dong) * 9.5 + 28
+                        canvas.create_rectangle(ax1, ay1, ax1 + rong, ay1 + 27 * len(dong) + 14, fill="#0f172a", outline=color, width=3)
+                        for i, d in enumerate(dong):
+                            canvas.create_text(ax1 + 14, ay1 + 20 + 27 * i, text=d, anchor="w", fill=color if i == 0 else "#ffffff",
+                                               font=("Segoe UI", 13, "bold"))
+                        continue
                     canvas.create_rectangle(ax1, ay1, ax2, ay2, outline=color, width=5)
                     txt_col = "#111827" if color in ("#facc15", "#22c55e", "#38bdf8") else "#ffffff"
                     if label and opt.get("cho") == "trai":

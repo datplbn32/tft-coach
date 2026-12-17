@@ -17,6 +17,7 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 - **Đội giữ máu tạm:** qua 2-1 chưa chốt được thì tool xếp một đội tạm từ tướng đang có + shop hay ra; chốt xong thì hiện "Bắt đầu xoay" (giữ ai, bán dần ai).
 - **Mua ai trước khi ít vàng (17/12/2026):** trang tính điểm mua từng tướng (`html/app/early.js` → `diemMua`, gửi máy quét ở `aug.diem_mua`), `quet.py` → `uu_tien_mua` chọn nhóm thẻ đáng nhất trong số vàng đang có rồi ghi **ƯU TIÊN 1, 2, 3** ngay trên thẻ shop; thẻ quá tầm vàng thì khung xám "hết vàng". Đủ vàng mua hết thì khoanh như cũ.
 - **Bảng 🛡 Giữ máu (17/12/2026):** chưa chốt bài thì đầu Bảng theo dõi là bàn cờ nhỏ (ai đứng trước / sau, ai cầm đồ), hàng 🛒 mua ai trước, hàng 💰 bán được ai (bấm ✕ khi đã bán).
+- **Mở khóa tướng (17/12/2026, `html/app/unlock.js`):** cấp nào còn tướng khóa thì bàn cờ có 2 thẻ **🔒 Chưa mở** (người đứng thay viền cam, xếp sao cho đủ điều kiện mở) và **✓ Đã mở** (đúng guide). Dưới bàn cờ là dải hình cách mở từng tướng, ô nào xong thì ✓ xanh, đủ hết thì khung xanh. Thấy tướng đó ở shop là tool tự đánh dấu đã mở. Người đứng thay được khoanh ở shop, được chia đồ, không bị bảo bán.
 - **Lõi:** chấm theo lượt (2-1 / 3-2 / 4-2), theo bài, theo lõi đã chọn và số đồ đang có. Số liệu ở `html/app/data-augfit.js` (xem mục "Số liệu lõi").
 - **Đồ** (`html/app/items.js`): món nào ghép ngay, mảnh nào giữ, đồ nhặt được gắn cho ai, đồ dùng 1 lần (Máy Sao Chép Tướng Tí Hon / Cỡ Nhỏ / thường, Búa Rèn = đập đồ, Nam Châm Ma Thuật = hút đồ; tên lấy từ bản dịch trong game), mẹo xếp theo tộc (Aatrox của Rock, nhạc cụ của Beach Pop).
 - **Vàng và máu:** `quet.py` đọc số vàng (cạnh đồng vàng trên shop) và máu của mình (bảng xếp hạng bên phải) ngay trên màn hình. Nút trạng thái hiện `💰 vàng · ❤ máu`; đầu `Bảng theo dõi` có 1 câu nên làm gì; máu ≤ 40 thì tool bảo ghép hết đồ, không giữ lãi.
@@ -55,6 +56,9 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
   - **Mở Pyke (16/12/2026, bài `jv`):** trang gửi `aug.pyke` = 1 khi Pyke chưa mở (`locked("Pyke")`). Cấp 7, đã tới mốc Cấp 8, máu > 50, chưa quá 4-7 → khung vàng `om_pyke` ở nút Mua XP "ÔM VÀNG MỞ PYKE x/85v" (đủ 85v: "GIỮ NGUYÊN … vòng sau LÊN CẤP 8") thay cho khung lên cấp. Máy quét tự nhận ra đã mở (mục 1b3: sang vòng mới, số nhỏ hơn trong 2 lần đọc vàng cuối của vòng trước ≥ 85 ở Cấp ≥ 7) → `mo_khoa` gửi trang qua `/live`, trang tự tick ô `pkjv`; khung Mua XP ghi "ĐÃ MỞ PYKE → LÊN CẤP 8" (không đỏ). Máu ≤ 50 / quá 4-7 thì như cũ. Hai mốc này do AI đặt.
   - **Chủ lực chưa 2★ (16/12/2026):** trang gửi `aug.chu_1` = tên chủ lực (`CARRY`, giá ≤ 4v, bài không phải reroll) khi chưa 2★. Đã tới mốc Cấp 9 mà máu < 50 → không nhắc lên cấp (trừ khi lên xong còn ≥ 30v), khung đỏ `roll_chu_1` ở nút Đổi lại "MÁU n: X chưa 2★ / CHƯA lên 9 · ROLL nâng 2★ / giữ ~10v". Mốc 50 do AI đặt (trận Vayne 16/12: 5-5 máu 43, Vayne 1★ vì bị tranh, lên 9 xong còn 7v).
   - `pushSync` chỉ gửi lại máy quét khi "chữ ký" đổi: tướng, đồ, lõi, lượt lõi, **ô mở khóa đã tick (`DONE`) và nhạc cụ Baron đã mua (`EARLY.nc`)**. Thêm dữ liệu mới vào gói gửi mà phụ thuộc thứ khác thì nhớ thêm vào chữ ký.
+- **Đi chợ (18/12/2026, `items.js` → `diCho`):** Bảng theo dõi có dòng hình **🛒 Đi chợ**: mảnh nên lấy từ trái sang phải (viền xanh = ghép được ngay, hình nhỏ ở góc = món ghép ra), từ giai đoạn 5 đổi thành đồ hoàn chỉnh. Vòng x-3, x-4 thì dòng này nhảy lên đầu bảng, trong game hiện bảng chữ ở góc dưới trái (`quet.py` → `chu_di_cho`, dữ liệu ở `aug.cho`). Luật: **đồ trước, tướng sau**; chỉ đổi thành "tướng trước" khi đồ chính (món 1–2 của chủ lực và đỡ đòn chính) đã đủ và có chủ lực chưa mua / con thiếu 1 bản là lên sao. Thứ tự mảnh lấy từ `P.next` rồi `IR`, nên bài mới **phải có `IR`**.
+- **Ai cầm hộ đồ (18/12/2026, `tracker.js` → `xepHo`):** chưa mua được chủ của món đồ thì giao cho tướng cùng vai: không có Nam Châm → người sẽ bán (`HOLD`, hoặc không có trong đội cuối) vì bán là đồ về kho; có Nam Châm → người khỏe nhất (nhiều sao nhất).
+- **KHÔNG roll báo sẵn (18/12/2026, `quet.py` mục 1e):** Cấp 6, 7 mà bài không roll thì nút Đổi lại khoanh xám "KHÔNG roll · để dành lên Cấp n" từ trước khi bấm. Máu ≤ 40, đang nhắc Mua XP hoặc đang ôm vàng mở Pyke thì không hiện.
 - **Màn hình "Chọn Một" dưới đáy (14/12/2026):** lò rèn / tạo tác / đồ ánh sáng / ấn hiện 2–6 thẻ thay chỗ shop. `quet.read_item_choice` nhận ra bảng (biểu tượng cách nhau 240 điểm, thân thẻ màu nâu), dò dòng tên rồi đọc bằng tesseract; `rank_item_choice` ghép tên với bảng điểm trang gửi (`aug.do_chon`, hàm `doChonXep` trong `items.js`) rồi khoanh xanh thẻ điểm cao nhất "CHỌN → tướng", đỏ thẻ điểm ≤ 3. Luật chấm **do AI đặt**: đồ chuẩn còn thiếu (10) > ánh sáng của đồ chuẩn (11) > tạo tác TFTAcademy hay dùng cho tướng của bài (8,5) > ấn đúng tộc (8) > mảnh ghép ra đồ chuẩn (6–7,5) > còn lại theo độ hợp chỉ số. Tên + loại + chỉ số của 149 món: `html/app/data-items.js` (sinh tự động từ MetaTFT + TFTAcademy, xem mục "Số liệu lõi" để tải lại khi đổi patch). Đã thử trên 15 màn hình thật của 12 trận: đọc đúng 62/62 thẻ, không nhận nhầm màn hình nào khác (kể cả màn hình chờ vào trận).
 - **Thử không cần `chup.py`:** thêm `?nolive=1` vào địa chỉ trang. Trang không gọi cổng `18765`, không ghi log; dữ liệu giả đặt ở `window.LIVE_MOCK`, log thử nằm ở `window.TEST_LOG`. **Luôn dùng chế độ này khi thử**, để không làm bẩn log trận thật của người dùng.
 - **Thử phần cần máy chủ** (đồng bộ 2 trang, mua tướng): đừng dùng cổng thật. Chạy một máy chủ giả ở cổng khác (ví dụ `chup.MayChu(("127.0.0.1", 18797), chup.NhatKy)` trong một script riêng, **thay `chup.log_file` bằng đường dẫn tạm** để không ghi vào `anh/`), rồi mở trang kèm `?liveport=18797`.
@@ -85,7 +89,7 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `WTP` | When to play: `augs`, `units`, `minU`, `items`, `needAug`, `note` | |
 | `POS` | Mẹo xếp vị trí đội hình cuối | |
 | `SUMMON` | Tướng triệu hồi (nếu bài có) | Chỉ khi cần |
-| `HEX` | Bàn cờ lục giác 4×7 theo từng cấp | Cấp nào có **3 tướng Rock trở lên** thì phải vẽ thêm `Aatrox` (ô `[1,3]`, hàng 2 sau tướng đỡ đòn). Một cấp có thể có **2 kiểu xếp**: thêm `pre:{khi:"<tướng cần mở khóa>", u:[…], tip}` = bàn cờ lúc CHƯA mở khóa tướng đó (hiện chỉ có `jh` Cấp 8: Vladimir). `hexOf(b,row)` trong `tree.js` tự chọn theo `locked()`; 2 thẻ phía trên bàn cờ để xem kiểu còn lại. Thêm `alt:{u,tip,nhan,title,goc,gocNhan,mat}` = kiểu xếp NGƯỜI CHƠI tự chọn bằng thẻ (`nhan` = chữ trên thẻ, `mat` = hình trên thẻ, `goc` / `gocNhan` = hình / chữ của kiểu gốc; lưu ở `EARLY.hxa`): `jh` Cấp 8 "⬆ Lên hàng 1", `io` Cấp 10 "🎲 10 Ionic" |
+| `HEX` | Bàn cờ lục giác 4×7 theo từng cấp | Cấp nào có **3 tướng Rock trở lên** thì phải vẽ thêm `Aatrox` (ô `[1,3]`, hàng 2 sau tướng đỡ đòn). **Vẽ bàn đã mở khóa hết (đúng guide); kiểu "🔒 Chưa mở" tool tự làm từ bảng `THAY` (xem mục A2).** Chỉ khi lúc chưa mở phải xếp hẳn một kiểu khác thì mới viết tay `pre:{khi:"<tướng cần mở khóa>", u:[…], tip}` (hiện có `jh` Cấp 8 Vladimir, `bn` Cấp 7 Zac, `bn` Cấp 8–10 Baron). `hexOf(b,row)` trong `tree.js` tự chọn kiểu theo `locked()`; thẻ phía trên bàn cờ để xem kiểu còn lại. Thêm `alt:{u,tip,nhan,title,goc,gocNhan,mat}` = kiểu xếp NGƯỜI CHƠI tự chọn bằng thẻ (`nhan` = chữ trên thẻ, `mat` = hình trên thẻ, `goc` / `gocNhan` = hình / chữ của kiểu gốc; lưu ở `EARLY.hxa`): `jh` Cấp 8 "⬆ Lên hàng 1", `io` Cấp 10 "🎲 10 Ionic" |
 | `UTR`, `UFRONT` | Tộc của từng tướng; tướng nào đứng hàng đầu | **Tướng mới phải có trong `UTR`**, nếu không: đội giữ máu tạm và mẹo xếp theo tộc không tính tướng đó |
 | `TBP`, `TVI0`, `TIPTOC` | Mốc kích hoạt tộc; tên tộc tiếng Việt; mẹo xếp theo tộc | Chỉ thêm khi bài có tộc mới |
 | `ITALL`, `XTRA` | Mọi món ghép được (tên Việt, 2 mảnh, loại AD/AP/tank); đồ dùng 1 lần | Không theo bài. Chỉ sửa khi game đổi đồ |
@@ -96,7 +100,7 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `UB` | 3 đồ chuẩn của từng chủ lực / tank | Theo tên tướng |
 | `HOLD` | Tướng cầm hộ đồ → chuyển cho ai | |
 | `GIUMANH` | Tướng mà guide dặn **giữ mảnh trên ghế** chờ mua (không ghép thả tạm cho tướng khác) | Không bắt buộc. Hiện để trống `{}` (trước 14/12/2026 bài Zac cũ dùng `zc: ["Zac","Graves"]`) |
-| `LOCKT`, `LHINT`, `TASKS` | Tướng cần mở khóa (unlock) | `TASKS.id` nối với `LOCKT` |
+| `LOCKT`, `LHINT`, `TASKS` | Tướng cần mở khóa (unlock) | `TASKS.id` nối với `LOCKT`. `TASKS.a` = ô cấp bắt đầu nhắc; từ 17/12/2026 nhiệm vụ **nhắc tới khi mở được** (không hết hạn ở `z` nếu tướng còn được vẽ ở cấp sau). Làm theo **mục A2** |
 | `GOI` | Gợi ý tướng theo cấp: khóa `<mã>3`, `<mã>4`, `<mã>5` | |
 | `RL` | Vai trò tướng: `f` tuyến trước / `c` tuyến sau | Theo tên tướng |
 | `ECO`, `ECOKT` | Kinh tế / lên cấp / roll từng cấp | `ECO[k]` đủ 8 dòng; `ECOKT` khi có lõi kinh tế |
@@ -110,6 +114,30 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `SANTOP` | Bài **có điều kiện** (săn Top 1, hiện có `gf`, `io`, `il`, `bn`): `dk()` = danh sách ô điều kiện `[hình / chữ, đã đủ?, lời giải thích]`, `khoanh` = tướng khoanh sớm ở shop khi chưa chốt, `giuLoi` = có lõi này thì giữ thêm các tướng kia | Bài thường thì KHÔNG thêm. Bài có trong `SANTOP` không được xếp hạng trong "Nên đi" (trừ khi đã chốt bằng lõi), chỉ hiện dòng 🎲 (`santopHtml` trong `drawer.js`) tới Cấp 6. Mốc máu 60, "2 con 2★", "2 mảnh đồ" là AI đặt |
 | `IMGU` | Ảnh đặc biệt khi tên tướng không khớp CDN | Chỉ khi ảnh lỗi |
 | `NHACCU`, `nhacCan` | 5 nhạc cụ Baron (tên thẻ shop → giá) của bài `bn` | Không phải tướng, không có trong `COST`. Còn thiếu thì thêm vào `wanted` + `aug.nhac`, máy quét khoanh "♪ NHẠC CỤ BARON". Tướng chiếm 2 ô đội hình (Baron) khai ở `O2` trong `tree.js` |
+
+## A2. `html/app/unlock.js`: tướng cần mở khóa (BẮT BUỘC với mọi bài mới)
+
+Người dùng dặn 17/12/2026: **"chưa mở khóa phải chỉ cách xếp khi chưa mở, mở rồi thì lại 1 cách xếp khác"**. Thêm bài nào cũng phải làm đủ:
+
+1. **Tìm tướng khóa của bài.** Tải `https://data.metatft.com/lookups/TFTSet19_latest_en_us.json`, xem `units[].unlock` (`levelRequired`, `manual_conditions`). Bản tiếng Việt: `…_vi_vn.json`. So với **mọi** tướng vẽ trong `HEX` của bài, kể cả con ghi sau dấu ` / ` (Rakan từng bị sót vì vậy). Tướng khóa trong game 19.2: Akali, Alistar, Alune, Aphelios, Ashe, Baron, Evelynn, Gwen, Janna, Jinx, Kayle, Kobuko, Lee Sin, Lulu, Mordekaiser, Pyke, Rakan, Samira, Seraphine, Smeech, Sona, Taliyah, Teemo, Thresh, Tibbers, Tristana, Vayne, Vladimir, Wukong, Yasuo, Zac.
+2. **`data-comps.js`:** thêm mã nhiệm vụ vào `LOCKT`, câu ngắn vào `LHINT`, dòng `TASKS` (`k` = tướng phải giữ để mở được, tool sẽ không bảo bán).
+3. **`MOKHOA[mã nhiệm vụ]`:** cách mở vẽ bằng **hình** (người dùng lười đọc chữ). Các kiểu ô ghi ở đầu file. `con` / `sao` / `he` tự lấy mặt tướng từ bàn cờ nên không phải ghi tên.
+4. **`THAY[mã bài]`:** tướng khóa → ai đứng thay. Chọn người giúp **đủ điều kiện mở khóa** trước, rồi mới tới mạnh. Tool tự xếp chỗ (đỡ đòn hàng 1, đánh xa hàng 4), tự bỏ Aatrox / nhạc cụ khi không đủ 3 Rock / 3 Beach Pop. Cần đổi thêm 1 con không khóa thì ghi `THEM`; cần ô đứng riêng thì ghi `CHO`.
+5. **Kiểm:** mở trang `?nolive=1`, gõ `kiemBai("mã")` trong console. Hàm thử mọi tổ hợp đã mở / chưa mở ở cả 8 cấp. Phải hết dòng không có chữ "(lưu ý)".
+
+Tool tự đánh dấu đã mở khi **thấy tướng đó ở shop** (`live.js`, log `mo_khoa_thay_o_shop`), hoặc khi người chơi tick "Đã mở" / tick đã mua.
+
+## A3. Lõi hợp đội hình (BẮT BUỘC với mọi bài mới)
+
+Người dùng dặn 17/12/2026: thêm đội hình mới thì **phải có luôn lõi phù hợp đội hình đó**. Làm đủ, theo thứ tự:
+
+1. **Tìm lõi hợp bài từ nguồn thật**, không đoán theo tên: TFTAcademy (lõi guide khuyên), TFT Flow (lõi làm bài lên bậc + Augment Setup), Blitz, MetaTFT `comp_augment_tiers?cluster_id=<cụm của bài>`. Địa chỉ và cách tính điểm ở mục "Số liệu lõi". Nguồn nào không có bài này thì ghi rõ trong `AUGSRC`.
+2. **`AB[k]`** (mục B): `tr` = mọi tộc bài có bật; `rec` = **ít nhất 8 lõi**, ghi lý do ngắn; `avoid`; `advEarly` (2-1 / 3-2), `advLate` (4-2), `txt`, `kieu`.
+3. **`AUGFIT[k]`** (ít nhất 8 lõi, có tên nguồn), **`AUGSETUP[k]`** (loại lõi cho 3 lượt), **`AUGSRC[k]`** (mục B2).
+4. **`LOIH`:** lõi nào mở ra bài này (cho sẵn tướng / Ấn của bài) thì thêm mã bài vào. **`TRB`:** thêm mã bài vào tộc chính.
+5. **`WTP[k].augs`:** lõi 2-1 đủ để chốt bài; **`EMB[k]`**: Ấn nên dùng.
+6. **Kiểm:** `kiemBai("mã")` báo thiếu bảng, ít hơn 8 lõi, sai tên lõi. Rồi mở tab Chọn Lõi: lõi của tộc mình không bị báo "sai bài".
+7. Bài "tự chế" không có số liệu: vẫn phải có đủ các bảng trên, và **nói rõ phần nào AI tự chọn**.
 
 ## B. `html/app/data-augments.js`: lõi
 
@@ -147,7 +175,7 @@ Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết đị
 
 ## D. Bắt trình duyệt tải bản mới
 
-- `html/Cây lên cấp TFT.html`: đổi mọi `?v=...` sang mã mới (10 chỗ). Lệnh nhanh, chạy trong `html/app/`: `sed -i 's/MÃ_CŨ/MÃ_MỚI/g' tree.js "../Cây lên cấp TFT.html"`.
+- `html/Cây lên cấp TFT.html`: đổi mọi `?v=...` sang mã mới (12 chỗ). Lệnh nhanh, chạy trong `html/app/`: `sed -i 's/MÃ_CŨ/MÃ_MỚI/g' tree.js "../Cây lên cấp TFT.html"`.
 - `html/app/tree.js` → `COMP_VER`: đổi cùng mã đó. Mã này ghi vào mỗi dòng log (`phien_ban`).
 - **Dữ liệu người dùng đã lưu** (bài đã chốt, cấp, tướng, đồ): từ 12/12/2026 chỉ bị xóa khi **danh sách mã bài đổi** (`Object.keys(BR)` khác `tftCompKeys` đã lưu), tức là khi thêm / bỏ bài. Đổi `COMP_VER` đơn thuần **không** xóa nữa (trước đây mỗi lần cập nhật giữa trận là người dùng mất hết ô đã tick). Nếu đổi **cấu trúc** dữ liệu lưu (không phải thêm / bỏ bài) thì phải tự viết đoạn chuyển đổi hoặc xóa khóa đó.
 
@@ -219,7 +247,7 @@ Phải biết khi dùng:
 1. `grep -n '\b<mã_bài_bỏ>\b' html/app/*.js`: **không còn kết quả** nào (khi bỏ bài).
 2. `python -c "import ast;ast.parse(open('chup.py',encoding='utf-8').read())"` (và `quet.py`) nếu có sửa Python.
 3. Chạy máy chủ tạm: `python -m http.server 8799 --directory html` (hoặc cấu hình `tft-html` trong `.claude/launch.json`), mở trang **kèm `?nolive=1`** để không ghi vào log trận thật.
-4. Trong console: `Object.keys(BR)`, và với mỗi mã `k` kiểm tra có đủ `AB[k]` (có `kieu`), `WTP[k]`, `HEX[k]`, `NOW_TIPS[k]`, `ECO[k]`, `AUGFIT[k]`, `AUGSETUP[k]`, `N.filter(n=>n.b===k).length === 8`; mọi tướng trong `COST` có trong `UTR`.
+4. Trong console: `Object.keys(BR)`, và với mỗi mã `k` kiểm tra có đủ `AB[k]` (có `kieu`), `WTP[k]`, `HEX[k]`, `NOW_TIPS[k]`, `ECO[k]`, `AUGFIT[k]`, `AUGSETUP[k]`, `N.filter(n=>n.b===k).length === 8`; mọi tướng trong `COST` có trong `UTR`. **Nhanh nhất: gõ `kiemBai()`** (hoặc `kiemBai("mã")`): tự kiểm các bảng, lõi hợp bài, cách mở khóa và đội đứng thay. Chỉ được còn dòng "(lưu ý)".
 5. Không có lỗi đỏ trong console (lỗi `ERR_CONNECTION_REFUSED` tới `18765` là bình thường khi `chup.py` chưa bật).
 6. Bấm từng phím `1…n`: cây hiện đúng cột, bàn cờ và hộp xanh có nội dung, tab Chọn Lõi đúng bài.
 7. Nếu thêm bài có tộc mới: chọn bài đó, xem lõi của tộc đó **không** bị báo "sai bài".

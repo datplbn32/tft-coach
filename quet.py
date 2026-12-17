@@ -682,6 +682,25 @@ def doc_so(img, box, toi_da=3, cao=(9, 18)):
     return int(s)
 
 
+def chu_di_cho(cho, gd):
+    """Bảng chữ ở vòng đi chợ (x-4), từ dữ liệu trang gửi (aug.cho, items.js diChoGui): đồ nên lấy theo thứ tự + tướng đáng lấy.
+    Giai đoạn 2–4 chợ bày mảnh, từ giai đoạn 5 bày đồ hoàn chỉnh. None nếu không có gì để gợi ý."""
+    if not isinstance(cho, dict):
+        return None
+    do = []
+    if gd >= 5 and cho.get("mon"):
+        do = [f"{i}. {m[0]} → {m[1]}" for i, m in enumerate(cho["mon"][:3], 1)]
+    else:
+        for i, m in enumerate((cho.get("manh") or [])[:3], 1):
+            do.append(f"{i}. {m[0]}" + (f" → {'ghép ngay ' if m[2] else ''}{m[1]}" if m[1] else ""))
+    tuong = ", ".join((cho.get("tuong") or [])[:3])
+    if not do and not tuong:
+        return None
+    if tuong and cho.get("truoc"):
+        return "\n".join([f"ĐI CHỢ: lấy TƯỚNG trước: {tuong}", "Không có thì lấy đồ:"] + do)
+    return "\n".join(["ĐI CHỢ: lấy ĐỒ trước"] + do + ([f"Cùng món thì chọn: {tuong}"] if tuong else []))
+
+
 def uu_tien_mua(the, vang, diem, nhac=()):
     """Shop có nhiều tướng nên mua mà không đủ vàng: xếp thứ tự mua.
     the = [(ô, tên, giá)] các thẻ đáng mua và đủ tiền mua riêng lẻ · diem = {tên: [số bản đang cầm, điểm bản 1, 2, 3]} (trang tính, early.js).
@@ -778,10 +797,40 @@ def find_my_rows(img):
     return ra
 
 
+def find_my_frame(img):
+    """GIỮA hàng của mình, nhận ra nhờ khung vàng 6 cạnh quanh số máu (chỉ hàng của mình có): 2 vạch vàng ngang cách nhau 34 điểm,
+    trong khung nền tối. Không phụ thuộc lượng máu: còn 7 máu thì vòng vàng quanh ảnh chỉ còn 1 mẩu, cách cũ không thấy
+    (17/12/2026, trận Smeech: máu thật 7 mà tool giữ số 19 từ 6-3 tới hết trận)."""
+    a = np.asarray(img.crop((1800, 150, 1828, 800)).convert("RGB")).astype(np.int16).mean(1)
+    vang = np.abs(a - (145, 120, 70)).max(1) < 16
+    toi = a.max(1) < 60
+    for y in np.where(vang[:-36] & vang[1:-35] & vang[34:-2] & vang[35:-1])[0]:
+        if toi[y + 3:y + 10].all() and toi[y + 27:y + 32].all():
+            return int(150 + y + 18)
+    return None
+
+
+def _co_dau_tru(img, box):
+    """Ô máu đang hiện số máu VỪA MẤT ("-19") chứ không phải máu còn lại: có 1 vạch thấp nằm bên trái các chữ số."""
+    a = np.asarray(img.crop(box).convert("RGB")).min(2) > 150
+    cot = np.where(a.any(0))[0]
+    if len(cot) == 0:
+        return False
+    x = cot[0]
+    while x < a.shape[1] and a[:, x].any():
+        x += 1
+    ys = np.where(a[:, cot[0]:x].any(1))[0]
+    return bool(ys.max() - ys.min() + 1 <= 5 and a[:, x:].any())
+
+
 def read_hp(img):
-    """Máu của chính mình (số TO trong bảng xếp hạng). None nếu bảng bị che / không chắc."""
-    for c in find_my_rows(img):
-        v = doc_so(img, (HP_X[0], c - 11, HP_X[1], c + 11), cao=(12, 16))
+    """Máu của chính mình (số TO trong bảng xếp hạng). None nếu bảng bị che / không chắc / đang hiện số máu vừa mất."""
+    c0 = find_my_frame(img)
+    for c in ([c0] if c0 is not None else find_my_rows(img)):
+        box = (HP_X[0], c - 11, HP_X[1], c + 11)
+        if _co_dau_tru(img, (HP_X[0], c - 11, HP_X[1] + 4, c + 11)):
+            continue
+        v = doc_so(img, box, cao=(12, 16))
         if v is not None and 0 <= v <= 150:
             return v
     return None
@@ -963,19 +1012,24 @@ def _trung_vi(img, box):
 def read_hang(img):
     """Hạng cuối trận (1–8) đọc từ màn hình kết thúc trận; không phải màn hình đó → None."""
     r, g, b = _trung_vi(img, HANG_NUT)
-    if not (b > 160 and 90 <= g <= 175 and r < 70):
+    if not (b > 160 and 80 <= g <= 175 and r < 70):          # nút đo được xanh lá 86–113 (trận hạng 6 ngày 17/12 là 89: mốc cũ 90 bỏ sót)
         return None
     # Kiểu Đấu Thường? Ở cuối thanh (x≈1700): chỗ có hàng thì TỐI, khe giữa 2 hàng thì SÁNG (đo 78 ảnh cũ: 7/7 hàng, kiểu xếp hạng ≤ 3/7)
     a = np.asarray(img.convert("RGB")).astype(int)
     ys = [round(HANG_T_Y0 + HANG_T_DY * i) for i in range(8)]
     x0, x1 = HANG_T_PHAI
     toi = sum(a[y - 8:y + 9, x0:x1].mean() < a[y + 42:y + 59, x0:x1].mean() - 12 for y in ys[:7])
+    x0, x1 = HANG_T_X
+    ds = []
+    for y in ys:
+        r, g, b = np.median(a[y - 10:y + 11, x0:x1].reshape(-1, 3), axis=0)
+        ds.append((r + g) / 2 - b)
+    # Kiểu XẾP HẠNG từ bản 19.2 (17/12/2026: 2 trận hạng 6 và hạng 2 không ghi được hạng): hàng cách nhau như Đấu Thường nhưng thanh
+    # ngắn (hết ở x≈1380). Hàng của mình đo được 72–74, hàng khác -18 tới 15. Kiểu xếp hạng cũ luôn có hàng khác ≥ 35 nên không nhầm.
+    to = [i for i, d in enumerate(ds) if d >= 60]
+    if len(to) == 1 and ds[to[0]] <= 95 and all(-30 <= d <= 28 for i, d in enumerate(ds) if i != to[0]):
+        return to[0] + 1
     if toi >= 6:
-        x0, x1 = HANG_T_X
-        ds = []
-        for y in ys:
-            r, g, b = np.median(a[y - 10:y + 11, x0:x1].reshape(-1, 3), axis=0)
-            ds.append((r + g) / 2 - b)
         to = [i for i, d in enumerate(ds) if d >= 34]          # hàng của mình đo được 41–47, hàng khác ≤ 23
         if len(to) != 1 or any(d > 28 for i, d in enumerate(ds) if i != to[0]):
             return None
@@ -1009,6 +1063,8 @@ class ScreenScanner:
         self.prev_afford = None
         self.prev_dx = None
         self.pending_buy = []   # [(slot_idx, name)] chờ xác nhận 2 khung liên tiếp
+        self._g_truoc = None    # vàng đọc được ở khung trước + lúc ô shop vừa trống (xác nhận mua khi đổi shop ngay sau đó)
+        self._mua_g0 = None
         self.slot_last = [""] * 5   # tên gần nhất của từng ô shop (để đếm lượt tướng xuất hiện)
         self._doi_luc = 0.0         # lúc cả shop vừa đổi (đếm thêm ô đọc chậm trong 3 giây sau đó)
         self._xp_bat = None         # (cấp cần lên, vòng) khi đã hiện khung "LÊN CẤP": giữ khung tới khi lên xong trong vòng đó
@@ -1099,14 +1155,22 @@ class ScreenScanner:
             affords = [bool(n) and card_affordable(img, x, dx) for n, x in zip(shop_now, SHOP_X)]
             empties = [n == "" and slot_is_empty(img, x, dx) for n, x in zip(shop_now, SHOP_X)]
 
-            # Xác nhận các lượt mua từ khung trước (tránh nhận nhầm khi kéo bán tướng / che shop 1 khung)
+            # Xác nhận các lượt mua từ khung trước (tránh nhận nhầm khi kéo bán tướng / che shop 1 khung).
+            # Mua xong bấm Đổi lại ngay thì khung sau là shop MỚI, ô không còn trống: nhận nếu vàng đã giảm đủ tiền tướng (+ 2v đổi shop).
+            # (17/12/2026, trận Smeech 6-1: mua Shyvana rồi Mel rồi đổi shop trong 1 giây, Mel không được đếm → đã 2★ vẫn khoanh "LÊN 2★".)
+            gia = ctx.get("costs") or {}
+            g_nay = read_gold(img, dx)
             if self.pending_buy and self.prev_dx == dx:
-                for i, nm in self.pending_buy:
-                    if empties[i]:
-                        bought.append(nm)
-                self.pending_buy = []
-            else:
-                self.pending_buy = []
+                doi_het = sum(1 for a, b in zip(self.prev_shop, shop_now) if b and a != b) >= 3
+                tien = sum(gia.get(nm) or 1 for _, nm in self.pending_buy)
+                g0 = self._mua_g0
+                du_tien = g0 is not None and g_nay is not None and g0 - g_nay >= tien
+                if doi_het:
+                    if du_tien and g0 - g_nay >= tien + 2:
+                        bought.extend(nm for _, nm in self.pending_buy)
+                elif len(self.pending_buy) == 1 or du_tien:       # 2 ô trống cùng lúc: phải thấy vàng giảm đủ mới tin
+                    bought.extend(nm for i, nm in self.pending_buy if empties[i])
+            self.pending_buy = []
 
             # Phát hiện mua tướng: ô trước đó ĐỦ TIỀN -> thành ô tối rỗng, các ô khác giữ nguyên
             if self.prev_shop is not None and self.prev_dx == dx:
@@ -1117,8 +1181,10 @@ class ScreenScanner:
                         disappeared.append((i, old))
                     elif old != new and old is not None and new is not None:
                         changed_other += 1
-                if len(disappeared) == 1 and changed_other == 0:
+                if 1 <= len(disappeared) <= 3 and changed_other == 0:
                     self.pending_buy = disappeared
+                    self._mua_g0 = self._g_truoc          # vàng của khung TRƯỚC khi ô trống đi
+            self._g_truoc = g_nay if g_nay is not None else self._g_truoc
 
             moi = self.dem_moi(shop_now, empties)
 
@@ -1226,7 +1292,7 @@ class ScreenScanner:
 
         # 1d. Đã qua mốc lên cấp của bài (trang web gửi trong aug.lv_moc: [cấp, vòng, lượt, có điều kiện?]) mà cấp còn thấp
         #     → khoanh nút "Mua XP". Cấp 7 trở lên tốn nhiều vàng nên chỉ nhắc khi đã có 50v hoặc máu ≤ 40 (luật do AI đặt, không lấy từ guide).
-        nhac_xp = False
+        nhac_xp = cho_pyke = False
         o_chu = ""                  # tên chủ lực còn 1★ khi tool bảo ở lại cấp này roll nâng 2★ thay vì lên Cấp 9 (khung đỏ ở mục 1e)
         if shop_now is not None and self.cap and self.vong and (self.gold is None or self.gold >= 4):
             nen = None
@@ -1305,7 +1371,8 @@ class ScreenScanner:
 
         # 1e. Kế hoạch roll của bài ở cấp đang chơi (trang web gửi aug.roll[ô] = [kiểu, số vàng]) → khoanh nút "Đổi lại":
         #     "ROLL tới còn Xv + Tìm: A, B, C" (X = vàng lúc vào lượt roll trừ số vàng guide ghi), tới nơi thì "DỪNG ROLL".
-        #     Cấp guide ghi KHÔNG roll mà vừa bấm Đổi lại → nhắc "KHÔNG roll" 4 giây.
+        #     Cấp guide ghi KHÔNG roll mà vừa bấm Đổi lại → nhắc "KHÔNG roll" 4 giây. Riêng Cấp 6, 7 thì khoanh xám SẴN từ trước khi bấm:
+        #     trận 17/12 (Smeech hạng 2) ở 4-1 bấm 6 lần trong 11 giây, 29v → 1v, lúc thấy nhắc thì vàng đã hết, Cấp 8 trễ tới 5-1.
         rp = aug_k.get("roll") or []
         o = CAP_HANG.get(self.cap) if self.cap else None
         plan = rp[o] if o is not None and o < len(rp) else None
@@ -1357,6 +1424,10 @@ class ScreenScanner:
                 ly_do = ("giữ vàng lấy lãi" if loai == "khong" else f"chờ mốc {som[0]}-{som[1]}" if not toi and som
                          else "đã qua lượt roll của cấp này: giữ vàng lên cấp")
                 boxes.append((x0 + dx, y0, x1 + dx, y1, "#f97316", f"KHÔNG roll ở Cấp {self.cap}\n{ly_do}", dict(o_r, loai="khong_roll")))
+            elif (self.cap in (6, 7) and self.gold >= 4 and not mau_thap and not nhac_xp and not cho_pyke
+                    and (loai == "khong" or (loai in ("nhe", "xa") and not dang))):
+                cho = f"chờ {som[0]}-{som[1]}" if loai != "khong" and not toi and som else f"để dành lên Cấp {self.cap + 1}"
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#64748b", f"KHÔNG roll · {cho}", dict(o_r, loai="giu_vang")))
 
         # 2. Quét màn hình chọn Lõi theo nhịp (0.5s khi shop ẩn, 1.2s khi shop mở) để không làm chậm roll
         now = time.time()
@@ -1419,6 +1490,12 @@ class ScreenScanner:
                         boxes.append((x - 112, 905, x + 112, 1050, "#22c55e", f"CHỌN{' → ' + c['u'] if c['u'] else ''}", {"cho": "duoi", "loai": "chon_do"}))
                     elif c["diem"] <= 3:
                         boxes.append((x - 112, 905, x + 112, 1050, "#ef4444", "✗ không hợp bài", {"cho": "duoi", "loai": "chon_do"}))
+
+        # 4. Vòng đi chợ (x-4 từ giai đoạn 2, không có shop): bảng chữ ở góc dưới trái, chỗ khán giả đứng nên không che gì
+        if shop_now is None and self.vong and self.vong[0] >= 2 and self.vong[1] == 4 and not self.last_aug and not self.last_chon:
+            chu = chu_di_cho((ctx.get("aug") or {}).get("cho"), self.vong[0])
+            if chu:
+                boxes.append((20, 860, 420, 1040, "#fbbf24", chu, {"cho": "bang", "loai": "di_cho"}))
 
         # Màn hình kết thúc trận (không có shop): đọc hạng, ~2 lần/giây là đủ
         hang = None

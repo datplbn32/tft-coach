@@ -293,7 +293,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 "Be Vietnam Pro",system
 .hxvb img{width:20px;height:20px;border-radius:50%;object-fit:cover}
 .hxvb img+img{margin-left:-9px}
 .hxvb.on{border-color:var(--c,#7c3aed);background:#1c2331;color:#fff}
-.hxvb.now::after{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;margin-left:2px}
+.hxvb.dung::after{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;margin-left:2px}
 /* Bảng điều kiện When to play trong Bắt đầu trận */
 .wtp-wrap{margin-top:12px;padding-top:10px;border-top:1.5px solid var(--edge)}
 .wtp-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-bottom:6px}
@@ -485,3 +485,51 @@ details[data-dk="bgk"] > summary{font-size:11px;color:var(--mute);cursor:pointer
 #trk .rs>.rl{display:block;width:auto;margin:0 0 4px}
 #trk .hgrid.tam2{zoom:.62}
 @media (min-width:1200px){#trk .hgrid.tam2{zoom:1}}
+
+/* Mở khóa tướng (17/12/2026): dải hình "cách mở" dưới bàn cờ + ô đứng thay */
+.hx.thk .hxf{background:repeating-linear-gradient(45deg,var(--star) 0 4px,var(--k,#8a94a6) 4px 8px)}
+.hxst.thk{display:flex;align-items:center;gap:2px;top:-8px;padding:1px 2px 1px 4px;background:var(--star);color:#111827}
+.hxst.thk b{font-size:9.5px}
+.hxst.thk img{width:15px;height:15px;border-radius:50%;object-fit:cover;filter:grayscale(.5)}
+.mkb{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.mkr{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--star) 60%,var(--edge));background:color-mix(in srgb,var(--star) 10%,var(--panel))}
+.mkr.xa{opacity:.72}
+.mkr.du{opacity:1;border-color:#22c55e;background:color-mix(in srgb,#22c55e 14%,var(--panel))}
+.mkb em{font-style:normal;font-size:11.5px;color:var(--mute);white-space:nowrap}
+.mkl{position:relative;flex:none;width:44px;text-align:center;cursor:help;line-height:1}
+.mkl img{width:36px;height:36px;border-radius:8px;border:2px solid;object-fit:cover;filter:grayscale(.6)}
+.mkl i{position:absolute;right:0;top:-5px;font-style:normal;font-size:13px}
+.mkl small{display:block;margin-top:2px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkd{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.mkf{position:relative;display:inline-flex;cursor:help}
+.mkf img{width:30px;height:30px;border-radius:7px;border:2px solid;object-fit:cover;opacity:.5;filter:grayscale(.7)}
+.mkf.ok img{opacity:1;filter:none}
+.mkf.ok::after{content:"✓";position:absolute;right:-4px;top:-5px;width:13px;height:13px;border-radius:50%;background:#22c55e;color:#052e16;font-size:9.5px;font-weight:800;line-height:13px;text-align:center}
+.mkf b{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);font-size:9.5px;line-height:1;padding:1px 4px;border-radius:5px;background:var(--star);color:#111827;white-space:nowrap}
+.mko{display:inline-flex;align-items:center;min-height:26px;padding:0 8px;border-radius:8px;border:1.5px dashed var(--mute);font-size:12px;font-weight:800;white-space:nowrap;cursor:help}
+.mko.ok{border:1.5px solid #22c55e;background:color-mix(in srgb,#22c55e 18%,transparent)}
+.mko.ok::after{content:"✓";margin-left:4px;color:#22c55e}
+.mko.dem{border-style:solid;border-color:var(--edge)}
+.mki{display:inline-flex;align-items:center;gap:2px;padding:2px 5px;border-radius:8px;border:1.5px dashed var(--mute);cursor:help}
+.mki.ok{border:1.5px solid #22c55e}
+.mki img{width:22px;height:22px;border-radius:4px}
+.mki b{font-size:11px;margin-left:2px;white-space:nowrap}
+.mkh{display:inline-flex;flex-direction:column;gap:2px;padding:4px 5px;border-radius:7px;background:#141923;cursor:help}
+.mkh i{display:flex;gap:2px}
+.mkh i+i{margin-left:5px}
+.mkh u{width:9px;height:9px;border-radius:3px;background:#2d3850}
+.mkh u.on{background:#22c55e}
+.mkg{min-width:24px;padding:3px 4px;border-radius:6px;border:2px solid var(--k);font-size:11px;font-weight:800;text-align:center;cursor:help}
+.mkn{width:28px;height:28px;border-radius:7px}
+.mkt{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--mute);cursor:pointer;white-space:nowrap}
+.mkt input,.mkx input{width:20px;height:20px;margin:0;accent-color:#22c55e;cursor:pointer}
+.mkx{display:flex;flex-wrap:wrap;gap:6px}
+.mkx label{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--mute);cursor:pointer}
+.mkx input{width:15px;height:15px}
+.mkx img{width:22px;height:22px;border-radius:6px}
+/* Đi chợ: thứ tự lấy từ trái sang phải; viền xanh = ghép được ngay */
+.dicho{margin:4px 0}.dicho.toi{border:2px solid #f59e0b;border-radius:10px;padding:4px 6px;background:var(--itbg)}
+.dicho h4{margin:2px 0 4px!important}
+.dicho .cai-i.ngay{border-color:#22c55e}
+.dicho .cai-h img{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
+.cho-l{font-size:16px;min-width:20px;text-align:center}

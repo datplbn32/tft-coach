@@ -12,6 +12,8 @@ Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Vi�
 - Máy tính và điện thoại **dùng chung dữ liệu** qua `chup.py` (tick ở đâu, bên kia đổi theo). Dữ liệu đã tick **không còn bị xóa** khi cập nhật tool, chỉ xóa khi thêm / bỏ bài. Bài reroll (`AB[k].kieu === "reroll"`, hiện có `ah` Ashe Reroll Cấp 6, `il` / `bn` reroll Cấp 7 theo `rrCap`) ở Cấp 5 tới cấp reroll chưa đủ 50v: tool nhắc **đừng đổi shop** và khoanh cam nút Đổi lại. Khung **LÊN CẤP** (Mua XP) đã hiện thì giữ tới khi lên xong trong vòng đó, dù bấm làm vàng xuống dưới 50.
 - Từ 17/12/2026 (xem PROJECT_MEMORY mục 4m): cập nhật **Patch 19.2** (bậc S chỉ còn `ah`; `mk` đổi bàn Garen · Mel · Nidalee); chốt bài chỉ khi đủ dữ kiện **và** 1 bài hơn hẳn (hạn chót 3-2); chưa chốt thì bảng **🛡 Giữ máu** + thẻ shop ghi **ƯU TIÊN 1, 2, 3** khi ít vàng (`html/app/early.js`, log `uu_tien`). Số đếm shop `dem` của các trận trước ngày này bị đếm dư, đừng tin.
 - Từ 16/12/2026 (xem PROJECT_MEMORY mục 4l): bài Vayne `jv` ở Cấp 7 chưa mở Pyke thì tool nhắc **ôm tới 85v mở Pyke** rồi mới lên Cấp 8 (log `nhac` loại `om_pyke`; máy quét tự nhận ra đã mở, ghi dòng `mo_khoa` và tự tick ô Pyke). Chủ lực chưa 2★ + máu < 50 ở mốc Cấp 9: nhắc ở lại roll nâng 2★ (`roll_chu_1`). Đang theo bài 🎲 mà chưa đủ điều kiện (tới Cấp 6): khung đỏ **"⚠ 🎲 CHƯA ĐỦ"** + nút bài thường nên đi.
+- **Mở khóa tướng (17/12/2026, PROJECT_MEMORY mục 4n, `html/app/unlock.js`):** cấp còn tướng khóa thì bàn cờ có 2 kiểu **🔒 Chưa mở** (người đứng thay, đủ điều kiện mở) / **✓ Đã mở** (guide) + dải hình cách mở. Thấy tướng ở shop là tự đánh dấu đã mở (log `mo_khoa_thay_o_shop`).
+- **Từ 18/12/2026 (PROJECT_MEMORY mục 4o):** sửa 5 lỗi máy quét (hạng cuối trận kiểu 19.2, máu 1 chữ số / số "-19", đếm mua 2 con liền tay, tách thư mục khi bấm Ván mới, khoanh xám "KHÔNG roll" sẵn ở Cấp 6, 7: log `giu_vang`). Thêm **🛒 Đi chợ** (`diCho` trong `items.js`, bảng chữ trong game, log `di_cho`): đồ trước, tướng sau. Người cầm hộ đồ: có Nam Châm thì giao người khỏe nhất. Số máu của các trận trước ngày này ở cuối trận có thể sai.
 - Khi thử tool trên trình duyệt: **luôn mở kèm `?nolive=1`** để không ghi vào log trận thật (cần máy chủ thì dùng máy chủ giả + `?liveport=`, xem README). **Không cập nhật tool khi người dùng đang trong trận.** Sau khi sửa `chup.py` / `quet.py`, nhắc người dùng đóng rồi mở lại TFT Coach.
 - Máy này **không có `node`**: muốn kiểm tra cú pháp JS phải mở trang trong trình duyệt (`?nolive=1`) rồi xem console.
 - `chup.py` (mở bằng shortcut `TFT Coach` hoặc `chup.bat`) chụp màn hình mỗi 15 giây vào `anh/<trận>/` (thư mục mới khi ngừng chụp quá 3 phút **hoặc khi vòng quay về 1-x**) (`Ctrl+Alt+S` chụp tay `_HOI`, `Ctrl+Alt+O` tắt/bật khung, `Ctrl+Alt+Q` tắt).
@@ -21,7 +23,7 @@ Người dùng không phải lập trình viên. Trả lời ngắn, tiếng Vi�
 - Nếu cách chơi trong tool chưa rõ hay sai, sửa thẳng file trong `html/app/` cho dễ làm theo.
 
 ## Khi thêm / bỏ đội hình
-- **Bắt buộc** làm đủ checklist trong [README.md](README.md) (mục "Checklist thêm / bỏ đội hình"), kể cả bước Kiểm tra.
+- **Bắt buộc** làm đủ checklist trong [README.md](README.md) (mục "Checklist thêm / bỏ đội hình"), kể cả bước Kiểm tra. Người dùng dặn 17/12/2026: bài mới **phải có** cách mở khóa + 2 kiểu xếp chưa mở / đã mở (README mục A2) và **lõi phù hợp đội hình** (mục A3). Xong thì chạy `kiemBai("mã")` trong console trang, hết dòng thiếu mới được coi là xong.
 
 ## Giới hạn
 - Chỉ chụp khi TFT ở trước màn hình. Không đọc bộ nhớ game, không bấm hộ.

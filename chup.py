@@ -313,7 +313,9 @@ def log_quet(res, cur_ctx, nho, seen=None):
     if vong and vong != nho.get("vong"):
         # Đang ở giai đoạn 3 trở lên (hoặc vừa ghi hạng cuối trận) mà vòng về lại 1-x, máu 100, cấp ≤ 3 → trận mới
         cu = str(nho.get("vong") or "")
-        if (str(vong).startswith("1-") and ((cu[:1] != "" and cu[:1] in "3456789") or nho.get("hang"))
+        # (hoặc vừa bấm "Ván mới" trên trang lúc đang từ giai đoạn 2 trở lên: cờ cho_tach. 17/12: bấm Ván mới làm quên vòng cũ nên không tách.)
+        cho_tach = nho.pop("cho_tach", False)
+        if (str(vong).startswith("1-") and ((cu[:1] != "" and cu[:1] in "3456789") or nho.get("hang") or cho_tach)
                 and mau in (None, 100) and (cap or 1) <= 3 and tach_tran()):
             nho["tach"] = True          # vòng quét thấy thư mục đổi sẽ quên shop / vàng / máu trận trước (giữ vòng: dòng mốc ghi ngay dưới đây)
             nho.pop("cap", None)
@@ -455,6 +457,10 @@ def vong_quet():
             if tran_moi or van_moi:
                 scanner.quen_tran()
                 giu_vong = nho.pop("tach", False)      # trận mới nhận ra nhờ vòng về 1-1: dòng mốc 1-1 đã ghi, đừng ghi lần nữa
+                if tran_moi:
+                    nho.pop("cho_tach", None)
+                elif str(nho.get("vong") or "")[:1] in tuple("23456789"):
+                    nho["cho_tach"] = True              # bấm Ván mới: lần tới vòng về 1-x thì mở thư mục mới
                 for k in ("mau", "vong", "cap", "mau_cho", "mo_khoa"):
                     if not (giu_vong and k == "vong"):
                         nho.pop(k, None)

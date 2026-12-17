@@ -11,15 +11,16 @@ function trkUnits(b) {
   });
   Object.entries(GOI).forEach(([k, v]) => { if (k.startsWith(b)) v.forEach(put); });
   TASKS.filter(t => t.b === b && t.u).forEach(t => put(t.u));
+  thayDang(b, STG).forEach((_, u) => put(u));                          // người đang đứng thay tướng chưa mở khóa
   return [...s].sort((a, c) => COST[a] - COST[c] || a.localeCompare(c));
 }
 
 function curUnits(b) {
-  return new Set(
-    N.filter(n => n.b === b && n.row >= STG)
-      .flatMap(n => [...n.ch.flatMap(c => split(c[0])), ...(n.bench || [])])
-      .filter(x => COST[x])
-  );
+  return new Set([
+    ...N.filter(n => n.b === b && n.row >= STG)
+      .flatMap(n => [...n.ch.flatMap(c => split(c[0])), ...(n.bench || [])]),
+    ...thayDang(b, STG).keys()                                         // đang đứng thay tướng chưa mở khóa: giữ, cho cầm đồ
+  ].filter(x => COST[x]));
 }
 
 // Tướng thừa nên bán + tướng đang đứng tạm (GIỮ) của bài b ở cấp đang chơi.
@@ -37,11 +38,27 @@ function tuongThua(b, actTasks) {
   return { extra, tamMap };
 }
 
+// Ai CẦM HỘ đồ của tướng u (chưa mua được u)? Cùng vai (đỡ đòn / sát thương) trước, rồi:
+//  - Không có Nam Châm (hút đồ): người sẽ BÁN (guide ghi ở HOLD, hoặc không có trong đội cuối): bán là đồ về lại kho, chuyển cho u.
+//  - Có Nam Châm: lấy đồ về lúc nào cũng được → người KHỎE nhất (nhiều sao hơn, đắt hơn).
+// Trận 17/12 (Smeech hạng 2): có 4 Nam Châm, Annie 3★ từ 3-2 mà tool vẫn giao đồ đỡ đòn của Shyvana cho Elise cầm.
+function xepHo(ds, u) {
+  const hut = typeof xCnt === "function" && xCnt("rm") > 0;
+  const cuoi = new Set(N.filter(n => n.b === sel && n.row >= 6).flatMap(n => n.ch.flatMap(c => split(c[0]))));
+  const ban = x => hut ? 0 : (HOLD[sel] || {})[x] === u ? 2 : cuoi.has(x) ? 0 : 1;
+  return ds.slice().sort((a, b) => (RL[b] === RL[u]) - (RL[a] === RL[u]) || ban(b) - ban(a)
+    || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a]);
+}
 function holder(u) {
   if (HAVE[u]) return null;
   const cur = curUnits(sel);
-  const own = trkUnits(sel).filter(x => HAVE[x] && cur.has(x));
-  return own.find(x => RL[x] === RL[u]) || own[0] || null;
+  return xepHo(trkUnits(sel).filter(x => HAVE[x] && cur.has(x)), u)[0] || null;
+}
+// Người khỏe nhất đúng vai: cho đồ ghép tạm / đồ chống chịu không thuộc đồ chuẩn của ai
+function holderManh(rl) {
+  const cur = curUnits(sel);
+  return trkUnits(sel).filter(x => HAVE[x] && cur.has(x))
+    .sort((a, b) => (RL[b] === rl) - (RL[a] === rl) || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a])[0] || null;
 }
 
 function holderByRole(rl) {
@@ -260,7 +277,7 @@ function renderTrk() {
     const c0 = typeof chot === "function" ? chot() : null;
     const tam = !c0 && typeof doiTamHtml === "function" ? doiTamHtml() + doTamHtml(doiTam()) : "";
     const di = c0 ? `<button type="button" class="gob chotn" style="--c:${BR[c0.b][1]}" data-go="${c0.b}"><b>✓ CHỐT ${esc(BR[c0.b][0])}</b></button>` : "";
-    trk.innerHTML = head + di + tam + `<details data-dk="bp"${TRK.bp !== false && !tam ? " open" : TRK.bp ? " open" : ""}><summary>Chọn bài</summary><div class="bpick">${pickBtns}</div></details>`;
+    trk.innerHTML = head + di + (typeof diChoHtml === "function" && choSapToi() ? diChoHtml(null) : "") + tam + `<details data-dk="bp"${TRK.bp !== false && !tam ? " open" : TRK.bp ? " open" : ""}><summary>Chọn bài</summary><div class="bpick">${pickBtns}</div></details>`;
     trk.scrollTop = sc;
     return;
   }
@@ -298,7 +315,7 @@ function renderTrk() {
     `<div class="gj"${tipA(`Ghép ${w.v} → ${tName(w)}`)}>${cIcon(REC[w.f][0])}+${cIcon(REC[w.f][1])}<span class="ar">→</span>${itIc(w.f)}<span class="ar">→</span>${faceIc(HAVE[w.u] ? w.u : holder(w.u) || w.u)}<button type="button" class="go2" data-built="${esc(w.u + "|" + w.f)}">✓ Đã ghép</button></div>`
   ).join("");
   const slm = P.slams.map(s => {
-    const h = holderByRole(s.rl);
+    const h = holderManh(s.rl);
     const who = h ? `<b>${esc(h)}</b>` : (s.rl === "f" ? "tướng hàng đầu" : "tướng sát thương");
     return `<div class="gj slam"${tipA(`Ghép tạm ${s.v} giữ máu → ${who} (${s.why})`)}>${cIcon(REC[s.f][0])}+${cIcon(REC[s.f][1])}<span class="ar">→</span>${itIc(s.f)}${h ? `<span class="ar">→</span>${faceIc(h)}` : ""}<button type="button" class="go2" data-slam="${esc(s.f)}">✓ Đã ghép</button></div>`;
   }).join("");
@@ -332,8 +349,9 @@ function renderTrk() {
     ? `<div class="tamb"><b>Đang đứng tạm: GIỮ, chưa bán</b>${[...tamMap].map(([u, t]) => `<div>${pic(t)}<span><b>${esc(t)}</b> đứng ô của <b>${esc(u)}</b>: mua được ${esc(u)} thì đổi vào rồi mới bán ${esc(t)}</span></div>`).join("")}</div>`
     : "";
   // 13/12: việc cần làm (ghép ngay · gắn cho ai · giữ lại) đứng TRƯỚC bảng nhập đồ để mở ra là thấy, đỡ phải cuộn
-  trk.innerHTML = head + `<div class="tc"><div class="tc1">` + recBox + (typeof santopCanhBaoHtml === "function" ? santopCanhBaoHtml() : "") + (typeof santopHtml === "function" ? santopHtml(true) : "") + tamBox + sellBox + pivBox
-    + craftBox + choAiHtml(P) + giuHtml(P) + chk
+  const cho = typeof diChoHtml === "function" ? diChoHtml(P) : "", sapCho = cho && choSapToi();     // sắp / đang đi chợ: đưa lên đầu bảng
+  trk.innerHTML = head + `<div class="tc"><div class="tc1">` + (sapCho ? cho : "") + recBox + (typeof santopCanhBaoHtml === "function" ? santopCanhBaoHtml() : "") + (typeof santopHtml === "function" ? santopHtml(true) : "") + tamBox + sellBox + pivBox
+    + craftBox + choAiHtml(P) + giuHtml(P) + (sapCho ? "" : cho) + chk
     + (nx ? `<h4>Đồ cần ghép tiếp</h4>${nx}` : P.want.length ? "" : `<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính!</div>`)
     + `<h4>Tướng trong bài <span style="text-transform:none">(${us.filter(x => HAVE[x]).length}/${us.length} · bấm lần 2 = 2★)</span></h4>`
     + `<div class="tg">${us.map(x => {

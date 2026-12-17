@@ -227,7 +227,7 @@ function thuaChoAi(f) {
   const ad = GRP[sel] === "ad";
   if (f === "da_thiefsgloves") return { to: holderByRole("f"), note: "chiếm cả 3 ô đồ → gắn cho tướng phụ đang KHÔNG cầm gì" };
   if (f.startsWith("da_tacticians")) return { to: holderByRole("f"), note: "+1 ô đội hình → gắn cho tướng nào trên bàn cũng được" };
-  if (cat.includes("T")) return { to: holderByRole("f"), note: "đồ chống chịu → tướng đỡ đòn chính" };
+  if (cat.includes("T")) return { to: holderManh("f"), note: "đồ chống chịu → tướng đỡ đòn chính" };
   const hop = !cat || cat.includes(ad ? "A" : "M");
   if (!hop) return { to: holderByRole("c") === carry ? holderByRole("f") : holderByRole("c"), note: `đồ ${ad ? "phép" : "vật lý"}, bài này đánh ${ad ? "vật lý" : "phép"} → gắn tạm tướng phụ; có Đập đồ thì đập món này`, sai: true };
   return { to: HAVE[carry] ? carry : holder(carry) || holderByRole("c"), note: `hợp chủ lực ${carry}: gắn nếu ${carry} chưa đủ 3 món, đủ rồi thì gắn sát thương phụ` };
@@ -252,7 +252,7 @@ function doChoAi(P) {
   const anCo = {};                                                      // tướng → tộc đã được gắn Ấn (1 tộc chỉ 1 Ấn mỗi tướng)
   const con = u => 3 - (dem[u] || 0);
   const dat = x => { out.push(x); if (x.to) dem[x.to] = (dem[x.to] || 0) + (x.f === "da_thiefsgloves" ? 3 : 1); };
-  const hoCho = u => ban.find(x => RL[x] === RL[u] && con(x) > 0) || ban.find(x => con(x) > 0) || null;     // tướng cầm hộ
+  const hoCho = u => xepHo(ban.filter(x => con(x) > 0), u)[0] || null;     // tướng cầm hộ (xepHo ở tracker.js)
   P.allWant.forEach(w => {
     if (!P.doneSet.has(w.u + "|" + w.f)) return;
     used[w.f] = (used[w.f] || 0) + 1;
@@ -268,6 +268,12 @@ function doChoAi(P) {
   them.forEach(f => {
     let g = thuaChoAi(f);
     const xoa = ((EARLY.g || {})[f] || 0) > 0;
+    if (f === "da_thiefsgloves") {                                     // chiếm cả 3 ô: chỉ gắn cho tướng phụ đang tay không, không có thì để kho
+      const phu = ban.filter(u => con(u) === 3 && u !== CARRY[sel])
+        .sort((a, b) => (UB[a] || []).length - (UB[b] || []).length || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a])[0] || null;
+      dat({ ...g, f, to: phu, note: phu ? g.note : "mọi tướng phụ đều đang cầm đồ → để kho", xoa, kho: !phu });
+      return;
+    }
     if (!g.an) {
       // Đồ chuẩn (cả món thứ 3) của tướng đang đứng trên bàn, chưa cầm món này → đưa tướng đó trước.
       // Trận Jhin 13/12: 2 Shojin, Shojin là món thứ 3 của Vladimir nhưng bị coi là "đồ phép, sai loại".
@@ -309,6 +315,83 @@ function choAiHtml(P) {
       `<span class="cai-i${x.sai ? " sai" : ""}${x.hoCho ? " ho" : ""}"${tipA(itTen(x.f) + " → " + (to || "tướng trên bàn") + ": " + x.note)}>${itIc(x.f)}${x.hoCho ? `<i class="cai-h">${faceIc(x.hoCho)}</i>` : ""}${x.xoa ? `<button type="button" class="cai-x" data-gcx="${x.f}" aria-label="Bỏ món này (bấm nhầm)">×</button>` : ""}</span>`
     ).join("")}</div>`
   ).join("") + `</div>`;
+}
+
+// ----- ĐI CHỢ (vòng x-4): lấy mảnh nào / món nào trước, khi nào thì lấy theo TƯỚNG -----
+// Mảnh: ghép được ngay đồ chuẩn (chủ lực + đỡ đòn chính trước) > mảnh của món còn thiếu > thứ tự đi chợ guide ghi (IR).
+// Từ giai đoạn 5 chợ bày đồ hoàn chỉnh. Thứ tự "đồ trước, tướng sau" và lúc lấy theo tướng do AI đặt, dựa trên số liệu:
+// cụm Smeech trên MetaTFT, Shyvana đủ 3 món TB 4.30, 1 món TB 5.17; chủ lực 1★ TB 6.5, 2★ TB 4.3.
+const choSapToi = () => { const v = vongHienTai(); return !!v && v[0] >= 2 && (v[1] === 3 || v[1] === 4); };
+function diCho(P) {
+  const v = vongHienTai(), C = CMP.map(c => c[0]).filter(c => c !== "Xẻng");
+  const nguyen = v ? v[0] >= 5 : STG >= 5;                             // chợ bày đồ hoàn chỉnh
+  const co = { ...EARLY.c };
+  const ghep = (c, f) => { const [a, b] = RECALL[f]; const kia = a === c ? b : a; return (a === c || b === c) && (co[kia] || 0) > 0; };
+  const theoIR = c => {                                                // điểm theo guide; chưa chốt: gộp các bài, bài đang nghiêng tính gấp 3
+    if (sel !== "all") { const i = (IR[sel] || []).indexOf(c); return i < 0 ? 0 : 4 - i; }
+    const g = typeof nghieng === "function" ? nghieng() : null, top = g && g.top ? g.top.b : "";
+    const ks = Object.keys(BR).filter(b => !SANTOP[b]);
+    return ks.reduce((s, b) => { const i = (IR[b] || []).indexOf(c); return s + (i < 0 ? 0 : (4 - i) * (b === top ? 3 : 1)); }, 0) / (ks.length + 2);
+  };
+  let manh, mon = [], tuong = [], tuongTruoc = false;
+  if (sel === "all" || !P) {
+    manh = C.map(c => {
+      const f = FLEX.find(x => ghep(c, x[0]));
+      return { c, f: f ? f[0] : "", u: "", d: theoIR(c) + (f ? 1.5 : 0), ngay: !!f };
+    });
+  } else {
+    P.now.forEach(w => REC[w.f].forEach(c => { co[c] = (co[c] || 0) - 1; }));
+    const thieu = P.next.filter(w => REC[w.f]);
+    manh = C.map(c => {
+      const i = thieu.findIndex(w => ghep(c, w.f)), j = thieu.findIndex(w => REC[w.f].includes(c));
+      const w = i >= 0 ? thieu[i] : thieu[j];
+      const d = (i >= 0 ? 100 - i * 8 : j >= 0 ? 40 - j * 4 : 0) + theoIR(c);
+      return { c, f: w ? w.f : "", u: w ? w.u : "", d, ngay: i >= 0 };
+    });
+    mon = thieu.filter((w, i) => thieu.findIndex(x => x.f === w.f) === i).slice(0, 4).map(w => ({ f: w.f, u: w.u }));
+    // Tướng đáng lấy: chủ lực chưa có (từ Cấp 8) · con 4–5v / chủ lực thiếu đúng 1 bản là lên sao · con 4–5v của cấp này chưa có
+    const can = new Map();
+    branchNodes(sel, STG).filter(n => n.row <= STG + 1).forEach(n => n.ch.forEach(c => {
+      const u = PICK[c[0]] || split(c[0])[0];
+      if (COST[u]) can.set(u, Math.max(can.get(u) || 0, c[1] || 1));
+    }));
+    const chu = CARRY[sel];
+    can.forEach((sao, u) => {
+      const n = soBan(u), h = HAVE[u] || 0, len = h > 0 && h < sao && (h === 1 ? n === 2 : n === 8);
+      if (u === chu && !h && STG >= 5) tuong.push({ u, d: 10, ly: "chủ lực chưa có", manh: true });
+      else if (len && (u === chu || COST[u] >= 4)) tuong.push({ u, d: 8 + (u === chu ? 1 : 0), ly: `thêm 1 bản là lên ${h + 1}★`, manh: u === chu || STG >= 5 });
+      else if (len) tuong.push({ u, d: 5, ly: `thêm 1 bản là lên ${h + 1}★` });
+      else if (!h && COST[u] >= 4 && STG >= 4) tuong.push({ u, d: 4 + COST[u] / 10, ly: "tướng của bài, chưa có" });
+    });
+    tuong.sort((a, b) => b.d - a.d);
+    tuongTruoc = tuong.some(x => x.manh) && !thieu.some(w => w.lv === 0);      // đồ chính đã đủ → tướng quyết định được lấy trước đồ
+    tuong = tuong.slice(0, 3);
+  }
+  manh = manh.filter(x => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 4);
+  return { v, nguyen, manh, mon, tuong, tuongTruoc };
+}
+function diChoHtml(P) {
+  const r = diCho(P);
+  const doHtml = r.nguyen && r.mon.length
+    ? r.mon.map(x => `<span class="cai-i"${tipA(`${itTen(x.f)}: đồ chuẩn của ${x.u} còn thiếu`)}>${itIc(x.f)}<i class="cai-h">${faceIc(x.u)}</i></span>`)
+    : r.manh.map(x => `<span class="cai-i${x.ngay ? " ngay" : ""}"${tipA(x.c + (x.ngay ? `: ghép được ngay ${itTen(x.f)}` : x.f ? `: mảnh của ${itTen(x.f)}` : ": mảnh nhiều bài dùng") + (x.u ? ` cho ${x.u}` : ""))}>${cIcon(x.c).replace(/ title="[^"]*"/, "")}${x.f ? `<i class="cai-h">${itIc(x.f)}</i>` : ""}</span>`);
+  if (!doHtml.length && !r.tuong.length) return "";
+  const tg = r.tuong.map(x => `<span class="cai-u"${tipA(`${x.u}: ${x.ly}`)}>${faceIc(x.u)}</span>`).join("");
+  const dong = [doHtml.length ? `<div class="cai-r">${doHtml.join(`<span class="ar">›</span>`)}</div>` : "",
+    tg ? `<div class="cai-r"${tipA(r.tuongTruoc ? "Đồ chính đã đủ: thấy tướng này thì lấy tướng trước" : "Cùng 1 món đồ thì chọn con đang cầm là tướng này")}><b class="cho-l">${r.tuongTruoc ? "①" : "+"}</b>${tg}</div>` : ""];
+  if (r.tuongTruoc) dong.reverse();
+  return `<div class="dicho${choSapToi() ? " toi" : ""}"><h4${tipA("Vòng đi chợ (2-4, 3-4, 4-4…): chọn theo món ĐỒ trước, từ trái sang phải. Tướng chỉ là phần thưởng kèm, trừ khi đồ chính đã đủ.")}>🛒 Đi chợ${r.v && choSapToi() ? " " + r.v[0] + "-4" : ""}: ${r.tuongTruoc ? "tướng trước, đồ sau" : "đồ trước, tướng sau"}</h4>${dong.join("")}</div>`;
+}
+// Bản chữ gửi máy quét: hiện ở góc màn hình lúc đang đi chợ. [đồ theo thứ tự], [tướng], tướng trước?
+function diChoGui() {
+  try {
+    const r = diCho(sel === "all" ? null : trkPlan());
+    const the = {                                                       // gửi cả 2 loại: máy quét biết chắc đang ở giai đoạn mấy
+      manh: r.manh.slice(0, 3).map(x => [x.c, x.f ? itTen(x.f) : "", x.ngay ? 1 : 0]),
+      mon: r.mon.slice(0, 3).map(x => [itTen(x.f), x.u]),
+      tuong: r.tuong.map(x => x.u), truoc: r.tuongTruoc ? 1 : 0 };
+    return the;
+  } catch (_) { return null; }
 }
 
 // ----- Đồ dùng 1 lần: nhân bản tướng (nhỏ / vừa / lớn), đập đồ, hút đồ -----

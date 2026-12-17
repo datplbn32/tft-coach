@@ -128,6 +128,7 @@ function diemDaChot() {
       can.set(u, [Math.max(cu[0], d), Math.max(cu[1], xa <= 1 ? c[1] : 1)]);
     });
   }));
+  thayDang(sel, STG).forEach((_, u) => { const cu = can.get(u) || [0, 1]; can.set(u, [Math.max(cu[0], 3.5), cu[1]]); });     // đứng thay tướng chưa mở khóa
   activeUnlockTasks(sel, STG).forEach(t => [...(t.k || []), ...(UHOLD[t.id] || [])].forEach(u => {
     if (COST[u]) { const cu = can.get(u) || [0, 1]; can.set(u, [Math.max(cu[0], 3.5), cu[1]]); }
   }));

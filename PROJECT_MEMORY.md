@@ -193,3 +193,25 @@
 - **`early.js` mới:** đội giữ máu theo tỉ lệ thắng thật ở Cấp 4–5, điểm mua từng tướng, "ƯU TIÊN 1, 2, 3" trên thẻ shop khi ít vàng. README mục B3.
 - **Lỗi nhỏ đã sửa:** bỏ tick mở khóa (Pyke) bị tick lại; đọc được Cấp 11; gõ tên lõi bị xóa giữa chừng; nút "Xóa đồ & tướng" làm mất lõi mà còn đồ ghép; trang khuyên "chưa lên 9" dù đủ vàng (khác máy quét); tick đồ không làm mới hộp bên phải.
 - **Đã thử:** trang `?nolive=1` 10 bài × 8 cấp không lỗi, máy quét chạy lại ảnh trận 14/12. **Chưa thử trong trận thật.**
+
+## 4n. 17/12/2026 tối: cách mở khóa bằng hình + 2 kiểu xếp "Chưa mở" / "Đã mở"
+- Người chơi: "1 đống tướng cần mở khóa mà đang không có hướng dẫn, chưa mở khóa phải chỉ cách xếp khi chưa mở, mở rồi thì lại 1 cách xếp khác chứ". **Đúng:** nhiệm vụ mở khóa hết hạn theo ô cấp (trận Ashe tối 17/12: lên Cấp 6 chưa có Lulu thì tool thôi nhắc, bàn cờ cũng không có Kobuko), và chỉ 4 bàn cờ có kiểu "chưa mở".
+- **Sửa:** file mới `html/app/unlock.js` (`MOKHOA` cách mở, `THAY` / `THEM` / `CHO` đội đứng thay, `banChuaMo`, `moKhoaHtml`, `kiemMoKhoa`, `kiemBai`); `hexOf` trong `tree.js` tự đổi tướng khóa thành người đứng thay; nhiệm vụ nhắc tới khi mở được (`conCanMo`); thấy tướng ở shop thì tự đánh dấu đã mở. Dòng chữ nhiệm vụ cũ trong thẻ cấp đã bỏ, thay bằng hình dưới bàn cờ.
+- **Đối chiếu dữ liệu game 19.2** (MetaTFT `units[].unlock`): điều kiện trong tool đúng hết, chỉ **sót Rakan 7v** (từ Cấp 8: thắng 4 trận liền hoặc thua 3 trận liền). Đã thêm.
+- **AI tự chọn:** ai đứng thay và ô đứng (guide chỉ vẽ đội đã mở). Luật chọn: đủ điều kiện mở khóa → tướng đã có → thứ tự ghi trong `THAY`.
+- Smeech cần 9 tộc / hệ: Heartsteel và R&B tính từ 1 tướng. Khi còn khóa cả Smeech lẫn Vladimir / Thresh / Kayle / Jinx thì chưa đủ 9, phải mở con kia trước.
+- Người chơi dặn thêm: ghi README để lần sau có đội hình mới thì nhớ làm đủ phần này **và lõi phù hợp đội hình** → README mục A2, A3 và hàm `kiemBai("mã")`.
+- **Đã thử:** trang `?nolive=1`, `kiemBai()` không thiếu gì, 320 lượt (10 bài × 8 cấp × 4 tình huống) không lỗi, không bảo bán người đứng thay; giả máy quét thấy Lulu ở shop thì tự đánh dấu; màn hình điện thoại. **Chưa thử trong trận thật.**
+
+## 4o. 17/12/2026 tối: xem trận Smeech Session, HẠNG 2 (`anh/2026-12-17_2203`, từ 22:25; phần trước đó là trận Ashe hạng 6)
+- **Mạch trận:** 2-1 tới 3-1 thua 5 vòng (100 → 66), Annie 3★ ở 3-2 rồi thắng 7 vòng liền. 4-1 đang 29v ở Cấp 7 thì đổi shop 6 lần trong 11 giây còn 1v, nên Cấp 8 trễ tới 5-1 (mốc 4-2; ước tính giữ vàng thì lên được ở 4-5). Không bao giờ tới Cấp 9 nên không có Smeech. Chung kết: 8 tướng (đủ 2★, Annie 3★) thua người Cấp 10.
+- **Đã sửa (trang):** `getWantedUnits` trong `live.js` không khoanh con chỉ vào đội từ Cấp 10 khi chưa tới Cấp 9 (trận này khoanh Yone + Bard lúc Cấp 7, kẹt 17v trên ghế).
+- **5 lỗi máy quét, ĐÃ SỬA rạng sáng 18/12/2026** (chạy lại 2548 ảnh cũ: mọi số máu đọc được trước đây giữ nguyên, đọc thêm 60 ảnh; hạng đọc thêm 9 ảnh, đúng cả 9). Chưa thử trong trận thật:
+  1. **Hạng cuối trận** (`read_hang`): từ 19.2 màn hình Xếp hạng dùng hàng cách 100.7 như Đấu Thường nhưng thanh ngắn. Luật mới: đúng 1 hàng 60–95, các hàng khác -30 tới 28. Nút CHƠI LẠI nới mốc xanh lá 90 → 80.
+  2. **Máu** (`find_my_frame`, `_co_dau_tru`): tìm hàng của mình bằng khung vàng 6 cạnh, không bằng vòng vàng quanh ảnh (còn 7 máu thì vòng chỉ còn 1 mẩu). Ô đang hiện "-19" (có dấu trừ) thì bỏ.
+  3. **Tách trận** (`chup.py`): bấm "Ván mới" lúc đang từ giai đoạn 2 thì đặt cờ `cho_tach`, vòng về 1-x là mở thư mục mới.
+  4. **Đếm mua** (`step`): 2–3 ô trống cùng lúc, hoặc mua xong đổi shop ngay, thì xét vàng giảm đủ tiền (+ 2v đổi shop) mới nhận.
+  5. **KHÔNG roll** (mục 1e): Cấp 6, 7 khoanh xám sẵn "KHÔNG roll · để dành lên Cấp n" trước khi bấm (log `nhac` loại `giu_vang`); bấm rồi thì khung cam như cũ.
+- **Vì sao Annie 3★ không có đồ:** tool giao đồ đỡ đòn của Shyvana cho Elise cầm hộ (guide ghi ở `HOLD`: Elise sẽ bán nên đồ tự về kho). Về lâu dài vẫn đúng: cụm Smeech trên MetaTFT (431014) Annie 0 món TB 4.45, đủ 3 món TB 4.56; Shyvana 0 món TB 5.75, đủ 3 món TB 4.30. Nhưng trận này có 4 Nam Châm từ 3-5 mà Shyvana tới khoảng 5-1 mới có → đáng ra để Annie 3★ cầm rồi hút về. Đã sửa: `xepHo` (`tracker.js`) có Nam Châm thì chọn người khỏe nhất cùng vai, không có thì chọn người sẽ bán.
+- **Đi chợ (người dùng hỏi "ưu tiên tướng hay trang bị"):** thêm `diCho` (`items.js`) + bảng chữ trong game (`chu_di_cho` ở `quet.py`, log `nhac` loại `di_cho`). Đồ trước, tướng sau; chỉ lấy tướng trước khi đồ chính đã đủ và con đó là chủ lực chưa có / thiếu 1 bản lên sao. Thứ tự này do AI đặt, thứ tự mảnh lấy từ `IR` (guide).
+- Găng Đạo Tặc: chỉ gợi ý cho tướng phụ đang tay không (trước đây có lúc xếp 1 tướng 4–5 món).

@@ -43,7 +43,12 @@ function getWantedUnits() {
   const need2 = new Set();
   const need3 = new Set();      // cần 3★ ở cấp này / cấp kế tiếp: đã 2★ vẫn khoanh tiếp (trước 15/12/2026 bài Ashe tới 2★ là ngừng khoanh)
   // Tướng 1–3 vàng chỉ khoanh khi cần trong 2 cấp tới (đỡ ôm tướng của cấp rất xa); tướng 4–5 vàng thấy là khoanh.
-  const gan = (n, x) => (COST[x] || 0) >= 4 || n.row <= STG + 2;
+  // Con chỉ vào đội từ Cấp 10 (ô 7 trở đi): chưa tới Cấp 9 thì KHÔNG khoanh, dù đắt hay đang nằm trong danh sách ghế dự bị
+  // (17/12/2026: trận Smeech Hạng 2, mới Cấp 7 đã khoanh Yone + Bard, 17v nằm chết trên ghế từ 4-2 nên lên Cấp 8 trễ)
+  const dau = {};
+  branchNodes(sel).forEach(n => n.ch.forEach(c => split(c[0]).forEach(x => { if (dau[x] === undefined) dau[x] = n.row; })));
+  const xa10 = (n, x) => STG < 6 && (dau[x] === undefined ? n.row >= 6 : dau[x] >= 7);
+  const gan = (n, x) => !xa10(n, x) && ((COST[x] || 0) >= 4 || n.row <= STG + 2);
   futNodes.forEach(n => {
     n.ch.forEach(c => {
       const ps = split(c[0]);
@@ -66,6 +71,7 @@ function getWantedUnits() {
   activeUnlockTasks(sel, STG).forEach(t =>
     [...(t.k || []), ...(UHOLD[t.id] || [])].forEach(u => { if (COST[u]) s.add(u); })
   );
+  thayDang(sel, STG).forEach((_, u) => { if (!HAVE[u]) s.add(u); });     // người đứng thay tướng chưa mở khóa
   giuTheoLoi(sel).forEach(u => s.add(u));     // lõi Nhạc Hội Ionic Spark: cần đủ cả 10 con
   nhacCan(sel).forEach(u => s.add(u));       // bài Ban Nhạc: nhạc cụ Baron chưa mua (Baron chưa mở khóa)
   // Bỏ khoanh tướng đã 2★ (trừ con cần 3★); tướng 4–5v chỉ cần 1★ (như Leona, Rell) có 1 con là ngừng khoanh để đỡ tốn vàng!
@@ -258,10 +264,11 @@ function pushSync(force) {
   const doXong = Object.values(BUILT || {}).reduce((s, n) => s + (+n || 0), 0);
   const doManh = Object.values(EARLY.c || {}).reduce((s, n) => s + (+n || 0), 0);
   const diem = typeof diemMua === "function" ? diemMua(wanted) : {};      // mua ai trước khi không đủ vàng (early.js)
+  const cho = typeof diChoGui === "function" ? diChoGui() : null;        // đi chợ: nên lấy mảnh / món / tướng nào (items.js)
   const sig = sel + "|" + STG + "|" + wanted.join(",") + "|" + have.map(x => x + ":" + HAVE[x]).join(",")
     + "|" + ag.map(a => a.en).join(",") + "|" + doXong + "/" + doManh + "|" + luotLoi()
     // ô mở khóa đã tick (Pyke → thôi nhắc ôm 85v) + nhạc cụ Baron đã mua (thôi khoanh ♪): đổi cũng phải gửi lại máy quét
-    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",") + "|" + JSON.stringify(diem);
+    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",") + "|" + JSON.stringify(diem) + JSON.stringify(cho);
   if (!force && sig === _lastSyncSig) return;
   _lastSyncSig = sig;
   const spec = typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {};
@@ -310,6 +317,8 @@ function pushSync(force) {
       roll: hasB && typeof rollPlan === "function" ? rollPlan(sel) : [],
       // Điểm từng món ở màn hình "Chọn Một" dưới đáy (lò rèn / tạo tác / ánh sáng / ấn): {tên VN: [điểm, tướng, lý do]}
       do_chon: hasB && typeof doChonXep === "function" ? doChonXep() : {},
+      // Đi chợ (vòng x-4): mảnh / món nên lấy theo thứ tự + tướng đáng lấy (items.js diCho) → máy quét ghi ở góc màn hình
+      cho,
       // Lượt chọn lõi thứ mấy (1 = 2-1 · 2 = 3-2 · 3 = 4-2): theo số lõi đã bấm "đã chọn", không thì đoán theo cấp
       pick: luotLoi(),
       chosen: ag.map(a => ({ en: a.en, types: a.ty || [] })),
@@ -492,7 +501,16 @@ async function pollLive() {
       mk0.add(u);
       (typeof LOCKT !== "undefined" && LOCKT[u] || []).forEach(id => { if (!DONE[id]) { DONE[id] = 1; moDoi = true; } });
     });
+    // Tướng khóa đã HIỆN Ở SHOP thì chắc chắn đã mở khóa → tự tick (17/12/2026)
+    const moShop = [];
+    Object.keys(LIVE_STATE.seen || {}).forEach(u0 => {
+      const u = typeof tenTool === "function" ? tenTool(u0) : u0;
+      if (!LIVE_STATE.seen[u0] || !LOCKT[u] || mk0.has(u)) return;
+      mk0.add(u);
+      if (!LOCKT[u].some(id => DONE[id])) { LOCKT[u].forEach(id => { DONE[id] = 1; }); moShop.push(u); moDoi = true; }
+    });
     if (moDoi) saveJSON("tftDone", DONE);
+    if (moShop.length && typeof sendLog === "function") sendLog({ gio: new Date().toLocaleString("sv-SE"), mo_khoa_thay_o_shop: moShop });
     // Sang lượt chọn lõi mới (theo vòng) → gửi máy quét ngay, kể cả khi cấp không đổi (không thì lượt 4-2 bị chấm như 3-2)
     if (LIVE_STATE.round && luotLoi() !== _luotGui) { _luotGui = luotLoi(); pushSync(false); }
 

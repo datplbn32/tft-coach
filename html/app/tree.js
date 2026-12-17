@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_17_mo2sao";
+const COMP_VER = "top1_19_dicho";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -86,30 +86,44 @@ const haveAny = name => !!name && split(name).some(u => HAVE[u]);
 const locked = u => !!LOCKT[u] && !LOCKT[u].some(id => DONE[id]) && !HAVE[u];
 
 // Bàn cờ của 1 cấp có thể có NHIỀU KIỂU XẾP (thẻ chọn phía trên bàn cờ):
-//   `pre` = lúc CHƯA mở khóa tướng `pre.khi` (vd. Vladimir: 2 hàng đầu chỉ được có 1 tướng) · `u` / `tip` = kiểu của guide (đã mở)
-//   `alt` = kiểu thay thế sau khi mở (vd. kéo tank lên hàng 1), người chơi tự chọn; nhớ theo bài trong `EARLY.hxa` (hết khi Ván mới).
+//   🔒 Chưa mở (0) = bàn guide, tướng đang khóa đổi thành người đứng thay (unlock.js: THAY); có `pre` thì lấy bàn `pre` khi `pre.khi` còn khóa
+//   ✓ Đã mở (1)   = `u` / `tip`, đúng guide
+//   `alt` (2)     = kiểu thay thế (vd. kéo tank lên hàng 1), người chơi tự chọn; nhớ theo bài trong `EARLY.hxa` (hết khi Ván mới).
+//                   `alt.can` = tướng phải mở xong mới được dùng kiểu này (Vladimir).
 // Tool tự chọn kiểu ĐANG ÁP DỤNG (ap) theo trạng thái mở khóa + lựa chọn alt; bấm thẻ khác lúc chưa mở chỉ là xem tạm (HEXV, không lưu).
 // thuc = true: bỏ qua phần xem tạm (phần chia đồ luôn tính theo bàn cờ đang áp dụng).
 const HEXV = {};
 function hexOf(b, row, thuc) {
   const hd = typeof HEX !== "undefined" && HEX[b] && HEX[b][row];
   if (!hd) return null;
-  if (!hd.pre && !hd.alt) return hd;
-  const k = b + row, tu = hd.pre && locked(hd.pre.khi) ? 0 : 1;           // 0 = chưa mở, 1 = đã mở
-  const ap = tu === 0 ? 0 : hd.alt && (EARLY.hxa || {})[b] ? 2 : 1;       // kiểu đang áp dụng
-  if (HEXV[k] && HEXV[k][0] !== tu) delete HEXV[k];                       // vừa mở khóa / bỏ tick: quay về kiểu đang áp dụng
+  const coPre = hd.pre && locked(hd.pre.khi);
+  const khoa = khoaTren(hd.u);                                           // tướng của bàn guide còn đang khóa
+  if (coPre && !khoa.includes(hd.pre.khi)) khoa.push(hd.pre.khi);
+  if (!khoa.length && !hd.alt) return hd;
+  const k = b + row, tu = khoa.length ? 0 : 1;                            // 0 = còn tướng chưa mở, 1 = đã mở hết
+  const altOk = !!hd.alt && !(hd.alt.can && locked(hd.alt.can));
+  const ap = altOk && (EARLY.hxa || {})[b] ? 2 : tu;                      // kiểu đang áp dụng
+  if (HEXV[k] && (HEXV[k][0] !== khoa.join() || HEXV[k][1] === 2 && !hd.alt)) delete HEXV[k];      // vừa mở khóa / bỏ tick: quay về kiểu đang áp dụng
   const v = !thuc && HEXV[k] ? HEXV[k][1] : ap;
-  const x = v === 0 ? hd.pre : v === 2 ? hd.alt : hd;
-  return { u: x.u, tip: x.tip, pre: hd.pre, alt: hd.alt, v, tu, ap };
+  const kq = { alt: hd.alt, altOk, khoa, tabs: true, v, tu, ap, tip: hd.tip, u: hd.u, thay: new Map(), du: [] };
+  if (v === 1) {                                                        // đúng guide: ô "Smeech / Rell" vẽ hẳn tướng đã mở
+    if (khoa.length) kq.u = hd.u.map(x => khoa.includes(split(x[2])[0]) ? [x[0], x[1], split(x[2])[0]] : x);
+    return kq;
+  }
+  const goc = v === 2 ? hd.alt : coPre ? hd.pre : hd;
+  const bm = banChuaMo(b, row, goc.u, khoa);
+  kq.u = bm.u; kq.thay = bm.thay; kq.du = bm.du;
+  kq.tip = v === 2 || goc === hd.pre ? goc.tip : "";
+  return kq;
 }
 
 function hexTabsHtml(n, hd) {
-  if (!hd.pre && !hd.alt) return "";
-  const tabs = [];
-  if (hd.pre) tabs.push([0, [hd.pre.khi], "🔒 Chưa mở", "Kiểu xếp khi CHƯA mở " + hd.pre.khi]);
-  tabs.push(hd.pre ? [1, [hd.pre.khi], "✓ Đã mở", "Kiểu xếp khi ĐÃ mở " + hd.pre.khi + " (theo guide)"] : [1, hd.alt.goc || [], hd.alt.gocNhan || "Theo guide", "Kiểu xếp theo guide"]);
-  if (hd.alt) tabs.push([2, hd.alt.mat || [], hd.alt.nhan || "Kiểu khác", hd.alt.title || "Kiểu xếp khác"]);
-  return `<div class="hxv">${tabs.map(([i, mat, nhan, tt]) => `<button type="button" class="hxvb${hd.v === i ? " on" : ""}${hd.ap === i ? " now" : ""}" data-hexv="${esc(n.b + n.row)}:${i}" title="${esc(tt + (hd.ap === i ? " (đang áp dụng)" : hd.tu === 1 && i ? " (bấm để chọn)" : " (bấm để xem)"))}">${mat.map(u => `<img src="${face(u)}" alt="" ${FBI}>`).join("")}${esc(nhan)}</button>`).join("")}</div>`;
+  if (!hd.tabs) return "";
+  const tabs = [], ten = hd.khoa.join(" · ");
+  if (hd.tu === 0) tabs.push([0, hd.khoa, "🔒 Chưa mở", "Kiểu xếp khi CHƯA mở " + ten]);
+  tabs.push(hd.tu === 0 ? [1, hd.khoa, "✓ Đã mở", "Kiểu xếp khi ĐÃ mở " + ten + " (theo guide)"] : [1, hd.alt.goc || [], hd.alt.gocNhan || "Theo guide", "Kiểu xếp theo guide"]);
+  if (hd.alt) tabs.push([2, hd.alt.mat || [], hd.alt.nhan || "Kiểu khác", (hd.alt.title || "Kiểu xếp khác") + (hd.altOk ? "" : ". Phải mở " + hd.alt.can + " trước")]);
+  return `<div class="hxv">${tabs.map(([i, mat, nhan, tt]) => `<button type="button" class="hxvb${hd.v === i ? " on" : ""}${hd.ap === i ? " dung" : ""}" data-hexv="${esc(n.b + n.row)}:${i}" title="${esc(tt + (hd.ap === i ? " (đang áp dụng)" : i === hd.tu || i === 2 && hd.altOk ? " (bấm để chọn)" : " (bấm để xem)"))}">${mat.map(u => `<img src="${face(u)}" alt="" ${FBI}>`).join("")}${esc(nhan)}</button>`).join("")}</div>`;
 }
 
 const lockTag = u => locked(u) ? `<div class="it lk"><span>🔒 chưa mở</span></div>` : "";
@@ -123,7 +137,9 @@ function parentNode(n) {
 }
 
 function activeUnlockTasks(branch, row) {
-  return TASKS.filter(t => t.b === branch && row >= t.a && row <= t.z && !DONE[t.id] && (!t.u || !HAVE[t.u]));
+  // Từ 17/12/2026: nhiệm vụ giữ tới khi MỞ ĐƯỢC (conCanMo), không tự hết hạn ở ô `z` nữa
+  // (trận Ashe 17/12: lên Cấp 6 chưa mở Lulu mà tool thôi nhắc, còn bảo bán Kobuko).
+  return TASKS.filter(t => t.b === branch && row >= t.a && conCanMo(t, row) && !DONE[t.id] && (!t.u || !HAVE[t.u]));
 }
 
 function pickedOf(name) {
@@ -161,6 +177,14 @@ function itemIcons(name, items, holdFor) {
 
 // ===== 3. Gợi ý tướng tạm & ô tướng (chip) =====
 function tempSub(n, u, onBoard, usedSubs) {
+  // Tướng đang KHÓA: người đứng thay lấy theo bàn cờ "Chưa mở" (unlock.js) để thẻ và bàn cờ nói cùng 1 người
+  if (locked(u)) {
+    const th = [...thayDang(n.b, n.row)].find(([, k]) => k === u);
+    if (th && !usedSubs.has(th[0])) {
+      usedSubs.add(th[0]);
+      return { own: !!HAVE[th[0]], u: th[0], txt: `tạm ${th[0]}`, tip: `${u} chưa mở khóa: ${th[0]} đứng thay. Cách mở xem hình dưới bàn cờ` };
+    }
+  }
   const front = RL[u] === "f";
   const tierTxt = n.row <= 2
     ? (front ? "hàng đầu 2★" : "đánh xa 2★")
@@ -177,7 +201,9 @@ function tempSub(n, u, onBoard, usedSubs) {
   const prev = par ? par.ch.flatMap(c => split(c[0])) : [];
   const early5 = Object.keys(HAVE).filter(x => HAVE[x] && COST[x] >= 5 && valid(x)).sort((a, b) => COST[b] - COST[a]);
 
-  const owned = early5[0] || later.find(x => HAVE[x] && valid(x)) || prev.find(x => HAVE[x] && valid(x));
+  // Vừa mở khóa mà chưa mua được: người đứng thay lúc khóa vẫn đứng tạm (Kobuko chờ Lulu), đừng bán vội
+  const thayCu = (theoCap((THAY[n.b] || {})[u], n.row) || []).find(x => HAVE[x] && !locked(x) && !onBoard.has(x) && !usedSubs.has(x));
+  const owned = early5[0] || thayCu || later.find(x => HAVE[x] && valid(x)) || prev.find(x => HAVE[x] && valid(x));
   if (owned) {
     usedSubs.add(owned);
     return {
@@ -608,16 +634,6 @@ function planHtml(n) {
   return `<div class="gp"><b title="Mỗi món 1 cái, đồ chống chịu trước">Ghép đồ</b>${rows}</div>`;
 }
 
-function taskHtml(n) {
-  const list = TASKS.filter(t => t.b === n.b && n.row >= t.a && n.row <= t.z && (!t.u || !HAVE[t.u]));
-  if (!list.length) return "";
-  return list.map(t => {
-    const d = !!DONE[t.id];
-    const carry = n.row > t.a;
-    return `<label class="un task${d ? " done" : ""}"><input type="checkbox" data-task="${t.id}"${d ? " checked" : ""}> <span>${carry && !d ? "Chưa xong: " : ""}${t.h ? t.h() : esc(t.t)}</span></label>`;
-  }).join("");
-}
-
 function benchHtml(n) {
   const on = new Set(n.ch.flatMap(c => split(c[0])));
   const names = new Set();
@@ -696,7 +712,7 @@ function hexGridHtml(n) {
   const hd = hexOf(n.b, n.row);
   if (!hd) return "";
   const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
-  const tam = ownedSubsOf(n);     // Viego → Taric: ô của Viego vẽ Taric (đang đứng tạm)
+  const tam = hd.tu === 0 && hd.v === 1 ? new Map() : ownedSubsOf(n);     // (xem trước kiểu "Đã mở": vẽ đúng tướng của guide) Viego → Taric: ô của Viego vẽ Taric (đang đứng tạm)
   // Ô cấp đang chơi của bài đang chọn: vẽ ĐỒ ĐANG CÓ trên từng tướng (theo mục "Đồ → gắn cho ai"), đồ chuẩn chưa có thì mờ
   let coDo = null;
   if (n.row === STG && n.b === sel && typeof doChoAi === "function" && typeof trkPlan === "function") {
@@ -766,6 +782,15 @@ function hexGridHtml(n) {
         </div>`);
         continue;
       }
+      const khoaCua = hd.thay && hd.thay.get(u);                          // đang đứng thay tướng chưa mở khóa
+      if (khoaCua) {
+        const bd = st >= 2 ? `<b>${st}★</b>` : st === 1 ? "<b>✓</b>" : "";
+        cells.push(`<div class="hx occ tog thk${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${col}" data-tog="${esc(u)}" title="${esc(`${u} đứng thay ${khoaCua} (chưa mở khóa). Mở được ${khoaCua} thì đổi vào. Bấm để đánh dấu đã có ${u}.`)}">
+          <div class="hxf"><div class="hxi"><img src="${face(u)}" alt="${esc(u)}" ${FBI}><span class="hxn">${esc(sName)}</span></div></div>
+          <span class="hxst thk">${bd}🔒<img src="${face(khoaCua)}" alt="${esc(khoaCua)}" ${FBI}></span>${itHtml}
+        </div>`);
+        continue;
+      }
       const tip = `${u}${sw ? ` (thay sớm cho ${picked})` : ""} · ${COST[u]}v (${st >= 2 ? `đã ${st}★ — bấm ${st === 2 && can3(u) ? "đánh dấu 3★" : "bỏ"}` : st === 1 ? "1★ — bấm lên 2★" : "chưa có — bấm đánh dấu"})`;
       cells.push(`<div class="hx occ tog${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${col}" data-tog="${esc(u)}" title="${esc(tip)}">
         <div class="hxf"><div class="hxi"><img src="${face(u)}" alt="${esc(u)}" ${FBI}><span class="hxn">${esc(sName)}</span></div></div>
@@ -780,9 +805,8 @@ function hexBoxHtml(n) {
   const hd = hexOf(n.b, n.row);
   if (!hd) return "";
   const curR = ROWS[n.row] || ROWS[0];
-  const actTasks = activeUnlockTasks(n.b, n.row);
   const tipList = Array.isArray(NOW_TIPS) ? (NOW_TIPS[n.row] || []) : ((NOW_TIPS[n.b] && NOW_TIPS[n.b][n.row]) || []);
-  const tips = [...tipList, ...actTasks.slice(0, 1).map(t => "🔒 " + t.t.split("\n")[0])];
+  const tips = [...tipList];                                              // cách mở khóa vẽ bằng hình ở moKhoaHtml (unlock.js)
   const trenBan = new Set(hd.u.flatMap(x => split(x[2])));     // kiểu xếp "chưa mở khóa" không vẽ ô của tướng chưa mở → không nhắc "đứng tạm"
   if (n.row === STG && (sel === "all" || n.b === sel)) ownedSubsOf(n).forEach((t, u) => trenBan.has(u) && tips.unshift(`${t} đứng TẠM ở ô của ${u} (ô ghi "tạm" trên bàn cờ). Mua được ${u} thì đổi vào, rồi mới bán ${t}.`));
   if (n.row === STG && typeof mauThap === "function" && mauThap()) tips.unshift(`⚠ Máu còn ${mauHienTai()}: dùng vàng để mạnh lên NGAY, ghép hết đồ, đừng giữ lãi.`);
@@ -792,6 +816,7 @@ function hexBoxHtml(n) {
   return `<h3>Xếp đội hình · ${esc(curR.l)} <small>Hàng 1 trên · Hàng 4 dưới</small></h3>
     ${hexTabsHtml(n, hd)}
     ${hexGridHtml(n)}
+    ${moKhoaHtml(n, hd)}
     ${hd.tip ? `<div class="hxtip">${esc(hd.tip)}</div>` : ""}
     ${typeof tipTocHtml === "function" ? tipTocHtml(hd.u.flatMap(x => split(x[2]).slice(0, 1))) : ""}
     ${nowBox}`;
@@ -800,7 +825,7 @@ function hexBoxHtml(n) {
 function nodeHtml(n) {
   const [bn, , tag] = BR[n.b];
   return `<h2>${esc(bn)} <span style="font-size:12px;color:var(--mute);font-weight:400">${esc(tag)}</span></h2>
-    ${ecoHtml(n)}${forkHtml(n)}${board(n)}${n.note ? `<div class="note">${esc(n.note)}</div>` : ""}${taskHtml(n)}${cap10Html(n)}`;
+    ${ecoHtml(n)}${forkHtml(n)}${board(n)}${n.note ? `<div class="note">${esc(n.note)}</div>` : ""}${cap10Html(n)}`;
 }
 
 // ===== 5. Chuẩn bị dữ liệu kế thừa đồ & khởi tạo DOM cây =====
@@ -1235,13 +1260,13 @@ w.addEventListener("click", e => {
   const hv = e.target.closest("[data-hexv]");
   if (hv) {                                                              // đổi kiểu xếp trên bàn cờ
     const [k, i0] = hv.dataset.hexv.split(":"), i = +i0, m = /^([a-z]+)(\d)$/.exec(k), hd = m && hexOf(m[1], +m[2]);
-    if (hd && (hd.pre || hd.alt)) {
+    if (hd && hd.tabs) {
       delete HEXV[k];
-      if (hd.tu === 1 && i >= 1) {                                       // đã mở: chọn hẳn kiểu guide / kiểu thay thế cho cả bài (nhớ trong ván)
+      if (hd.alt && hd.altOk && (i === 2 || i === hd.tu)) {               // chọn hẳn kiểu thường / kiểu thay thế cho cả bài (nhớ trong ván)
         EARLY.hxa = EARLY.hxa || {};
         if (i === 2) EARLY.hxa[m[1]] = 1; else delete EARLY.hxa[m[1]];
         saveE();
-      } else if (i !== hd.ap) HEXV[k] = [hd.tu, i];                      // còn lại: chỉ xem tạm
+      } else if (i !== hd.ap) HEXV[k] = [hd.khoa.join(), i];             // còn lại: chỉ xem tạm
       refreshUI();
     }
     return;
