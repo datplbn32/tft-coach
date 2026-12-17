@@ -14,7 +14,7 @@ TESS = ROOT / "tools" / "tesseract"
 CARDS_FILE = ROOT / "data" / "cards.npz"
 
 SHOP_X = [448, 650, 852, 1054, 1256]
-SHIFTS = (103, 0)          # trận thường, Gà Máy
+SHIFTS = (103, 36, 0)      # các độ lệch của thanh shop đã gặp: trận thường tới 16/12/2026, trận 17/12/2026 (19.2), Gà Máy
 AUG_CENTERS = (530, 960, 1390)
 
 _ocr_cache = {}
@@ -192,6 +192,23 @@ class ShopDeck:
 
 _dx_cache = {"dx": None, "mask": None}
 
+# Mặt nạ chữ "Cấp" (phía trên nút Mua XP), 28×22 điểm, ở x = 244 + dx, y = 886: trượt theo chiều ngang để TỰ DÒ vị trí thanh shop.
+# Trận 17/12/2026 cả thanh shop dời sang trái 67 điểm → 2 độ lệch ghi sẵn đều trượt, tool không đọc được shop / vàng / cấp.
+_CAP_MAU = np.unpackbits(np.frombuffer(bytes.fromhex("000000000000c0000008007c0d001fe0e003c600007020000f001e06e003f8fe00738fe00638ee00078ef003f8e701718e7ce738e3fe7fcf0f83d8f000000e000000e000000e000000f0000000"), np.uint8))[:22 * 28].reshape(22, 28).astype(bool)
+_CAP_DX = (-110, 260)      # khoảng độ lệch dò
+
+
+def do_dx(img):
+    """Tự dò độ lệch ngang của thanh shop theo chữ "Cấp" (~1 ms). None nếu không thấy (shop đang ẩn)."""
+    a, b = _CAP_DX
+    dai = np.asarray(img.crop((244 + a, 886, 244 + b + 28, 908)).convert("RGB")).min(2) > 120
+    o = np.lib.stride_tricks.sliding_window_view(dai, 28, axis=1)          # (22, số vị trí, 28)
+    m = _CAP_MAU[:, None, :]
+    hop = (o | m).sum((0, 2))
+    lech = (o ^ m).sum((0, 2)) / np.maximum(hop, 1)
+    i = int(lech.argmin())
+    return i + a if lech[i] < 0.25 else None
+
 
 def find_shop_dx(img):
     """Kiểm tra thanh shop có đang mở không (dò chữ 'Cấp'). Cache mặt nạ chữ để chạy <5ms."""
@@ -203,6 +220,11 @@ def find_shop_dx(img):
             u = (m | old).sum()
             if u and (m ^ old).sum() / u < 0.12:
                 return dx
+    dx = do_dx(img)
+    if dx is not None:
+        _dx_cache["dx"] = dx
+        _dx_cache["mask"] = np.asarray(img.crop((236 + dx, 882, 286 + dx, 912)).convert("RGB")).min(2) > 120
+        return dx
     for dx in SHIFTS:
         im, peak = prep(img, (236 + dx, 882, 286 + dx, 912))
         if peak < 110:
