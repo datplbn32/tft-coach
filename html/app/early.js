@@ -60,7 +60,7 @@ function xepDoi(cand, k, san, them) {
 var _DT = { k: "", v: null };
 function doiTam() {
   if (typeof UTR === "undefined") return null;
-  const key = [STG, oSan(), JSON.stringify(HAVE), JSON.stringify(typeof shopSeen === "function" ? shopSeen() : {}), JSON.stringify(EARLY.t || {}), EARLY.lk || "", JSON.stringify(EARLY.c), JSON.stringify(EARLY.u), JSON.stringify(EARLY.ag || [])].join("|");
+  const key = [STG, oSan(), JSON.stringify(HAVE), JSON.stringify(typeof shopSeen === "function" ? shopSeen() : {}), JSON.stringify(EARLY.t || {}), EARLY.lk || "", JSON.stringify(EARLY.c), JSON.stringify(EARLY.u), JSON.stringify(EARLY.ag || []), [...santopGiu().keys()].join()].join("|");
   if (_DT.k === key) return _DT.v;
   _DT.k = key;
   return (_DT.v = doiTamTinh());
@@ -83,9 +83,18 @@ function doiTamTinh() {
   const r = manhDoi(team, u => saoCo(u) || 1);
   team = team.slice().sort((a, b) => (UFRONT.has(b) - UFRONT.has(a)) || (saoCo(b) - saoCo(a)) || (COST[b] - COST[a]));
   const bo = co.filter(u => !team.includes(u));         // đang ngồi ghế
+  const gom = santopGiu();                               // mảnh bài 🎲 đang gom (data-comps.js): chưa bán
+  const ban = bo.filter(u => saoCo(u) === 1 && soBan(u) < 2 && !leanU.has(u) && COST[u] <= 3 && !gom.has(u));
+  // Ngồi ghế mà KHÔNG bảo bán: ghi rõ lý do (hiện ở hàng ✋) để người chơi biết tool nghĩ gì về từng con đang cầm
+  const giu = bo.filter(u => !ban.includes(u)).map(u => [u,
+    gom.has(u) ? "mảnh của bài 🎲 " + BR[gom.get(u)][0].split(" (")[0] + ": giữ thử tới Cấp 6"
+    : saoCo(u) >= 2 ? "đã " + saoCo(u) + "★"
+    : soBan(u) >= 2 ? "có đôi, thêm 1 bản là lên 2★"
+    : leanU.has(u) ? "bài đang nghiêng (" + BR[lean][0].split(" (")[0] + ") có dùng"
+    : "tướng " + COST[u] + " vàng, hiếm gặp: giữ tới khi chốt bài"]);
   return {
     team, act: r.act, k, lean, fr: r.fr, san, mua: team.filter(u => !HAVE[u]),
-    ban: bo.filter(u => saoCo(u) === 1 && soBan(u) < 2 && !leanU.has(u) && COST[u] <= 3),
+    ban, giu,
     keep: team.filter(u => leanU.has(u))
   };
 }
@@ -200,6 +209,7 @@ function doiTamHtml() {
     ${banTamHtml(d)}
     ${toc ? `<div class="pc">${toc}</div>` : ""}
     ${mua.length ? `<div class="mtr"><em${tipA("Ít vàng thì mua theo số thứ tự. Trong game, tool ghi ƯU TIÊN 1, 2, 3 ngay trên thẻ shop.")}>🛒</em>${mua.map(so).join("")}</div>` : ""}
+    ${d.giu.length ? `<div class="mtr"><em${tipA("Đang ngồi ghế nhưng NÊN GIỮ. Rê chuột / chạm vào từng con để xem lý do.")}>✋</em>${d.giu.map(([u, ly]) => `<span class="shf gi"${tipA(`${u} (${COST[u]}v): giữ · ${ly}`)}>${faceIc(u)}</span>`).join("")}</div>` : ""}
     ${ban.length ? `<div class="mtr"><em${tipA("Không đứng trên sân, không có đôi, bài đang nghiêng không dùng: bán lấy vàng được")}>💰</em>${ban.map(u => `<button type="button" class="shf bn" data-bantam="${esc(u)}"${tipA(`Bán ${u} được. Bấm khi đã bán trong game`)}>${faceIc(u)}<b>✕</b></button>`).join("")}</div>` : ""}
     ${tipTocHtml(d.team)}
   </div></div>`;

@@ -1196,6 +1196,7 @@ class ScreenScanner:
             costs = ctx.get("costs") or {}
             sao3 = set((ctx.get("aug") or {}).get("sao3") or [])     # đã 2★, bài cần 3★ (bài reroll)
             nhac = set((ctx.get("aug") or {}).get("nhac") or [])     # nhạc cụ Baron còn thiếu (bài Ban Nhạc)
+            thu = set((ctx.get("aug") or {}).get("thu") or [])       # mảnh của bài săn Top 1 còn cửa: mua giữ thử (santopMua)
             # Không đủ vàng mua hết → đánh số ƯU TIÊN 1, 2, 3 theo điểm trang gửi (early.js diemMua)
             diem = (ctx.get("aug") or {}).get("diem_mua") or {}
             g_shop = read_gold(img, dx)
@@ -1214,11 +1215,14 @@ class ScreenScanner:
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#94a3b8", f"{so[i]} · hết vàng"))
                         else:
                             du3 = ((diem.get(name) or [0])[0] or 0) % 3 == 2
-                            viec = "♪ NHẠC CỤ" if name in nhac else "LÊN SAO" if du3 else "MUA"
+                            viec = "♪ NHẠC CỤ" if name in nhac else "LÊN SAO" if du3 else "MUA GIỮ" if name in thu else "MUA"
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e" if so[i] == 1 else "#facc15", f"ƯU TIÊN {so[i]} · {viec}"))
                         continue
                     if name in nhac:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e", "♪ NHẠC CỤ BARON\nMUA (đã có thì thôi)"))
+                    elif name in thu:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#a855f7",
+                                      ("↑ LÊN 2★" if name in have else "★ MUA GIỮ") + " · săn Top 1"))
                     elif name in have:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15", "↑ LÊN 3★" if name in sao3 else "↑ LÊN 2★"))
                     else:

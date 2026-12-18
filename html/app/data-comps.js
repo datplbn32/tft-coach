@@ -1,4 +1,7 @@
 // Dữ liệu 10 đội hình săn Top 1 (Patch 19.2, thứ tự ưu tiên: jh → ah → ky → jv → mk → sm; gf, io, il, bn = bài CÓ ĐIỀU KIỆN, chỉ chơi khi đủ, xem SANTOP):
+// 19/12/2026: bản vá giữa kỳ 18/12 (19.2b): Annie khiên 325/375/525 → 300/350/475, Jax đòn cường hóa 200/300/480 → 190/285/450 (% SMPT), sửa lỗi Smeech đếm R&B.
+//   Tải lại MetaTFT 19/12 (3 ngày, Bạch Kim+): thứ hạng 10 bài gần như không đổi nên KHÔNG thêm / bỏ bài, chỉ cập nhật META / METAL.
+//   ah 4.10 · jh 4.23 (lên từ 4.33) · ky 4.25 · il 4.27 · mk 4.30 · sm 4.31 (lên từ 4.40) · jv 4.34 · bn 4.37 · io 4.41 · gf 4.52. Riot không vá nữa tới 19.3 (6/1).
 // 17/12/2026: cập nhật theo MetaTFT 19.2 (3 ngày, Bạch Kim+, tải 17/12/2026). Bậc S: ah (TB 4.10). Bậc A: il 4.26 · ky 4.30 · jv 4.30 · mk 4.31 · jh 4.33 (tụt từ S) · bn 4.35 (cụm gần nhất) · io 4.40 · sm 4.40 · gf 4.49.
 //   Bàn cờ 19.2 của 9 bài kia vẫn khớp với tool; riêng mk đổi sang phiên bản mới (cụm 431001: Garen · Mel · Nidalee thay Locke · Swain · Gnar).
 //   Các số TB ghi trong ghi chú từng ô (trừ mk) là của bản 19.1c, dùng để so các cách xếp với nhau.
@@ -890,8 +893,8 @@ const CMP=[["Kiếm B.F.","AD"],["Cung Gỗ","AD"],["Gậy Quá Khổ","AP"],["N
 const LOCKED=new Set();
 const EARLYU={};Object.keys(BR).forEach(b=>{EARLYU[b]=new Set();N.filter(n=>n.b===b&&n.row<=4).forEach(n=>{n.ch.forEach(c=>split(c[0]).forEach(x=>{if(COST[x]&&COST[x]<=3&&!LOCKED.has(x))EARLYU[b].add(x)}));(n.bench||[]).forEach(x=>{if(COST[x]&&COST[x]<=3&&!LOCKED.has(x))EARLYU[b].add(x)})})});
 const EU=[...new Set(Object.values(EARLYU).flatMap(s=>[...s]))].sort((a,b)=>COST[a]-COST[b]||a.localeCompare(b));
-const META={ah:4.10,jh:4.33,ky:4.30,jv:4.30,mk:4.31,sm:4.40,gf:4.49,io:4.40,il:4.26,bn:4.35};   // MetaTFT 19.2, 3 ngày, Bạch Kim+ (tải 17/12/2026) · bn: bài tự chế, lấy số cụm Malzahar gần nhất
-const METAL={ah:3.95,mk:4.01,il:4.02,jh:4.06,bn:4.13,sm:4.17,ky:4.20,jv:4.20,io:4.20,gf:4.28};   // cùng nguồn, rank Sắt–Vàng (người chơi ở Bạc): dùng để nhỉnh nhẹ khi các bài ngang nhau
+const META={ah:4.10,jh:4.23,ky:4.25,jv:4.34,mk:4.30,sm:4.31,gf:4.52,io:4.41,il:4.27,bn:4.37};   // MetaTFT 19.2b, 3 ngày, Bạch Kim+ (tải 19/12/2026, sau bản vá 18/12) · bn: bài tự chế, lấy số cụm Malzahar gần nhất
+const METAL={ah:3.95,mk:3.97,jh:3.97,il:4.01,sm:4.09,bn:4.12,ky:4.15,io:4.19,jv:4.21,gf:4.25};   // cùng nguồn, rank Sắt–Vàng (người chơi ở Bạc): dùng để nhỉnh nhẹ khi các bài ngang nhau
 const uPts=(b,uc)=>Math.round(uc*40/EARLYU[b].size)/10;
 const IR={ah:["Nước Mắt","Gậy Quá Khổ","Kiếm B.F.","Găng Đấu Tập"],ky:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],jh:["Kiếm B.F.","Găng Đấu Tập","Áo Choàng Bạc","Nước Mắt"],sm:["Cung Gỗ","Đai Khổng Lồ","Nước Mắt"],mk:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],jv:["Cung Gỗ","Gậy Quá Khổ","Kiếm B.F.","Găng Đấu Tập"],gf:["Nước Mắt","Kiếm B.F.","Găng Đấu Tập","Cung Gỗ"],io:["Cung Gỗ","Gậy Quá Khổ","Kiếm B.F.","Găng Đấu Tập"],il:["Kiếm B.F.","Găng Đấu Tập","Cung Gỗ","Nước Mắt"],bn:["Gậy Quá Khổ","Găng Đấu Tập","Nước Mắt","Giáp Lưới"]};
 const uimg=face;
@@ -927,7 +930,9 @@ const CARRY={jh:"Jhin",ah:"Ashe",ky:"Kayle",jv:"Vayne",mk:"Mordekaiser",sm:"Jinx
 const _mauOk = () => { const h = typeof mauHienTai === "function" ? mauHienTai() : 0; return !h || h >= 60; };
 const SANTOP={
  gf:{
-  khoanh:["Xayah"],
+  manh:["Xayah"], dang:() => !!HAVE.Xayah,
+  // Xayah 4v: chỉ mua giữ khi đã có đồ hợp (ô "Đồ" ✓), không thì tốn 4v cho bài chắc chắn không đi được
+  gom:() => !HAVE.Xayah && SANTOP.gf.dk().some(d => d[0] === "Đồ" && d[1]) ? ["Xayah"] : [],
   dk:() => {
    const it = WTP.gf.items.reduce((n, c) => n + (EARLY.c[c] || 0), 0) + ["da_spearofshojin", "da_infinityedge", "da_lastwhisper"].reduce((n, f) => n + 2 * soDo(f), 0);
    return [
@@ -939,6 +944,12 @@ const SANTOP={
   loi:"Xayah sớm: có thể săn Top 1 bằng 4 Cổ Phong (rank thấp về nhất 19%, các bài thường ~13%), nhưng thua cũng đậm hơn."
  },
  io:{
+  // 4 con 1–2v mà bài thường cũng hay cầm: chỉ tính "đang gom" khi đã có 3 con (ô đầu ✓), lúc đó nâng 2 con lên 2★
+  re:true, manh:["Elise","Yunara","Annie","Lux"], dang:() => WTP.io.units.filter(u => HAVE[u]).length >= 3,
+  gom:() => {
+   const us = WTP.io.units.filter(u => HAVE[u]);
+   return us.length < 3 || us.filter(u => HAVE[u] >= 2).length >= 2 ? [] : us.filter(u => HAVE[u] < 2);
+  },
   dk:() => {
    const us = WTP.io.units.filter(u => HAVE[u]);
    return [
@@ -951,7 +962,9 @@ const SANTOP={
   giuLoi:{loi:["Ionic Spark Prismatic Tour","Ionic Spark Prismatic Tour+"],giu:["Briar","Lux","Yunara"]}
  },
  il:{
-  khoanh:["Illaoi"],
+  manh:["Illaoi","Draven","Kai'Sa"], dang:() => !!HAVE.Illaoi,
+  // Illaoi 2v: thấy là mua tới 2★. Có Illaoi rồi mới gom Draven / Kai'Sa (3v), có 1 trong 2 con là đủ điều kiện
+  gom:() => [...((HAVE.Illaoi || 0) < 2 ? ["Illaoi"] : []), ...(HAVE.Illaoi && !(HAVE.Draven || HAVE["Kai'Sa"]) ? ["Draven", "Kai'Sa"] : [])],
   dk:() => [
    ["Illaoi", (HAVE.Illaoi || 0) >= 2, "Có Illaoi 2★ trước 3-2"],
    ["Draven", !!(HAVE.Draven || HAVE["Kai'Sa"]), "Có Draven hoặc Kai'Sa (3v)"],
@@ -960,7 +973,9 @@ const SANTOP={
   loi:"Illaoi 2★ + Draven / Kai'Sa sớm: có thể reroll Cấp 7 lấy Draven + Kai'Sa 3★ (rank thấp: lên Cấp 8 về nhất 38%)."
  },
  bn:{
-  khoanh:["Malzahar","Syndra"],
+  manh:["Malzahar","Syndra"], dang:() => !!(HAVE.Malzahar || HAVE.Syndra),
+  // 2 con 3v: chỉ gom khi đã có 1 con hoặc đã có Gậy (không thì tốn 6v đầu trận cho bài chưa có gì)
+  gom:() => HAVE.Malzahar || HAVE.Syndra || (EARLY.c["Gậy Quá Khổ"] || 0) > 0 ? ["Malzahar", "Syndra"].filter(u => !HAVE[u]) : [],
   dk:() => {
    const gay = (EARLY.c["Gậy Quá Khổ"] || 0) + ["da_jeweledgauntlet", "da_rabadonsdeathcap"].reduce((n, f) => n + soDo(f), 0);
    return [
@@ -982,6 +997,23 @@ const coLoi = ds => ((typeof EARLY !== "undefined" && EARLY.ag) || []).some(a =>
 const giuTheoLoi = b => { const g = SANTOP[b] && SANTOP[b].giuLoi; return g && coLoi(g.loi) ? g.giu : []; };
 // Bài có điều kiện nào đang ĐỦ điều kiện? (chỉ tính tới Cấp 6, khoảng trước 3-5)
 const santopDu = b => EARLY.lk === b || (STG <= 3 && SANTOP[b].dk().every(x => x[1]));
+// ----- Bài 🎲 "đang gom" (19/12/2026). Người chơi: "mấy bài săn top 1 khó ra lắm, kiểu mua Illaoi thì tool bảo bán". -----
+// Trước đây mảnh của bài 🎲 chỉ được khoanh khi MỌI điều kiện khác đã đủ, còn mua rồi thì bị xếp vào "bán tướng thừa"
+// (17/12: mua Illaoi + Draven, vừa chốt Smeech là bảo bán Draven; 18/12: bảo bán Xayah) nên không bao giờ gom đủ.
+// Bài 🎲 CÒN CỬA = tới Cấp 6, máu ≥ 60, chưa chốt theo lõi mở bài, chưa có chủ lực của bài thường đang theo. Khi còn cửa:
+//   santopMua(): mảnh nên MUA GIỮ lúc này (SANTOP[b].gom) → khoanh ở shop "★ MUA GIỮ", kể cả khi đang theo bài thường.
+//   santopGiu(): mảnh đang cầm của bài đã bắt đầu gom (SANTOP[b].dang) → KHÔNG bảo bán. Hết cửa thì bán được (1★ bán không lỗ).
+// Luật gom (mua con nào trước, khi nào thôi) do AI đặt, guide không ghi.
+const santopTheo = () => (STG > 3 || EARLY.lk || !_mauOk() || (sel !== "all" && (!BR[sel] || SANTOP[sel] || HAVE[CARRY[sel]]))) ? [] : Object.keys(SANTOP).filter(b => BR[b] && SANTOP[b].gom);
+// Mỗi lúc chỉ gom 1 bài "đắt" (gf / il / bn): đã cầm mảnh của bài nào thì dồn cho bài đó (bài có nhiều ô ✓ nhất), thôi khoanh
+// mảnh mở đầu của bài 🎲 khác để khỏi chôn vàng trên ghế. Bài io (mảnh rẻ, `re`) gom song song.
+const _stTien = b => SANTOP[b].dk().filter(d => d[1] && d[0][0] !== "❤").length;
+const santopMua = () => {
+  const theo = santopTheo(), dat = theo.filter(b => !SANTOP[b].re);
+  const nang = dat.filter(b => SANTOP[b].dang()).sort((a, b) => _stTien(b) - _stTien(a));
+  return [...new Set([...(nang.length ? [nang[0]] : dat), ...theo.filter(b => SANTOP[b].re)].flatMap(b => SANTOP[b].gom()))].filter(u => COST[u]);
+};
+const santopGiu = () => { const m = new Map(); santopTheo().filter(b => SANTOP[b].dang()).forEach(b => SANTOP[b].manh.forEach(u => { if (HAVE[u] && !m.has(u)) m.set(u, b); })); return m; };
 const TANKFIRST={jh:false,ah:false,ky:false,jv:false,mk:false,sm:false,gf:false,io:false,il:false,bn:false};
 const cIcon=c=>`<img src="${cimg(c)}" alt="${esc(c)}" title="${esc(c)}" ${FBI}>`;
 

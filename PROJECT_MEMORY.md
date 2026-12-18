@@ -1,7 +1,7 @@
-# Bộ nhớ dự án TFT Coach (Cập nhật: 17/12/2026)
+# Bộ nhớ dự án TFT Coach (Cập nhật: 19/12/2026)
 
 ## 1. Bản cập nhật game hiện tại
-- **TFT Mùa 19 (Prismatic Tour) — Patch 19.2** (17/12/2026). Người chơi đang ở **rank Bạc**. Bậc 10 bài + thay đổi: mục 4m.
+- **TFT Mùa 19 (Prismatic Tour) — Patch 19.2 + bản vá giữa kỳ 18/12/2026 ("19.2b")**. Người chơi đang ở **rank Bạc**. Bậc 10 bài + thay đổi 19.2: mục 4m; bản vá 18/12: mục 4q. Riot không vá nữa tới **19.3 (6/1)**.
 - Trước đó: Patch 19.1c (≈8–9/12/2026).
 - 19.1c ảnh hưởng 4 bài: ⬆ Pentakill 15/35/40%, Morde 1250 Máu (Kayle cũng tăng ở 19.1b) · ⬇ Smeech ST diện rộng 315/475→225/350 (bù Ionic Spark 5 mạnh hơn) · ⬇ Vayne chống chịu 50%→40%, TF Tứ Quý 8v→6v · ⬇ Zeri xuyên giáp 40%→35%.
 - Đồ 19.1c: ⬆ Cuồng Đao/Mũ Phù Thủy 60%, Shojin 18%, Bùa Xanh, Ionic Spark, Crownguard · ⬇ Huyết Kiếm 15%, The Collector.
@@ -223,3 +223,18 @@
   1. Giữ mảnh quá lâu: từ 4-2 tới 4-6 có Gậy + 3 Nước Mắt + Áo Choàng mà trang không bảo ghép gì (giữ Gậy chờ Vương Miện của Annie), trong khi Lulu 2★ mới cầm 1 món. Giờ `thoiGiuManh` (`tracker.js`) thôi giữ khi: ôm ≥ 4 mảnh lẻ · giai đoạn 4 mà máu ≤ 75 · từ giai đoạn 5 (mốc do AI đặt, guide không ghi). Chỉ ghép **đồ chuẩn cho tướng đã có, đang trên bàn, còn ô trống**, kể cả món thứ 3 của tướng phụ (Bùa Xanh cho Lulu).
   2. Đồ ánh sáng giờ tính như món gốc: `gocDo(f)` / `soDo(f)` trong `tree.js` (Quyền Trượng Ánh Sáng = đã có Quyền Trượng, giao Lulu). Viết phần mới đếm đồ thì dùng `soDo`, đừng đọc thẳng `BUILT[f]`.
   - Kèm theo: xếp đồ của tướng đã có trước, đồ cầm hộ sau (trước đây hiếm khi 1 tướng bị xếp 4 món); bấm "Đã ghép" cho ai thì món đó ở yên người đó. Thử 15.000 ca ngẫu nhiên trên 10 bài: không lỗi.
+
+## 4q. 19/12/2026: bản vá 18/12 (19.2b), bài 🎲 "đang gom", mua / bán khớp nhau, tick tướng nhặt được
+- **Bản vá giữa kỳ 18/12** (trang Riot, mục "Mid-patch updates – December 18th"; MetaTFT vẫn ghi `19.2`): Annie khiên 325/375/525 → 300/350/475 % SMPT · Jax đòn cường hóa 200/300/480 → 190/285/450 % SMPT · sửa lỗi Smeech đếm R&B để mở khóa. Riot nghỉ tới 19.3 (6/1).
+- **MetaTFT tải 19/12 (3 ngày, Bạch Kim+; trong ngoặc Sắt–Vàng):** `ah` 4.10 (3.95) · `jh` 4.23 (3.97, lên từ 4.33) · `ky` 4.25 (4.15) · `il` 4.27 (4.01) · `mk` 4.30 (3.97) · `sm` 4.31 (4.09, lên từ 4.40) · `jv` 4.34 (4.21) · `bn` ≈ 4.37 (4.12) · `io` 4.41 (4.19) · `gf` 4.52 (4.25). Annie giảm gần như không ảnh hưởng Ashe. **Không thêm / bỏ bài**, chỉ cập nhật `META` / `METAL` và 2 số TB trong `stat` (các số "dừng ở Cấp …" vẫn của 17/12). Chưa có trong tool: Vệ Sĩ Jax 4.19 (người chơi chê chán), K/DA Qiyana 4.21 (đã đề xuất 17/12, người chơi chưa trả lời).
+- **Người chơi than (nguyên văn):** "mấy bài săn top 1 khó ra lắm, kiểu mua illao thì tool bảo bán, mà nhiều khi tool không bảo mua, nhưng tôi ấn mua thì tool lại không bảo bán???". Log xác nhận: 17/12 mua Illaoi (2-3) + Draven (2-6) không được khoanh, vừa chốt Smeech là tool bảo bán Draven; 18/12 theo Kayle bị bảo bán Xayah; 16/12 theo Vayne bị bảo bán Malzahar.
+  - **Nguyên nhân:** mảnh bài 🎲 chỉ được khoanh khi MỌI điều kiện khác đã đủ (vòng luẩn quẩn), còn cầm rồi thì rơi vào "bán tướng thừa" / hàng 💰.
+  - **Sửa, bài 🎲 "đang gom"** (`data-comps.js`: `SANTOP[b].manh / dang / gom`, `santopTheo`, `santopMua`, `santopGiu`). Bài 🎲 **còn cửa** = tới Cấp 6, máu ≥ 60, chưa chốt theo lõi mở bài, chưa có chủ lực của bài thường đang theo. Khi còn cửa: `santopMua()` = mảnh nên **mua giữ** (khoanh ở shop, kể cả khi đang theo bài thường; nhãn tím "★ MUA GIỮ · săn Top 1", trường `aug.thu`); `santopGiu()` = mảnh đang cầm, **không bảo bán**. Hết cửa (Cấp 7 / máu < 60) thì bán như thường.
+  - **Luật gom (AI đặt, guide không ghi):** `il` thấy Illaoi là mua tới 2★, có Illaoi rồi mới gom Draven / Kai'Sa · `gf` chỉ mua Xayah khi ô "Đồ" đã ✓ · `bn` gom Malzahar / Syndra khi đã có 1 con hoặc có Gậy · `io` chỉ tính đang gom khi có 3/4 con (4 con này bài thường cũng cầm). Mỗi lúc chỉ gom **1 bài đắt** (bài có nhiều ô ✓ nhất), `io` gom song song.
+  - Trên trang: ô tím **"🎲 Đang gom · giữ, đừng bán"** (`santopGomHtml`, `drawer.js`) ở Bảng theo dõi: các ô điều kiện ✓ / ?, kèm 🛒 con nên mua thêm. Đủ điều kiện thì ô "🎲 Đủ điều kiện săn Top 1" cũ hiện nút đổi bài.
+- **Mua / bán khớp nhau:**
+  - Chưa chốt: thêm hàng **✋** (ngồi ghế nhưng nên giữ; lý do ở chữ rê chuột: mảnh 🎲 / có đôi / bài đang nghiêng dùng / tướng đắt). Mọi con đang cầm giờ thuộc đúng 1 chỗ: bàn cờ, ✋ hoặc 💰.
+  - Đã chốt: `tamMua()` (`live.js`) = tướng trong tầm mua (dùng chung cho khoanh shop). Con của bài nhưng **chưa tới tầm** (vào đội sau hơn 2 cấp / chỉ vào ở Cấp 10), mới 1★ lẻ → vào "Bán tướng thừa" với viền đứt (`tuongThua().xa`). Con có đôi / 2★ / 5v thì giữ. Không làm "bán bản thừa" (số bản đếm không chắc).
+  - Log: `khuyen_ban` giờ có cả lúc chưa chốt (hàng 💰); khóa mới `gom_top1` ("mua: … | giữ: …").
+- **Tick tướng nhặt được (người chơi: "Thấy zoe cũng khỏe mà tool không có chỗ báo là tôi có zoe do đánh quái rơi ra"):** lưới "Tướng có" trước chỉ có tướng 1–3v của 10 bài (40 con). Giờ có **mọi tướng 1–3v** (49 con, con ngoài 10 bài viền đứt) + ngăn gập "Tướng 4–5 vàng"; Bảng theo dõi lúc đã chốt có ngăn **"➕ Tướng ngoài bài"** (`ngoaiBaiHtml`, `tracker.js`). Tướng nhặt từ quái / quả cầu không qua shop nên máy quét không thấy, phải tick tay. Ngăn `<details>` nhớ trạng thái mở qua `MO` (`drawer.js`).
+- Thử trên bản sao (người chơi đang trong trận): 3.000 ca đã chốt + 500 ca chưa chốt, so với bản cũ: khoanh chỉ thêm mảnh 🎲, bán chỉ thêm con xa 1★, không con nào vừa khoanh vừa bảo bán; `kiemBai` 10 bài thiếu 0. **Chưa thử trong trận thật.** Bản trang `top1_19_gom`.

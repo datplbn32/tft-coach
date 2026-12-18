@@ -199,6 +199,14 @@ dr.addEventListener("input", e => {
 });
 
 // ----- Hộp Bắt đầu trận (root) & gợi ý bài -----
+// 19/12/2026: lưới "Tướng có" hiện MỌI tướng (trước chỉ có tướng 1–3v của 10 bài). Người chơi nhặt được Zoe từ quái mà không có
+// chỗ báo: tướng nhặt được không qua shop nên máy quét không thấy, phải tick tay. Con không thuộc bài nào: viền đứt (lớp "ngoai").
+var MO = {};                                        // ngăn <details> đang mở (vẽ lại không bị tự đóng)
+const _EUSET = new Set(EU);
+const tuongCoTiles = (tu, den) => Object.keys(COST).filter(x => COST[x] >= tu && COST[x] <= den)
+  .sort((a, b) => COST[a] - COST[b] || a.localeCompare(b))
+  .map(x => { const h = tile("u", x, KC[COST[x]], uimg(x), ""); return COST[x] <= 3 && !_EUSET.has(x) ? h.replace('class="tl', 'class="tl ngoai') : h; }).join("");
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.mo) MO[d.dataset.mo] = d.open; }, true);
 function tile(kind, name, col, src, tag) {
   const v = (kind === "c" ? EARLY.c : EARLY.u)[name] || 0;
   return `<div class="tl${v ? "" : " off"}" style="--k:${col}">
@@ -288,6 +296,22 @@ function santopHtml(gon) {
   return gon
     ? `<div class="stb"><b${tipA("Bài có điều kiện: về nhất nhiều hơn nhưng thua cũng đậm hơn. Muốn liều thì bấm, không thì cứ theo bài đang chơi.")}>🎲 Đủ điều kiện săn Top 1</b>${body}</div>`
     : `<div class="rs"><span class="rl"${tipA("Bài có điều kiện: chỉ chơi khi đủ hết các ô ✓. Về nhất nhiều hơn nhưng thua cũng đậm hơn bài thường.")}>🎲 Săn Top 1</span><div class="pc" style="flex-direction:column;align-items:flex-start;gap:5px">${body}</div></div>`;
+}
+// Dòng "🎲 Đang gom": bài 🎲 còn cửa và đã cầm mảnh đầu tiên nhưng CHƯA đủ điều kiện. Hình: ô ✓ / ? → chủ lực, kèm con nên mua thêm.
+// Hiện ở Bảng theo dõi (cả lúc chưa chốt lẫn lúc đang theo bài thường) để người chơi biết vì sao mấy con này không bị bảo bán.
+function santopGomHtml() {
+  if (typeof santopTheo !== "function") return "";
+  const rows = santopTheo().filter(b => SANTOP[b].dang() && !santopDu(b));
+  if (!rows.length) return "";
+  const mua = new Set(santopMua());
+  const ic = ([ten, ok, tip]) => `<span class="stk${ok ? " ok" : ""}"${tipA((ok ? "✓ " : "Còn thiếu: ") + tip)}>${COST[ten] ? faceIc(ten) : `<b>${esc(ten)}</b>`}<i>${ok ? "✓" : "?"}</i></span>`;
+  const body = rows.map(b => {
+    const them = SANTOP[b].gom().filter(u => mua.has(u));
+    const dk = SANTOP[b].dk(), ten = BR[b][0].split(" (")[0];
+    return `<div class="str du" style="--c:${BR[b][1]}">${dk.map(ic).join("")}<span class="ar"${tipA("Đủ hết ô ✓ thì đi được bài " + ten)}>→</span>${dk.some(d => d[0] === CARRY[b]) ? `<b class="gomt" style="color:${BR[b][1]}">${esc(ten)}</b>` : `<span${tipA("Bài " + ten)}>${faceIc(CARRY[b])}</span>`}`
+      + (them.length ? `<span class="gomm"${tipA("Gặp ở shop thì MUA GIỮ: " + them.join(", ") + " (trong game tool khoanh ★ MUA GIỮ). Không gom đủ thì bán lại, 1★ bán không lỗ.")}>🛒${them.map(faceIc).join("")}</span>` : "") + `</div>`;
+  }).join("");
+  return `<div class="stb gom"><b${tipA("Bạn đang cầm mảnh của bài săn Top 1. GIỮ, đừng bán: đủ hết ô ✓ thì tool báo \"Đủ điều kiện\" để bạn đổi bài. Tới Cấp 7 hoặc máu dưới 60 mà chưa đủ thì tool thôi giữ, lúc đó bán đi.")}>🎲 Đang gom · giữ, đừng bán</b>${body}</div>`;
 }
 // Đang theo bài 🎲 mà CHƯA đủ điều kiện (chỉ xét tới Cấp 6; chốt theo lõi mở bài của chính bài đó thì thôi) → danh sách ô còn thiếu.
 // Trận 16/12/2026: chọn Ban Nhạc Gọi Baron từ 1-2 khi chưa có Malzahar / Syndra → hạng 8; trước đây tool coi "đã chọn" là đủ, không báo gì.
@@ -506,7 +530,7 @@ function rootHtml() {
   return `<h2>Bắt đầu trận</h2>
 <div class="rs"><span class="rl">Mảnh đồ</span><div class="pc big">${CMP.map(([n, t]) => tile("c", n, ICOL[t] || "var(--edge)", cimg(n), t)).join("")}</div></div>
 <div class="rs"><span class="rl">Tộc / Ấn đang có</span><div class="pc">${TOC.map(tocChip).join("")}<details style="width:100%"><summary class="sm" style="cursor:pointer">Tộc khác (không thuộc bài nào)</summary><div class="pc" style="margin-top:4px">${TOC_KHAC.map(tocChip).join("")}</div></details></div></div>
-<div class="rs"><span class="rl">Tướng có</span><div class="pc big">${EU.map(x => tile("u", x, KC[COST[x]], uimg(x), "")).join("")}</div></div>
+<div class="rs"><span class="rl"${tipA("Bấm tướng đang có (mua ở shop thì TFT Coach tự tick). Tướng NHẶT ĐƯỢC từ quái / quả cầu thì tool không thấy: tự bấm ở đây, kể cả con không thuộc bài nào (viền đứt).")}>Tướng có</span><div class="pc big">${tuongCoTiles(1, 3)}<details class="mo45" data-mo="u45"${MO.u45 ? " open" : ""} style="width:100%"><summary class="sm" style="cursor:pointer">Tướng 4–5 vàng (nhặt được từ quái / quả cầu)</summary><div class="pc big" style="margin-top:4px">${tuongCoTiles(4, 5)}</div></details></div></div>
 ${typeof augChonHtml === "function" && augChonHtml() ? `<div class="rs"><span class="rl">Lõi</span><div class="pc">${augChonHtml()}</div></div>` : ""}
 ${shopHtml()}
 ${duKienHtml()}

@@ -70,7 +70,7 @@ const AB={
   advEarly:"Smeech Session (2-1 / 3-2): ưu tiên Tận Hưởng Nào, Song Sát Tốc Hành, Lõi Kinh Tế (lên 8–9) hoặc Đồ (Cuồng Đao/Đai/Nước Mắt). ĐỔI NGAY lõi sai tộc!",
   advLate:"Smeech Session (4-2): ưu tiên Chiến đấu nhiều hệ (Nhất Thống, Tất Tay Bậc Đồng), Lõi Ấn thêm hệ (Đồ Tể/Jazz) hoặc Xúc Xắc Hoành Tráng / May Mắn Nhân Bốn!",
   txt:"Smeech Session (Jazz Jinx): Ưu tiên Tận Hưởng Nào, Song Sát Tốc Hành, Xúc Xắc Hoành Tráng, May Mắn Nhân Bốn, Nhất Thống, Tất Tay Bậc Đồng, Ấn Đồ Tể/Jazz & Lõi Kinh Tế. Đổi ngay lõi tộc khác & Chỉ Một Con Đường!",
-  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A · TB 4.40 · Sắt–Vàng TB 4.17 · dừng ở Cấp 8 TB 6.00 · tới Cấp 9 TB 3.93 · Cấp 10 TB 2.23 · 19.2: 4 Jazz làm lại (mạnh hơn cho tướng Jazz)"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A · TB 4.31 · Sắt–Vàng TB 4.09 (2 số này tải 19/12, sau bản vá 18/12) · dừng ở Cấp 8 TB 6.00 · tới Cấp 9 TB 3.93 · Cấp 10 TB 2.23 · 19.2: 4 Jazz làm lại (mạnh hơn cho tướng Jazz)"
  },
  mk:{
   kieu:"fast9",
@@ -102,7 +102,7 @@ const AB={
   advEarly:"Mordekaiser Pentakill (2-1 / 3-2): ưu tiên Cuồng Phong Tích Tụ, Nhạc Hội Muôn Màu Pentakill, Ấn Pentakill hoặc Đồ (Cung/Gậy/Đai). ĐỔI NGAY lõi sai tộc!",
   advLate:"Mordekaiser Pentakill (4-2): ưu tiên Chiến đấu (Khảm Bảo Thạch, Chỉ Một Con Đường, Lõi Pentakill/Rock) hoặc Trang Bị cho Mordekaiser + Mel!",
   txt:"Mordekaiser Pentakill: Ưu tiên Cuồng Phong Tích Tụ, Nhạc Hội Muôn Màu Pentakill, Ấn Pentakill, Chỉ Một Con Đường (chơi dọc 7 Pentakill!), Khảm Bảo Thạch và Đồ Cung/Gậy/Đai!",
-  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): phiên bản mới Garen · Mel · Nidalee · Bậc A · TB 4.31 · Sắt–Vàng TB 4.01 · dừng ở Cấp 8 TB 6.30 · tới Cấp 9 TB 3.95 · Cấp 10 TB 1.94"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): phiên bản mới Garen · Mel · Nidalee · Bậc A · TB 4.30 · Sắt–Vàng TB 3.97 (2 số này tải 19/12, sau bản vá 18/12) · dừng ở Cấp 8 TB 6.30 · tới Cấp 9 TB 3.95 · Cấp 10 TB 1.94"
  },
  jv:{
   kieu:"chuan",
@@ -128,7 +128,7 @@ const AB={
   advEarly:"Vayne Dũng Sĩ (2-1 / 3-2): ưu tiên Kinh tế (dễ chạm 85v mở Pyke), rồi Trang bị (Thợ Rèn Kiếm, Đam Mê Kiếm, Quà Tặng Thêm) hoặc Huấn Luyện Cận Vệ.",
   advLate:"Vayne Dũng Sĩ (4-2): ưu tiên Chiến đấu / Trang bị cho Vayne + Zac + Graves. Đang nghèo, chưa mở Pyke thì lấy lõi Kinh tế (TFTAcademy).",
   txt:"Vayne Dũng Sĩ (xả Cấp 8 rồi lên 9): không bắt buộc lõi. Loại lõi theo TFTAcademy: Kinh tế → Trang bị → Chiến đấu. MetaTFT bậc S: Quà Tặng Thêm, Huấn Luyện Cận Vệ, Thợ Rèn Kiếm, Đam Mê Kiếm.",
-  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Juggernaut Vayne Graves · Bậc A · TB 4.30 · Sắt–Vàng TB 4.20 · dừng ở Cấp 8 TB 6.14 · tới Cấp 9 TB 3.72 · Cấp 10 TB 2.21 · 19.2: Graves yếu đi chút, Twisted Fate mạnh lên"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Juggernaut Vayne Graves · Bậc A · TB 4.34 · Sắt–Vàng TB 4.21 (2 số này tải 19/12, sau bản vá 18/12) · dừng ở Cấp 8 TB 6.14 · tới Cấp 9 TB 3.72 · Cấp 10 TB 2.21 · 19.2: Graves yếu đi chút, Twisted Fate mạnh lên"
  },
  jh:{
   kieu:"fast9",
@@ -154,7 +154,7 @@ const AB={
   advEarly:"Jhin Cổ Điển (2-1 / 3-2): ưu tiên Lưu Danh Nhà Hát, Khiên Đơn Đấu, May Mắn Nhân Bốn, Lõi Kinh Tế/XP (Fast 9) hoặc Đồ (Kiếm B.F.)!",
   advLate:"Jhin Cổ Điển (4-2): ưu tiên Chiến đấu nhiều hệ (Nhất Thống), Ấn Cổ Điển / Hitmaker hoặc Trang bị cho Jhin + Thresh + Vladimir!",
   txt:"Jhin Cổ Điển (Fast 9): không bắt buộc lõi. Ưu tiên Lưu Danh Nhà Hát, Khiên Đơn Đấu, May Mắn Nhân Bốn, Ấn Cổ Điển, Lõi Kinh Tế/XP và Đồ Kiếm B.F.!",
-  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A (tụt từ S) · TB 4.33 · Sắt–Vàng TB 4.06 · dừng ở Cấp 8 TB 6.13 · tới Cấp 9 TB 3.66 · Cấp 10 TB 1.92 · 19.2: 4 Cổ Điển hồi máu 10 → 8%"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A (tụt từ S) · TB 4.23 · Sắt–Vàng TB 3.97 (2 số này tải 19/12, sau bản vá 18/12) · dừng ở Cấp 8 TB 6.13 · tới Cấp 9 TB 3.66 · Cấp 10 TB 1.92 · 19.2: 4 Cổ Điển hồi máu 10 → 8%"
  },
  ky:{
   kieu:"fast9",
@@ -187,7 +187,7 @@ const AB={
   advEarly:"Kayle Pentakill Rock (2-1 / 3-2): không cần lõi. Ưu tiên Lò Rèn Thần Thoại, Lõi Kinh Tế/XP (Fast 9) hoặc Đồ (Gậy/Cung/Đai). Ra lõi Pentakill → đổi sang Morde!",
   advLate:"Kayle Pentakill Rock (4-2): ưu tiên Nhất Thống / nhiều hệ, Ấn Đồ Tể (mở Smeech) hoặc Trang bị cho Kayle + Yorick + Mel!",
   txt:"Kayle Pentakill Rock (Fast 9): không bắt buộc lõi. Ưu tiên Lò Rèn Thần Thoại, Ấn Đồ Tể, Nhất Thống, Lõi Kinh Tế/XP và Đồ Gậy/Cung/Đai!",
-  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A · TB 4.30 · Sắt–Vàng TB 4.20 · dừng ở Cấp 8 TB 5.78 · tới Cấp 9 TB 3.69 · Cấp 10 TB 2.12"
+  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A · TB 4.25 · Sắt–Vàng TB 4.15 (2 số này tải 19/12, sau bản vá 18/12) · dừng ở Cấp 8 TB 5.78 · tới Cấp 9 TB 3.69 · Cấp 10 TB 2.12"
  },
  ah:{
   kieu:"reroll",
@@ -228,7 +228,7 @@ const AB={
   advEarly:"Xayah Cổ Phong (2-1 / 3-2): ưu tiên Trang bị rồi Kinh tế (TFTAcademy). Ra Hành Trình Bất Tử là lấy: cho luôn Xayah + Shojin.",
   advLate:"Xayah Cổ Phong (4-2): ưu tiên Chiến đấu / Trang bị cho Xayah + Wukong.",
   txt:"Xayah Cổ Phong (bài có điều kiện): không bắt buộc lõi, nhưng phải có Xayah SỚM và đang thắng. Loại lõi theo TFTAcademy: Trang bị → Kinh tế → Chiến đấu.",
-  stat:"MetaTFT 19.2 (3 ngày): Bạch Kim+ TB 4.49 · Sắt–Vàng TB 4.28 · dừng Cấp 8 TB 6.60 · Cấp 9 TB 4.29 · Cấp 10 TB 2.11 · Cấp 11 gần như luôn nhất"
+  stat:"MetaTFT 19.2 (3 ngày): Bạch Kim+ TB 4.52 · Sắt–Vàng TB 4.25 (2 số này tải 19/12, sau bản vá 18/12) · dừng Cấp 8 TB 6.60 · Cấp 9 TB 4.29 · Cấp 10 TB 2.11 · Cấp 11 gần như luôn nhất"
  },
  io:{
   kieu:"fast9",
@@ -255,7 +255,7 @@ const AB={
   advEarly:"Ionic Spark (2-1 / 3-2): ưu tiên lõi Ionic Spark, rồi Kinh tế (lên Cấp 7 sớm bật 7 Ionic Spark), rồi Trang bị.",
   advLate:"Ionic Spark (4-2): ưu tiên Thắp Sáng Bầu Trời / Trái Tim Hòa Nhịp / Chỉ Một Con Đường, rồi Chiến đấu.",
   txt:"Ionic Spark (bài có điều kiện): cần lõi Ionic Spark hoặc mở 3 Ionic Spark 2★ đang thắng. Không có thì đi Smeech (mở giống hệt). Loại lõi theo TFTAcademy: Kinh tế → Trang bị → Chiến đấu.",
-  stat:"MetaTFT 19.2 (3 ngày): Bạch Kim+ TB 4.40 · Sắt–Vàng TB 4.20 · dừng Cấp 8 TB 6.34 · Cấp 9 TB 4.19 · Cấp 10 TB 2.20 · 19.2: lõi Nhạc Hội Ionic Spark giờ phải dùng tướng 2★ để ký tên"
+  stat:"MetaTFT 19.2 (3 ngày): Bạch Kim+ TB 4.41 · Sắt–Vàng TB 4.19 (2 số này tải 19/12, sau bản vá 18/12) · dừng Cấp 8 TB 6.34 · Cấp 9 TB 4.19 · Cấp 10 TB 2.20 · 19.2: lõi Nhạc Hội Ionic Spark giờ phải dùng tướng 2★ để ký tên"
  },
  il:{
   kieu:"reroll",
@@ -279,7 +279,7 @@ const AB={
   advEarly:"Illaoi Máy In Tiền (2-1 / 3-2): ưu tiên Trang bị (đồ Draven / Kai'Sa) rồi Kinh tế (TFTAcademy). Ra Ấn Illbeats là lấy.",
   advLate:"Illaoi Máy In Tiền (4-2): ưu tiên Chiến đấu / Trang bị cho Draven + Kai'Sa.",
   txt:"Illaoi Máy In Tiền (bài có điều kiện, reroll Cấp 7): không bắt buộc lõi. Loại lõi theo TFTAcademy: Trang bị → Kinh tế → Chiến đấu.",
-  stat:"MetaTFT 19.2 (3 ngày): Bậc A · Bạch Kim+ TB 4.26 · Sắt–Vàng TB 4.02 · dừng Cấp 7 TB 6.07 · Cấp 8 TB 3.15 · Cấp 9 TB 1.97 · (19.1c, rank thấp: Draven + Kai'Sa 3★ ở Cấp 8 TB 2.11)"
+  stat:"MetaTFT 19.2 (3 ngày): Bậc A · Bạch Kim+ TB 4.27 · Sắt–Vàng TB 4.01 (2 số này tải 19/12, sau bản vá 18/12) · dừng Cấp 7 TB 6.07 · Cấp 8 TB 3.15 · Cấp 9 TB 1.97 · (19.1c, rank thấp: Draven + Kai'Sa 3★ ở Cấp 8 TB 2.11)"
  },
  bn:{
   kieu:"reroll",
@@ -301,7 +301,7 @@ const AB={
   advEarly:"Ban Nhạc Gọi Baron (2-1 / 3-2): ưu tiên Kinh tế rồi Trang bị (theo guide Malzahar của TFTAcademy). Lõi Gậy / Mũ là đẹp.",
   advLate:"Ban Nhạc Gọi Baron (4-2): ưu tiên Chiến đấu / Trang bị cho Malzahar + Syndra.",
   txt:"Ban Nhạc Gọi Baron (bài TỰ CHẾ, có điều kiện, reroll Cấp 7): không bắt buộc lõi. Loại lõi theo guide Malzahar của TFTAcademy: Kinh tế → Trang bị → Chiến đấu.",
-  stat:"Bài tự chế, MetaTFT KHÔNG có cụm riêng. Cụm gần nhất ở 19.2 (Malzahar Phi Thường): Bạch Kim+ TB 4.35 · Sắt–Vàng TB 4.13 · (19.1c, rank thấp: Malzahar + Syndra 3★ ở Cấp 7 TB 4.42 · thêm Baron ở Cấp 8 TB 2.20, 225 ván)"
+  stat:"Bài tự chế, MetaTFT KHÔNG có cụm riêng. Cụm gần nhất ở 19.2 (Malzahar Phi Thường): Bạch Kim+ TB 4.37 · Sắt–Vàng TB 4.12 (2 số này tải 19/12, sau bản vá 18/12) · (19.1c, rank thấp: Malzahar + Syndra 3★ ở Cấp 7 TB 4.42 · thêm Baron ở Cấp 8 TB 2.20, 225 ván)"
  }
 };
 var AUGB="jh",AUGR="",AUGQ="";

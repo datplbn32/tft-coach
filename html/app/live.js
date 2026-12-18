@@ -20,6 +20,10 @@ var _lastSyncSig = "";
   bar.insertBefore(st, nowEl);
 })();
 
+// Mảnh bài 🎲 mà phần khoanh THƯỜNG không khoanh: máy quét ghi nhãn tím "★ MUA GIỮ · săn Top 1" chỉ cho mấy con này
+// (con vừa là mảnh 🎲 vừa là tướng của bài đang theo thì giữ nhãn thường). getWantedUnits() cập nhật mỗi lần chạy.
+var THU_RIENG = [];
+const themGom = s => { THU_RIENG = santopMua().filter(u => !s.has(u)); THU_RIENG.forEach(u => s.add(u)); };
 function getWantedUnits() {
   if (sel === "all") {
     const s = new Set();
@@ -32,12 +36,24 @@ function getWantedUnits() {
       // CHƯA chốt: khoanh những con làm đội MẠNH LÊN NGAY để giữ máu (early.js), không khoanh tràn lan theo bài đang nghiêng
       muaTruoc().slice(0, 16).forEach(x => s.add(x.u));
     }
-    // Bài có điều kiện: khoanh sớm tướng quyết định (Xayah) khi các điều kiện còn lại đã đủ, để biết mà mua (1★ bán lại không lỗ)
-    if (STG <= 3) Object.values(SANTOP).forEach(x => (x.khoanh || []).forEach(u => {
-      if (!HAVE[u] && x.dk().every(d => d[1] || d[0] === u)) s.add(u);
-    }));
+    // Bài 🎲 còn cửa: khoanh mảnh nên mua giữ (Illaoi, Xayah…), xem santopMua ở data-comps.js
+    themGom(s);
     return [...s];
   }
+  const { s, need2, need3 } = tamMua();
+  themGom(s);                                // đang theo bài thường mà bài 🎲 còn cửa: vẫn khoanh mảnh của nó
+  // Bỏ khoanh tướng đã 2★ (trừ con cần 3★); tướng 4–5v chỉ cần 1★ (như Leona, Rell) có 1 con là ngừng khoanh để đỡ tốn vàng!
+  return [...s].filter(u => {
+    const cur = HAVE[u] || 0;
+    if (cur >= 3) return false;
+    if (cur === 2) return need3.has(u);
+    if (cur >= 1 && (COST[u] || 0) >= 4 && !need2.has(u)) return false;
+    return true;
+  });
+}
+// Tướng của bài đang theo nằm TRONG TẦM mua lúc này (chưa xét đã đủ sao hay chưa). Ô "bán tướng thừa" (tuongThua) dùng chung:
+// con của bài mà chưa tới tầm, mới 1★ lẻ → bán được, tới gần mua lại. Như vậy "tool không khoanh" khớp với "mua rồi thì bảo bán".
+function tamMua() {
   const s = new Set();
   const futNodes = branchNodes(sel, STG);
   const need2 = new Set();
@@ -74,14 +90,7 @@ function getWantedUnits() {
   thayDang(sel, STG).forEach((_, u) => { if (!HAVE[u]) s.add(u); });     // người đứng thay tướng chưa mở khóa
   giuTheoLoi(sel).forEach(u => s.add(u));     // lõi Nhạc Hội Ionic Spark: cần đủ cả 10 con
   nhacCan(sel).forEach(u => s.add(u));       // bài Ban Nhạc: nhạc cụ Baron chưa mua (Baron chưa mở khóa)
-  // Bỏ khoanh tướng đã 2★ (trừ con cần 3★); tướng 4–5v chỉ cần 1★ (như Leona, Rell) có 1 con là ngừng khoanh để đỡ tốn vàng!
-  return [...s].filter(u => {
-    const cur = HAVE[u] || 0;
-    if (cur >= 3) return false;
-    if (cur === 2) return need3.has(u);
-    if (cur >= 1 && (COST[u] || 0) >= 4 && !need2.has(u)) return false;
-    return true;
-  });
+  return { s, need2, need3 };
 }
 
 // Roll ở cấp này là để TÌM AI: con cần lên sao mà chưa đủ, chủ lực trước, rồi con cầm đồ, rồi con đắt tiền
@@ -268,7 +277,7 @@ function pushSync(force) {
   const sig = sel + "|" + STG + "|" + wanted.join(",") + "|" + have.map(x => x + ":" + HAVE[x]).join(",")
     + "|" + ag.map(a => a.en).join(",") + "|" + doXong + "/" + doManh + "|" + luotLoi()
     // ô mở khóa đã tick (Pyke → thôi nhắc ôm 85v) + nhạc cụ Baron đã mua (thôi khoanh ♪): đổi cũng phải gửi lại máy quét
-    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",") + "|" + JSON.stringify(diem) + JSON.stringify(cho);
+    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",") + "|" + JSON.stringify(diem) + JSON.stringify(cho) + "|" + THU_RIENG.join(",");
   if (!force && sig === _lastSyncSig) return;
   _lastSyncSig = sig;
   const spec = typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {};
@@ -309,6 +318,8 @@ function pushSync(force) {
       // Tướng đã 2★ và đang cần lên 3★: máy quét ghi "↑ LÊN 3★" thay vì "↑ LÊN 2★"
       sao3: wanted.filter(u => HAVE[u] === 2).flatMap(tenGame),
       tim: hasB ? timRoll() : [],
+      // Mảnh của bài 🎲 còn cửa: máy quét ghi "★ MUA GIỮ · săn Top 1" (mua thử, không hợp thì bán lại không lỗ)
+      thu: THU_RIENG.flatMap(tenGame),
       // {tướng: [số bản đang cầm, điểm mua bản 1, 2, 3]}: không đủ vàng mua hết thì máy quét đánh số ƯU TIÊN 1, 2, 3 theo điểm này
       diem_mua: Object.fromEntries(Object.entries(diem).flatMap(([u, d]) => tenGame(u).map(g => [g, d]))),
       // Mốc lên cấp của bài: [cấp, vòng, lượt, có điều kiện?]. Máy quét đọc được vòng + cấp thì khoanh nút Mua XP khi đã qua mốc

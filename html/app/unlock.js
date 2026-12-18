@@ -280,6 +280,7 @@ function kiemBai(chi) {
     Object.entries(bang).forEach(([t, o]) => { if (!o[k]) thieu.push(`${k}: thiếu bảng ${t}`); });
     if (!RT[k]) nho.push(`(lưu ý) ${k}: chưa có mốc lên cấp riêng (RT), đang dùng mốc chung`);
     if (N.filter(n => n.b === k).length !== 8) thieu.push(`${k}: N phải đủ 8 ô cấp`);
+    if (typeof SANTOP !== "undefined" && SANTOP[k] && !(SANTOP[k].manh && SANTOP[k].dang && SANTOP[k].gom)) thieu.push(`${k}: bài 🎲 thiếu SANTOP.manh / dang / gom (mảnh nên mua giữ, README bảng dữ liệu)`);
     trkUnits(k).forEach(u => { if (!COST[u]) thieu.push(`${k}: ${u} chưa có trong COST`); if (!UTR[u]) thieu.push(`${k}: ${u} chưa có trong UTR (tộc)`); if (!RL[u]) nho.push(`(lưu ý) ${k}: ${u} chưa có vai trò (RL)`); });
     if (CARRY[k] && !(UB[CARRY[k]] || []).length) thieu.push(`${k}: ${CARRY[k]} chưa có đồ chuẩn (UB)`);
     // ----- Lõi hợp bài -----

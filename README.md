@@ -111,7 +111,7 @@ Mẹo: trước khi sửa, chạy lệnh dưới để thấy mọi chỗ đang 
 | `IR` | Mảnh đồ mở bài | |
 | `FLEX` | Đồ dùng chung nhiều bài (cột 3 = `"all"` hoặc mã bài) | Kiểm tra chú thích có nhắc bài bị bỏ |
 | `CARRY`, `TANKFIRST` | Chủ lực chính, có ưu tiên đồ tank trước không | |
-| `SANTOP` | Bài **có điều kiện** (săn Top 1, hiện có `gf`, `io`, `il`, `bn`): `dk()` = danh sách ô điều kiện `[hình / chữ, đã đủ?, lời giải thích]`, `khoanh` = tướng khoanh sớm ở shop khi chưa chốt, `giuLoi` = có lõi này thì giữ thêm các tướng kia | Bài thường thì KHÔNG thêm. Bài có trong `SANTOP` không được xếp hạng trong "Nên đi" (trừ khi đã chốt bằng lõi), chỉ hiện dòng 🎲 (`santopHtml` trong `drawer.js`) tới Cấp 6. Mốc máu 60, "2 con 2★", "2 mảnh đồ" là AI đặt |
+| `SANTOP` | Bài **có điều kiện** (săn Top 1, hiện có `gf`, `io`, `il`, `bn`): `dk()` = danh sách ô điều kiện `[hình / chữ, đã đủ?, lời giải thích]`, `manh` = các tướng là "mảnh" của bài, `dang()` = đã bắt đầu gom chưa (đúng thì mảnh đang cầm KHÔNG bị bảo bán), `gom()` = mảnh nên MUA GIỮ lúc này (khoanh ở shop kể cả khi đang theo bài thường; trả `[]` khi chưa đáng mua), `re:true` = mảnh rẻ, gom song song với bài 🎲 khác (xem `santopTheo` / `santopMua` / `santopGiu`, PROJECT_MEMORY mục 4q), `giuLoi` = có lõi này thì giữ thêm các tướng kia | Bài thường thì KHÔNG thêm. Bài có trong `SANTOP` không được xếp hạng trong "Nên đi" (trừ khi đã chốt bằng lõi), chỉ hiện dòng 🎲 (`santopHtml` trong `drawer.js`) tới Cấp 6. Mốc máu 60, "2 con 2★", "2 mảnh đồ" là AI đặt |
 | `IMGU` | Ảnh đặc biệt khi tên tướng không khớp CDN | Chỉ khi ảnh lỗi |
 | `NHACCU`, `nhacCan` | 5 nhạc cụ Baron (tên thẻ shop → giá) của bài `bn` | Không phải tướng, không có trong `COST`. Còn thiếu thì thêm vào `wanted` + `aug.nhac`, máy quét khoanh "♪ NHẠC CỤ BARON". Tướng chiếm 2 ô đội hình (Baron) khai ở `O2` trong `tree.js` |
 
@@ -216,6 +216,8 @@ Mọi thứ ghi chung vào `anh/<trận>/html_log.jsonl` (ngoài trận: `anh/ht
   - Thêm từ 13/12/2026 (HTML): dòng `da_chon_loi` có `vong`, `cap_quet`, `vang`, `mau`. Nút "Đồ dùng 1 lần": bấm tên 1 lần = có 1 (bấm lại không cộng), có thêm bấm `+`, dùng rồi bấm `−`.
   - Thêm từ 13/12/2026 (HTML): `dung_tam` (tướng ĐÃ CÓ đang đứng tạm ô của tướng chưa mua, dạng `"Taric>Viego"`) và `khuyen_ban` (tướng tool đang bảo bán dần). Tướng đang đứng tạm **không bao giờ** nằm trong `khuyen_ban`; cả hai cùng tính bằng `tuongThua()` (`tracker.js`) + `ownedSubsOf()` (`tree.js`), giống ô "tạm …" trên thẻ cấp và ô "tạm" trên bàn cờ.
   - Thêm vòng + cấp (12/12/2026): mỗi lần **sang vòng mới** có 1 dòng mốc `{"vong": "3-2", "cap": 5, "vang": …, "mau": …}`; mỗi lần **lên cấp** có 1 dòng `{"len_cap": 6, "cap_truoc": 5, "vong": "3-6", "vang": …}`. Dòng máu và dòng lõi có thêm `vong` (dòng lõi thêm `cap`). Dòng từ HTML có thêm `vong` và `cap_quet` (cấp đọc từ màn hình; `doi_cap` vẫn là ô đang hiện trên trang). Xem lại trận: lọc các dòng có `vong` là ra bảng "vòng nào, cấp mấy, bao nhiêu vàng, còn bao nhiêu máu".
+
+  - Thêm từ 19/12/2026 (HTML): `gom_top1` = mảnh bài 🎲 tool đang lo (`"mua: Illaoi,Draven | giữ: Illaoi"`: "mua" = đang khoanh MUA GIỮ ở shop, "giữ" = đang cầm và không bảo bán; `"(thôi gom)"` = hết cửa). `khuyen_ban` giờ ghi cả lúc CHƯA chốt bài (hàng 💰 của bảng Giữ máu). Trang gửi máy quét thêm `aug.thu` (mảnh 🎲 cần nhãn tím "★ MUA GIỮ · săn Top 1").
 
 Khi thêm bài mới: **đổi `COMP_VER`** để log phân biệt được bản cũ / mới. Khi thêm loại thông tin mới, ghi thêm khóa mới, **đừng đổi tên khóa cũ**.
 
