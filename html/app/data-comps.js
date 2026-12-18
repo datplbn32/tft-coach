@@ -929,7 +929,7 @@ const SANTOP={
  gf:{
   khoanh:["Xayah"],
   dk:() => {
-   const it = WTP.gf.items.reduce((n, c) => n + (EARLY.c[c] || 0), 0) + ["da_spearofshojin", "da_infinityedge", "da_lastwhisper"].reduce((n, f) => n + 2 * (+BUILT[f] || 0), 0);
+   const it = WTP.gf.items.reduce((n, c) => n + (EARLY.c[c] || 0), 0) + ["da_spearofshojin", "da_infinityedge", "da_lastwhisper"].reduce((n, f) => n + 2 * soDo(f), 0);
    return [
     ["Xayah", !!HAVE.Xayah, "Có Xayah trước vòng đi chợ 3-4"],
     ["Đồ", it >= 2, "Có ít nhất 2 mảnh trong: Nước Mắt · Kiếm B.F. · Găng · Cung (hoặc đã ghép Shojin / Vô Cực / Cung Xanh)"],
@@ -962,7 +962,7 @@ const SANTOP={
  bn:{
   khoanh:["Malzahar","Syndra"],
   dk:() => {
-   const gay = (EARLY.c["Gậy Quá Khổ"] || 0) + ["da_jeweledgauntlet", "da_rabadonsdeathcap"].reduce((n, f) => n + (+BUILT[f] || 0), 0);
+   const gay = (EARLY.c["Gậy Quá Khổ"] || 0) + ["da_jeweledgauntlet", "da_rabadonsdeathcap"].reduce((n, f) => n + soDo(f), 0);
    return [
     ["Malzahar", !!HAVE.Malzahar, "Có Malzahar (3v)"],
     ["Syndra", !!HAVE.Syndra, "Có Syndra (3v)"],

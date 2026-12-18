@@ -9,7 +9,7 @@ const itTen = f => INM[f] || (ITALL[f] && ITALL[f][0]) || ITF[f] || f;
 const itDb = f => (typeof ITDB !== "undefined" && ITF[f] && ITDB[ITF[f]]) || null;      // [tên EN, mã ảnh, loại, nhóm chỉ số]
 // Loại đồ kiểu ITALL (T chống chịu · A vật lý · M phép) cho cả đồ không có trong ITALL (tạo tác, ánh sáng, ấn…)
 function catOf(f) {
-  if (ITALL[f]) return ITALL[f][3] || "";
+  if (ITALL[gocDo(f)]) return ITALL[gocDo(f)][3] || "";                  // đồ ánh sáng: cùng loại với món gốc
   const g = (itDb(f) || [])[3] || "";
   return (/tank/.test(g) ? "T" : "") + (/\b(ad|as)\b/.test(g) ? "A" : "") + (/\b(ap|mana)\b/.test(g) ? "M" : "");
 }
@@ -232,10 +232,8 @@ function thuaChoAi(f) {
   if (!hop) return { to: holderByRole("c") === carry ? holderByRole("f") : holderByRole("c"), note: `đồ ${ad ? "phép" : "vật lý"}, bài này đánh ${ad ? "vật lý" : "phép"} → gắn tạm tướng phụ; có Đập đồ thì đập món này`, sai: true };
   return { to: HAVE[carry] ? carry : holder(carry) || holderByRole("c"), note: `hợp chủ lực ${carry}: gắn nếu ${carry} chưa đủ 3 món, đủ rồi thì gắn sát thương phụ` };
 }
-// Mỗi tướng cầm TỐI ĐA 3 món (Găng Đạo Tặc chiếm cả 3). Tướng đủ 3 món thì món sau chuyển cho tướng khác còn ô trống,
-// không còn ai thì "để kho" (trận 13/12: Neeko bị xếp 5 món).
-function doChoAi(P) {
-  const out = [], used = {}, dem = {};
+// Tướng ĐÃ CÓ và đang đứng trên bàn của cấp đang chơi
+function tuongTrenBan() {
   const cur = curUnits(sel);
   const hx = typeof hexOf === "function" ? hexOf(sel, STG, true) : (typeof HEX !== "undefined" && HEX[sel] && HEX[sel][STG]);
   const tren = hx ? new Set(hx.u.flatMap(x => split(x[2]))) : null;     // tướng vẽ trên bàn cờ của cấp này
@@ -246,20 +244,35 @@ function doChoAi(P) {
       ownedSubsOf(nd).forEach(t => tren.add(t));
     } catch (_) {}
   }
-  const ban = trkUnits(sel).filter(x => HAVE[x] && cur.has(x) && (!tren || tren.has(x)));     // đã có + đang đứng trên bàn
+  return trkUnits(sel).filter(x => HAVE[x] && cur.has(x) && (!tren || tren.has(x)));
+}
+// Mỗi tướng cầm TỐI ĐA 3 món (Găng Đạo Tặc chiếm cả 3). Tướng đủ 3 món thì món sau chuyển cho tướng khác còn ô trống,
+// không còn ai thì "để kho" (trận 13/12: Neeko bị xếp 5 món).
+function doChoAi(P) {
+  const out = [], used = {}, dem = {};
+  const ban = tuongTrenBan();
   // đồ chuẩn của tướng phần lớn (≥ 2 món) cùng loại với món này
   const hopLoai = (u, cat) => (UB[u] || []).filter(([f2]) => catOf(f2).split("").some(ch => cat.includes(ch))).length >= 2;
   const anCo = {};                                                      // tướng → tộc đã được gắn Ấn (1 tộc chỉ 1 Ấn mỗi tướng)
   const con = u => 3 - (dem[u] || 0);
   const dat = x => { out.push(x); if (x.to) dem[x.to] = (dem[x.to] || 0) + (x.f === "da_thiefsgloves" ? 3 : 1); };
   const hoCho = u => xepHo(ban.filter(x => con(x) > 0), u)[0] || null;     // tướng cầm hộ (xepHo ở tracker.js)
+  // Món chuẩn w đang có ở bản nào: bản thường đã bấm ghép cho đúng tướng đó > bản ánh sáng > bản thường
+  const conLai = f => (BUILT[f] || 0) - (used[f] || 0);
+  const banThat = w => IH[w.u + "|" + w.f] && conLai(w.f) > 0 ? w.f
+    : Object.keys(BUILT).find(k => k !== w.f && gocDo(k) === w.f && conLai(k) > 0) || w.f;
+  const chuan = [];                                                     // chọn bản theo thứ tự ưu tiên, rồi xếp đồ của tướng ĐÃ CÓ trước, đồ cầm hộ sau (không ai bị quá 3 món)
   P.allWant.forEach(w => {
     if (!P.doneSet.has(w.u + "|" + w.f)) return;
-    used[w.f] = (used[w.f] || 0) + 1;
-    if (HAVE[w.u] && !ban.includes(w.u)) { used[w.f]--; return; }      // chủ món đang xuống bench / sắp bán → chia lại như món thừa
+    if (HAVE[w.u] && !ban.includes(w.u)) return;                       // chủ món đang xuống bench / sắp bán → chia lại như món thừa
+    const f = banThat(w);
+    used[f] = (used[f] || 0) + 1;
+    chuan.push([w, f]);
+  });
+  chuan.sort((a, b) => !!HAVE[b[0].u] - !!HAVE[a[0].u]).forEach(([w, f]) => {
     const h = HAVE[w.u] ? null : hoCho(w.u);
     dat({
-      f: w.f, to: HAVE[w.u] ? w.u : h, chuan: true, hoCho: HAVE[w.u] ? "" : w.u,
+      f, to: HAVE[w.u] ? w.u : h, chuan: true, hoCho: HAVE[w.u] ? "" : w.u,
       note: HAVE[w.u] ? "đồ chuẩn" : h ? `cầm hộ ${w.u}: mua được ${w.u} thì chuyển sang` : `chưa có ${w.u} → gắn tạm tướng ${w.tk ? "hàng đầu" : "sát thương"}`
     });
   });
@@ -277,8 +290,9 @@ function doChoAi(P) {
     if (!g.an) {
       // Đồ chuẩn (cả món thứ 3) của tướng đang đứng trên bàn, chưa cầm món này → đưa tướng đó trước.
       // Trận Jhin 13/12: 2 Shojin, Shojin là món thứ 3 của Vladimir nhưng bị coi là "đồ phép, sai loại".
-      const chu = ban.filter(u => (UB[u] || []).some(([f2]) => f2 === f) && con(u) > 0 && !out.some(x => x.to === u && x.f === f))
-        .sort((a, b) => (dem[a] || 0) - (dem[b] || 0) || COST[b] - COST[a]);
+      const g0 = gocDo(f), daGan = u => IH[u + "|" + f] ? 1 : 0;        // vừa bấm "Đã ghép" cho ai thì để yên người đó
+      const chu = ban.filter(u => (UB[u] || []).some(([f2]) => f2 === g0) && con(u) > 0 && !out.some(x => x.to === u && gocDo(x.f) === g0))
+        .sort((a, b) => daGan(b) - daGan(a) || (dem[a] || 0) - (dem[b] || 0) || COST[b] - COST[a]);
       if (chu.length) { dat({ ...g, f, to: chu[0], sai: false, chuan: true, note: `đồ chuẩn của ${chu[0]} (guide)`, xoa, kho: false }); return; }
       // Đồ khác loại bài nhưng có tướng trên bàn dùng đúng loại đó (Vladimir / Mel trong bài Jhin dùng đồ phép) → không coi là sai
       const c0 = catOf(f) || "TAM";
@@ -532,7 +546,7 @@ function doTamList(d) {
   const grp = lean ? GRP[lean] : "";
   const ghep = [];
   FLEX.forEach(([f, rl, g, why]) => {
-    if (ghep.length >= 3 || (BUILT[f] || 0) > 0) return;
+    if (ghep.length >= 3 || soDo(f) > 0) return;
     if (g !== "all" && g !== grp) return;
     const [a, b] = REC[f];
     const ok = a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1;

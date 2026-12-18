@@ -415,7 +415,7 @@ function wtpEval(b) {
   // 2. Đồ: mảnh đang có + món đã ghép
   const L = r.items.length / 8;
   let nC = Object.entries(EARLY.c || {}).reduce((s, [c, n]) => s + (c === "Xẻng" || c === "Chảo" ? 0 : n), 0), hC = iHit;
-  Object.entries(BUILT || {}).forEach(([f, n]) => { if (REC[f] && n) { nC += 2 * n; if (DO_BAI[b].has(f)) hC += 2 * n; else hC += n * REC[f].filter(c => r.items.includes(c)).length * .5; } });
+  Object.entries(BUILT || {}).forEach(([f0, n]) => { const f = gocDo(f0); if (REC[f] && n) { nC += 2 * n; if (DO_BAI[b].has(f)) hC += 2 * n; else hC += n * REC[f].filter(c => r.items.includes(c)).length * .5; } });
   const zI = (hC - nC * L) / Math.sqrt(nC * L * (1 - L) + .5);
   // 3. Shop hay ra: so với số lượt trung bình của tướng cùng giá
   const sHit = shopHit(b), seen = shopSeen(), tc = {};

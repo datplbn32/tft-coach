@@ -109,12 +109,40 @@ function markDoneList(allWant) {
   const nhom = w => w.u === CARRY[sel] ? 0 : HAVE[w.u] ? 1 : 2;
   allWant.map((w, i) => [w, i]).sort((a, b) => nhom(a[0]) - nhom(b[0]) || (nhom(a[0]) === 1 ? COST[b[0].u] - COST[a[0].u] : 0) || a[1] - b[1]).forEach(([w]) => {
     const k = w.u + "|" + w.f;
-    if (!doneSet.has(k) && (BUILT[w.f] || 0) > (usedB[w.f] || 0)) {
+    if (!doneSet.has(k) && soDo(w.f) > (usedB[w.f] || 0)) {
       doneSet.add(k);
       usedB[w.f] = (usedB[w.f] || 0) + 1;
     }
   });
   return doneSet;
+}
+
+// Lúc nào THÔI giữ mảnh chờ món quan trọng hơn: đang ôm ≥ 4 mảnh lẻ; giai đoạn 4 mà máu ≤ 75; từ giai đoạn 5.
+// Khi đó ghép đồ chuẩn cho tướng ĐÃ CÓ (kể cả món thứ 3 của tướng phụ, nếu còn ô trống). Mốc do AI đặt sau trận Ashe 18/12 hạng 4:
+// từ 4-2 tới 4-6 có Gậy + 3 Nước Mắt mà tool giữ Gậy chờ Vương Miện của Annie, trong khi Lulu mới cầm 1 món và đang thua 4 vòng.
+function thoiGiuManh({ allWant, doneSet, now, next, left, giuCho }) {
+  const le = () => Object.entries(left).reduce((s, [c, n]) => s + (c === "Xẻng" || c === "Chảo" ? 0 : n), 0);
+  const v = typeof vongHienTai === "function" ? vongHienTai() : null, hp = typeof mauHienTai === "function" ? mauHienTai() : 0;
+  const gap = !!v && (v[0] >= 5 || v[0] === 4 && hp > 0 && hp <= 75);
+  const tha = () => le() >= (gap ? 2 : 4);
+  if (!tha() || typeof doChoAi !== "function") return;
+  const duoc = f => { const [a, b] = REC[f] || []; return !!a && (a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1); };
+  const lay = w => { REC[w.f].forEach(c => { left[c]--; }); now.push(w); };
+  const cam = {};                                                       // tướng → các món đang cầm (theo mục Đồ → gắn cho ai)
+  doChoAi({ allWant, doneSet }).forEach(x => { if (x.to) (cam[x.to] = cam[x.to] || []).push(x.f); });
+  const o = u => 3 - (cam[u] || []).length - ((cam[u] || []).includes("da_thiefsgloves") ? 2 : 0) - now.filter(w => w.u === u).length;
+  const ban = new Set(tuongTrenBan());
+  [...next].forEach(w => {                                              // 1. đồ chuẩn còn thiếu, chủ lực trước
+    if (!tha() || giuCho.has(w.u) || !ban.has(w.u) || o(w.u) <= 0 || !duoc(w.f)) return;
+    next.splice(next.indexOf(w), 1); lay(w);
+  });
+  const tt = [...new Set([...allWant.map(w => w.u), ...ban])].filter(u => ban.has(u));
+  tt.forEach(u => (UB[u] || []).forEach(([f, ten]) => {                 // 2. món còn lại trong đồ chuẩn của tướng trên bàn
+    if (!tha() || !duoc(f) || allWant.some(w => w.u === u && w.f === f)) return;
+    if ((cam[u] || []).some(x => gocDo(x) === f) || now.some(w => w.u === u && w.f === f)) return;
+    if (o(u) - next.filter(w => w.u === u).length <= 0) return;         // chừa ô cho món chuẩn chưa ghép được
+    lay({ u, f, v: ten, row: STG, tk: RL[u] === "f", pr: 50, lv: 1 });
+  }));
 }
 
 function trkPlan() {
@@ -148,12 +176,14 @@ function trkPlan() {
     }
   });
 
+  thoiGiuManh({ allWant, doneSet, now, next, left, giuCho });
+
   const slams = [];
   const grp = GRP[sel] || "ap";
   const leftCnt = Object.values(left).reduce((a, b) => a + b, 0);
   if (!now.length && leftCnt >= 2) {
     FLEX.forEach(([f, rl, g, why]) => {
-      if (slams.length >= 2 || (BUILT[f] || 0) > 0 || giuF.has(f)) return;
+      if (slams.length >= 2 || soDo(f) > 0 || giuF.has(f)) return;
       if (g !== "all" && g !== grp) return;
       const [a, b] = REC[f];
       const ok = a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1;
@@ -326,9 +356,9 @@ function renderTrk() {
     `<div class="gj need"${tipA(`${w.v} cho ${w.u} = ${REC[w.f] ? REC[w.f].join(" + ") : ""}. Bấm "Có rồi" nếu đã nhặt được món hoàn chỉnh.`)}>${itIc(w.f)}${faceIc(w.u)}<em class="rc">= ${recPills(w.f)}</em><button type="button" class="go2" data-hasit="${esc(w.u + "|" + w.f)}">Có rồi</button></div>`
   ).join("");
 
-  const hasBurn = (BUILT.da_sunfirecape || 0) > 0 || (BUILT.da_morellonomicon || 0) > 0;
+  const hasBurn = soDo("da_sunfirecape") > 0 || soDo("da_morellonomicon") > 0;
   const isAd = GRP[sel] === "ad";
-  const hasShred = isAd ? (BUILT.da_lastwhisper || 0) > 0 : (BUILT.da_voidstaff || 0) > 0;
+  const hasShred = soDo(isAd ? "da_lastwhisper" : "da_voidstaff") > 0;
   // Chỉ nhắc món mà bài này thật sự có trong đồ chuẩn (vd Neeko không dùng Trượng Hư Vô → không nhắc)
   const compItems = new Set(trkWant(sel).map(w => w.f));
   const needBurn = compItems.has("da_sunfirecape") || compItems.has("da_morellonomicon");

@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top1_19_dicho";
+const COMP_VER = "top1_19_ghepdo";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -56,6 +56,9 @@ var EARLY = Object.assign({ c: {}, u: {}, t: {} }, loadJSON("tftEarly", {}));
 if (!EARLY.t) EARLY.t = {};
 var IH = loadJSON("tftItHave", {});
 var BUILT = loadJSON("tftBuilt", {});
+// Đồ ÁNH SÁNG là bản mạnh hơn của đồ thường: tính như món gốc (Quyền Trượng Ánh Sáng = đã có Quyền Trượng)
+function gocDo(f) { return String(f).replace(/_?radiant$/, ""); }
+function soDo(f) { return Object.keys(BUILT).reduce((s, k) => s + (gocDo(k) === f ? +BUILT[k] || 0 : 0), 0); }      // số món đang có, kể cả bản ánh sáng
 if (!Object.keys(BUILT).length && Object.keys(IH).length) {
   Object.keys(IH).forEach(k => {
     const f = k.split("|")[1];
