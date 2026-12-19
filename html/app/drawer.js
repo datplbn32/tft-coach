@@ -309,6 +309,7 @@ function santopGomHtml() {
     const them = SANTOP[b].gom().filter(u => mua.has(u));
     const dk = SANTOP[b].dk(), ten = BR[b][0].split(" (")[0];
     return `<div class="str du" style="--c:${BR[b][1]}">${dk.map(ic).join("")}<span class="ar"${tipA("Đủ hết ô ✓ thì đi được bài " + ten)}>→</span>${dk.some(d => d[0] === CARRY[b]) ? `<b class="gomt" style="color:${BR[b][1]}">${esc(ten)}</b>` : `<span${tipA("Bài " + ten)}>${faceIc(CARRY[b])}</span>`}`
+      + ((SANTOP[b].raSan || []).filter(u => HAVE[u]).map(u => `<span class="gomm rs2"${tipA("Cho " + u + " RA SÂN ngay" + (sel === "all" ? "" : " (thay con yếu nhất đang đứng)") + ". " + (SANTOP[b].raSanTip || ""))}><b>RA SÂN</b>${faceIc(u)}</span>`).join(""))
       + (them.length ? `<span class="gomm"${tipA("Gặp ở shop thì MUA GIỮ: " + them.join(", ") + " (trong game tool khoanh ★ MUA GIỮ). Không gom đủ thì bán lại, 1★ bán không lỗ.")}>🛒${them.map(faceIc).join("")}</span>` : "") + `</div>`;
   }).join("");
   return `<div class="stb gom"><b${tipA("Bạn đang cầm mảnh của bài săn Top 1. GIỮ, đừng bán: đủ hết ô ✓ thì tool báo \"Đủ điều kiện\" để bạn đổi bài. Tới Cấp 7 hoặc máu dưới 60 mà chưa đủ thì tool thôi giữ, lúc đó bán đi.")}>🎲 Đang gom · giữ, đừng bán</b>${body}</div>`;

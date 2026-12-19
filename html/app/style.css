@@ -484,6 +484,9 @@ details[data-dk="bgk"] > summary{font-size:11px;color:var(--mute);cursor:pointer
 .gomm{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:1px 5px;border-radius:9px;border:1.5px dashed #7c3aed;font-size:13px}
 .gomm .sp{width:26px;height:26px}
 .gomt{font-size:11.5px;line-height:1.15;max-width:92px}
+.gomm.rs2{border-style:solid;background:color-mix(in srgb,#7c3aed 14%,transparent)}
+.gomm.rs2>b{font-size:10.5px;color:#7c3aed}
+.hxst.tich{background:#7c3aed;color:#fff}
 #trk .sellb button.xa{border-style:dashed}
 .shf.bn .sp{filter:grayscale(.6)}
 .shf.bn b{background:#9ca3af}

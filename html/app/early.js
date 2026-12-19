@@ -72,7 +72,8 @@ function doiTamTinh() {
   const lean = g && g.top ? g.top.b : null;
   const leanU = lean ? compU(lean) : new Set();
   const co = Object.keys(HAVE).filter(u => HAVE[u] && COST[u] && UTR[u]);
-  const san = xepDoi(co, Math.min(k, co.length), [], u => leanU.has(u) ? SM.baiKhac : 0);
+  const raSan = santopRaSan();                           // mảnh 🎲 phải đứng sân mới tích được (Illaoi): xếp vào trước
+  const san = xepDoi(co, Math.min(k, co.length), [...raSan.keys()].filter(u => co.includes(u)).slice(0, k), u => leanU.has(u) ? SM.baiKhac : 0);
   let team = san;
   if (san.length < k) {
     // Ô trống: con mạnh, ghép được tộc với đội đang có, rẻ / hay ra thì dễ gặp, bài đang nghiêng cũng dùng thì khỏi bán
@@ -94,7 +95,7 @@ function doiTamTinh() {
     : "tướng " + COST[u] + " vàng, hiếm gặp: giữ tới khi chốt bài"]);
   return {
     team, act: r.act, k, lean, fr: r.fr, san, mua: team.filter(u => !HAVE[u]),
-    ban, giu,
+    ban, giu, raSan,
     keep: team.filter(u => leanU.has(u))
   };
 }
@@ -190,10 +191,11 @@ function banTamHtml(d) {
     const left = 6 + c * 50 + (hang ? 25 : 0), top = 8 + hang * 52;
     if (!u) return `<div class="hx emp" style="left:${left}px;top:${top}px"></div>`;
     const st = saoCo(u), n = soBan(u);
-    const bd = st >= 2 ? `<span class="hxst s2">${st}★</span>` : st ? (n === 2 ? `<span class="hxst">đôi</span>` : "") : `<span class="hxst mua">mua</span>`;
+    const tich = d.raSan && d.raSan.has(u);
+    const bd = tich ? `<span class="hxst tich">tích${st >= 2 ? " " + st + "★" : ""}</span>` : st >= 2 ? `<span class="hxst s2">${st}★</span>` : st ? (n === 2 ? `<span class="hxst">đôi</span>` : "") : `<span class="hxst mua">mua</span>`;
     const its = (doCho.get(u) || []).slice(0, 3).map(f => `<img class="co" src="${CDNI("items/" + f)}" alt="" ${FBI}>`).join("");
     const nm = (typeof SHORT_NM !== "undefined" && SHORT_NM[u]) || u;
-    return `<div class="hx occ tog${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${KC[COST[u]] || "#8a94a6"}" data-tog="${esc(u)}"${tipA(`${u} (${COST[u]}v) · hàng ${hang ? "sau" : "trước"} · ${st ? `đang có ${st}★, bấm để đổi sao` : "chưa có: gặp ở shop thì mua, bấm khi đã mua"}`)}>
+    return `<div class="hx occ tog${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${KC[COST[u]] || "#8a94a6"}" data-tog="${esc(u)}"${tipA(`${u} (${COST[u]}v) · hàng ${hang ? "sau" : "trước"} · ${st ? `đang có ${st}★, bấm để đổi sao` : "chưa có: gặp ở shop thì mua, bấm khi đã mua"}${tich ? " · 🎲 RA SÂN để tích: " + d.raSan.get(u) : ""}`)}>
       <div class="hxf"><div class="hxi"><img src="${face(u)}" alt="${esc(u)}" ${FBI}><span class="hxn">${esc(nm)}</span></div></div>${bd}${its ? `<div class="hxits">${its}</div>` : ""}</div>`;
   };
   const hang = (ds, i, thu) => { const m = {}; ds.forEach((u, j) => { m[thu[j]] = u; }); return [0, 1, 2, 3, 4, 5, 6].map(c => o(m[c], i, c)).join(""); };

@@ -963,6 +963,9 @@ const SANTOP={
  },
  il:{
   manh:["Illaoi","Draven","Kai'Sa"], dang:() => !!HAVE.Illaoi,
+  // Illaoi chỉ tích Danh Vọng khi ĐỨNG SÂN và tung chiêu (theo vàng đang giữ) → có là cho ra sân ngay, kể cả lúc chưa chốt bài.
+  // Người chơi dặn 19/12/2026: "cho Illaoi lên tích nhiệm vụ trước thì ngon hơn".
+  raSan:["Illaoi"], raSanTip:"Illaoi phải ĐỨNG SÂN và tung chiêu mới tích Danh Vọng (giữ càng nhiều vàng tích càng nhanh, tối đa 70v). Ngồi ghế thì không tích được gì.",
   // Illaoi 2v: thấy là mua tới 2★. Có Illaoi rồi mới gom Draven / Kai'Sa (3v), có 1 trong 2 con là đủ điều kiện
   gom:() => [...((HAVE.Illaoi || 0) < 2 ? ["Illaoi"] : []), ...(HAVE.Illaoi && !(HAVE.Draven || HAVE["Kai'Sa"]) ? ["Draven", "Kai'Sa"] : [])],
   dk:() => [
@@ -1014,6 +1017,8 @@ const santopMua = () => {
   return [...new Set([...(nang.length ? [nang[0]] : dat), ...theo.filter(b => SANTOP[b].re)].flatMap(b => SANTOP[b].gom()))].filter(u => COST[u]);
 };
 const santopGiu = () => { const m = new Map(); santopTheo().filter(b => SANTOP[b].dang()).forEach(b => SANTOP[b].manh.forEach(u => { if (HAVE[u] && !m.has(u)) m.set(u, b); })); return m; };
+// Mảnh bài 🎲 đang gom mà phải ĐỨNG SÂN mới tích được (SANTOP[b].raSan): Map tướng → lời giải thích. Đội giữ máu xếp mấy con này vào trước.
+const santopRaSan = () => { const m = new Map(); santopTheo().filter(b => SANTOP[b].raSan && SANTOP[b].dang()).forEach(b => SANTOP[b].raSan.forEach(u => { if (HAVE[u]) m.set(u, SANTOP[b].raSanTip || ""); })); return m; };
 const TANKFIRST={jh:false,ah:false,ky:false,jv:false,mk:false,sm:false,gf:false,io:false,il:false,bn:false};
 const cIcon=c=>`<img src="${cimg(c)}" alt="${esc(c)}" title="${esc(c)}" ${FBI}>`;
 
