@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_19_mosmeech";
+const COMP_VER = "top7_19_timnhanh";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -55,6 +55,7 @@ function timKhop(ten, q) {
 function timAp() {
   document.querySelectorAll("input.tim").forEach(inp => {
     const id = inp.dataset.tim, q = boDau(TIM[id] || "").trim();
+    if (id === "q") { timNhanh(); return; }
     let n = 0;
     document.querySelectorAll(`[data-timbox="${id}"]`).forEach(box => {
       const mo = box.dataset.timkieu === "mo";
@@ -83,10 +84,75 @@ function timAp() {
   }
 }
 const laTim = t => !!(t && t.classList && t.classList.contains("tim"));
-document.addEventListener("input", e => { if (laTim(e.target)) { TIM[e.target.dataset.tim] = e.target.value; TIM_F = e.target.dataset.tim; timAp(); } });
-document.addEventListener("focusin", e => { if (laTim(e.target)) TIM_F = e.target.dataset.tim; });
+// ===== Ô "Tìm nhanh" cố định trên thanh trên cùng (19/12/2026 khuya, PROJECT_MEMORY mục 4w) =====
+// Người chơi: "Phần tìm kiếm tướng đang không ấn được và tôi phải scroll lên để nhập mệt quá". Ô này luôn nằm trên cùng,
+// gõ là hiện kết quả NGAY DƯỚI ô (tướng, mảnh, đồ, Ấn, tộc…); bấm kết quả = bấm đúng ô gốc trong Bảng theo dõi / Bắt đầu trận
+// (ô gốc nằm trong ngăn gập hay ngoài màn hình vẫn bấm được). Bấm xong chữ vẫn còn để bấm tiếp (lần 2 = 2★), gõ chữ mới là thay.
+let TIMQ = [], TIMQ_H = null, TIMQ_AN = false;
+const timqO = () => document.getElementById("timq");
+const timqKq = () => document.getElementById("timkq") || (document.body.insertAdjacentHTML("beforeend", '<div id="timkq" hidden></div>'), document.getElementById("timkq"));
+const timqTim = x => { for (const box of document.querySelectorAll(`[data-timbox="${x.box}"]`)) { const el = [...box.querySelectorAll("[data-ten]")].find(y => y.dataset.ten === x.ten); if (el) return el; } return null; };
+function timNhanh() {
+  const inp = timqO();
+  if (!inp) return;
+  const kq = timqKq(), q = boDau(TIM.q || "").trim();
+  let h = "";
+  TIMQ = [];
+  if (q) {
+    const thay = new Set();
+    // Bảng theo dõi trước (đang theo bài thì đó là nơi nhập chính), rồi tới khung Bắt đầu trận
+    const boxes = [...document.querySelectorAll("[data-timbox]")].sort((a, b) => (a.dataset.timbox === "bd") - (b.dataset.timbox === "bd"));
+    for (const box of boxes) {
+      for (const el of box.querySelectorAll("[data-ten]")) {
+        if (TIMQ.length >= 14) break;
+        if (!timKhop(el.dataset.ten, q)) continue;
+        const img = el.querySelector("img"), src = img ? img.getAttribute("src") || "" : "";
+        const key = src || boDau(el.dataset.ten);
+        if (thay.has(key)) continue;
+        thay.add(key);
+        const b = el.querySelector(":scope > b, :scope > .nb");             // số đang có: <b> (Bảng theo dõi) hoặc .nb (ô ở Bắt đầu trận)
+        const co = el.classList.contains("on") || el.classList.contains("co") || el.classList.contains("tl") && !el.classList.contains("off");
+        TIMQ.push({ box: box.dataset.timbox, ten: el.dataset.ten, hien: el.dataset.hien || el.dataset.ten, src, co, so: b ? b.textContent : "" });
+      }
+    }
+    h = TIMQ.length
+      ? TIMQ.map((x, i) => `<button type="button" class="tq${x.co ? " on" : ""}" data-tq="${i}">${x.src ? `<img src="${esc(x.src)}" alt="" ${typeof FBI !== "undefined" ? FBI : ""}>` : `<i></i>`}<span>${esc(x.hien)}</span>${x.co ? `<b>${esc(x.so || "✓")}</b>` : ""}</button>`).join("")
+      : `<div class="tq0">Không thấy “${esc(TIM.q)}”</div>`;
+  }
+  if (h !== TIMQ_H) { TIMQ_H = h; kq.innerHTML = h; }
+  kq.hidden = !h || TIMQ_AN;
+  if (!kq.hidden) {
+    const r = inp.getBoundingClientRect();
+    kq.style.top = Math.round(r.bottom + 4) + "px";
+    kq.style.left = Math.max(6, Math.min(Math.round(r.left), innerWidth - kq.offsetWidth - 6)) + "px";
+  }
+  inp.classList.toggle("tim-0", !!q && !TIMQ.length);
+}
+function timqBam(i, xoa) {
+  const x = TIMQ[i], inp = timqO();
+  if (!x || !inp) return;
+  const el = timqTim(x);
+  const nut = el && (el.matches("button") ? el : el.querySelector("button, input[type=checkbox]"));
+  if (xoa) TIM.q = inp.value = "";
+  TIM_F = "q"; TIMQ_AN = false;
+  if (nut) nut.click();
+  timAp();
+  inp.focus({ preventScroll: true });
+  if (!xoa) inp.select();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-tq]");
+  if (b) timqBam(+b.dataset.tq, false);
+});
+document.addEventListener("input", e => { if (laTim(e.target)) { TIM[e.target.dataset.tim] = e.target.value; TIM_F = e.target.dataset.tim; TIMQ_AN = false; timAp(); } });
+document.addEventListener("focusin", e => { if (laTim(e.target)) { TIM_F = e.target.dataset.tim; if (TIM_F === "q" && TIMQ_AN) { TIMQ_AN = false; timNhanh(); } } });
 document.addEventListener("focusout", e => { if (laTim(e.target) && e.relatedTarget) TIM_F = null; });
-document.addEventListener("pointerdown", e => { if (!laTim(e.target)) TIM_F = null; }, true);
+document.addEventListener("pointerdown", e => {
+  if (laTim(e.target)) return;
+  if (e.target.closest && e.target.closest("#timkq")) return;             // bấm kết quả Tìm nhanh: giữ ô đang gõ
+  TIM_F = null;
+  if (!TIMQ_AN && TIMQ_H) { TIMQ_AN = true; timNhanh(); }                 // bấm ra ngoài: cất bảng kết quả (bấm lại vào ô là hiện)
+}, true);
 document.addEventListener("keydown", e => {
   const t = e.target;
   if (!laTim(t)) return;
@@ -95,6 +161,7 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
   e.preventDefault();
   if (!boDau(TIM[id] || "").trim()) return;
+  if (id === "q") { if (TIMQ.length) timqBam(0, true); return; }          // Enter = bấm kết quả đầu tiên rồi xóa chữ để gõ con tiếp
   let el = null;
   for (const box of document.querySelectorAll(`[data-timbox="${id}"]`)) { el = box.querySelector("[data-ten].tim-co"); if (el) break; }
   if (!el) return;
@@ -1275,7 +1342,8 @@ vp.addEventListener("wheel", e => {
 let drag = null;
 vp.addEventListener("pointerdown", e => {
   if (e.button !== 0 && e.button !== 1) return;
-  if (e.button === 0 && e.target.closest(".task,.alt,.hv,.tog,button,label")) return;
+  // input: ô "Tìm" trong khung Bắt đầu trận nằm trên bản đồ, trước 19/12/2026 bấm vào bị coi là kéo bản đồ nên không gõ được
+  if (e.button === 0 && e.target.closest(".task,.alt,.hv,.tog,button,label,input,select,textarea")) return;
   e.preventDefault();
   drag = { x: e.clientX, y: e.clientY, tx, ty };
   vp.setPointerCapture(e.pointerId);

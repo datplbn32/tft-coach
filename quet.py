@@ -1109,6 +1109,7 @@ class ScreenScanner:
         self.slot_last = [""] * 5   # tên gần nhất của từng ô shop (để đếm lượt tướng xuất hiện)
         self._doi_luc = 0.0         # lúc cả shop vừa đổi (đếm thêm ô đọc chậm trong 3 giây sau đó)
         self._xp_bat = None         # (cấp cần lên, vòng) khi đã hiện khung "LÊN CẤP": giữ khung tới khi lên xong trong vòng đó
+        self._cho_xp = None         # (cấp cần lên, vòng, XP lúc đó) khi hiện khung "CHƯA LÊN CẤP": XP tăng trong vòng = người chơi vẫn bấm Mua XP
         self._doi_o = set()         # ô đã đếm trong lần đổi shop đó
         self.prev_aug_sig = None
         self.last_aug = None
@@ -1170,6 +1171,7 @@ class ScreenScanner:
         self._roll = {}
         self.so_roll = 0
         self._xp_bat = None
+        self._cho_xp = None
         self.mo_khoa = set()
         self._pk_vong, self._pk_ls = None, []
 
@@ -1375,6 +1377,21 @@ class ScreenScanner:
                       and ((self.hp is not None and self.hp <= 60) or self.gold >= lan * 4 + 30))
             # Cấp 7 trở lên mà còn thiếu hơn 12v thì thôi nhắc (trận Jhin 13/12: 7v vẫn nhắc "thiếu 50v" suốt 9 vòng)
             xa_qua = bool(nen and nen[0] >= 7 and thieu > 12)
+            # CHỜ LẤY LÃI: máu còn cao (≥ 70) mà lên cấp xong gần hết vàng (còn < 10v) → chưa lên, giữ vàng lấy lãi, tối đa 2 vòng sau mốc.
+            # Người chơi chọn 19/12/2026 sau trận Kayle hạng 3: 4-2 lên Cấp 8 từ 55v còn 3v, 12 vòng liền không có lãi, Cấp 9 trễ 1 giai đoạn.
+            # Chỉ áp từ Cấp 7 (cấp thấp XP rẻ). Người chơi vẫn bấm Mua XP (XP tăng trong vòng) thì quay về khung LÊN CẤP cho bấm nốt.
+            # Mốc 70 máu / 10v / 2 vòng do AI đặt, guide không ghi.
+            con_sau = self.gold - lan * 4 if lan is not None and thieu <= 0 else None
+            tre = (self.vong[0] - nen[1][0]) * 7 + (self.vong[1] - nen[1][1]) if nen else 0
+            cho_lai = bool(nen and nen[0] >= 7 and con_sau is not None and con_sau < 10 and self.hp is not None and self.hp >= 70 and tre < 2)
+            if cho_lai:
+                # XP tăng ≥ 4 so với lúc đầu vòng (tự cộng đầu vòng chỉ 2) = người chơi đã bấm Mua XP → cho bấm nốt, giữ khung LÊN CẤP
+                if self._cho_xp and self._cho_xp[:2] == (nen[0], self.vong):
+                    if self.xp - self._cho_xp[2] >= 4:
+                        cho_lai, dang = False, True
+                        self._xp_bat = (nen[0], self.vong)
+                else:
+                    self._cho_xp = (nen[0], self.vong, self.xp)
             # Máu ≤ 40 mà cấp kế là Cấp 9 trở lên: chỉ nhắc lên cấp khi lên xong còn ≥ 30v để roll; không thì ở lại roll nâng 2★
             # (khung đỏ ở nút Đổi lại bên dưới). Luật do AI đặt, guide không ghi mốc máu.
             o_lai = bool(nen and nen[0] >= 9 and mau_thap and lan is not None and thieu > -30)
@@ -1391,6 +1408,8 @@ class ScreenScanner:
             pyke_xong = bool(nen and nen[0] == 8 and self.cap == 7 and aug_k.get("branch") == "jv" and "Pyke" in self.mo_khoa)
             if pyke_xong:
                 om = False              # ôm vàng là để mở Pyke, không phải quên lên cấp
+            if om or o_lai or cho_pyke:
+                cho_lai = False
             if cho_pyke:
                 if _nut_hien(img, NUT_XP, dx):
                     x0, y0, x1, y1 = NUT_XP
@@ -1399,6 +1418,11 @@ class ScreenScanner:
                     else:
                         nhan = f"ÔM VÀNG MỞ PYKE: {'?' if self.gold is None else self.gold}/85v\nhết 1 vòng còn ≥ 85v là mở\nrồi mới LÊN CẤP 8 + ROLL"
                     boxes.append((x0 + dx, y0, x1 + dx, y1, "#facc15", nhan, {"cho": "trai", "loai": "om_pyke"}))
+            elif cho_lai and self.gold >= 50:
+                if _nut_hien(img, NUT_XP, dx):
+                    x0, y0, x1, y1 = NUT_XP
+                    nhan = f"CHƯA LÊN CẤP {nen[0]} · máu {self.hp} còn cao\nlên bây giờ chỉ còn {con_sau}v\ngiữ vàng lấy lãi · vòng sau lên"
+                    boxes.append((x0 + dx, y0, x1 + dx, y1, "#facc15", nhan, {"cho": "trai", "loai": "cho_lai"}))
             elif (nen and not xa_qua and not o_lai and (dang or om or nen[0] <= 6 or mau_thap or (self.gold is not None and self.gold >= 50))
                     and _nut_hien(img, NUT_XP, dx)):
                 self._xp_bat = (nen[0], self.vong)
@@ -1422,7 +1446,11 @@ class ScreenScanner:
                 if om:
                     nhan += "\nrồi ROLL số vàng còn lại · ĐỪNG ôm vàng"
                 elif o is not None and o < len(rp) and rp[o] and rp[o][0] in ("nhe", "xa") and rp[o][1]:
-                    nhan += f"\nrồi ROLL ~{rp[o][1]}v"
+                    # Lên xong không còn đủ số vàng guide ghi thì nói thật số còn lại (trận Kayle 19/12: "→ còn 3v / rồi ROLL ~60v")
+                    if con_sau is None or con_sau >= int(rp[o][1]):
+                        nhan += f"\nrồi ROLL ~{rp[o][1]}v"
+                    elif con_sau >= 2:
+                        nhan += f"\nrồi ROLL {con_sau}v còn lại (guide ~{rp[o][1]}v)"
                 boxes.append((x0 + dx, y0, x1 + dx, y1, mau_xp, nhan, {"cho": "trai", "loai": loai_xp}))
 
         # 1e. Kế hoạch roll của bài ở cấp đang chơi (trang web gửi aug.roll[ô] = [kiểu, số vàng]) → khoanh nút "Đổi lại":

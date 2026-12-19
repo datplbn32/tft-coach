@@ -528,7 +528,7 @@ function xtraHtml(P) {
   const pills = XTRA.map(([k, ten, en]) => {
     const n = xCnt(k);
     // Bấm 1 lần = đang có 1 (bấm lại không cộng thêm: trận 13/12 lỡ bấm 5 lần thành 5 Nam Châm); có thêm thì bấm "+", dùng rồi bấm "−"
-    return `<span class="xti${n ? " on" : ""}" data-ten="${esc(ten + " " + en)}"><button type="button" data-xt="${k}" data-d="${n ? 0 : 1}"${tipA(`${ten} (${en}) — ${n ? `đang có ${n}: có thêm bấm +, dùng rồi bấm −` : "bấm nếu bạn đang có"}`)}><span class="xic">${XIC[k][0]}</span><small>${XIC[k][1]}</small>${n ? `<b>${n}</b>` : ""}</button>${n ? `<span class="xpm"><button type="button" data-xt="${k}" data-d="1" aria-label="Thêm ${esc(ten)}">+</button><button type="button" data-xt="${k}" data-d="-1" aria-label="Bớt ${esc(ten)} (đã dùng)">−</button></span>` : ""}</span>`;
+    return `<span class="xti${n ? " on" : ""}" data-ten="${esc(ten + " " + en)}" data-hien="${esc(ten)}"><button type="button" data-xt="${k}" data-d="${n ? 0 : 1}"${tipA(`${ten} (${en}) — ${n ? `đang có ${n}: có thêm bấm +, dùng rồi bấm −` : "bấm nếu bạn đang có"}`)}><span class="xic">${XIC[k][0]}</span><small>${XIC[k][1]}</small>${n ? `<b>${n}</b>` : ""}</button>${n ? `<span class="xpm"><button type="button" data-xt="${k}" data-d="1" aria-label="Thêm ${esc(ten)}">+</button><button type="button" data-xt="${k}" data-d="-1" aria-label="Bớt ${esc(ten)} (đã dùng)">−</button></span>` : ""}</span>`;
   }).join("");
   const loi = XTRA.filter(([k]) => xCnt(k)).map(([k, ten, , cap]) => `<div class="xtl2"${tipA(ten + ": " + xtraLoi(k, cap, P))}>${xtraIcon(k, cap, P)}</div>`).join("");
   return `<div class="bg-r"><span class="bg-rl"${tipA("Đồ dùng 1 lần. Bấm 1 lần = đang có · có thêm bấm + · dùng rồi bấm −. Rê chuột / chạm vào hình bên dưới để đọc cách dùng.")}>1 lần</span><div class="xt2" data-timbox="do">${pills}</div></div>${loi}`;
@@ -555,7 +555,7 @@ function bangGhepHtml(P) {
   // 1 ô đồ: bấm = có thêm 1 món (đủ mảnh thì coi là vừa GHÉP, trừ 2 mảnh; không thì là vừa NHẶT được); "−" = bớt (bấm nhầm / đã bán)
   const o = (f, cls, t) => {
     const n = so(f);
-    return `<div class="bg-c${cls}${n ? " co" : ""}" data-ten="${esc(itTen(f) + " " + tenAnh(f))}"><button type="button" data-gc="${f}"${tipA(t + (n ? ` · ĐANG CÓ ${n}` : ""))}>${itIc(f)}</button>${n ? `<b>${n}</b><button type="button" class="bg-m" data-gcx="${f}" aria-label="Bớt ${esc(itTen(f))}">−</button>` : ""}</div>`;
+    return `<div class="bg-c${cls}${n ? " co" : ""}" data-ten="${esc(itTen(f) + " " + tenAnh(f))}" data-hien="${esc(itTen(f))}"><button type="button" data-gc="${f}"${tipA(t + (n ? ` · ĐANG CÓ ${n}` : ""))}>${itIc(f)}</button>${n ? `<b>${n}</b><button type="button" class="bg-m" data-gcx="${f}" aria-label="Bớt ${esc(itTen(f))}">−</button>` : ""}</div>`;
   };
   let h = timHtml("do", "tìm đồ, Ấn, tạo tác… rồi Enter") + `<div class="bgh" data-timbox="do" data-timkieu="mo"><div class="bg-0">⚒</div>${C.map(head).join("")}`;
   C.forEach(a => {

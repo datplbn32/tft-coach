@@ -333,7 +333,7 @@ function tocChip(t) {
   const owners = Object.keys(BR).filter(b => AB[b].tr[0] === t);
   const col = owners.length ? BR[owners[0]][1] : TOC.includes(t) ? "var(--ink, #888)" : "var(--edge)";
   // Dùng kiểu "viên thuốc" (.pl): rộng theo chữ, không đè lên nhau
-  return `<span class="pl${n ? " on" : ""}" style="--k:${col}" data-ten="${esc(tocTen(t) + " " + t)}"><button type="button" data-rk="t" data-n="${esc(t)}" data-d="1" title="Bấm thêm 1 tướng / Ấn ${esc(t)}">${esc(tocTen(t))}${n ? `<b>${n}</b>` : ""}</button>${n ? `<button type="button" class="mn" data-rk="t" data-n="${esc(t)}" data-d="-1" aria-label="Bớt ${esc(t)}">−</button>` : ""}</span>`;
+  return `<span class="pl${n ? " on" : ""}" style="--k:${col}" data-ten="${esc(tocTen(t) + " " + t)}" data-hien="${esc(tocTen(t))}"><button type="button" data-rk="t" data-n="${esc(t)}" data-d="1" title="Bấm thêm 1 tướng / Ấn ${esc(t)}">${esc(tocTen(t))}${n ? `<b>${n}</b>` : ""}</button>${n ? `<button type="button" class="mn" data-rk="t" data-n="${esc(t)}" data-d="-1" aria-label="Bớt ${esc(t)}">−</button>` : ""}</span>`;
 }
 
 // ----- Tướng hay ra ở shop (chup.py tự đếm từng thẻ mới hiện ở shop) -----

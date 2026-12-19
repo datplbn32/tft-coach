@@ -316,7 +316,7 @@ Người chơi: "Phân tích trận Kayle vừa rồi đi". Đọc `html_log.jso
 **Lỗi của tool tìm ra:**
 1. **Smeech không mở được, cả trận không ra shop lần nào.** Mở Smeech cần 9 tộc / hệ đang bật. Ô "Camille / Locke" ở Cấp 9 tool vẽ **Locke** (`pickedOf` lấy con đắt hơn) → đội bật 8/9 tộc; đổi Camille (2 Đồ Tể với Viego) là 9/9. Chữ ở "Làm gì ngay lúc này" ghi "Viego (2 Đồ Tể với Camille)" nhưng hình vẽ Locke, người chơi làm theo hình. Camille 2★ nằm ghế tới hết trận. Trong game tool còn ghi "ROLL · Tìm: Smeech" (6-2 → 6-6), người chơi roll ~40v mà Smeech không thể ra.
 2. **Huyết Kiếm của Smeech gắn cho Kayle cầm hộ** (`ghep_ngay: Huyết Kiếm>Smeech@Kayle` ở 4-7) → Kayle đủ 3 món, hết chỗ cho Trượng Hư Vô mà tool vẫn đang giữ Cung Gỗ để ghép.
-3. **Nhắc lên cấp tự mâu thuẫn ở 4-2:** "BẤM MUA XP 13 lần (52v) → còn 3v / rồi ROLL ~60v". Lên xong hết vàng, không có lãi suốt 12 vòng nên Cấp 9 trễ 1 giai đoạn. **CHƯA sửa** (nằm trong `quet.py`, và có nên bảo chờ khi lên cấp xong hết vàng hay không là chuyện cách chơi: hỏi người chơi).
+3. **Nhắc lên cấp tự mâu thuẫn ở 4-2:** "BẤM MUA XP 13 lần (52v) → còn 3v / rồi ROLL ~60v". Lên xong hết vàng, không có lãi suốt 12 vòng nên Cấp 9 trễ 1 giai đoạn. **Đã sửa ở mục 4w** (người chơi chọn "Chờ khi máu cao").
 
 **Đã sửa (bản trang `top7_19_mosmeech`, chỉ sửa `html/app/`, không cần mở lại TFT Coach):**
 - `tree.js`: `moChon()` / `tinhMoChon(row)` / `MOCHON` / `MOSAU` / `moGiu()` / `macDinh()`. Ở ô cấp đang chơi còn tướng khóa mà đội đang vẽ chưa đủ điều kiện **xếp đội** (`duXep`: `he` / `con` / `sao` / `san`), thử đổi lựa chọn của các ô "A / B" (cả hai phải là tướng không khóa, người chơi chưa chọn tay): đủ thì `pickedOf` trả lựa chọn đó. Mở xong (`DONE` / đã có tướng) thì về mặc định. `MOSAU` tính sẵn cho cấp kế tiếp, chỉ để `tuongThua` đừng bảo bán (Camille 1★ lúc còn ở Cấp 8). `duPhong`: ô đổi lựa chọn mà chưa mua con đó thì con kia vẫn là dự phòng.
@@ -330,3 +330,20 @@ Người chơi: "Phân tích trận Kayle vừa rồi đi". Đọc `html_log.jso
 **Lưu ý khi thử:** mở `http://127.0.0.1:18765/?nolive=1` thì máy chủ chuyển hướng sang tên trang và **làm rơi `?nolive=1`** → trang chạy thật. Phải mở thẳng `…/C%C3%A2y%20l%C3%AAn%20c%E1%BA%A5p%20TFT.html?nolive=1` rồi kiểm `NOLIVE === true`. (Lần này lỡ mở kiểu đầu ~1 phút lúc người chơi không trong trận: log và dữ liệu tick không đổi.)
 
 **Các mức do AI đặt, guide không ghi:** chỉ đổi lựa chọn khi nó làm đủ điều kiện mở khóa; ưu tiên phương án đổi ít ô nhất, con đã có.
+
+## 4w. 19/12/2026 khuya: chờ lấy lãi rồi mới lên cấp + ô "Tìm nhanh" luôn trong tầm tay
+
+**1. Nhắc CHỜ (`quet.py`, loại nhắc `cho_lai`).** Hỏi người chơi "Lên cấp xong hết sạch vàng thì tool có nên bảo bạn chờ thêm không?" → trả lời **"Chờ khi máu cao"**.
+- Từ Cấp 7, đã tới mốc lên cấp, đủ vàng lên, **máu ≥ 70**, lên xong **còn < 10v**, chưa trễ mốc quá 1 vòng → nút Mua XP khoanh vàng "CHƯA LÊN CẤP n · máu h còn cao / lên bây giờ chỉ còn Xv / giữ vàng lấy lãi · vòng sau lên" (chỉ hiện khi đang ≥ 50v). Trễ mốc 2 vòng thì nhắc LÊN CẤP như cũ.
+- Người chơi vẫn bấm Mua XP (XP tăng ≥ 4 trong vòng; tự cộng đầu vòng chỉ 2) → chuyển sang "LÊN CẤP" cho bấm nốt, giữ khung tới hết vòng (`_cho_xp`, `_xp_bat`).
+- Không áp khi đang ôm vàng (`om_vang`), ôm mở Pyke (`om_pyke`), ở lại roll nâng chủ lực (`roll_chu_1`).
+- Nhãn LÊN CẤP: lên xong không đủ vàng roll theo guide thì ghi "rồi ROLL Xv còn lại (guide ~Nv)" thay cho "rồi ROLL ~Nv"; còn < 2v thì bỏ dòng roll.
+- **Thử:** so bản cũ / mới trên 281 ảnh của 3 trận 19/12 (Kayle, Jhin, Smeech) với mốc lên cấp thật của trang: số đọc vòng / vàng / máu / cấp / XP giống hệt, chỉ 1 ảnh đổi nhãn (Jhin 3-2: "rồi ROLL ~4v" → "rồi ROLL 2v còn lại (guide ~4v)"). Ảnh 15 giây không bắt được đúng lúc 4-2 nên giả lập 7 tình huống trên ảnh thật lúc 4-1 (thay số vàng / máu / XP đọc được): máu 84 + 55v → `cho_lai`; máu 65 → LÊN CẤP; trễ 2 vòng → LÊN CẤP; đang chờ mà bấm Mua XP → LÊN CẤP; 67v (còn 15v) → LÊN CẤP; 49v → không khung; 120v → LÊN CẤP "rồi ROLL ~60v". Chưa qua trận thật.
+- **Mốc 70 máu / 10v / 2 vòng / từ Cấp 7 do AI đặt, guide không ghi.**
+
+**2. Ô tìm kiếm.** Người chơi: "Phần tìm kiếm tướng đang không ấn được và tôi phải scroll lên để nhập mệt quá".
+- **Lỗi thật:** ô "Tìm" trong khung Bắt đầu trận nằm trên bản đồ kéo được; `vp` pointerdown gọi `preventDefault` + `setPointerCapture` cho mọi thứ không phải nút → bấm vào ô không lấy được con trỏ, không gõ được. Sửa: thêm `input,select,textarea` vào danh sách loại trừ (`tree.js`).
+- **Phải cuộn:** ô tìm tướng của Bảng theo dõi nằm sâu ~750px trong khung cuộn (dưới "Bán tướng thừa", "Đồ – gắn cho ai", "Đi chợ"…). Thêm **ô "🔍 Tìm nhanh" cố định trên thanh trên cùng** (`#timq`, `data-tim="q"`; `timNhanh()`, `timqBam()`, `TIMQ` trong `tree.js`; bảng kết quả `#timkq` trong `style.css`): gõ là hiện tối đa 14 kết quả ngay dưới ô (Bảng theo dõi trước, Bắt đầu trận sau, trùng hình thì gộp), có hình + tên + dấu đang có ("2★", số lượng). Bấm kết quả = `click()` đúng nút gốc, chữ vẫn còn để bấm tiếp (lần 2 = 2★); Enter = bấm kết quả đầu rồi xóa chữ; Esc = xóa; bấm ra ngoài = cất bảng. Điện thoại: ô chiếm trọn 1 hàng, chữ 16px (iPhone không tự phóng to).
+- Tên hiện trong kết quả: `data-hien` (đã gắn cho ô đồ, đồ dùng 1 lần, tộc), không có thì `data-ten`.
+- **Thử (bản sao, `?nolive=1`):** máy tính 1024×768 và cỡ điện thoại 375×812: bấm ô + gõ + bấm kết quả + Enter + Esc đều chạy; ô "Tìm" của Bắt đầu trận giờ gõ được; 8 chế độ (chưa chốt + 7 bài) × 10 từ khóa: 0 lỗi, kết quả nào cũng tìm lại được ô gốc; console không lỗi. Chưa thử trên điện thoại thật.
+- Bản trang `top7_19_timnhanh`.
