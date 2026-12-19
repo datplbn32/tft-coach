@@ -24,6 +24,10 @@ var _lastSyncSig = "";
 // (con vừa là mảnh 🎲 vừa là tướng của bài đang theo thì giữ nhãn thường). getWantedUnits() cập nhật mỗi lần chạy.
 var THU_RIENG = [];
 const themGom = s => { THU_RIENG = santopMua().filter(u => !s.has(u)); THU_RIENG.forEach(u => s.add(u)); };
+// Hai nhóm khoanh có nhãn riêng trong game (19/12/2026), getWantedUnits() cập nhật mỗi lần chạy:
+//  MO_RIENG  = tướng MỞ BÀI của bài đang nghiêng lúc chưa chốt (early.js nghiengMo) → "★ MUA · mở bài Jhin"
+//  TAM_RIENG = đã chốt, sân còn ô trống không ai đứng tạm được → con rẻ để lấp (early.js lapO) → "MUA TẠM · lấp ô trống"
+var MO_RIENG = [], MO_TEN = "", TAM_RIENG = [];
 function getWantedUnits() {
   if (sel === "all") {
     const s = new Set();
@@ -33,15 +37,24 @@ function getWantedUnits() {
       EARLYU[rec.b].forEach(u => { if ((HAVE[u] || 0) < 2) s.add(u); });
       Object.keys(HAVE).forEach(x => { if (HAVE[x] === 1 && COST[x]) s.add(x); });
     } else if (typeof muaTruoc === "function") {
-      // CHƯA chốt: khoanh những con làm đội MẠNH LÊN NGAY để giữ máu (early.js), không khoanh tràn lan theo bài đang nghiêng
-      muaTruoc().slice(0, 16).forEach(x => s.add(x.u));
+      // CHƯA chốt: khoanh những con làm đội MẠNH LÊN NGAY để giữ máu + tướng mở bài của bài đang nghiêng (early.js)
+      const mt = muaTruoc();
+      mt.slice(0, 16).forEach(x => s.add(x.u));
+      mt.filter(x => x.mo).forEach(x => s.add(x.u));
     }
+    const d = typeof doiTam === "function" && !rec ? doiTam() : null;
+    MO_RIENG = d && d.mo ? d.mo.ds.filter(u => s.has(u)) : [];
+    MO_TEN = d && d.mo ? BR[d.mo.b][0].split(" ")[0] : "";
+    TAM_RIENG = [];
     // Bài 🎲 còn cửa: khoanh mảnh nên mua giữ (Illaoi, Xayah…), xem santopMua ở data-comps.js
     themGom(s);
     return [...s];
   }
   const { s, need2, need3 } = tamMua();
   themGom(s);                                // đang theo bài thường mà bài 🎲 còn cửa: vẫn khoanh mảnh của nó
+  MO_RIENG = []; MO_TEN = "";
+  TAM_RIENG = typeof lapO === "function" ? lapO().ds.filter(u => !s.has(u)) : [];
+  TAM_RIENG.forEach(u => s.add(u));          // sân còn ô trống: con rẻ để lấp tạm
   // Bỏ khoanh tướng đã 2★ (trừ con cần 3★); tướng 4–5v chỉ cần 1★ (như Leona, Rell) có 1 con là ngừng khoanh để đỡ tốn vàng!
   return [...s].filter(u => {
     const cur = HAVE[u] || 0;
@@ -277,7 +290,7 @@ function pushSync(force) {
   const sig = sel + "|" + STG + "|" + wanted.join(",") + "|" + have.map(x => x + ":" + HAVE[x]).join(",")
     + "|" + ag.map(a => a.en).join(",") + "|" + doXong + "/" + doManh + "|" + luotLoi()
     // ô mở khóa đã tick (Pyke → thôi nhắc ôm 85v) + nhạc cụ Baron đã mua (thôi khoanh ♪): đổi cũng phải gửi lại máy quét
-    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",") + "|" + JSON.stringify(diem) + JSON.stringify(cho) + "|" + THU_RIENG.join(",");
+    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",") + "|" + JSON.stringify(diem) + JSON.stringify(cho) + "|" + THU_RIENG.join(",") + "|" + MO_RIENG.join(",") + MO_TEN + "|" + TAM_RIENG.join(",");
   if (!force && sig === _lastSyncSig) return;
   _lastSyncSig = sig;
   const spec = typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {};
@@ -320,6 +333,9 @@ function pushSync(force) {
       tim: hasB ? timRoll() : [],
       // Mảnh của bài 🎲 còn cửa: máy quét ghi "★ MUA GIỮ · săn Top 1" (mua thử, không hợp thì bán lại không lỗ)
       thu: THU_RIENG.flatMap(tenGame),
+      // Tướng mở bài của bài đang nghiêng (chưa chốt) → "★ MUA · mở bài <tên>" · con mua tạm lấp ô trống (đã chốt) → "MUA TẠM"
+      mo: MO_RIENG.flatMap(tenGame), mo_ten: MO_TEN,
+      tam: TAM_RIENG.flatMap(tenGame),
       // {tướng: [số bản đang cầm, điểm mua bản 1, 2, 3]}: không đủ vàng mua hết thì máy quét đánh số ƯU TIÊN 1, 2, 3 theo điểm này
       diem_mua: Object.fromEntries(Object.entries(diem).flatMap(([u, d]) => tenGame(u).map(g => [g, d]))),
       // Mốc lên cấp của bài: [cấp, vòng, lượt, có điều kiện?]. Máy quét đọc được vòng + cấp thì khoanh nút Mua XP khi đã qua mốc

@@ -219,6 +219,15 @@ Mọi thứ ghi chung vào `anh/<trận>/html_log.jsonl` (ngoài trận: `anh/ht
 
   - Thêm từ 19/12/2026 (HTML): `gom_top1` = mảnh bài 🎲 tool đang lo (`"mua: Illaoi,Draven | giữ: Illaoi"`: "mua" = đang khoanh MUA GIỮ ở shop, "giữ" = đang cầm và không bảo bán; `"(thôi gom)"` = hết cửa). `khuyen_ban` giờ ghi cả lúc CHƯA chốt bài (hàng 💰 của bảng Giữ máu). Trang gửi máy quét thêm `aug.thu` (mảnh 🎲 cần nhãn tím "★ MUA GIỮ · săn Top 1").
 
+  - Thêm từ 19/12/2026 tối (HTML, "tool đang bảo gì", chỉ ghi khi đổi; người chơi dặn "làm phần log kĩ tí"):
+    - `ghep_ngay`: món tool bảo GHÉP NGAY, dạng `"Vương Miện Hoàng Gia>Thresh@Nasus"` = món của Thresh, Nasus cầm hộ (`@kho` = chưa ai cầm được; không có `@` = gắn thẳng cho chủ).
+    - `ghep_tam`: món ghép tạm giữ máu (`"món@người cầm"`), chỉ từ mảnh rảnh. `giu_manh`: mảnh đang giữ cho đồ chủ lực / đỡ đòn chính (`"Kiếm B.F.>Kiếm Tử Thần(Jhin)"`).
+    - `gan_do`: đồ đang có gắn cho ai (`"Nasus: Vương Miện Hoàng Gia(hộ Thresh) | kho: …"`), `do_co`: số món hoàn chỉnh đang có.
+    - `muon_mua`: TOÀN BỘ tướng tool đang muốn khoanh (dòng `khoanh` của máy quét chỉ có con đang nằm ở shop). `mua_tam`: con mua tạm lấp ô trống. `o_trong`: ô của cấp đang chơi chưa ai đứng.
+    - Chưa chốt: `diem_bai` (điểm 4 bài đứng đầu, `✓` = đã khớp điều kiện mở bài: xem vì sao tool chưa chốt), `do_tam` (món bảo ghép / mảnh bảo giữ), `mo_bai` (tướng mở bài đang khoanh, con cho ra sân tích).
+    - `sao`: tướng đã 2★ / 3★ (`"Kayn:2,Jax:2"`). `da_ghep` có thể có khóa `"@Nasus | da_crownguard"` = món đang nằm trên Nasus (không phải 1 món mới).
+  - Thêm từ 19/12/2026 tối (máy quét): dòng mốc vòng có `doi_shop_vong_truoc` = số lần bấm Đổi lại đếm được trong vòng vừa xong (bấm thật nhanh có thể đếm hụt: coi là "ít nhất"). `nhac` có thêm loại `khong_roll` / `giu_vang` lúc CHƯA chốt ở giai đoạn 2. Trang gửi thêm `aug.mo` + `aug.mo_ten` (nhãn "★ MUA · mở bài Jhin") và `aug.tam` (nhãn "MUA TẠM · lấp ô trống").
+
 Khi thêm bài mới: **đổi `COMP_VER`** để log phân biệt được bản cũ / mới. Khi thêm loại thông tin mới, ghi thêm khóa mới, **đừng đổi tên khóa cũ**.
 
 ## Số liệu lõi (`html/app/data-augfit.js`): tải lại khi đổi patch hoặc thêm bài

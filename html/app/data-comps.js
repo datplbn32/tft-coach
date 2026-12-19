@@ -521,7 +521,7 @@ const TASKS=[
  {id:"zcjv",b:"jv",a:3,z:4,u:"Zac",t:"Mở khóa Zac 4v (Cấp 7): 5 tướng Dũng Sĩ hoặc Beach Pop KHÁC NHAU trên sân. Braum · Annie · Taric · Olaf là 4 con → lên Cấp 7 đặt thêm 1 con nữa (Yorick / Gragas / Renekton / Zoe) là mở."},
  {id:"pkjv",b:"jv",a:3,z:6,u:"Pyke",t:"Mở khóa Pyke 5v (từ Cấp 7): kết thúc 1 vòng giao tranh khi đang có ≥ 85 vàng. Chưa mở được thì Samira đứng thay (2 Ngoại Đạo với Graves)."},
  {id:"samjh",b:"jh",a:1,z:2,u:"Samira",t:"Mở khóa Samira: đeo 2 đồ lên 1 tướng Cổ Điển / Ngoại Đạo / Xạ Thuật Sư. Cho Katarina cầm 2 đồ của Jhin (Katarina là con bán đầu tiên)."},
- {id:"thjh",b:"jh",a:0,z:4,u:"Thresh",t:"Mở khóa Thresh: địch bị tướng Cổ Điển Mê Hoặc tổng 275 giây. Đặt đủ 4 Cổ Điển (Katarina · Nasus · Renata · Samira) trên sân TỪ ĐẦU TRẬN."},
+ {id:"thjh",b:"jh",a:0,z:4,u:"Thresh",k:["Katarina","Nasus","Renata","Samira"],ra:1,t:"Mở khóa Thresh: địch bị tướng Cổ Điển Mê Hoặc tổng 275 giây. Đặt đủ 4 Cổ Điển (Katarina · Nasus · Renata · Samira) trên sân TỪ ĐẦU TRẬN."},
  {id:"vljh",b:"jh",a:5,z:5,u:"Vladimir",t:"Mở khóa Vladimir (Cấp 8): 2 hàng đầu CHỈ có 1 tướng. Để Thresh đứng một mình hàng 1, kéo tất cả tướng khác ra sau."},
  {id:"smjh",b:"jh",a:6,z:7,u:"Smeech",t:"Mở Smeech 7v ở Cấp 9 (9 hệ KHÔNG duy nhất): đội Cấp 8 có 8 hệ (Cổ Điển, Vệ Sĩ, Hát Chính, Jazz, Encore, Pháp Sư, Heartsteel, R&B). Thêm Senna / Xayah (2 Hitmaker với Lucian) là đủ 9!"},
  {id:"kyky",b:"ky",a:0,z:4,u:"Kayle",k:["Karthus","Olaf","Gnar","Bard"],t:"Mở khóa Kayle 4v (Cấp 7): có 4 tướng Pentakill hoặc Tốc Kích khác nhau trên sân. Karthus + Olaf + Gnar + Bard là ĐỦ → lên Cấp 7 là Kayle ra trong shop!"},

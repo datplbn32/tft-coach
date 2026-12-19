@@ -330,6 +330,13 @@ def log_quet(res, cur_ctx, nho, seen=None):
         for k, v in (("cap", cap), ("vang", vang), ("mau", mau)):
             if v is not None:
                 e[k] = v
+        # Số lần bấm Đổi lại máy quét đếm được trong vòng VỪA XONG (bấm thật nhanh có thể đếm hụt: coi là "ít nhất")
+        so_roll = res.get("so_roll")
+        if so_roll is not None:
+            n = so_roll - nho.get("so_roll", 0)
+            if n > 0:
+                e["doi_shop_vong_truoc"] = n
+            nho["so_roll"] = so_roll
         ghi_log(e)
     # Vừa lên cấp → 1 dòng riêng: biết lên cấp ở vòng nào (đúng / sai mốc của bài)
     if cap and cap != nho.get("cap"):

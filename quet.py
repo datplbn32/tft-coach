@@ -1087,6 +1087,7 @@ class ScreenScanner:
         self._roll = {}             # kế hoạch roll của cấp đang chơi: {"cap", "san": roll tới còn bao nhiêu vàng, "xong": vòng đã dừng}
         self._g_doi = None          # (vàng, vòng, lúc) khi cả shop vừa đổi → khung sau vàng giảm đúng 2 = vừa bấm Đổi lại
         self._roll_luc = 0.0
+        self.so_roll = 0            # số lần bấm Đổi lại đếm được từ đầu trận (chup.py ghi vào nhật ký theo từng vòng)
         self._chon_luc = 0.0         # màn hình Chọn Một dưới đáy: nhịp quét + kết quả nhớ theo dấu biểu tượng
         self._chon_sig = None
         self.last_chon = None
@@ -1126,6 +1127,7 @@ class ScreenScanner:
         self.vong = self.cap = self._vong_tam = self._cap_tam = None
         self.xp = self._xp_tam = self._g_doi = None
         self._roll = {}
+        self.so_roll = 0
         self._xp_bat = None
         self.mo_khoa = set()
         self._pk_vong, self._pk_ls = None, []
@@ -1197,6 +1199,9 @@ class ScreenScanner:
             sao3 = set((ctx.get("aug") or {}).get("sao3") or [])     # đã 2★, bài cần 3★ (bài reroll)
             nhac = set((ctx.get("aug") or {}).get("nhac") or [])     # nhạc cụ Baron còn thiếu (bài Ban Nhạc)
             thu = set((ctx.get("aug") or {}).get("thu") or [])       # mảnh của bài săn Top 1 còn cửa: mua giữ thử (santopMua)
+            mo = set((ctx.get("aug") or {}).get("mo") or [])         # chưa chốt: tướng MỞ BÀI của bài đang nghiêng (early.js nghiengMo)
+            mo_ten = (ctx.get("aug") or {}).get("mo_ten") or ""
+            tam = set((ctx.get("aug") or {}).get("tam") or [])       # đã chốt, sân còn ô trống: con rẻ mua tạm (early.js lapO)
             # Không đủ vàng mua hết → đánh số ƯU TIÊN 1, 2, 3 theo điểm trang gửi (early.js diemMua)
             diem = (ctx.get("aug") or {}).get("diem_mua") or {}
             g_shop = read_gold(img, dx)
@@ -1215,7 +1220,8 @@ class ScreenScanner:
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#94a3b8", f"{so[i]} · hết vàng"))
                         else:
                             du3 = ((diem.get(name) or [0])[0] or 0) % 3 == 2
-                            viec = "♪ NHẠC CỤ" if name in nhac else "LÊN SAO" if du3 else "MUA GIỮ" if name in thu else "MUA"
+                            viec = ("♪ NHẠC CỤ" if name in nhac else "LÊN SAO" if du3 else "MUA GIỮ" if name in thu
+                                    else "MUA TẠM" if name in tam else "MỞ BÀI" if name in mo and name not in have else "MUA")
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e" if so[i] == 1 else "#facc15", f"ƯU TIÊN {so[i]} · {viec}"))
                         continue
                     if name in nhac:
@@ -1225,6 +1231,10 @@ class ScreenScanner:
                                       ("↑ LÊN 2★" if name in have else "★ MUA GIỮ") + " · săn Top 1"))
                     elif name in have:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15", "↑ LÊN 3★" if name in sao3 else "↑ LÊN 2★"))
+                    elif name in tam:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#38bdf8", "MUA TẠM · lấp ô trống"))
+                    elif name in mo:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e", f"★ MUA · mở bài {mo_ten}" if mo_ten else "★ MUA · mở bài"))
                     else:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e", "★ MUA"))
         else:
@@ -1243,6 +1253,7 @@ class ScreenScanner:
         if gd and self.gold is not None and gd[0] is not None and time.time() - gd[2] < 2.5:
             if self.gold == gd[0] - 2 and gd[1] == self.vong:
                 self._roll_luc = time.time()
+                self.so_roll += 1
                 self._g_doi = None
         h = read_hp(img)
         if h is not None:
@@ -1433,6 +1444,18 @@ class ScreenScanner:
                 cho = f"chờ {som[0]}-{som[1]}" if loai != "khong" and not toi and som else f"để dành lên Cấp {self.cap + 1}"
                 boxes.append((x0 + dx, y0, x1 + dx, y1, "#64748b", f"KHÔNG roll · {cho}", dict(o_r, loai="giu_vang")))
 
+        # 1f. CHƯA chốt bài (trang chưa gửi bài nào) ở giai đoạn 2: khoanh xám sẵn "KHÔNG roll", vừa bấm Đổi lại thì đổi sang cam 4 giây.
+        #     Trận Jhin 19/12/2026: 2-6 / 2-7 đổi shop 11 lần, 23v → 1v, lên Cấp 6 ở 3-2 với 2v, cả giai đoạn 3 không có lãi.
+        #     Giai đoạn 2 chỉ mua tướng shop tự ra mỗi vòng; máu ≤ 40 thì thôi nhắc. (Luật do AI đặt, guide không ghi.)
+        if (shop_now is not None and not aug_k.get("branch") and self.vong and self.vong[0] == 2 and self.gold is not None
+                and self.gold >= 2 and not mau_thap and _nut_hien(img, NUT_DOI, dx)):
+            x0, y0, x1, y1 = NUT_DOI
+            if time.time() - self._roll_luc < 4:
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#f97316", "KHÔNG roll ở giai đoạn 2\ngiữ vàng lấy lãi, chờ shop vòng sau",
+                              {"cho": "trai", "loai": "khong_roll"}))
+            else:
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#64748b", "KHÔNG roll · giữ vàng lấy lãi", {"cho": "trai", "loai": "giu_vang"}))
+
         # 2. Quét màn hình chọn Lõi theo nhịp (0.5s khi shop ẩn, 1.2s khi shop mở) để không làm chậm roll
         now = time.time()
         aug_gap = 0.5 if shop_now is None else 1.2
@@ -1525,4 +1548,5 @@ class ScreenScanner:
             "xp": self.xp,
             "chon": self.last_chon,
             "mo_khoa": sorted(self.mo_khoa),
+            "so_roll": self.so_roll,
         }

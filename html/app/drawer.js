@@ -375,8 +375,11 @@ function duKien() {
     { k: "tuong", ok: nU >= 3, t: `Tướng ${Math.min(nU, 3)}/3`, tip: "Bấm tướng đang có ở hàng Tướng có (TFT Coach tự tick khi bạn mua)." },
     { k: "do", ok: nC >= 2, t: `Mảnh đồ ${Math.min(nC, 2)}/2`, tip: "Bấm mảnh đồ đang có. Nên chờ sau vòng đi chợ 2-4." }
   ];
+  // Bài đứng đầu đã khớp điều kiện mở bài VÀ có nhiệm vụ phải tích từ đầu trận (TASKS ra:1: 4 Cổ Điển → Thresh): không chờ đếm đủ
+  // shop nữa, chốt sớm để tích sớm (19/12/2026, người chơi: "chốt bài muộn nên mở Thresh lâu"). Mốc do AI đặt.
+  const g0 = nghieng(), som = !!(g0 && g0.top && g0.top.ready && TASKS.some(t => t.b === g0.top.b && t.ra && !DONE[t.id]));
   if (nS > 0 || (typeof LIVE_STATE !== "undefined" && LIVE_STATE.ok))
-    L.push({ k: "shop", ok: nS >= 30, t: `Shop ${Math.min(6, Math.floor(nS / 5))}/6 lượt`, tip: "TFT Coach tự đếm tướng hiện ở shop (đủ 6 lượt là khoảng vòng 2-3)." });
+    L.push({ k: "shop", ok: nS >= 30 || som, t: som && nS < 30 ? "Shop: không chờ (bài cần tích sớm)" : `Shop ${Math.min(6, Math.floor(nS / 5))}/6 lượt`, tip: "TFT Coach tự đếm tướng hiện ở shop (đủ 6 lượt là khoảng vòng 2-3). Bài phải tích nhiệm vụ từ đầu trận (Jhin: 4 Cổ Điển mở Thresh) đã khớp điều kiện mở bài thì không chờ ô này." });
   if (v) L.push({ k: "cho", ok: vongThu(v) > vongThu([2, 4]), t: "Đi chợ 2-4", tip: "Chờ qua vòng đi chợ 2-4: lấy thêm 1 tướng + 1 mảnh đồ rồi mới chốt." });
   return L;
 }
@@ -577,8 +580,8 @@ root.addEventListener("click", e => {
   if (b.dataset.agx != null) { (EARLY.ag || []).splice(+b.dataset.agx, 1); saveE(); refreshUI(); return; }
   if (b.dataset.agadd != null) { if (typeof augThem === "function") augThem(); return; }
   if (b.dataset.rslam) {                          // đã ghép món dùng chung lúc chưa chốt bài
-    const f = b.dataset.rslam;
-    IH["Flex|" + f] = 1;
+    const f = b.dataset.rslam, to = b.dataset.to || "";
+    if (to) IH[viTriKey(to, f)] = 1; else IH["Flex|" + f] = 1;      // nhớ món đang nằm trên ai (bàn Giữ máu và lúc chốt bài vẽ đúng người đó)
     BUILT[f] = (BUILT[f] || 0) + 1;
     REC[f].forEach(c => { EARLY.c[c] = Math.max(0, (EARLY.c[c] || 0) - 1); if (!EARLY.c[c]) delete EARLY.c[c]; });
     saveE(); saveT(); refreshUI();

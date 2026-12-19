@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_19_boreroll";
+const COMP_VER = "top7_19_giumanh";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -62,7 +62,7 @@ function soDo(f) { return Object.keys(BUILT).reduce((s, k) => s + (gocDo(k) === 
 if (!Object.keys(BUILT).length && Object.keys(IH).length) {
   Object.keys(IH).forEach(k => {
     const f = k.split("|")[1];
-    if (f) BUILT[f] = (BUILT[f] || 0) + 1;
+    if (f && k[0] !== "@") BUILT[f] = (BUILT[f] || 0) + 1;      // "@tướng|món" chỉ là ghi nhớ món đang nằm trên ai, không phải 1 món
   });
 }
 
@@ -206,14 +206,21 @@ function tempSub(n, u, onBoard, usedSubs) {
 
   // Vừa mở khóa mà chưa mua được: người đứng thay lúc khóa vẫn đứng tạm (Kobuko chờ Lulu), đừng bán vội
   const thayCu = (theoCap((THAY[n.b] || {})[u], n.row) || []).find(x => HAVE[x] && !locked(x) && !onBoard.has(x) && !usedSubs.has(x));
-  const owned = early5[0] || thayCu || later.find(x => HAVE[x] && valid(x)) || prev.find(x => HAVE[x] && valid(x));
+  // Người đứng tạm = con MẠNH NHẤT đang cầm mà chưa đứng sân, KỂ CẢ tướng ngoài bài (đội giữ máu lúc chưa chốt: Kayn 2★, Jax 2★…).
+  // Nhiều sao hơn trước, rồi cùng vai (đỡ đòn / sát thương), rồi con của bài. Trước 19/12/2026 chỉ tướng của bài mới được đứng tạm:
+  // trận Jhin 19/12 vừa chốt ở Cấp 5 là tool bảo bán cả 3 con 2★, sân còn toàn 1★, máu 86 → 9. Thứ tự do AI đặt.
+  const cuaBai = new Set([...later, ...prev]);
+  const sm = x => (typeof manhU === "function" ? manhU(x, HAVE[x]) : (HAVE[x] || 0) * .6) + (laTruoc(x) === front ? .2 : 0) + (cuaBai.has(x) ? .15 : 0);
+  const manhNhat = Object.keys(HAVE).filter(x => HAVE[x] && COST[x] && COST[x] < 5 && !onBoard.has(x) && !usedSubs.has(x) && !locked(x))
+    .sort((a, b) => sm(b) - sm(a) || COST[b] - COST[a] || a.localeCompare(b))[0];
+  const owned = early5[0] || thayCu || manhNhat;
   if (owned) {
     usedSubs.add(owned);
     return {
       own: true,
       u: owned,
       txt: `tạm ${owned}`,
-      tip: `Chưa có ${u} (KHÔNG cần roll): bạn đang có ${owned}${COST[owned] >= 5 ? " (5 vàng cực khỏe!)" : ""}, đặt tạm lên sân tới khi gặp ${u}`
+      tip: `Chưa có ${u} (KHÔNG cần roll): bạn đang có ${owned}${COST[owned] >= 5 ? " (5 vàng cực khỏe!)" : HAVE[owned] >= 2 ? " " + HAVE[owned] + "★" : ""}, đặt tạm lên sân tới khi gặp ${u}`
     };
   }
   const prevSub = prev.find(x => valid(x) && !locked(x));
@@ -267,9 +274,10 @@ function chip([name, stars, items, holdFor], node, onBoard, usedSubs) {
 // Tướng ĐÃ CÓ đang đứng tạm thay tướng chưa mua ở cấp n: Map(tướng chưa có → tướng đứng tạm), ví dụ Viego → Taric.
 // Tính y như ô tướng trong thẻ cấp (board0 + chip + tempSub) để thẻ, bàn cờ và bảng theo dõi nói cùng 1 điều.
 // Dùng để: bàn cờ vẽ tướng tạm vào đúng ô; bảng theo dõi KHÔNG bảo bán tướng đang đứng tạm.
-function ownedSubsOf(n) {
-  const out = new Map();
-  if (!n || !SLOTS[n.row]) return out;
+// trong: các ô của cấp n CHƯA có ai đứng (chưa mua được tướng đó, cũng không có con nào đứng tạm) → gợi ý mua tạm (early.js lapO)
+function subsOf(n) {
+  const out = new Map(), trong = [];
+  if (!n || !SLOTS[n.row]) return { tam: out, trong };
   const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
   const onBoard = new Set([...n.ch.flatMap(c => split(c[0])), ...swMap.values(), ...fillers(n)]);
   const usedSubs = new Set();
@@ -281,10 +289,13 @@ function ownedSubsOf(n) {
     if (!cost(picked || c[0]) || parts.some(x => HAVE[x])) return;
     const u = single || parts[0];
     const s = tempSub(n, u, onBoard, usedSubs);
-    if (s.own) out.set(u, s.u);
+    if (s.own) out.set(u, s.u); else trong.push(u);
   });
-  return out;
+  return { tam: out, trong };
 }
+function ownedSubsOf(n) { return subsOf(n).tam; }
+// Tướng đứng hàng trước (đỡ đòn)? Bảng RL thiếu vài tướng ngoài bài nên hỏi thêm UFRONT
+function laTruoc(u) { return RL[u] ? RL[u] === "f" : (typeof UFRONT !== "undefined" && UFRONT.has(u)); }
 
 // ===== 4. Tính toán ô trống, tự đưa tướng 4–7v có sớm lên sân, bán/đổi tướng =====
 // Tướng chiếm nhiều ô đội hình (Baron Nashor: 2 ô) → đếm số ô thật của 1 cấp
@@ -1157,6 +1168,7 @@ function syncRowR() {
   lvs.forEach((d, i) => { const e = d.querySelector(".r"); if (e) e.textContent = rowR(sel, i) + (RT[sel] && RT[sel][i] ? " · " + BR[sel][0].split(" ")[0] : ""); });
 }
 function refreshUI() {
+  if (typeof viTriDon === "function" && viTriDon()) saveT();      // tướng đã bán: bỏ ghi nhớ "món đang nằm trên tướng đó"
   rerenderChips();
   if (typeof rootHtml === "function") root.innerHTML = rootHtml();
   rowY = [];

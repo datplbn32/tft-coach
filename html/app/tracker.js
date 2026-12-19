@@ -65,36 +65,47 @@ function xepHo(ds, u) {
   const hut = typeof xCnt === "function" && xCnt("rm") > 0;
   const cuoi = new Set(N.filter(n => n.b === sel && n.row >= 6).flatMap(n => n.ch.flatMap(c => split(c[0]))));
   const ban = x => hut ? 0 : (HOLD[sel] || {})[x] === u ? 2 : cuoi.has(x) ? 0 : 1;
-  return ds.slice().sort((a, b) => (RL[b] === RL[u]) - (RL[a] === RL[u]) || ban(b) - ban(a)
+  return ds.slice().sort((a, b) => (vaiU(b) === vaiU(u)) - (vaiU(a) === vaiU(u)) || ban(b) - ban(a)
     || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a]);
 }
+// 3 hàm dưới đây chỉ là GỢI Ý BAN ĐẦU cho doChoAi (items.js): doChoAi mới là nơi DUY NHẤT quyết định món nào gắn cho ai
+// (xét thêm ai đã đủ 3 món, món đang nằm sẵn trên ai). Cả 3 đều chọn trong tuongTrenBan(): tướng đang có VÀ đang đứng trên bàn.
+const vaiU = u => (typeof laTruoc === "function" ? laTruoc(u) : RL[u] === "f") ? "f" : "c";
 function holder(u) {
   if (HAVE[u]) return null;
-  const cur = curUnits(sel);
-  return xepHo(trkUnits(sel).filter(x => HAVE[x] && cur.has(x)), u)[0] || null;
+  return xepHo(tuongTrenBan(), u)[0] || null;
 }
 // Người khỏe nhất đúng vai: cho đồ ghép tạm / đồ chống chịu không thuộc đồ chuẩn của ai
 function holderManh(rl) {
-  const cur = curUnits(sel);
-  return trkUnits(sel).filter(x => HAVE[x] && cur.has(x))
-    .sort((a, b) => (RL[b] === rl) - (RL[a] === rl) || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a])[0] || null;
+  return tuongTrenBan().sort((a, b) => (vaiU(b) === rl) - (vaiU(a) === rl) || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a])[0] || null;
 }
-
 function holderByRole(rl) {
-  const cur = curUnits(sel);
-  const own = trkUnits(sel).filter(x => HAVE[x] && cur.has(x));
-  return own.find(x => RL[x] === rl) || own[0] || null;
+  const own = tuongTrenBan();
+  return own.find(x => vaiU(x) === rl) || own[0] || null;
 }
 
 function trkWant(b) {
   const fin = new Set(N.filter(n => n.b === b && n.row >= 6).flatMap(n => n.ch.flatMap(c => split(c[0]))));
   const map = new Map();
+  // Tướng ĐỠ ĐÒN CHÍNH của bài = con có nhãn "Đồ chống chịu" ở ô cao nhất (tới Cấp 9), trùng ô thì con đắt hơn (bài Jhin: Thresh).
+  // Con có nhãn đó ở cấp thấp hơn (Nasus, K'Sante) chỉ là người CẦM HỘ lúc đầu: không có đồ riêng trong danh sách.
+  // Trước 19/12/2026 cả 3 con đều là "đỡ đòn chính": tool đòi 3 Thú Tượng + 3 Giáp Tâm Linh, ưu tiên ngang đồ của Jhin.
+  // Trận Jhin 19/12 ghép 2 Thú Tượng + 2 Cung Xanh, Jhin không có Kiếm Tử Thần / Vô Cực, Thresh không có Vương Miện.
+  const tkRow = {};
+  branchNodes(b, 0).forEach(n => n.ch.forEach(c => {
+    if (!c[2] || c[3] || n.row > 6 || !c[2].includes("Đồ chống chịu")) return;
+    const u = PICK[c[0]] || split(c[0])[0];
+    if (COST[u] && fin.has(u)) tkRow[u] = n.row;
+  }));
+  const tkMax = Math.max(-1, ...Object.values(tkRow));
+  const tkChinh = Object.keys(tkRow).filter(u => tkRow[u] === tkMax).sort((x, y) => COST[y] - COST[x] || x.localeCompare(y))[0] || "";
   branchNodes(b, 0).forEach(n => n.ch.forEach(c => {
     if (!c[2] || c[3]) return;
     const u = PICK[c[0]] || split(c[0])[0];
     if (!COST[u] || !fin.has(u) || map.has(u)) return;
+    if (tkRow[u] !== undefined && tkRow[u] < tkMax) return;             // đỡ đòn lúc đầu: chỉ cầm hộ
     const its = [];
-    const isMain = CARRY[b] === u || (c[2].includes("Đồ chống chịu") && n.row <= 6);
+    const isMain = CARRY[b] === u || u === tkChinh;
     c[2].forEach(t => {
       if (CATS.includes(t)) (UB[u] || []).slice(0, isMain ? 3 : 2).forEach(i => its.push(i));
       else if (IVN[t]) its.push([IVN[t], t]);
@@ -106,12 +117,14 @@ function trkWant(b) {
   map.forEach((h, u) => h.its.forEach(([f, v], idx) => {
     if (!REC[f]) return;
     const isCarry = CARRY[b] === u;
-    const isMainTk = h.tk && h.row <= 6;
+    const isMainTk = u === tkChinh;
     const tf = TANKFIRST[b];
     const core = (isCarry || isMainTk) && idx < 2;
     const third = (isCarry || isMainTk) && idx >= 2;
     const pr = core ? 2 * idx + (isCarry ? (tf ? 1 : 0) : (tf ? 0 : 1)) : third ? 6 + (isCarry ? 0 : 1) + idx / 10 : 10 + h.row + idx / 10 + (locked(u) ? 20 : 0);
-    list.push({ u, f, v, row: h.row, tk: h.tk, pr, lv: core ? 0 : third ? 1 : locked(u) ? 2 : 1 });
+    // lv: 0 = 2 món đầu của chủ lực / đỡ đòn chính · 1 = món thứ 3 của 2 con đó · 2 = tướng khác · 3 = tướng khác còn khóa
+    // chinh = món của chủ lực / đỡ đòn chính: mảnh của nó được GIỮ, món ghép tạm và đồ tướng phụ không được lấy (manhGiu)
+    list.push({ u, f, v, row: h.row, tk: h.tk, pr, chinh: isCarry || isMainTk, lv: core ? 0 : third ? 1 : locked(u) ? 3 : 2 });
   }));
   return list.sort((a, c) => a.pr - c.pr);
 }
@@ -136,31 +149,42 @@ function markDoneList(allWant) {
   return doneSet;
 }
 
-// Lúc nào THÔI giữ mảnh chờ món quan trọng hơn: đang ôm ≥ 4 mảnh lẻ; giai đoạn 4 mà máu ≤ 75; từ giai đoạn 5.
-// Khi đó ghép đồ chuẩn cho tướng ĐÃ CÓ (kể cả món thứ 3 của tướng phụ, nếu còn ô trống). Mốc do AI đặt sau trận Ashe 18/12 hạng 4:
-// từ 4-2 tới 4-6 có Gậy + 3 Nước Mắt mà tool giữ Gậy chờ Vương Miện của Annie, trong khi Lulu mới cầm 1 món và đang thua 4 vòng.
-function thoiGiuManh({ allWant, doneSet, now, next, left, giuCho }) {
-  const le = () => Object.entries(left).reduce((s, [c, n]) => s + (c === "Xẻng" || c === "Chảo" ? 0 : n), 0);
+// Lúc nào THÔI giữ mảnh chờ món quan trọng hơn: đang ôm ≥ 4 mảnh lẻ; giai đoạn 4 mà máu ≤ 75; từ giai đoạn 5 (khi đó ≥ 2 mảnh).
+// Mốc do AI đặt sau trận Ashe 18/12 hạng 4: từ 4-2 tới 4-6 có Gậy + 3 Nước Mắt mà tool giữ Gậy chờ Vương Miện của Annie,
+// trong khi Lulu mới cầm 1 món và đang thua 4 vòng.
+// Từ 19/12/2026 (người chơi: "gần như luôn phải giữ mảnh đồ để lấy đồ quan trọng cho tướng carry"):
+//  0. Đồ của CHỦ LỰC / ĐỠ ĐÒN CHÍNH ghép được từ mảnh đang ôm (kể cả mảnh đang giữ cho món khác của chính 2 con đó) → ghép,
+//     chưa có chủ thì người khác cầm hộ. Ví dụ ôm Gậy + Giáp Lưới (giữ Giáp Lưới chờ Thú Tượng) → ghép Vương Miện cho Thresh.
+//  1–2. Đồ của tướng PHỤ đang đứng trên bàn: chỉ được dùng mảnh RẢNH (không phải mảnh giữ cho 2 con trên). Máu ≤ 40 thì hết giữ.
+function thoiGiuManh({ allWant, doneSet, now, next, left, giuCho, thap }) {
+  const giuC = () => thap ? {} : manhGiu(next.filter(w => w.chinh), left).giu;
+  const dem = g => Object.entries(left).reduce((s, [c, n]) => s + (c === "Xẻng" || c === "Chảo" ? 0 : Math.max(0, n - (g[c] || 0))), 0);
   const v = typeof vongHienTai === "function" ? vongHienTai() : null, hp = typeof mauHienTai === "function" ? mauHienTai() : 0;
   const gap = !!v && (v[0] >= 5 || v[0] === 4 && hp > 0 && hp <= 75);
-  const tha = () => le() >= (gap ? 2 : 4);
-  if (!tha() || typeof doChoAi !== "function") return;
-  const duoc = f => { const [a, b] = REC[f] || []; return !!a && (a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1); };
+  const nguong = gap ? 2 : 4;
+  if (dem({}) < nguong || typeof doChoAi !== "function") return;
+  const duoc = (f, g) => { const [a, b] = REC[f] || [], co = c => (left[c] || 0) - (g[c] || 0); return !!a && (a === b ? co(a) >= 2 : co(a) >= 1 && co(b) >= 1); };
   const lay = w => { REC[w.f].forEach(c => { left[c]--; }); now.push(w); };
+  [...next].forEach(w => {                                              // 0. đồ của chủ lực / đỡ đòn chính
+    if (dem({}) < nguong || !w.chinh || giuCho.has(w.u) || !duoc(w.f, {})) return;
+    next.splice(next.indexOf(w), 1); lay(w);
+  });
+  const tha = () => dem(giuC()) >= nguong;                              // từ đây chỉ tính mảnh RẢNH
+  if (!tha()) return;
   const cam = {};                                                       // tướng → các món đang cầm (theo mục Đồ → gắn cho ai)
   doChoAi({ allWant, doneSet }).forEach(x => { if (x.to) (cam[x.to] = cam[x.to] || []).push(x.f); });
   const o = u => 3 - (cam[u] || []).length - ((cam[u] || []).includes("da_thiefsgloves") ? 2 : 0) - now.filter(w => w.u === u).length;
   const ban = new Set(tuongTrenBan());
-  [...next].forEach(w => {                                              // 1. đồ chuẩn còn thiếu, chủ lực trước
-    if (!tha() || giuCho.has(w.u) || !ban.has(w.u) || o(w.u) <= 0 || !duoc(w.f)) return;
+  [...next].forEach(w => {                                              // 1. đồ chuẩn còn thiếu của tướng phụ đang trên bàn
+    if (!tha() || w.chinh || giuCho.has(w.u) || !ban.has(w.u) || o(w.u) <= 0 || !duoc(w.f, giuC())) return;
     next.splice(next.indexOf(w), 1); lay(w);
   });
   const tt = [...new Set([...allWant.map(w => w.u), ...ban])].filter(u => ban.has(u));
   tt.forEach(u => (UB[u] || []).forEach(([f, ten]) => {                 // 2. món còn lại trong đồ chuẩn của tướng trên bàn
-    if (!tha() || !duoc(f) || allWant.some(w => w.u === u && w.f === f)) return;
+    if (!tha() || !duoc(f, giuC()) || allWant.some(w => w.u === u && w.f === f)) return;
     if ((cam[u] || []).some(x => gocDo(x) === f) || now.some(w => w.u === u && w.f === f)) return;
     if (o(u) - next.filter(w => w.u === u).length <= 0) return;         // chừa ô cho món chuẩn chưa ghép được
-    lay({ u, f, v: ten, row: STG, tk: RL[u] === "f", pr: 50, lv: 1 });
+    lay({ u, f, v: ten, row: STG, tk: vaiU(u) === "f", pr: 50, lv: 2 });
   }));
 }
 
@@ -169,7 +193,7 @@ function trkPlan() {
   const doneSet = markDoneList(allWant);
   const left = { ...EARLY.c };
   const want = allWant.filter(w => !doneSet.has(w.u + "|" + w.f));
-  const now = [], next = [], keep = [{}, {}, {}];
+  const now = [], next = [], keep = [{}, {}, {}, {}];
   const thap = typeof mauThap === "function" && mauThap();
   const giuCho = new Set(thap ? [] : ((typeof GIUMANH !== "undefined" && GIUMANH[sel]) || []).filter(u => !HAVE[u]));     // guide dặn giữ mảnh chờ tướng này
   const giuF = new Set(want.filter(w => giuCho.has(w.u)).map(w => w.f));
@@ -195,21 +219,40 @@ function trkPlan() {
     }
   });
 
-  thoiGiuManh({ allWant, doneSet, now, next, left, giuCho });
+  thoiGiuManh({ allWant, doneSet, now, next, left, giuCho, thap });
 
+  // GIỮ mảnh cho đồ còn thiếu của chủ lực + đỡ đòn chính (cả 3 món mỗi con). Người chơi 19/12/2026: "gần như luôn phải giữ mảnh đồ
+  // để lấy đồ quan trọng cho tướng carry, hiện tại đang dùng nhiều mảnh đồ để giữ máu, sau không có đồ cho carry".
+  // Món ghép tạm (FLEX) chỉ được dùng mảnh RẢNH. Máu ≤ 40 thì thôi giữ (ghép hết để sống).
+  const G = thap ? { giu: {}, cho: [] } : manhGiu(next.filter(w => w.chinh), left);
+  const ranh = c => (left[c] || 0) - (G.giu[c] || 0);
   const slams = [];
   const grp = GRP[sel] || "ap";
-  const leftCnt = Object.values(left).reduce((a, b) => a + b, 0);
+  const leftCnt = Object.keys(left).reduce((s, c) => s + Math.max(0, ranh(c)), 0);      // số mảnh rảnh (không tính mảnh đang giữ)
   if (!now.length && leftCnt >= 2) {
+    const tam = { ...left };
     FLEX.forEach(([f, rl, g, why]) => {
       if (slams.length >= 2 || soDo(f) > 0 || giuF.has(f)) return;
       if (g !== "all" && g !== grp) return;
-      const [a, b] = REC[f];
-      const ok = a === b ? (left[a] || 0) >= 2 : (left[a] || 0) >= 1 && (left[b] || 0) >= 1;
-      if (ok) slams.push({ f, v: INM[f] || f, rl, why });
+      const [a, b] = REC[f], co = c => (tam[c] || 0) - (G.giu[c] || 0);
+      const ok = a === b ? co(a) >= 2 : co(a) >= 1 && co(b) >= 1;
+      if (ok) { tam[a]--; tam[b]--; slams.push({ f, v: INM[f] || f, rl, why }); }
     });
   }
-  return { now, next, want, allWant, doneSet, slams, leftCnt };
+  return { now, next, want, allWant, doneSet, slams, leftCnt, giu: G.cho };
+}
+// Giữ mảnh cho danh sách món ds (đã xếp theo ưu tiên): mỗi món giữ các mảnh ĐANG CÓ của nó. Trả { giu: {mảnh: số}, cho: [{c, w}] }
+function manhGiu(ds, left) {
+  const giu = {}, cho = [];
+  ds.forEach(w => (REC[w.f] || []).forEach(c => {
+    if ((left[c] || 0) - (giu[c] || 0) > 0) { giu[c] = (giu[c] || 0) + 1; cho.push({ c, w }); }
+  }));
+  return { giu, cho };
+}
+// Đồ của chủ lực + đỡ đòn chính của bài b còn THIẾU (dùng cả lúc chưa chốt, cho bài đang nghiêng)
+function doChinhThieu(b) {
+  const all = trkWant(b), done = markDoneList(all);
+  return all.filter(w => w.chinh && !done.has(w.u + "|" + w.f));
 }
 
 // ----- Nhật ký gửi chup.py -----
@@ -227,11 +270,42 @@ const snapLog = () => {
     if (sel !== "all") { const t = tuongThua(sel); dungTam = [...t.tamMap].map(([u, x]) => x + ">" + u).join(","); ban = t.extra.join(","); }
     shopRa = typeof shopN === "function" ? Object.keys(shopSeen()).map(u => [u, shopN(u)]).filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0] + "×" + x[1]).join(" ") : "";
   } catch (_) {}
+  // 19/12/2026 (người chơi: "làm phần log kĩ tí"): ghi thêm tool đang BẢO GÌ về đồ / mua tướng, để xem lại trận biết tool nói gì lúc đó
+  const X = { ghepNgay: "", ghepTam: "", giuManh: "", ganDo: "", muaTam: "", thieuT: "", muon: "", diemBai: "", doTam: "", moBai: "" };
+  try {
+    const ten = f => (typeof itTen === "function" ? itTen(f) : f);
+    if (sel !== "all") {
+      const P = trkPlan();
+      // "Kiếm Tử Thần>Jhin@Katarina" = ghép Kiếm Tử Thần (đồ của Jhin), gắn cho Katarina cầm hộ · "@kho" = chưa có ai cầm
+      X.ghepNgay = P.now.map(w => { const to = ganThu(w.f, w.u).to; return ten(w.f) + ">" + w.u + (to === w.u ? "" : "@" + (to || "kho")); }).join(", ");
+      X.ghepTam = P.slams.map(s => ten(s.f) + "@" + (ganThu(s.f, "").to || "?")).join(", ");
+      X.giuManh = (P.giu || []).map(x => x.c + ">" + ten(x.w.f) + "(" + x.w.u + ")").join(", ");
+      const nh = {};
+      doChoAi(P).forEach(x => { const k = x.to || "kho"; (nh[k] = nh[k] || []).push(ten(x.f) + (x.hoCho ? "(hộ " + x.hoCho + ")" : "")); });
+      X.ganDo = Object.entries(nh).map(([u, l]) => u + ": " + l.join(" + ")).join(" | ");
+      const lo = typeof lapO === "function" ? lapO() : { trong: [], ds: [] };
+      X.muaTam = lo.ds.join(",");
+      const nd = N.find(q => q.b === sel && q.row === STG);
+      X.thieuT = nd && typeof subsOf === "function" ? subsOf(nd).trong.join(",") : "";
+    } else if (typeof doiTam === "function") {
+      const d = doiTam();
+      if (d && typeof doTamList === "function") {
+        const D = doTamList(d);
+        X.doTam = [D.ghep.map(x => "ghép " + ten(x.f) + (x.chu ? ">" + x.chu : "") + "@" + (x.to || "?")).join(", "), (D.giu || []).map(x => "giữ " + x.c + ">" + ten(x.w.f) + "(" + x.w.u + ")").join(", ")].filter(Boolean).join(" | ");
+      }
+      if (d && d.mo) X.moBai = BR[d.mo.b][0].split(" (")[0] + ": " + d.mo.ds.join(",") + (d.mo.ra.length ? " | ra sân: " + d.mo.ra.join(",") : "");
+      // điểm từng bài (✓ = khớp điều kiện mở bài): biết vì sao tool nghiêng / chưa chốt
+      if (typeof wtpEval === "function") X.diemBai = Object.keys(BR).map(wtpEval).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 4)
+        .map(x => BR[x.b][0].split(" ")[0] + " " + (Math.round(x.score * 10) / 10) + (x.ready ? "✓" : "")).join(" · ");
+    }
+    if (typeof getWantedUnits === "function") X.muon = getWantedUnits().slice(0, 20).join(",");
+  } catch (_) {}
   return {
+    ...X, sao: Object.keys(HAVE).filter(u => HAVE[u] >= 2).sort().map(u => u + ":" + HAVE[u]).join(","),
     thieu, shopRa, tam, dungTam, ban, gom, nhat: { ...(EARLY.g || {}) }, dung1: { ...(EARLY.x || {}) },
     nen, toc: { ...(EARLY.t || {}) },
     nhanh: sel === "all" ? "" : BR[sel][0], cap: ROWS[STG] ? ROWS[STG].l : "", goiy, loi_mo: EARLY.lk || "",
-    tuong: Object.keys(HAVE).sort(), manh: { ...EARLY.c }, ghep: Object.keys(IH).sort(), xong: Object.keys(DONE).sort()
+    tuong: Object.keys(HAVE).sort(), manh: { ...EARLY.c }, ghep: Object.keys(IH).sort(), xong: Object.keys(DONE).sort(), doCo: { ...BUILT }
   };
 };
 const diffArr = (a, b) => [b.filter(x => !a.includes(x)), a.filter(x => !b.includes(x))];
@@ -259,6 +333,20 @@ function logState() {
   if (S.dungTam !== LAST_LOG.dungTam) e.dung_tam = S.dungTam || "(không ai)";      // "Taric>Viego" = Taric đứng tạm ô của Viego
   if (S.ban !== LAST_LOG.ban) e.khuyen_ban = S.ban || "(không ai)";               // tướng tool đang bảo bán (bán dần); từ 19/12 có cả lúc chưa chốt (hàng 💰)
   if (S.gom !== LAST_LOG.gom) e.gom_top1 = S.gom || "(thôi gom)";                 // mảnh bài 🎲: "mua: …" = đang khoanh MUA GIỮ, "giữ: …" = đang cầm, không bảo bán
+  // --- tool đang bảo gì (thêm 19/12/2026, xem README mục F) ---
+  const doi = (k, ten, rong) => { if (S[k] !== LAST_LOG[k]) e[ten] = S[k] || rong; };
+  doi("ghepNgay", "ghep_ngay", "(không)");      // món tool bảo GHÉP NGAY: "món>chủ@người cầm hộ"
+  doi("ghepTam", "ghep_tam", "(không)");        // món ghép tạm giữ máu (chỉ từ mảnh rảnh): "món@người cầm"
+  doi("giuManh", "giu_manh", "(không)");        // mảnh đang GIỮ cho đồ chủ lực / đỡ đòn chính: "mảnh>món(chủ)"
+  doi("ganDo", "gan_do", "(không có đồ)");      // đồ đang có gắn cho ai: "tướng: món + món | kho: …"
+  doi("muaTam", "mua_tam", "(không)");          // đã chốt, sân còn ô trống: con tool bảo mua tạm
+  doi("thieuT", "o_trong", "(đủ người)");       // ô của cấp đang chơi chưa có ai đứng (kể cả đứng tạm)
+  doi("muon", "muon_mua", "(không)");           // TOÀN BỘ tướng tool đang muốn khoanh (dòng "khoanh" của máy quét chỉ có con đang ở shop)
+  doi("diemBai", "diem_bai", "(đã chốt)");      // chưa chốt: điểm 4 bài đứng đầu, ✓ = khớp điều kiện mở bài
+  doi("doTam", "do_tam", "(không)");            // chưa chốt: món bảo ghép / mảnh bảo giữ
+  doi("moBai", "mo_bai", "(không)");            // chưa chốt: tướng mở bài của bài đang nghiêng đang được khoanh / cho ra sân
+  doi("sao", "sao", "(không ai 2★)");           // tướng đã 2★ / 3★
+  if (JSON.stringify(S.doCo) !== JSON.stringify(LAST_LOG.doCo)) e.do_co = S.doCo;      // số món hoàn chỉnh đang có
   if (JSON.stringify(S.nhat) !== JSON.stringify(LAST_LOG.nhat)) e.do_nhat = S.nhat;
   if (JSON.stringify(S.dung1) !== JSON.stringify(LAST_LOG.dung1)) e.do_dung_1_lan = S.dung1;
   if (S.nen !== LAST_LOG.nen || S.goiy !== LAST_LOG.goiy) { if (S.shopRa) e.shop_hay_ra = S.shopRa; }
@@ -267,7 +355,7 @@ function logState() {
   if (t0.length) e.bo_tuong = t0;
   if (JSON.stringify(S.manh) !== JSON.stringify(LAST_LOG.manh)) e.manh = S.manh;
   const [g1, g0] = diffArr(LAST_LOG.ghep, S.ghep);
-  if (g1.length) e.da_ghep = g1.map(k => k.replace(/\|da_/, " | "));
+  if (g1.length) e.da_ghep = g1.map(k => k.replace(/\|da_/, " | "));      // "@Kayn | x" = món x đang nằm trên Kayn (cầm hộ / ghép tạm)
   if (g0.length) e.bo_ghep = g0.map(k => k.replace(/\|da_/, " | "));
   const [x1, x0] = diffArr(LAST_LOG.xong, S.xong);
   if (x1.length) e.xong = x1;
@@ -356,22 +444,19 @@ function renderTrk() {
     ? `<div class="pivb"><b>Bị tranh / Roll hụt ${esc(CARRY[sel])}? Bấm xoay bài:</b><div class="pv-l">${pivList.map(([nb, nu, why]) => `<button type="button" data-piv="${esc(nb + "|" + nu)}">${pic(nu)}<span><strong>Ra ${esc(nu)} → ${esc(BR[nb][0])}</strong><small>${esc(why)}</small></span><i>Xoay ▶</i></button>`).join("")}</div></div>`
     : "";
 
-  const tName = w => {
-    const h = holder(w.u);
-    return HAVE[w.u] ? `thả lên <b>${esc(w.u)}</b>`
-      : h ? `thả tạm lên <b>${esc(h)}</b> (chưa có ${esc(w.u)})`
-      : `thả lên tướng ${w.tk ? "hàng đầu" : "bắn chính"}`;
-  };
-  const gj = P.now.map(w =>
-    `<div class="gj"${tipA(`Ghép ${w.v} → ${tName(w)}`)}>${cIcon(REC[w.f][0])}+${cIcon(REC[w.f][1])}<span class="ar">→</span>${itIc(w.f)}<span class="ar">→</span>${faceIc(HAVE[w.u] ? w.u : holder(w.u) || w.u)}<button type="button" class="go2" data-built="${esc(w.u + "|" + w.f)}">✓ Đã ghép</button></div>`
-  ).join("");
+  // Gắn cho ai: hỏi ganThu() (items.js) = đúng tướng mà mục "Đồ → gắn cho ai" và bàn cờ sẽ vẽ sau khi bấm "Đã ghép"
+  const gj = P.now.map(w => {
+    const g = ganThu(w.f, w.u), to = g.to;
+    const loi = to === w.u ? `gắn cho ${w.u}` : to ? `gắn TẠM cho ${to} (cầm hộ ${w.u}${HAVE[w.u] ? ", " + w.u + " đang không đứng trên bàn" : ", chưa có " + w.u})` : `chưa có tướng nào còn ô trống: để kho, chờ ${w.u}`;
+    return `<div class="gj"${tipA(`Ghép ${w.v} → ${loi}`)}>${cIcon(REC[w.f][0])}+${cIcon(REC[w.f][1])}<span class="ar">→</span>${itIc(w.f)}<span class="ar">→</span>${to ? `<span class="cai-i${to === w.u ? "" : " ho"}">${faceIc(to)}${to === w.u ? "" : `<i class="cai-h">${faceIc(w.u)}</i>`}</span>` : "<b>📦</b>"}<button type="button" class="go2" data-built="${esc(w.u + "|" + w.f)}" data-to="${esc(to || "")}">✓ Đã ghép</button></div>`;
+  }).join("");
   const slm = P.slams.map(s => {
-    const h = holderManh(s.rl);
-    const who = h ? `<b>${esc(h)}</b>` : (s.rl === "f" ? "tướng hàng đầu" : "tướng sát thương");
-    return `<div class="gj slam"${tipA(`Ghép tạm ${s.v} giữ máu → ${who} (${s.why})`)}>${cIcon(REC[s.f][0])}+${cIcon(REC[s.f][1])}<span class="ar">→</span>${itIc(s.f)}${h ? `<span class="ar">→</span>${faceIc(h)}` : ""}<button type="button" class="go2" data-slam="${esc(s.f)}">✓ Đã ghép</button></div>`;
+    const h = ganThu(s.f, "").to;
+    const who = h || (s.rl === "f" ? "tướng hàng đầu" : "tướng sát thương");
+    return `<div class="gj slam"${tipA(`Ghép tạm ${s.v} giữ máu → ${who} (${s.why}). Chỉ dùng mảnh KHÔNG phải giữ cho đồ của chủ lực / đỡ đòn chính.`)}>${cIcon(REC[s.f][0])}+${cIcon(REC[s.f][1])}<span class="ar">→</span>${itIc(s.f)}${h ? `<span class="ar">→</span>${faceIc(h)}` : ""}<button type="button" class="go2" data-slam="${esc(s.f)}" data-to="${esc(h || "")}">✓ Đã ghép</button></div>`;
   }).join("");
 
-  const warn = P.leftCnt >= 4 && !P.now.length ? `<div class="warn">Đang ôm ${P.leftCnt} mảnh lẻ — ghép 1 món giữ máu ngay!</div>` : "";
+  const warn = P.leftCnt >= 4 && !P.now.length && P.slams.length ? `<div class="warn">Đang ôm ${P.leftCnt} mảnh rảnh — ghép 1 món giữ máu ngay!</div>` : "";
   const nxList = P.next.some(w => w.lv === 0) ? P.next.filter(w => w.lv === 0) : P.next;
   const nx = nxList.slice(0, 3).map(w =>
     `<div class="gj need"${tipA(`${w.v} cho ${w.u} = ${REC[w.f] ? REC[w.f].join(" + ") : ""}. Bấm "Có rồi" nếu đã nhặt được món hoàn chỉnh.`)}>${itIc(w.f)}${faceIc(w.u)}<em class="rc">= ${recPills(w.f)}</em><button type="button" class="go2" data-hasit="${esc(w.u + "|" + w.f)}">Có rồi</button></div>`
@@ -402,7 +487,7 @@ function renderTrk() {
   // 13/12: việc cần làm (ghép ngay · gắn cho ai · giữ lại) đứng TRƯỚC bảng nhập đồ để mở ra là thấy, đỡ phải cuộn
   const cho = typeof diChoHtml === "function" ? diChoHtml(P) : "", sapCho = cho && choSapToi();     // sắp / đang đi chợ: đưa lên đầu bảng
   trk.innerHTML = head + `<div class="tc"><div class="tc1">` + (sapCho ? cho : "") + recBox + (typeof santopCanhBaoHtml === "function" ? santopCanhBaoHtml() : "") + (typeof santopHtml === "function" ? santopHtml(true) : "") + (typeof santopGomHtml === "function" ? santopGomHtml() : "") + tamBox + sellBox + pivBox
-    + craftBox + choAiHtml(P) + giuHtml(P) + (sapCho ? "" : cho) + chk
+    + (typeof lapOHtml === "function" ? lapOHtml() : "") + craftBox + choAiHtml(P) + giuHtml(P) + (sapCho ? "" : cho) + chk
     + (nx ? `<h4>Đồ cần ghép tiếp</h4>${nx}` : P.want.length ? "" : `<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính!</div>`)
     + `<h4>Tướng trong bài <span style="text-transform:none">(${us.filter(x => HAVE[x]).length}/${us.length} · bấm lần 2 = 2★)</span></h4>`
     + `<div class="tg">${us.map(x => {
@@ -464,8 +549,10 @@ trk.addEventListener("click", e => {
       EARLY.gh[f]--; if (!EARLY.gh[f]) delete EARLY.gh[f];
       (RECALL[f] || []).forEach(c => { EARLY.c[c] = (EARLY.c[c] || 0) + 1; });
     }
-    const ks = Object.keys(IH).filter(k => k.endsWith("|" + f));
+    const ks = Object.keys(IH).filter(k => k.endsWith("|" + f) && k[0] !== "@");
     if (ks.length > (BUILT[f] || 0)) delete IH[ks.find(k => k.startsWith("Flex|")) || ks[ks.length - 1]];
+    const vt = Object.keys(IH).filter(k => k.endsWith("|" + f) && k[0] === "@");      // chỗ đang cầm: không nhiều hơn số món đang có
+    if (vt.length > (BUILT[f] || 0)) delete IH[vt[vt.length - 1]];
     saveE(); saveT(); refreshUI();
     return;
   }
@@ -498,7 +585,10 @@ trk.addEventListener("click", e => {
   if (b.dataset.built || b.dataset.slam) {
     const isSlam = !!b.dataset.slam;
     const f = isSlam ? b.dataset.slam : b.dataset.built.split("|")[1];
-    IH[isSlam ? "Flex|" + f : b.dataset.built] = 1;
+    const to = b.dataset.to || "", chu = isSlam ? "" : b.dataset.built.split("|")[0];
+    if (!isSlam) IH[b.dataset.built] = 1;
+    // món đang NẰM TRÊN tướng `to` (người cầm hộ / người cầm món ghép tạm): còn đứng trên bàn thì tool để yên ở đó
+    if (to && to !== chu) IH[viTriKey(to, f)] = 1; else if (isSlam) IH["Flex|" + f] = 1;
     BUILT[f] = (BUILT[f] || 0) + 1;
     REC[f].forEach(c => { EARLY.c[c] = Math.max(0, (EARLY.c[c] || 0) - 1); if (!EARLY.c[c]) delete EARLY.c[c]; });
     saveE(); saveT(); refreshUI();
