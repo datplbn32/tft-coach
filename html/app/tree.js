@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_19_timkiem";
+const COMP_VER = "top7_19_mosmeech";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -217,8 +217,68 @@ function activeUnlockTasks(branch, row) {
 function pickedOf(name) {
   if (!name.includes(" / ")) return name;
   if (PICK[name]) return PICK[name];
+  const m = moChon()[name];
+  if (m) return m.u;
+  return macDinh(name);
+}
+// Lựa chọn mặc định của ô "A / B": con đang có, đắt hơn
+function macDinh(name) {
   const owned = split(name).filter(x => HAVE[x]).sort((a, b) => (COST[b] || 0) - (COST[a] || 0));
   return owned[0] || "";
+}
+// ===== Ô "A / B" chọn theo ĐIỀU KIỆN MỞ KHÓA (trận Kayle 19/12/2026, hạng 3: PROJECT_MEMORY mục 4v) =====
+// Cấp 9 bài Kayle: ô "Camille / Locke" mặc định vẽ Locke (đắt hơn) → đội chỉ bật 8/9 tộc, Smeech không mở được
+// (cả trận Smeech không ra shop lần nào), trong khi chữ guide ghi "Viego (2 Đồ Tể với Camille)".
+// Giờ: ở ô cấp đang chơi còn tướng khóa mà đội đang vẽ CHƯA đủ điều kiện xếp đội, đổi lựa chọn của ô 2 lựa chọn là đủ
+// → tool tự vẽ lựa chọn đó. MOCHON[ô] = { u: con nên đứng, vi: tướng đang khóa }. Mở xong (thấy ở shop / tick "Đã mở")
+// thì về mặc định. Người chơi đã chọn tay (PICK) thì thôi.
+// MOSAU: như trên nhưng tính cho cấp KẾ TIẾP, chỉ để đừng bảo bán con sắp cần (Camille lúc còn ở Cấp 8).
+let MOCHON = {}, MOSAU = {}, MOCHON_K = null, MOCHON_DANG = false;
+function tinhMoChon(row) {
+  MOCHON = {};
+  const hd = typeof HEX !== "undefined" && HEX[sel] && HEX[sel][row];
+  if (!hd || typeof mkTask !== "function") return {};
+  const xem = () => { const h = hexOf(sel, row, true) || {}; return { khoa: h.khoa || [], du: h.du || [] }; };
+  const g = xem();
+  const can = g.khoa.filter(u => !g.du.includes(u) && mkTask(sel, u) && dkCua(mkTask(sel, u).id).some(d => d.he || d.con || d.sao || d.san));
+  if (!can.length) return {};
+  const os = [...new Set(hd.u.map(x => x[2]))].filter(s => s.includes(" / ") && !PICK[s] && split(s).every(u => COST[u] && !locked(u)));
+  let tot = null;
+  const de = (i, chon) => {
+    if (i === os.length) {
+      if (!Object.keys(chon).length) return;
+      MOCHON = chon;
+      const du = xem().du, mo = can.filter(u => du.includes(u));
+      const diem = mo.length * 100 - Object.keys(chon).length * 10 + Object.values(chon).filter(c => HAVE[c.u]).length * 5;
+      if (mo.length && (!tot || diem > tot.diem)) tot = { diem, chon, vi: mo[0] };
+      return;
+    }
+    de(i + 1, chon);
+    const mac = macDinh(os[i]) || split(os[i])[0];
+    split(os[i]).forEach(u => { if (u !== mac) de(i + 1, Object.assign({}, chon, { [os[i]]: { u, vi: "" } })); });
+  };
+  de(0, {});
+  MOCHON = {};
+  if (!tot) return {};
+  Object.values(tot.chon).forEach(c => { c.vi = tot.vi; });
+  return tot.chon;
+}
+function moChon() {
+  if (MOCHON_DANG) return MOCHON;                                         // đang thử từng phương án
+  if (sel === "all") return {};
+  const k = sel + "|" + STG + "|" + JSON.stringify([HAVE, DONE, PICK, (EARLY || {}).hxa || 0]);
+  if (k !== MOCHON_K) {
+    MOCHON_K = k; MOCHON_DANG = true;
+    let a = {}, s = {};
+    try { a = tinhMoChon(STG); s = tinhMoChon(STG + 1); } catch (_) { a = {}; s = {}; }
+    MOCHON = a; MOSAU = s; MOCHON_DANG = false;
+  }
+  return MOCHON;
+}
+// Các con thuộc ô đang / sắp phải đổi lựa chọn để mở khóa: giữ cả hai, đừng bảo bán (mở xong con mạnh hơn vào lại)
+function moGiu() {
+  moChon();
+  return new Set([...Object.keys(MOCHON), ...Object.keys(MOSAU)].flatMap(o => split(o)));
 }
 
 function altHtml(name) {
@@ -260,7 +320,7 @@ function duPhong(n) {
     if (ps.length < 2) { giu.add(ps[0]); return; }
     const p = pickedOf(c[0]);
     if (p) giu.add(p);
-    if (!p || !HAVE[p]) return;
+    if (!p || !HAVE[p] && !moChon()[c[0]]) return;                       // ô đổi lựa chọn để mở khóa mà chưa mua con đó: con kia đứng tạm
     ps.forEach(x => { if (x !== p && HAVE[x] && COST[x]) dp.add(x); });
   });
   giu.forEach(x => dp.delete(x));

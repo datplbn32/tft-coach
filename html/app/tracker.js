@@ -54,7 +54,8 @@ function tuongThua(b, actTasks) {
   // và 17/12 từng ôm Yone + Bard 17v trên ghế từ Cấp 7.
   const tam = b === sel && typeof tamMua === "function" ? tamMua().s : null;
   const le = x => HAVE[x] === 1 && (typeof soBan !== "function" || soBan(x) < 2);
-  const xa = new Set(tam ? [...curSet].filter(x => HAVE[x] && !tam.has(x) && le(x) && !(dp.has(x) && conThieu)) : []);
+  const giuMo = b === sel && typeof moGiu === "function" ? moGiu() : new Set();      // con của ô phải đổi lựa chọn để mở khóa (Camille / Locke → Smeech)
+  const xa = new Set(tam ? [...curSet].filter(x => HAVE[x] && !tam.has(x) && le(x) && !(dp.has(x) && conThieu) && !giuMo.has(x)) : []);
   const extra = Object.keys(HAVE)
     .filter(x => HAVE[x] && COST[x] && COST[x] < 5 && (!curSet.has(x) || xa.has(x)) && !keepU.has(x) && !tamSet.has(x))
     .sort((a, b2) => COST[a] - COST[b2] || a.localeCompare(b2));

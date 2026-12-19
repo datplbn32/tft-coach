@@ -214,10 +214,15 @@ function moKhoaHtml(n, hd) {
   }
   return `<div class="mkb">${chua.map(t => {
     const dk = dkCua(t.id), h = dk.map(d => dkHtml(d, n, tren, doMap)).join("");
+    // Ô 2 lựa chọn phải đổi con để đủ điều kiện (Camille thay Locke → 9 tộc): vẽ [ra] ⇄ [vào]
+    const hDoi = n.row === STG && n.b === sel ? Object.entries(moChon()).filter(([, c]) => c.vi === t.u).map(([o, c]) => {
+      const ra = split(o).find(x => x !== c.u && HAVE[x]);
+      return (ra ? mkMat(ra, true, "ra") : "") + mkO(true, "⇄", `Cho ${c.u} đứng ô này${ra ? " thay " + ra : ""} tới khi mở ${t.u}: có ${c.u} thì đội mới đủ điều kiện. Mở xong${ra ? " thì cho " + ra + " vào lại" : " thì đổi lại tùy ý"}.`) + mkMat(c.u, !!HAVE[c.u], "vào");
+    }).join("") : "";
     const du = n.row === STG && !dk.some(d => d.dem || d.mot || d.gia) && !/class="mk[foi]"/.test(h);      // mọi ô đều ✓ → khung xanh
     return `<div class="mkr${khoa.includes(t.u) ? "" : " xa"}${du ? " du" : ""}">
       <span class="mkl"${mkTip(t.t)}><img src="${face(t.u)}" alt="${esc(t.u)}" style="border-color:${KC[COST[t.u]]}" ${FBI}><i>🔒</i><small>${esc(SHORT_NM[t.u] || t.u)}</small></span><em>⇐</em>
-      <span class="mkd">${h}</span>
+      <span class="mkd">${h}${hDoi}</span>
       <label class="mkt"${mkTip(`Thấy ${t.u} ở shop là đã mở (TFT Coach đang bật thì tự đánh dấu)`)}><input type="checkbox" data-task="${t.id}">Đã mở</label></div>`;
   }).join("")}${roi.length
     ? `<div class="mkx">${roi.map(t => `<label${mkTip(`${t.u} đã mở khóa. Bấm để bỏ nếu đánh dấu nhầm`)}><input type="checkbox" data-task="${t.id}" checked><img src="${face(t.u)}" alt="${esc(t.u)}" ${FBI}>✓ đã mở</label>`).join("")}</div>` : ""}</div>`;

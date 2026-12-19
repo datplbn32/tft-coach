@@ -111,10 +111,15 @@ function timRoll() {
   const n = sel !== "all" && N.find(x => x.b === sel && x.row === STG);
   if (!n) return [];
   const diem = (u, c) => (u === CARRY[sel] ? 100 : 0) + (c[2] ? 20 : 0) + (c[1] >= 3 ? 10 : 0) + (COST[u] || 0);
-  return n.ch.filter(c => c[1] >= 2)
+  const ds = n.ch.filter(c => c[1] >= 2)
     .map(c => ({ c, u: split(c[0]).length > 1 ? pickedOf(c[0]) : c[0] }))
-    .filter(x => x.u && COST[x.u] && (HAVE[x.u] || 0) < x.c[1])
+    .filter(x => x.u && COST[x.u] && (HAVE[x.u] || 0) < x.c[1] && !locked(x.u))
     .sort((a, b) => diem(b.u, b.c) - diem(a.u, a.c)).map(x => x.u);
+  // Tướng còn KHÓA của bàn cờ cấp này không roll ra được: ghi lên đầu kèm cách mở (trận Kayle 19/12: tool ghi "Tìm: Smeech"
+  // suốt giai đoạn 6 trong khi Smeech chưa mở, người chơi roll hết vàng mà không thể gặp)
+  const kh = (hexOf(sel, STG, true) || {}).khoa || [];
+  const mo = kh.map(u => { const c = Object.values(moChon()).find(v => v.vi === u); return c ? `${u} (chưa mở: cho ${c.u} lên sân)` : `${u} (chưa mở)`; });
+  return [...mo, ...ds];
 }
 
 const ALL_TRAITS = ["Classical","Hitmaker","Jazz","Pentakill","Swiftstriker","Rock","Beach Pop","Choreographer","Heartsteel","K/DA","Ionic Spark","True Damage","Arcanist","Illbeats","Renegade","Slayer","Bodyguard","Frontman","Manager","Juggernaut","Prodigy","Encore","Hyperpop","Trickshot","Gu Feng"];

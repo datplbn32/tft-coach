@@ -306,3 +306,27 @@ Người chơi nhắn sau trận (nguyên văn, 3 tin):
 **3. Ô tìm kiếm 🔍** (`tree.js`: `TIM`, `timHtml`, `timAp`, `boDau`): Bắt đầu trận (mảnh đồ + tộc + tướng, id `bd`), Bảng theo dõi phần tướng kể cả "Tướng ngoài bài" (id `tu`), Bảng đồ (id `do`: bảng ghép làm mờ ô không khớp, Ấn / tạo tác / đồ 1 lần thì ẩn). Gõ không dấu, tên tiếng Anh của đồ cũng ra; Enter = bấm ô đầu tiên còn khớp rồi xóa chữ; Esc = xóa. Ngăn gập có ô khớp thì tự mở (cờ `timmo`, không ghi nhớ). Trang vẽ lại thì giữ chữ đang gõ và con trỏ (MutationObserver). Sửa luôn lỗi cũ: mở ngăn "Tướng ngoài bài" làm ngăn "Toàn bộ đồ bài" mở theo.
 
 **Cài giữa trận theo lời người chơi** ("xong thì khởi động lại tool với mở web ngay"): mở lại TFT Coach lúc 18:44 ở vòng 5-2 → trận Kayle bị tách 2 thư mục (`2026-12-19_1818` và `2026-12-19_1844`), số đếm shop tính lại từ 5-2. Bản trang `top7_19_timkiem`.
+
+## 4v. 19/12/2026 khuya: xem trận Kayle, HẠNG 3 (`anh/2026-12-19_1818` + `_1844`) → ô 2 lựa chọn theo điều kiện mở khóa
+
+Người chơi: "Phân tích trận Kayle vừa rồi đi". Đọc `html_log.jsonl` của cả 2 thư mục (trận bị tách vì mở lại tool ở 5-2).
+
+**Diễn biến (từ log):** chốt Kayle ở 2-7 (91 máu). Cấp 6 ở 3-2, Cấp 7 ở 3-5 (62v → 30v), mở Kayle ở 3-6. **Cấp 8 ở 4-2: 55v → 3v → roll về 0.** Vàng 0–7v suốt giai đoạn 4, 5-2 roll 23v → 0 (Yorick, Mel, Viego lên 2★). Giai đoạn 5 không mất máu (74). **Cấp 9 ở 6-2** (52v → 11v; mốc guide 5-1). Giai đoạn 6: 74 → 70 → 58 → 41 → 31 → 19 → thua ở 6-6, hạng 3 (hạng 2 lúc đó còn 20 máu). Đội cuối: Kayle, Locke, Bard, Olaf, Yorick, Viego, Swain, Galio, Mel, tất cả 2★.
+
+**Lỗi của tool tìm ra:**
+1. **Smeech không mở được, cả trận không ra shop lần nào.** Mở Smeech cần 9 tộc / hệ đang bật. Ô "Camille / Locke" ở Cấp 9 tool vẽ **Locke** (`pickedOf` lấy con đắt hơn) → đội bật 8/9 tộc; đổi Camille (2 Đồ Tể với Viego) là 9/9. Chữ ở "Làm gì ngay lúc này" ghi "Viego (2 Đồ Tể với Camille)" nhưng hình vẽ Locke, người chơi làm theo hình. Camille 2★ nằm ghế tới hết trận. Trong game tool còn ghi "ROLL · Tìm: Smeech" (6-2 → 6-6), người chơi roll ~40v mà Smeech không thể ra.
+2. **Huyết Kiếm của Smeech gắn cho Kayle cầm hộ** (`ghep_ngay: Huyết Kiếm>Smeech@Kayle` ở 4-7) → Kayle đủ 3 món, hết chỗ cho Trượng Hư Vô mà tool vẫn đang giữ Cung Gỗ để ghép.
+3. **Nhắc lên cấp tự mâu thuẫn ở 4-2:** "BẤM MUA XP 13 lần (52v) → còn 3v / rồi ROLL ~60v". Lên xong hết vàng, không có lãi suốt 12 vòng nên Cấp 9 trễ 1 giai đoạn. **CHƯA sửa** (nằm trong `quet.py`, và có nên bảo chờ khi lên cấp xong hết vàng hay không là chuyện cách chơi: hỏi người chơi).
+
+**Đã sửa (bản trang `top7_19_mosmeech`, chỉ sửa `html/app/`, không cần mở lại TFT Coach):**
+- `tree.js`: `moChon()` / `tinhMoChon(row)` / `MOCHON` / `MOSAU` / `moGiu()` / `macDinh()`. Ở ô cấp đang chơi còn tướng khóa mà đội đang vẽ chưa đủ điều kiện **xếp đội** (`duXep`: `he` / `con` / `sao` / `san`), thử đổi lựa chọn của các ô "A / B" (cả hai phải là tướng không khóa, người chơi chưa chọn tay): đủ thì `pickedOf` trả lựa chọn đó. Mở xong (`DONE` / đã có tướng) thì về mặc định. `MOSAU` tính sẵn cho cấp kế tiếp, chỉ để `tuongThua` đừng bảo bán (Camille 1★ lúc còn ở Cấp 8). `duPhong`: ô đổi lựa chọn mà chưa mua con đó thì con kia vẫn là dự phòng.
+- `unlock.js` `moKhoaHtml`: dải điều kiện vẽ thêm [mặt con ra] ⇄ [mặt con vào].
+- `live.js` `timRoll`: bỏ tướng còn khóa khỏi danh sách tìm, ghi lên đầu "Smeech (chưa mở: cho Camille lên sân)".
+- `items.js` `doChoAi`: chủ lực (`CARRY`) và đỡ đòn chính còn thiếu đồ chuẩn của chính nó thì ô trống để dành, không cầm hộ (`thieuRieng`).
+- `tracker.js` `tuongThua`: không đưa con trong `moGiu()` vào `xa`.
+
+**Thử (bản sao, `?nolive=1`):** đúng tình huống trận → bàn Cấp 9 vẽ Camille, dải "9/9 tộc", Locke là dự phòng không bị bán, "Tìm: Smeech (chưa mở: cho Camille lên sân)". Cấp 8 có Camille 1★ → không bảo bán. Chưa có Camille → tool muốn mua Camille. Đã mở Smeech / chọn tay Locke → về Locke. Cấp 10 (Yone + Viego đã đủ 9 tộc) → không đổi. Chạy ngẫu nhiên 7 bài × 8 cấp × 6 trạng thái (336 lượt vẽ trang + chia đồ + danh sách bán): 0 ngoại lệ, không vẽ trùng tướng, không bảo bán con đang giữ để mở khóa. Đồ: Huyết Kiếm của Smeech giờ giao Bard cầm hộ, Kayle còn ô cho Trượng Hư Vô. Chưa qua trận thật.
+
+**Lưu ý khi thử:** mở `http://127.0.0.1:18765/?nolive=1` thì máy chủ chuyển hướng sang tên trang và **làm rơi `?nolive=1`** → trang chạy thật. Phải mở thẳng `…/C%C3%A2y%20l%C3%AAn%20c%E1%BA%A5p%20TFT.html?nolive=1` rồi kiểm `NOLIVE === true`. (Lần này lỡ mở kiểu đầu ~1 phút lúc người chơi không trong trận: log và dữ liệu tick không đổi.)
+
+**Các mức do AI đặt, guide không ghi:** chỉ đổi lựa chọn khi nó làm đủ điều kiện mở khóa; ưu tiên phương án đổi ít ô nhất, con đã có.

@@ -294,7 +294,11 @@ function doChoAi(P) {
   const anCo = {};                                                      // tướng → tộc đã được gắn Ấn (1 tộc chỉ 1 Ấn mỗi tướng)
   const con = u => 3 - (dem[u] || 0);
   const dat = x => { out.push(x); if (x.to) dem[x.to] = (dem[x.to] || 0) + (x.f === "da_thiefsgloves" ? 3 : 1); };
-  const hoCho = u => xepHo(ban.filter(x => con(x) > 0), u)[0] || null;     // tướng cầm hộ (xepHo ở tracker.js)
+  // Chủ lực và đỡ đòn chính còn thiếu đồ CHUẨN của chính nó thì ô trống để dành cho món đó, không cầm hộ
+  // (trận Kayle 19/12: Huyết Kiếm của Smeech gắn vào ô thứ 3 của Kayle, Kayle hết chỗ cho Trượng Hư Vô đang giữ mảnh).
+  const chinh = new Set([typeof CARRY !== "undefined" ? CARRY[sel] : "", (P.allWant.find(w => w.tk) || {}).u]);
+  const thieuRieng = x => chinh.has(x) ? P.allWant.filter(w => w.u === x && !P.doneSet.has(w.u + "|" + w.f)).length : 0;
+  const hoCho = u => xepHo(ban.filter(x => con(x) - thieuRieng(x) > 0), u)[0] || null;     // tướng cầm hộ (xepHo ở tracker.js)
   // Món đang nằm sẵn trên tướng nào (khóa "@tướng|món", tướng còn đứng trên bàn) → để yên ở đó
   const dinh = {};
   Object.keys(IH).forEach(k => {
