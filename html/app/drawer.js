@@ -203,10 +203,10 @@ const _EUSET = new Set(EU);
 const tuongCoTiles = (tu, den) => Object.keys(COST).filter(x => COST[x] >= tu && COST[x] <= den)
   .sort((a, b) => COST[a] - COST[b] || a.localeCompare(b))
   .map(x => { const h = tile("u", x, KC[COST[x]], uimg(x), ""); return COST[x] <= 3 && !_EUSET.has(x) ? h.replace('class="tl', 'class="tl ngoai') : h; }).join("");
-document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.mo) MO[d.dataset.mo] = d.open; }, true);
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.mo && !d.dataset.timmo) MO[d.dataset.mo] = d.open; }, true);
 function tile(kind, name, col, src, tag) {
   const v = (kind === "c" ? EARLY.c : EARLY.u)[name] || 0;
-  return `<div class="tl${v ? "" : " off"}" style="--k:${col}">
+  return `<div class="tl${v ? "" : " off"}" style="--k:${col}" data-ten="${esc(name)}">
     <button type="button" class="tp" data-rk="${kind}" data-n="${esc(name)}" data-d="1" title="${esc(name)}" aria-label="Thêm ${esc(name)}"><img src="${src}" alt="${esc(name)}" loading="lazy" ${FB}>${tag ? `<span class="tg">${tag}</span>` : ""}</button>
     ${v ? `<span class="nb">${v}</span><button type="button" class="mn" data-rk="${kind}" data-n="${esc(name)}" data-d="-1" aria-label="Bớt ${esc(name)}">−</button>` : ""}
     <small>${esc(name)}</small>
@@ -333,7 +333,7 @@ function tocChip(t) {
   const owners = Object.keys(BR).filter(b => AB[b].tr[0] === t);
   const col = owners.length ? BR[owners[0]][1] : TOC.includes(t) ? "var(--ink, #888)" : "var(--edge)";
   // Dùng kiểu "viên thuốc" (.pl): rộng theo chữ, không đè lên nhau
-  return `<span class="pl${n ? " on" : ""}" style="--k:${col}"><button type="button" data-rk="t" data-n="${esc(t)}" data-d="1" title="Bấm thêm 1 tướng / Ấn ${esc(t)}">${esc(tocTen(t))}${n ? `<b>${n}</b>` : ""}</button>${n ? `<button type="button" class="mn" data-rk="t" data-n="${esc(t)}" data-d="-1" aria-label="Bớt ${esc(t)}">−</button>` : ""}</span>`;
+  return `<span class="pl${n ? " on" : ""}" style="--k:${col}" data-ten="${esc(tocTen(t) + " " + t)}"><button type="button" data-rk="t" data-n="${esc(t)}" data-d="1" title="Bấm thêm 1 tướng / Ấn ${esc(t)}">${esc(tocTen(t))}${n ? `<b>${n}</b>` : ""}</button>${n ? `<button type="button" class="mn" data-rk="t" data-n="${esc(t)}" data-d="-1" aria-label="Bớt ${esc(t)}">−</button>` : ""}</span>`;
 }
 
 // ----- Tướng hay ra ở shop (chup.py tự đếm từng thẻ mới hiện ở shop) -----
@@ -521,7 +521,7 @@ function rootHtml() {
   const ICOL = { AP: "#c2185b", AD: "#2f8fe0" };
   const c = chot();
   const early45Html = ERLY45.map(x =>
-    `<div class="tl${HAVE[x] ? "" : " off"}" style="--k:${KC[COST[x]]}">
+    `<div class="tl${HAVE[x] ? "" : " off"}" style="--k:${KC[COST[x]]}" data-ten="${esc(x)}">
       <label class="tp" style="position:relative;width:48px;height:48px;border:2.5px solid var(--k);border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--panel)" title="${esc(x)} (${COST[x]} vàng)">
         <input type="checkbox" data-have="${esc(x)}"${HAVE[x] ? " checked" : ""}><img src="${uimg(x)}" alt="${esc(x)}" loading="lazy" ${FB}>
       </label>${HAVE[x] ? `<span class="nb" style="background:var(--bench)">✓</span>` : ""}<small>${esc(x)}</small>
@@ -529,9 +529,10 @@ function rootHtml() {
   ).join("");
 
   return `<h2>Bắt đầu trận</h2>
-<div class="rs"><span class="rl">Mảnh đồ</span><div class="pc big">${CMP.map(([n, t]) => tile("c", n, ICOL[t] || "var(--edge)", cimg(n), t)).join("")}</div></div>
-<div class="rs"><span class="rl">Tộc / Ấn đang có</span><div class="pc">${TOC.map(tocChip).join("")}<details style="width:100%"><summary class="sm" style="cursor:pointer">Tộc khác (không thuộc bài nào)</summary><div class="pc" style="margin-top:4px">${TOC_KHAC.map(tocChip).join("")}</div></details></div></div>
-<div class="rs"><span class="rl"${tipA("Bấm tướng đang có (mua ở shop thì TFT Coach tự tick). Tướng NHẶT ĐƯỢC từ quái / quả cầu thì tool không thấy: tự bấm ở đây, kể cả con không thuộc bài nào (viền đứt).")}>Tướng có</span><div class="pc big">${tuongCoTiles(1, 3)}<details class="mo45" data-mo="u45"${MO.u45 ? " open" : ""} style="width:100%"><summary class="sm" style="cursor:pointer">Tướng 4–5 vàng (nhặt được từ quái / quả cầu)</summary><div class="pc big" style="margin-top:4px">${tuongCoTiles(4, 5)}</div></details></div></div>
+<div class="rs"><span class="rl"${tipA("Gõ tên tướng / mảnh đồ / tộc (không dấu cũng được). Enter = bấm ô đầu tiên còn hiện, Esc = xóa.")}>Tìm</span><div class="pc">${timHtml("bd", "tìm tướng, đồ, tộc… rồi Enter")}</div></div>
+<div class="rs"><span class="rl">Mảnh đồ</span><div class="pc big" data-timbox="bd">${CMP.map(([n, t]) => tile("c", n, ICOL[t] || "var(--edge)", cimg(n), t)).join("")}</div></div>
+<div class="rs"><span class="rl">Tộc / Ấn đang có</span><div class="pc" data-timbox="bd">${TOC.map(tocChip).join("")}<details style="width:100%"><summary class="sm" style="cursor:pointer">Tộc khác (không thuộc bài nào)</summary><div class="pc" style="margin-top:4px">${TOC_KHAC.map(tocChip).join("")}</div></details></div></div>
+<div class="rs"><span class="rl"${tipA("Bấm tướng đang có (mua ở shop thì TFT Coach tự tick). Tướng NHẶT ĐƯỢC từ quái / quả cầu thì tool không thấy: tự bấm ở đây, kể cả con không thuộc bài nào (viền đứt).")}>Tướng có</span><div class="pc big" data-timbox="bd">${tuongCoTiles(1, 3)}<details class="mo45" data-mo="u45"${MO.u45 ? " open" : ""} style="width:100%"><summary class="sm" style="cursor:pointer">Tướng 4–5 vàng (nhặt được từ quái / quả cầu)</summary><div class="pc big" style="margin-top:4px">${tuongCoTiles(4, 5)}</div></details></div></div>
 ${typeof augChonHtml === "function" && augChonHtml() ? `<div class="rs"><span class="rl">Lõi</span><div class="pc">${augChonHtml()}</div></div>` : ""}
 ${shopHtml()}
 ${duKienHtml()}
@@ -541,7 +542,7 @@ ${!c && sel === "all" && Object.keys(BR).length > 1 ? doiTamHtml() + doTamHtml(d
 ${c && sel === "all" ? `<div class="rs"><span class="rl">Chốt bài</span><div class="pc"><button type="button" class="gob" style="--c:${BR[c.b][1]}" data-go="${c.b}" aria-pressed="${sel === c.b}"><b>CHỐT ${esc(BR[c.b][0])}</b></button><span class="sm" style="padding-top:6px">${esc(c.why)}</span></div></div>` : ""}
 ${xoayHtml(sel !== "all" ? sel : c ? c.b : "")}
 ${wtpHtml()}
-<div class="rs"><span class="rl">Ra 4–5 vàng sớm</span><div class="pc big">${early45Html}</div></div>
+<div class="rs"><span class="rl">Ra 4–5 vàng sớm</span><div class="pc big" data-timbox="bd">${early45Html}</div></div>
 <button type="button" class="clr" data-rclr="1">Xóa đồ &amp; tướng đã bấm</button>`;
 }
 

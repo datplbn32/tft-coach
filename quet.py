@@ -224,7 +224,17 @@ def find_shop_dx(img):
     if dx is not None:
         _dx_cache["dx"] = dx
         _dx_cache["mask"] = np.asarray(img.crop((236 + dx, 882, 286 + dx, 912)).convert("RGB")).min(2) > 120
+        _dx_cache["tung_thay"] = True
         return dx
+    # Không thấy chữ "Cấp" = shop đang ẩn (đi chợ, chọn lõi, đang tải…). Cách cũ (đọc chữ bằng tesseract ở 3 độ lệch) mất
+    # 0,3–1 giây MỖI LẦN và chạy ở mọi khung hình → máy quét đứng 1–5 giây mỗi khi shop ẩn (19/12/2026, người chơi: "tool quét chậm").
+    # Dò nhanh ở trên đúng với cả 1.374 ảnh đã lưu (12–19/12), nên cách cũ chỉ còn là dự phòng: máy này CHƯA TỪNG dò nhanh
+    # được lần nào (đổi độ phân giải / giao diện mới) thì mới thử, và 20 giây mới thử 1 lần.
+    _dx_cache["dx"] = None
+    _dx_cache["mask"] = None
+    if _dx_cache.get("tung_thay") or time.time() - _dx_cache.get("ocr_luc", 0.0) < 20:
+        return None
+    _dx_cache["ocr_luc"] = time.time()
     for dx in SHIFTS:
         im, peak = prep(img, (236 + dx, 882, 286 + dx, 912))
         if peak < 110:
@@ -278,22 +288,53 @@ def can_roll_augments(img):
     return out
 
 
+# Mặt nạ chữ "Chọn Một" (tiêu đề màn hình chọn Lõi), 34×159 điểm ở (880, 190). So mặt nạ ≈ 3 ms, thay cho đọc chữ (0,3–1 giây).
+# Đo trên 1.376 ảnh đã lưu (12–19/12/2026): 24 ảnh có tiêu đề lệch ≤ 0,04; 673 ảnh vùng này sáng mà không phải tiêu đề lệch ≥ 0,65.
+# Trước đó cứ vùng này có điểm sáng (một nửa số ảnh: sân đấu, hiệu ứng) là gọi đọc chữ → mỗi 1,2 giây máy quét khựng 0,3–1 giây.
+_TD_BOX = (880, 190, 1039, 224)
+_TD_MAU = np.unpackbits(np.frombuffer(bytes.fromhex("003f80380000000000000000000000000000000003ffe3f00000000000000001fc000fe0018000001fffc3e00000000000000003fc003f80070000007fff87c00000000000000007f8007f001f000001fc0f07800000000000000007f801fe007f000407e0060f00000000000000000ff003fc008300180f80041e00000000000000001ff007f8020000703f00083c3c000fc0010f00003fe01ff001f801e07c000079fe007fe01e7f80007fe03be00ffc07fff80000fffc01ffe0ffff0000e7c0f7c03ffc0fffe00001fffc07efe0ffff0001cf81cf80f9fc3fffc00003f0f81f07e1fc3e00039f879f03e0fc1e0f800007c1f07c07c1f07c00071f0f3e0f80f83c1f00000f81e0f80f83e0f8000e3f3c7c1f01f0783e00001e03c1e00f8780f0001c3e78f83c01f0f07c00003c0783c01f0f01e000387ee1f07803e1e0fc0000780f0f803e1e03c000707fc3e0f007c3c1f80000f01e1f007c3c078000e0ff07c3e00f8783f00001e03c1e00f8780f0001c0fe0f83c01f0f03f00003c0783e01f0f01e000381f81f07c03e1e07f0018780f07c03c1e03c000701f03e0f80f83c07f0070f01e0fc0f83c078000e03e07c1f81f0780ff03e1f03c0f83e0780f0001e0380f81f07c0f80ffff83e07c1fdfc1f83f0007c0701f03fbf81ff0fffe0fc1f81fff03f07e000f80c07e03ffe03fe07ff81f83f01ff807e0fc003f8080fe03ff003f801f8000000007c0000000000000000000f8003c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000018000000000000000003c00000000000000000007800000000000000000f80000000000000000001f000000000000000001f00000000000000000003e000000000000000001c00000000000000000003800000"), np.uint8))[:34 * 159].reshape(34, 159).astype(bool)
+_TD_LE = 4          # tiêu đề xê dịch tối đa chừng này điểm
+_aug_nho = {"mat": None, "the": None}
+
+
+def co_tieu_de_chon(img):
+    """Đang ở màn hình chọn Lõi (có chữ "Chọn Một" trên đầu)?"""
+    x0, y0, x1, y1 = _TD_BOX
+    r = np.asarray(img.crop((x0 - _TD_LE, y0 - _TD_LE, x1 + _TD_LE, y1 + _TD_LE)).convert("RGB")).min(2) > 150
+    if r.sum() < _TD_MAU.sum() * 0.5:
+        return False
+    o = np.lib.stride_tricks.sliding_window_view(r, _TD_MAU.shape)
+    lech = (o ^ _TD_MAU).sum((2, 3)) / np.maximum((o | _TD_MAU).sum((2, 3)), 1)
+    return float(lech.min()) < 0.25
+
+
 def read_augments(img):
     """Đọc 3 thẻ Lõi nếu đang ở màn hình 'Chọn Một'. Trả về list 3 dict hoặc None."""
-    im, peak = prep(img, (860, 182, 1060, 226))
-    if peak < 120:
+    if not co_tieu_de_chon(img):
         return None
-    if not re.search(r"Ch.n\s*M.t", ocr(im, 7, "vie")):
-        return None
+    # 3 thẻ chưa đổi (mặt nạ dòng tên giống lần trước) → dùng lại chữ đã đọc, chỉ xem lại nút đổi lõi.
+    # Trước đó màn hình lõi còn mở là 0,5 giây lại đọc chữ cả 6 ô một lần.
+    mat = [np.asarray(img.crop((c - 132, 530, c + 132, 564)).convert("RGB")).min(2) > 150 for c in AUG_CENTERS]
+    cu = _aug_nho["mat"]
+    giong = cu is not None and all((a ^ b).sum() <= 0.06 * max(1, (a | b).sum()) for a, b in zip(mat, cu))
+    if giong and _aug_nho["the"]:
+        cards = [dict(c) for c in _aug_nho["the"]]
+    else:
+        def doc(viec):
+            idx, loai = viec
+            c = AUG_CENTERS[idx]
+            if loai == "name":
+                return ocr(prep(img, (c - 132, 530, c + 132, 564))[0], 7, "vie").strip()
+            return re.sub(r"\s+", " ", ocr(prep(img, (c - 134, 574, c + 134, 722))[0], 6, "vie")).strip()
 
-    def read_card(idx):
-        c = AUG_CENTERS[idx]
-        name = ocr(prep(img, (c - 132, 530, c + 132, 564))[0], 7, "vie").strip()
-        desc = re.sub(r"\s+", " ", ocr(prep(img, (c - 134, 574, c + 134, 722))[0], 6, "vie")).strip()
-        return {"idx": idx, "name": name, "desc": desc}
-
-    with ThreadPoolExecutor(3) as ex:
-        cards = list(ex.map(read_card, (0, 1, 2)))
+        viec = [(i, k) for i in (0, 1, 2) for k in ("name", "desc")]
+        with ThreadPoolExecutor(6) as ex:           # 6 ô đọc cùng lúc (trước: 3 luồng, mỗi luồng đọc 2 ô nối nhau)
+            kq = dict(zip(viec, ex.map(doc, viec)))
+        cards = [{"idx": i, "name": kq[(i, "name")], "desc": kq[(i, "desc")]} for i in (0, 1, 2)]
+        if all(len(c["name"]) >= 2 for c in cards):       # có thẻ chưa đọc ra tên (đang hiện dần) thì lần sau đọc lại
+            _aug_nho["mat"], _aug_nho["the"] = mat, [dict(c) for c in cards]
+        else:
+            _aug_nho["mat"] = _aug_nho["the"] = None
     rolls = can_roll_augments(img)
     for c, r in zip(cards, rolls):
         c["can_roll"] = r

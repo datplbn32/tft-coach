@@ -22,7 +22,8 @@ import quet, vien
 PORT = 18765        # dùng 18765 để không đụng cổng 8765 của Windows HTTP.sys
 TU_DONG = 15        # giây giữa 2 ảnh tự chụp
 TRAN_MOI = 180      # rời TFT lâu hơn chừng này giây thì tính là trận mới
-QUET_MOI = 0.08     # giây giữa 2 lần quét shop (~12 lần/giây để khoanh tức thì khi roll)
+QUET_MOI = 0.10     # nhịp quét: 1 vòng (chụp ~80 ms + đọc ~15 ms) rồi nghỉ cho đủ chừng này giây → ~9 lần/giây
+                    # (trước 19/12/2026 nghỉ cứng 0,08 giây SAU mỗi vòng nên thật ra chỉ ~5 lần/giây)
 u32 = ctypes.windll.user32
 
 try:
@@ -158,6 +159,7 @@ class NhatKy(BaseHTTPRequestHandler):
                     "lan": live["lan"],
                     "gold": live["gold"],       # số vàng / máu của mình đọc từ màn hình (None = chưa đọc được)
                     "hp": live["hp"],
+                    "quet_ms": live.get("quet_ms"),     # lần quét gần nhất mất bao nhiêu ms (chụp + đọc)
                     "round": live["round"],     # vòng đang chơi ("3-2") và cấp của mình, đọc từ màn hình
                     "level": live["level"],
                     "mo_khoa": list(live["mo_khoa"]),   # tướng mở khóa máy quét tự nhận ra (Pyke): trang web tự tick ô nhiệm vụ
@@ -337,6 +339,14 @@ def log_quet(res, cur_ctx, nho, seen=None):
             if n > 0:
                 e["doi_shop_vong_truoc"] = n
             nho["so_roll"] = so_roll
+        # Tốc độ quét của vòng VỪA XONG: trung bình / chậm nhất 1 lần quét (ms), số lần quét, số lần khựng quá nửa giây
+        do = nho.pop("do", None)
+        if do and do["n"]:
+            e["quet_ms"] = round(do["tong"] / do["n"])
+            e["quet_max"] = round(do["max"])
+            e["quet_lan"] = do["n"]
+            if do["cham"]:
+                e["quet_khung"] = do["cham"]
         ghi_log(e)
     # Vừa lên cấp → 1 dòng riêng: biết lên cấp ở vòng nào (đúng / sai mốc của bài)
     if cap and cap != nho.get("cap"):
@@ -445,15 +455,19 @@ def log_quet(res, cur_ctx, nho, seen=None):
 def vong_quet():
     scanner = quet.ScreenScanner()
     nho = {}
+    t_vong = time.perf_counter()
     while True:
-        time.sleep(QUET_MOI)
+        time.sleep(max(0.02, QUET_MOI - (time.perf_counter() - t_vong)))
+        t_vong = time.perf_counter()
         if not in_game():
             overlay.update([], False)
             with live_lock:
                 live["in_game"] = False
+            time.sleep(0.3)             # TFT không ở trước màn hình: không cần dò dày
             continue
         try:
             img = ImageGrab.grab().convert("RGB")
+            t_chup = time.perf_counter()
             with live_lock:
                 cur_ctx = {"roster": list(ctx["roster"]), "wanted": list(ctx["wanted"]), "have": list(ctx["have"]), "costs": dict(ctx["costs"]), "aug": dict(ctx["aug"])}
             # Trận mới (thư mục ảnh đổi) → đếm shop lại từ đầu, quên vàng / máu của trận trước
@@ -473,6 +487,15 @@ def vong_quet():
                         nho.pop(k, None)
             res = scanner.step(img, cur_ctx)
             overlay.update(res["boxes"], True)
+            # Đo tốc độ quét (ms): chụp màn hình + đọc. Ghi vào dòng mốc mỗi vòng của nhật ký (quet_ms) và /live để biết máy quét có khựng không
+            t_xong = time.perf_counter()
+            ms = (t_xong - t_vong) * 1000
+            do = nho.setdefault("do", {"n": 0, "tong": 0.0, "max": 0.0, "cham": 0, "chup": 0.0})
+            do["n"] += 1
+            do["tong"] += ms
+            do["chup"] += (t_chup - t_vong) * 1000
+            do["max"] = max(do["max"], ms)
+            do["cham"] += ms > 500
             with live_lock:
                 if tran_moi:
                     live["seen"].clear()
@@ -491,6 +514,7 @@ def vong_quet():
                 live["round"] = res.get("round")
                 live["level"] = res.get("level")
                 live["mo_khoa"] = res.get("mo_khoa") or []
+                live["quet_ms"] = round(ms)
                 if res["bought"]:
                     live["bought"].extend(res["bought"])
                     del live["bought"][:-50]

@@ -524,10 +524,10 @@ function xtraHtml(P) {
   const pills = XTRA.map(([k, ten, en]) => {
     const n = xCnt(k);
     // Bấm 1 lần = đang có 1 (bấm lại không cộng thêm: trận 13/12 lỡ bấm 5 lần thành 5 Nam Châm); có thêm thì bấm "+", dùng rồi bấm "−"
-    return `<span class="xti${n ? " on" : ""}"><button type="button" data-xt="${k}" data-d="${n ? 0 : 1}"${tipA(`${ten} (${en}) — ${n ? `đang có ${n}: có thêm bấm +, dùng rồi bấm −` : "bấm nếu bạn đang có"}`)}><span class="xic">${XIC[k][0]}</span><small>${XIC[k][1]}</small>${n ? `<b>${n}</b>` : ""}</button>${n ? `<span class="xpm"><button type="button" data-xt="${k}" data-d="1" aria-label="Thêm ${esc(ten)}">+</button><button type="button" data-xt="${k}" data-d="-1" aria-label="Bớt ${esc(ten)} (đã dùng)">−</button></span>` : ""}</span>`;
+    return `<span class="xti${n ? " on" : ""}" data-ten="${esc(ten + " " + en)}"><button type="button" data-xt="${k}" data-d="${n ? 0 : 1}"${tipA(`${ten} (${en}) — ${n ? `đang có ${n}: có thêm bấm +, dùng rồi bấm −` : "bấm nếu bạn đang có"}`)}><span class="xic">${XIC[k][0]}</span><small>${XIC[k][1]}</small>${n ? `<b>${n}</b>` : ""}</button>${n ? `<span class="xpm"><button type="button" data-xt="${k}" data-d="1" aria-label="Thêm ${esc(ten)}">+</button><button type="button" data-xt="${k}" data-d="-1" aria-label="Bớt ${esc(ten)} (đã dùng)">−</button></span>` : ""}</span>`;
   }).join("");
   const loi = XTRA.filter(([k]) => xCnt(k)).map(([k, ten, , cap]) => `<div class="xtl2"${tipA(ten + ": " + xtraLoi(k, cap, P))}>${xtraIcon(k, cap, P)}</div>`).join("");
-  return `<div class="bg-r"><span class="bg-rl"${tipA("Đồ dùng 1 lần. Bấm 1 lần = đang có · có thêm bấm + · dùng rồi bấm −. Rê chuột / chạm vào hình bên dưới để đọc cách dùng.")}>1 lần</span><div class="xt2">${pills}</div></div>${loi}`;
+  return `<div class="bg-r"><span class="bg-rl"${tipA("Đồ dùng 1 lần. Bấm 1 lần = đang có · có thêm bấm + · dùng rồi bấm −. Rê chuột / chạm vào hình bên dưới để đọc cách dùng.")}>1 lần</span><div class="xt2" data-timbox="do">${pills}</div></div>${loi}`;
 }
 
 // ----- Bảng ghép đồ (kiểu "item cheat sheet"): hàng trên = mảnh đang có (bấm để thêm), ô = đồ ghép ra -----
@@ -540,16 +540,20 @@ function bangGhepHtml(P) {
   P.allWant.forEach(w => { (chu[w.f] = chu[w.f] || []).push(w.u); });
   const co = c => EARLY.c[c] || 0;
   const so = f => BUILT[f] || 0;
+  // tên tiếng Anh của món (để ô tìm kiếm gõ "crownguard" cũng ra)
+  const anhDb = {};
+  (typeof ITDB !== "undefined" ? Object.values(ITDB) : []).forEach(v => { anhDb[v[1]] = v[0]; });
+  const tenAnh = f => anhDb[f] || String(f).replace(/^[a-z]+_/, "").replace(/_/g, " ");
   const head = c => {
     const v = co(c);
-    return `<div class="bg-h${v ? " on" : ""}"><button type="button" data-cp="${esc(c)}" data-d="1"${tipA(`${c}${v ? ` · đang có ${v}` : ""} — bấm để thêm 1`)}>${cIcon(c)}</button>${v ? `<b>${v}</b><button type="button" class="bg-m" data-cp="${esc(c)}" data-d="-1" aria-label="Bớt ${esc(c)}">−</button>` : ""}</div>`;
+    return `<div class="bg-h${v ? " on" : ""}" data-ten="${esc(c)}"><button type="button" data-cp="${esc(c)}" data-d="1"${tipA(`${c}${v ? ` · đang có ${v}` : ""} — bấm để thêm 1`)}>${cIcon(c)}</button>${v ? `<b>${v}</b><button type="button" class="bg-m" data-cp="${esc(c)}" data-d="-1" aria-label="Bớt ${esc(c)}">−</button>` : ""}</div>`;
   };
   // 1 ô đồ: bấm = có thêm 1 món (đủ mảnh thì coi là vừa GHÉP, trừ 2 mảnh; không thì là vừa NHẶT được); "−" = bớt (bấm nhầm / đã bán)
   const o = (f, cls, t) => {
     const n = so(f);
-    return `<div class="bg-c${cls}${n ? " co" : ""}"><button type="button" data-gc="${f}"${tipA(t + (n ? ` · ĐANG CÓ ${n}` : ""))}>${itIc(f)}</button>${n ? `<b>${n}</b><button type="button" class="bg-m" data-gcx="${f}" aria-label="Bớt ${esc(itTen(f))}">−</button>` : ""}</div>`;
+    return `<div class="bg-c${cls}${n ? " co" : ""}" data-ten="${esc(itTen(f) + " " + tenAnh(f))}"><button type="button" data-gc="${f}"${tipA(t + (n ? ` · ĐANG CÓ ${n}` : ""))}>${itIc(f)}</button>${n ? `<b>${n}</b><button type="button" class="bg-m" data-gcx="${f}" aria-label="Bớt ${esc(itTen(f))}">−</button>` : ""}</div>`;
   };
-  let h = `<div class="bgh"><div class="bg-0">⚒</div>${C.map(head).join("")}`;
+  let h = timHtml("do", "tìm đồ, Ấn, tạo tác… rồi Enter") + `<div class="bgh" data-timbox="do" data-timkieu="mo"><div class="bg-0">⚒</div>${C.map(head).join("")}`;
   C.forEach(a => {
     h += `<div class="bg-l${co(a) ? " on" : ""}">${cIcon(a)}</div>`;
     C.forEach(b => {
@@ -568,13 +572,13 @@ function bangGhepHtml(P) {
     .sort((x, y) => tocBai(y[1]) - tocBai(x[1]) || x[1].localeCompare(y[1]));
   const anO = ([f, t]) => o(f, tocBai(t) ? " w" : "", `${itTen(f)} (${t})${tocBai(t) ? " · ĐÚNG tộc bài: gắn cho tướng chưa có tộc này" : " · không thuộc bài này"}`);
   const anChinh = an.filter(([f, t]) => tocBai(t) || so(f)), anKhac = an.filter(x => !anChinh.includes(x));
-  h += `<div class="bg-r"><span class="bg-rl"${tipA("Ấn: bấm khi nhận được (lõi, rơi ra, ghép Xẻng). Viền vàng = Ấn đúng tộc của bài. Tool chỉ gắn cho ai ở mục Đồ → gắn cho ai.")}>Ấn</span><div class="bg-ri">${anChinh.map(anO).join("")}</div></div>`
-    + (anKhac.length ? `<details data-dk="bgan"${TRK.bgan ? " open" : ""}><summary${tipA("Ấn của tộc không thuộc bài này: bấm khi nhận được, tool bảo để kho.")}>Ấn khác (${anKhac.length})</summary><div class="bg-ri">${anKhac.map(anO).join("")}</div></details>` : "");
+  h += `<div class="bg-r"><span class="bg-rl"${tipA("Ấn: bấm khi nhận được (lõi, rơi ra, ghép Xẻng). Viền vàng = Ấn đúng tộc của bài. Tool chỉ gắn cho ai ở mục Đồ → gắn cho ai.")}>Ấn</span><div class="bg-ri" data-timbox="do">${anChinh.map(anO).join("")}</div></div>`
+    + (anKhac.length ? `<details data-dk="bgan"${TRK.bgan ? " open" : ""}><summary${tipA("Ấn của tộc không thuộc bài này: bấm khi nhận được, tool bảo để kho.")}>Ấn khác (${anKhac.length})</summary><div class="bg-ri" data-timbox="do">${anKhac.map(anO).join("")}</div></details>` : "");
   // Tạo tác · ánh sáng · hỗ trợ (ít gặp hơn: thu gọn)
   const lk = { t: "tạo tác", a: "ánh sáng", h: "hỗ trợ" };
   const khac = db.filter(v => lk[v[2]]).sort((x, y) => "tah".indexOf(x[2]) - "tah".indexOf(y[2]) || x[0].localeCompare(y[0]));
   const nKhac = khac.reduce((s2, v) => s2 + so(v[1]), 0);
-  h += `<details data-dk="bgk"${TRK.bgk || nKhac ? " open" : ""}><summary${tipA("Đồ tạo tác (lò rèn), đồ ánh sáng, đồ hỗ trợ: bấm khi nhận được.")}>✨ Tạo tác · Ánh sáng · Hỗ trợ${nKhac ? ` (${nKhac})` : ""}</summary><div class="bg-ri">${khac.map(v => o(v[1], "", `${itTen(v[1])} · ${lk[v[2]]}`)).join("")}</div></details>`;
+  h += `<details data-dk="bgk"${TRK.bgk || nKhac ? " open" : ""}><summary${tipA("Đồ tạo tác (lò rèn), đồ ánh sáng, đồ hỗ trợ: bấm khi nhận được.")}>✨ Tạo tác · Ánh sáng · Hỗ trợ${nKhac ? ` (${nKhac})` : ""}</summary><div class="bg-ri" data-timbox="do">${khac.map(v => o(v[1], "", `${itTen(v[1])} · ${lk[v[2]]}`)).join("")}</div></details>`;
   h += xtraHtml(P);
   return `<details data-dk="bgd"${TRK.bgd !== false ? " open" : ""}><summary${tipA("Hàng trên: mảnh đồ đang có (bấm để thêm). Bấm 1 ô đồ = có thêm món đó (đủ mảnh thì tính là vừa ghép). Chỉ ô SÁNG mới làm được ngay: viền xanh = đủ mảnh ghép ngay, viền trắng có số = đang có. Viền vàng mờ = đồ chuẩn của bài, chưa đủ mảnh.")}>⚒ Bảng đồ</summary>${h}</details>`;
 }

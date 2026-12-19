@@ -33,9 +33,9 @@ function ngoaiBaiHtml(us) {
   const co = ds.filter(x => HAVE[x]);
   const nut = x => {
     const st = HAVE[x] || 0;
-    return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" title="${esc(x)} (${COST[x]}v) · ${st ? "đang có " + st + "★, bấm để đổi sao / bỏ" : "bấm nếu đang có"}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>${st}★</b>` : ""}</button>`;
+    return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" data-ten="${esc(x)}" title="${esc(x)} (${COST[x]}v) · ${st ? "đang có " + st + "★, bấm để đổi sao / bỏ" : "bấm nếu đang có"}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>${st}★</b>` : ""}</button>`;
   };
-  return `<details data-mo="ngoai"${typeof MO !== "undefined" && MO.ngoai ? " open" : ""}><summary${tipA("Nhặt được tướng từ quái / quả cầu mà không thuộc bài? Mở ra rồi bấm con đó. Tool sẽ cho nó đứng tạm hoặc bảo bán.")}>➕ Tướng ngoài bài${co.length ? ` (đang có ${co.length})` : " · nhặt được từ quái thì bấm ở đây"}</summary><div class="tg" style="margin-top:4px">${ds.map(nut).join("")}</div></details>`;
+  return `<details data-mo="ngoai"${typeof MO !== "undefined" && MO.ngoai ? " open" : ""}><summary${tipA("Nhặt được tướng từ quái / quả cầu mà không thuộc bài? Mở ra rồi bấm con đó. Tool sẽ cho nó đứng tạm hoặc bảo bán.")}>➕ Tướng ngoài bài${co.length ? ` (đang có ${co.length})` : " · nhặt được từ quái thì bấm ở đây"}</summary><div class="tg" style="margin-top:4px" data-timbox="tu">${ds.map(nut).join("")}</div></details>`;
 }
 function tuongThua(b, actTasks) {
   actTasks = actTasks || activeUnlockTasks(b, STG);
@@ -43,18 +43,22 @@ function tuongThua(b, actTasks) {
   const keepU = new Set([...giuTheoLoi(b), ...actTasks.flatMap(t => [...(t.k || []), ...(UHOLD[t.id] || [])]), ...gom.keys()]);
   const curSet = curUnits(b);
   const nNow = N.find(q => q.b === b && q.row === STG);
-  const tamMap = nNow && typeof ownedSubsOf === "function" ? ownedSubsOf(nNow) : new Map();
+  const sO = nNow && typeof subsOf === "function" ? subsOf(nNow) : { tam: new Map(), trong: [] };
+  const tamMap = sO.tam;
   const tamSet = new Set(tamMap.values());
+  // Con dự phòng của cấp đang chơi (ô "Varus / Galio" mà cầm cả hai): cấp này còn ô chưa có tướng thật thì CHƯA bán
+  const dp = nNow && typeof duPhong === "function" ? duPhong(nNow) : new Set();
+  const conThieu = tamMap.size + sO.trong.length > 0;
   // Con của bài nhưng CHƯA TỚI TẦM (tool chưa khoanh: vào đội sau hơn 2 cấp nữa / chỉ vào ở Cấp 10), mới 1★ lẻ → bán được,
   // tới gần mua lại (1★ bán không lỗ). Trước 19/12/2026 tool không khoanh mà mua rồi cũng không bảo bán: người chơi thấy khó hiểu,
   // và 17/12 từng ôm Yone + Bard 17v trên ghế từ Cấp 7.
   const tam = b === sel && typeof tamMua === "function" ? tamMua().s : null;
   const le = x => HAVE[x] === 1 && (typeof soBan !== "function" || soBan(x) < 2);
-  const xa = new Set(tam ? [...curSet].filter(x => HAVE[x] && !tam.has(x) && le(x)) : []);
+  const xa = new Set(tam ? [...curSet].filter(x => HAVE[x] && !tam.has(x) && le(x) && !(dp.has(x) && conThieu)) : []);
   const extra = Object.keys(HAVE)
     .filter(x => HAVE[x] && COST[x] && COST[x] < 5 && (!curSet.has(x) || xa.has(x)) && !keepU.has(x) && !tamSet.has(x))
     .sort((a, b2) => COST[a] - COST[b2] || a.localeCompare(b2));
-  return { extra, tamMap, xa, gom };
+  return { extra, tamMap, xa, gom, dp };
 }
 
 // Ai CẦM HỘ đồ của tướng u (chưa mua được u)? Cùng vai (đỡ đòn / sát thương) trước, rồi:
@@ -434,9 +438,9 @@ function renderTrk() {
     ? `<div class="recb" style="--c:${BR[rec.b][1]}"><div><b>💡 Nên đổi sang ${esc(BR[rec.b][0])}</b><small>${esc(rec.why)}</small></div><button type="button" data-go="${rec.b}">Đổi ngay ▶</button></div>`
     : "";
 
-  const { extra, tamMap, xa } = tuongThua(sel, actTasks);
+  const { extra, tamMap, xa, dp: dpThua } = tuongThua(sel, actTasks);
   const sellBox = extra.length
-    ? `<div class="sellb"><b>${STG <= 2 ? "Xoay từ đội tạm: bán DẦN tướng thừa (có tướng của bài thay vào mới bán)" : "Bán tướng thừa (tích 50v)"}</b><div class="sb-l">${extra.map(x => `<button type="button" data-sell="${esc(x)}"${xa.has(x) ? ' class="xa"' : ""} title="${xa.has(x) ? `${esc(x)}: bài có dùng nhưng còn xa, mới 1★ → bán lấy vàng, tới gần mua lại. ` : ""}Bấm sau khi đã bán ${esc(x)} trong game">${pic(x)}<span>${esc(x)}</span><i>Đã bán ✕</i></button>`).join("")}</div></div>`
+    ? `<div class="sellb"><b>${STG <= 2 ? "Xoay từ đội tạm: bán DẦN tướng thừa (có tướng của bài thay vào mới bán)" : "Bán tướng thừa (tích 50v)"}</b><div class="sb-l">${extra.map(x => `<button type="button" data-sell="${esc(x)}"${xa.has(x) ? ' class="xa"' : ""} title="${xa.has(x) ? (dpThua.has(x) ? `${esc(x)}: ô của nó đã có con khác đứng và sân đã đủ người, mới 1★ → bán lấy vàng. ` : `${esc(x)}: bài có dùng nhưng còn xa, mới 1★ → bán lấy vàng, tới gần mua lại. `) : ""}Bấm sau khi đã bán ${esc(x)} trong game">${pic(x)}<span>${esc(x)}</span><i>Đã bán ✕</i></button>`).join("")}</div></div>`
     : "";
 
   const pivList = (STG === 4 || STG === 5) ? (PIVOT[sel] || []) : [];
@@ -490,10 +494,11 @@ function renderTrk() {
     + (typeof lapOHtml === "function" ? lapOHtml() : "") + craftBox + choAiHtml(P) + giuHtml(P) + (sapCho ? "" : cho) + chk
     + (nx ? `<h4>Đồ cần ghép tiếp</h4>${nx}` : P.want.length ? "" : `<div class="sm" style="margin-top:6px">✓ Đủ hết đồ chính!</div>`)
     + `<h4>Tướng trong bài <span style="text-transform:none">(${us.filter(x => HAVE[x]).length}/${us.length} · bấm lần 2 = 2★)</span></h4>`
-    + `<div class="tg">${us.map(x => {
+    + timHtml("tu", "tìm tướng (cả ngoài bài)… rồi Enter")
+    + `<div class="tg" data-timbox="tu">${us.map(x => {
       const st = HAVE[x] || 0;
       const tip = st >= 2 ? `${x} (đã ${st}★ — bấm để ${st === 2 && can3(x) ? "đánh dấu 3★" : "bỏ"})` : st === 1 ? `${x} (1★ — bấm đánh dấu 2★)` : `${x} (${COST[x]}v — bấm nếu đã có)`;
-      return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" title="${esc(tip)}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>${st}★</b>` : ""}</button>`;
+      return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" data-ten="${esc(x)}" title="${esc(tip)}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>${st}★</b>` : ""}</button>`;
     }).join("")}</div>`
     + ngoaiBaiHtml(us)
     + (shopRaIcons(12) ? `<h4${tipA("TFT Coach tự đếm số lần mỗi tướng hiện ở shop từ đầu trận. Hiện nhiều = sau này roll dễ ra. Viền màu = tướng mở bài của bài đó.")}>🔁 Shop hay ra</h4><div class="shr">${shopRaIcons(12)}</div>` : "")
@@ -606,7 +611,8 @@ trk.addEventListener("change", e => {
   }
 });
 
-trk.addEventListener("toggle", e => { if (e.target.tagName === "DETAILS") { TRK[e.target.dataset.dk || "det"] = e.target.open; saveT(); } }, true);
+// (ngăn có data-mo do drawer.js nhớ; ngăn ô tìm kiếm tự mở (timmo) thì không nhớ)
+trk.addEventListener("toggle", e => { const d = e.target; if (d.tagName === "DETAILS" && !d.dataset.mo && !d.dataset.timmo) { TRK[d.dataset.dk || "det"] = d.open; saveT(); } }, true);
 document.getElementById("bTrk").onclick = () => { TRK.open = !TRK.open; saveT(); renderTrk(); };
 addEventListener("resize", renderTrk);
 renderTrk();

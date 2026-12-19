@@ -11,6 +11,7 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 
 ## Tool làm được gì (tóm tắt)
 
+- **Ô tìm kiếm 🔍 (19/12/2026):** 3 chỗ nhập có ô tìm: `Bắt đầu trận` (mảnh đồ, tộc, tướng), phần tướng của `Bảng theo dõi` (kể cả tướng ngoài bài), `Bảng đồ`. Gõ không dấu cũng được, Enter = bấm ô đầu tiên còn khớp, Esc = xóa. Lưới nhập mới muốn có tìm kiếm: `timHtml(id, gợi ý)` + `data-timbox="id"` trên khối + `data-ten="tên"` trên từng ô (`html/app/tree.js`).
 - **Chốt bài khi đủ dữ kiện:** hộp `Bắt đầu trận` hiện dòng "Dữ kiện chốt bài" (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra). Chưa đủ thì tool chỉ nói "nghiêng về", chưa bảo chốt.
   - **Từ 17/12/2026:** đủ dữ kiện (gồm cả qua vòng đi chợ 2-4) **và** có 1 bài hơn hẳn (`HON_HAN`) mới bảo chốt; hạn chót vòng 3-2. Điểm từng bài (`wtpEval` trong `drawer.js`) so với **mức trúng tình cờ** của số tướng / mảnh đồ đang cầm, để bài có nhiều tướng mở bài rẻ không lấn bài khác. Trọng số do AI đặt. Thử lại bằng trận giả: xem PROJECT_MEMORY mục 4m.
 - **Shop hay ra:** `chup.py` đếm số lượt mỗi tướng hiện ở shop (`seen`). Tướng phải mở khóa thì bỏ lượt hiện đầu tiên.
@@ -184,6 +185,7 @@ Trong `AB[k]` còn có `kieu`: `"fast9"` / `"chuan"` / `"reroll"` (quyết đị
 - **Ảnh tướng:** `face(n)` trong `data-comps.js` đoán mã ảnh MetaTFT là `da_<tên>19`. Tướng có mã khác (Akali → `da_akalikda19`, Renata → `da_renataglasc19`, Seraphine → `da_seraphine19_indie`, Nunu) phải thêm vào `IMGU`. Thêm tướng mới thì so tên với `apiName` trong file tra cứu MetaTFT.
 
 - `quet.py` không ghi tên bài, mọi thứ đến từ HTML qua cổng `18765`.
+- **Tốc độ (19/12/2026):** 1 lần quét phải xong trong vài chục ms. `tesseract` (`ocr()`) mất 0,3–1 giây mỗi lần nên CHỈ được gọi khi đã chắc có chữ cần đọc (tên thẻ lõi, thẻ Chọn Một, thẻ shop chưa có mẫu). Muốn biết "màn hình X có đang mở không" thì so mặt nạ chữ như `do_dx` (chữ "Cấp") và `co_tieu_de_chon` (chữ "Chọn Một"), đừng đọc chữ ở mọi khung hình. Kiểm tra lại bằng `quet_ms` / `quet_khung` trong dòng mốc vòng của log (mục F).
 - `data/cards.npz`: mẫu chữ tên tướng. Tướng mới chỉ cần có trong `COST` là `quet.py` **tự học** sau vài lần thấy trên shop. Không cần sửa tay.
 - Vòng / cấp (`read_round`, `read_level` trong `quet.py`): dùng chung bộ mẫu chữ số `_SO_HEX`. Vòng: tìm mẫu `số - gạch - số` trong `VONG_BOX` (giai đoạn 1 chữ nằm lệch phải vì thanh ngắn hơn; số 1 nhận theo bề rộng 5–6 điểm). Cấp: số ngay sau 3 chữ `Cấp` (`CAP_CHU`, `CAP_BOX`, cộng độ lệch `dx` của shop) nên **chỉ đúng với game tiếng Việt**. Thanh vòng mờ đi lúc chọn lõi / đi chợ: khi đó giữ số cũ. Khung khoanh nút Mua XP / Đổi lại (`NUT_XP`, `NUT_DOI`) không vẽ khi nút bị bảng bán tướng che (`_nut_hien`).
 - XP (`read_xp`, 14/12/2026): phông chữ XP khác phông vàng nên có bộ mẫu riêng `_XP_HEX` (ảnh xám 11×9 của từng chữ số, gom từ 457 khung của 6 trận). Mẫu số (`XP_MAX`: Cấp 4 → 10, 5 → 20, 6 → 36, 7 → 60, 8 → 68, 9 → 68) phải khớp đúng thì mới nhận. Riot đổi số XP cần lên cấp thì sửa `XP_MAX`.
@@ -227,6 +229,8 @@ Mọi thứ ghi chung vào `anh/<trận>/html_log.jsonl` (ngoài trận: `anh/ht
     - Chưa chốt: `diem_bai` (điểm 4 bài đứng đầu, `✓` = đã khớp điều kiện mở bài: xem vì sao tool chưa chốt), `do_tam` (món bảo ghép / mảnh bảo giữ), `mo_bai` (tướng mở bài đang khoanh, con cho ra sân tích).
     - `sao`: tướng đã 2★ / 3★ (`"Kayn:2,Jax:2"`). `da_ghep` có thể có khóa `"@Nasus | da_crownguard"` = món đang nằm trên Nasus (không phải 1 món mới).
   - Thêm từ 19/12/2026 tối (máy quét): dòng mốc vòng có `doi_shop_vong_truoc` = số lần bấm Đổi lại đếm được trong vòng vừa xong (bấm thật nhanh có thể đếm hụt: coi là "ít nhất"). `nhac` có thêm loại `khong_roll` / `giu_vang` lúc CHƯA chốt ở giai đoạn 2. Trang gửi thêm `aug.mo` + `aug.mo_ten` (nhãn "★ MUA · mở bài Jhin") và `aug.tam` (nhãn "MUA TẠM · lấp ô trống").
+
+  - Thêm từ 19/12/2026 đêm (máy quét): dòng mốc vòng có **tốc độ quét của vòng vừa xong**: `quet_ms` (trung bình 1 lần quét, gồm chụp màn hình + đọc), `quet_max` (lần chậm nhất), `quet_lan` (số lần quét), `quet_khung` (số lần quét lâu hơn 0,5 giây, chỉ ghi khi có). Bình thường `quet_ms` khoảng 40–70; `quet_max` vài trăm ms là lúc đọc chữ thẻ lõi / thẻ Chọn Một (bình thường). `quet_khung` lớn hoặc `quet_ms` vài trăm = máy quét lại bị khựng, tìm lệnh `ocr()` nào đang chạy ở mọi khung hình. `/live` cũng trả `quet_ms` của lần quét gần nhất.
 
 Khi thêm bài mới: **đổi `COMP_VER`** để log phân biệt được bản cũ / mới. Khi thêm loại thông tin mới, ghi thêm khóa mới, **đừng đổi tên khóa cũ**.
 

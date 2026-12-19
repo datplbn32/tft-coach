@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_19_giumanh";
+const COMP_VER = "top7_19_timkiem";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 const COMP_KEYS = Object.keys(BR).join(",");
@@ -36,6 +36,75 @@ const MOBI = () => innerWidth <= 700;
 const _LIVE_PORT = (location.search.match(/[?&]liveport=(\d{4,5})\b/) || [])[1];
 const LIVE_URL = _LIVE_PORT ? "http://127.0.0.1:" + _LIVE_PORT
   : location.protocol === "http:" && location.port === "18765" ? location.origin : "http://127.0.0.1:18765";
+
+// ===== Ô tìm kiếm cho các lưới nhập liệu (tướng / đồ / tộc) =====
+// Người chơi (19/12/2026): "các ô nhập liệu ở web nên có tìm kiếm". Mỗi lưới có 1 ô 🔍, gõ không dấu cũng được ("thu tuong", "ksante").
+// Enter = bấm ô ĐẦU TIÊN còn khớp rồi xóa chữ để gõ con tiếp theo · Esc = xóa chữ.
+// Ô / nút muốn tìm được thì có data-ten="tên"; khối chứa chúng có data-timbox="<id ô tìm>" (thêm data-timkieu="mo": làm mờ thay vì ẩn).
+// Trang vẽ lại liên tục (innerHTML) nên chữ đang gõ nằm ở TIM; mỗi lần trang đổi thì lọc lại và trả con trỏ về ô đang gõ.
+const TIM = {};
+let TIM_F = null;
+const boDau = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
+function timHtml(id, goi) {
+  return `<input type="search" class="tim" data-tim="${id}" placeholder="🔍 ${esc(goi)}" value="${esc(TIM[id] || "")}" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="${esc(goi)}">`;
+}
+function timKhop(ten, q) {
+  const t = boDau(ten), ql = q.replace(/[^a-z0-9]/g, "");
+  return q.split(/\s+/).filter(Boolean).every(w => t.includes(w)) || (ql.length >= 2 && t.replace(/[^a-z0-9]/g, "").includes(ql));
+}
+function timAp() {
+  document.querySelectorAll("input.tim").forEach(inp => {
+    const id = inp.dataset.tim, q = boDau(TIM[id] || "").trim();
+    let n = 0;
+    document.querySelectorAll(`[data-timbox="${id}"]`).forEach(box => {
+      const mo = box.dataset.timkieu === "mo";
+      box.querySelectorAll("[data-ten]").forEach(el => {
+        const ok = !q || timKhop(el.dataset.ten, q);
+        if (ok) n++;
+        el.classList.toggle(mo ? "tim-mo" : "tim-an", !ok);
+        el.classList.toggle("tim-co", !!q && ok);
+      });
+      // Ngăn gập có ô khớp thì tự mở (đánh dấu timmo để không ghi nhớ là người chơi mở); xóa chữ thì gập lại
+      [...box.querySelectorAll("details"), box.closest("details")].forEach(d => {
+        if (!d || d.contains(inp)) return;
+        const co = !!q && !!d.querySelector("[data-ten].tim-co");
+        if (co && !d.open) { d.dataset.timmo = "1"; d.open = true; }
+        else if (!co && d.dataset.timmo && d.open) d.open = false;
+      });
+    });
+    inp.classList.toggle("tim-0", !!q && !n);
+  });
+  if (TIM_F) {
+    const inp = document.querySelector(`input.tim[data-tim="${TIM_F}"]`);
+    if (inp && document.activeElement !== inp && inp.offsetParent) {
+      inp.focus({ preventScroll: true });
+      try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {}
+    }
+  }
+}
+const laTim = t => !!(t && t.classList && t.classList.contains("tim"));
+document.addEventListener("input", e => { if (laTim(e.target)) { TIM[e.target.dataset.tim] = e.target.value; TIM_F = e.target.dataset.tim; timAp(); } });
+document.addEventListener("focusin", e => { if (laTim(e.target)) TIM_F = e.target.dataset.tim; });
+document.addEventListener("focusout", e => { if (laTim(e.target) && e.relatedTarget) TIM_F = null; });
+document.addEventListener("pointerdown", e => { if (!laTim(e.target)) TIM_F = null; }, true);
+document.addEventListener("keydown", e => {
+  const t = e.target;
+  if (!laTim(t)) return;
+  const id = t.dataset.tim;
+  if (e.key === "Escape") { TIM[id] = t.value = ""; timAp(); e.preventDefault(); return; }
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (!boDau(TIM[id] || "").trim()) return;
+  let el = null;
+  for (const box of document.querySelectorAll(`[data-timbox="${id}"]`)) { el = box.querySelector("[data-ten].tim-co"); if (el) break; }
+  if (!el) return;
+  const nut = el.matches("button") ? el : el.querySelector("button, input[type=checkbox]");
+  TIM[id] = t.value = "";
+  TIM_F = id;
+  if (nut) nut.click();
+  timAp();
+});
+new MutationObserver(() => timAp()).observe(document.documentElement, { childList: true, subtree: true });
 
 let PICK = loadJSON("tftPick", {});
 let DONE = loadJSON("tftDone", {});
@@ -179,6 +248,29 @@ function itemIcons(name, items, holdFor) {
 }
 
 // ===== 3. Gợi ý tướng tạm & ô tướng (chip) =====
+// Ô 2 lựa chọn ("Varus / Galio") mà đang cầm CẢ HAI: 1 con giữ ô (pickedOf), con kia là "dự phòng" của cấp này.
+// Dự phòng KHÔNG tính là đang đứng sân: nó được đứng tạm ô còn thiếu của cấp (hơn tướng ngoài bài cùng số sao), và chừng nào
+// cấp này còn ô chưa có tướng thật thì tool không bảo bán nó (tracker.js tuongThua).
+// (19/12/2026, trận Kayle Cấp 5: có Galio + Varus, thiếu Camille → bàn cờ vẽ Varus mà "Bán tướng thừa" lại ghi Varus.)
+function duPhong(n) {
+  const giu = new Set(), dp = new Set();
+  if (!n) return dp;
+  n.ch.forEach(c => {
+    const ps = split(c[0]);
+    if (ps.length < 2) { giu.add(ps[0]); return; }
+    const p = pickedOf(c[0]);
+    if (p) giu.add(p);
+    if (!p || !HAVE[p]) return;
+    ps.forEach(x => { if (x !== p && HAVE[x] && COST[x]) dp.add(x); });
+  });
+  giu.forEach(x => dp.delete(x));
+  return dp;
+}
+// Tướng tính là ĐANG ĐỨNG SÂN ở cấp n (không được chọn làm người đứng tạm nữa): tướng của các ô (trừ con dự phòng) + người thay sớm + ô tự chọn
+function dangDung(n, swMap) {
+  const dp = duPhong(n);
+  return new Set([...n.ch.flatMap(c => split(c[0])).filter(x => !dp.has(x)), ...swMap.values(), ...fillers(n)]);
+}
 function tempSub(n, u, onBoard, usedSubs) {
   // Tướng đang KHÓA: người đứng thay lấy theo bàn cờ "Chưa mở" (unlock.js) để thẻ và bàn cờ nói cùng 1 người
   if (locked(u)) {
@@ -210,7 +302,8 @@ function tempSub(n, u, onBoard, usedSubs) {
   // Nhiều sao hơn trước, rồi cùng vai (đỡ đòn / sát thương), rồi con của bài. Trước 19/12/2026 chỉ tướng của bài mới được đứng tạm:
   // trận Jhin 19/12 vừa chốt ở Cấp 5 là tool bảo bán cả 3 con 2★, sân còn toàn 1★, máu 86 → 9. Thứ tự do AI đặt.
   const cuaBai = new Set([...later, ...prev]);
-  const sm = x => (typeof manhU === "function" ? manhU(x, HAVE[x]) : (HAVE[x] || 0) * .6) + (laTruoc(x) === front ? .2 : 0) + (cuaBai.has(x) ? .15 : 0);
+  const dp = duPhong(n);      // con dự phòng của chính cấp này (guide có ghi tên): hơn tướng ngoài bài cùng số sao. Mức +.5 do AI đặt.
+  const sm = x => (typeof manhU === "function" ? manhU(x, HAVE[x]) : (HAVE[x] || 0) * .6) + (laTruoc(x) === front ? .2 : 0) + (cuaBai.has(x) ? .15 : 0) + (dp.has(x) ? .5 : 0);
   const manhNhat = Object.keys(HAVE).filter(x => HAVE[x] && COST[x] && COST[x] < 5 && !onBoard.has(x) && !usedSubs.has(x) && !locked(x))
     .sort((a, b) => sm(b) - sm(a) || COST[b] - COST[a] || a.localeCompare(b))[0];
   const owned = early5[0] || thayCu || manhNhat;
@@ -279,7 +372,7 @@ function subsOf(n) {
   const out = new Map(), trong = [];
   if (!n || !SLOTS[n.row]) return { tam: out, trong };
   const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
-  const onBoard = new Set([...n.ch.flatMap(c => split(c[0])), ...swMap.values(), ...fillers(n)]);
+  const onBoard = dangDung(n, swMap);
   const usedSubs = new Set();
   n.ch.forEach(c => {
     if (swMap.get(PICK[c[0]] || c[0])) return;
@@ -408,7 +501,7 @@ function board0(n) {
   const real = n.ch;
   const fillLabel = "Tự chọn";
   const swMap = new Map(swapPairs(n).map(([x, a]) => [x, a]));
-  const onBoard = new Set([...real.flatMap(c => split(c[0])), ...swMap.values(), ...fillers(n)]);
+  const onBoard = dangDung(n, swMap);
   const usedSubs = new Set();
   const futIt = x => futureItems(n, x);
 
@@ -735,8 +828,16 @@ function hexGridHtml(n) {
   }
   const tenDo = f => (typeof itTen === "function" ? itTen(f) : f);
   const occ = new Map();
-  const trenBan = new Set(hd.u.flatMap(x => split(x[2])));
-  hd.u.forEach(([r, c, raw]) => occ.set(r + "," + c, raw));
+  // Bàn cờ ghi 1 tên ("Varus") nhưng ô của cấp là 2 lựa chọn ("Varus / Galio"): vẽ con ĐANG GIỮ ô đó (pickedOf), để bàn cờ,
+  // thẻ cấp và "Bán tướng thừa" nói cùng một điều. Con còn lại (dự phòng) chỉ hiện nếu đang đứng tạm ô khác.
+  const coTren = new Set(hd.u.flatMap(x => split(x[2])));
+  const oCua = raw => {
+    if (raw.includes(" / ") || !COST[raw]) return raw;
+    const c = n.ch.find(q => q[0].includes(" / ") && split(q[0]).includes(raw));
+    return c && split(c[0]).every(x => x === raw || !coTren.has(x)) ? c[0] : raw;
+  };
+  const trenBan = new Set(hd.u.flatMap(x => { const o = oCua(x[2]), p = o.includes(" / ") ? pickedOf(o) : ""; return p && HAVE[p] ? [p] : split(o); }));
+  hd.u.forEach(([r, c, raw]) => occ.set(r + "," + c, oCua(raw)));
   const sx = 50, sy = 41, pad = 6;
   const cells = [];
 
