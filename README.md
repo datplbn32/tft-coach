@@ -29,7 +29,7 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
   - lượt chọn lõi (2-1 / 3-2 / 4-2) lấy theo vòng đọc được, không còn đoán theo cấp;
   - luật "bài reroll chưa đủ 50v" dùng cấp thật, không phụ thuộc ô người chơi đang bấm.
   - Mốc lên cấp lấy từ chữ đầu dòng của `RT[k][i]` (không có thì `ROWS[i].r`), hàm `capMoc` trong `html/app/items.js`.
-- **Bài reroll chưa đủ 50 vàng (12/12/2026):** bài có `AB[k].kieu === "reroll"` (trước là Neeko, đã bỏ 13/12/2026) ở Cấp 5 tới cấp reroll (`AB[k].rrCap`, mặc định 6: Ashe Cấp 5–6, Illaoi / Baron Cấp 5–7) mà vàng dưới 50 và máu trên 40 → `Bảng theo dõi` ghi "CHƯA đổi shop, còn thiếu Nv", và `quet.py` khoanh cam nút **Đổi lại** trong game. Lý do: trận 11/12 người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không chạm 50v.
+- **Bài reroll chưa đủ 50 vàng (12/12/2026):** bài có `AB[k].kieu === "reroll"` (trước là Neeko, đã bỏ 13/12/2026) ở Cấp 5 tới cấp reroll (`AB[k].rrCap`, mặc định 6; Illaoi / Baron Cấp 5–7; Ashe Reroll Cấp 5–6 đã bỏ 19/12/2026) mà vàng dưới 50 và máu trên 40 → `Bảng theo dõi` ghi "CHƯA đổi shop, còn thiếu Nv", và `quet.py` khoanh cam nút **Đổi lại** trong game. Lý do: trận 11/12 người chơi đổi shop từ 42v xuống 6v ở 3-2, cả trận không chạm 50v.
 - **Máy tính và điện thoại dùng chung dữ liệu (12/12/2026):** mọi trang đang mở gửi trạng thái (bài, cấp, tướng, đồ, lõi…) lên `chup.py` (`POST /state`) và tải về khi trang khác đổi (`/live` có `state_rev`, `state_by`; `GET /state`). Code ở cuối `html/app/live.js` (`stSnap`, `stApply`, `stPush`). Trạng thái chỉ nằm trong bộ nhớ của `chup.py`: đóng TFT Coach thì mỗi máy quay về bản lưu riêng của nó. Riêng việc bảng mở / đóng, nằm trái / phải (`TRK`) là của từng máy.
 - **Phần đồ dạng hình (14/12/2026):** người dùng lười đọc chữ, nên phần đồ trong `Bảng theo dõi` chủ yếu là **hình**; chữ giải thích nằm trong `data-tip` và chỉ hiện khi rê chuột (máy tính) hoặc chạm (điện thoại) (`#tipbox`, đoạn đầu `html/app/items.js`). Gồm:
   - **Bảng ghép đồ** kiểu "item cheat sheet" (`bangGhepHtml`): hàng trên = mảnh đang có (bấm để thêm, `−` để bớt), ô = đồ ghép ra; viền vàng = đồ chuẩn của bài, sáng xanh = ghép được ngay, mờ = bài không dùng. Thay ô "Mảnh đồ đang có" cũ.
@@ -72,7 +72,7 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 
 # Checklist thêm / bỏ đội hình (dành cho AI)
 
-Mỗi bài có một **mã 2 chữ** (ví dụ `mk`, `sm`, `jh`, `ah`). Gần như mọi bảng dữ liệu dùng mã này làm khóa.
+Mỗi bài có một **mã 2 chữ** (ví dụ `mk`, `sm`, `jh`). Gần như mọi bảng dữ liệu dùng mã này làm khóa.
 **Thiếu một bảng là tool lỗi im lặng:** thẻ trống, cây mất cột, lõi bị báo "sai bài".
 Làm đủ từng mục dưới đây, rồi chạy bước **Kiểm tra** ở cuối.
 

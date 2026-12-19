@@ -5,11 +5,12 @@
 - Trước đó: Patch 19.1c (≈8–9/12/2026).
 - 19.1c ảnh hưởng 4 bài: ⬆ Pentakill 15/35/40%, Morde 1250 Máu (Kayle cũng tăng ở 19.1b) · ⬇ Smeech ST diện rộng 315/475→225/350 (bù Ionic Spark 5 mạnh hơn) · ⬇ Vayne chống chịu 50%→40%, TF Tứ Quý 8v→6v · ⬇ Zeri xuyên giáp 40%→35%.
 - Đồ 19.1c: ⬆ Cuồng Đao/Mũ Phù Thủy 60%, Shojin 18%, Bùa Xanh, Ionic Spark, Crownguard · ⬇ Huyết Kiếm 15%, The Collector.
-- Thứ tự ưu tiên trong tool (cột cây, phím 1–6, thẻ Chọn Lõi) từ 14/12/2026: **jh → ah → ky → jv → mk → sm** (bậc S trước, rồi bậc A của MetaTFT). Đã bỏ `vn`, `zc` (14/12), `nk` (13/12), `zv` (11/12). Chi tiết ở mục 4h. Thêm/bỏ bài: làm theo checklist trong `README.md`.
+- Thứ tự ưu tiên trong tool (cột cây, phím 1–5, thẻ Chọn Lõi) từ 19/12/2026: **jh → ky → jv → mk → sm** (đều bậc A của MetaTFT). Đã bỏ `ah` Ashe Reroll (19/12, mục 4r), `vn`, `zc` (14/12), `nk` (13/12), `zv` (11/12). Chi tiết ở mục 4h. Thêm/bỏ bài: làm theo checklist trong `README.md`.
 
 ## 2. Thói quen & Yêu cầu của người chơi
 - Người mới chơi, không phải lập trình viên, **lười đọc chữ dài** → mọi hướng dẫn trên tool phải **siêu ngắn gọn (1 dòng/ý)**, chỉ rõ từng bước.
-- Chơi linh hoạt bộ **6 bài thường + 4 bài có điều kiện** (mục 3, 4j, 4k), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
+- **Không thích bài reroll** (19/12/2026, nguyên văn: "bỏ các bài reroll đi, mình không thích chơi"): đã bỏ Ashe Reroll dù là bậc S. **Đừng thêm bài reroll nào nữa** (kể cả K/DA Qiyana reroll Cấp 6, Vệ Sĩ Jax). `il` / `bn` (bài 🎲 tự chế, roll Cấp 7) còn giữ, đang chờ người chơi trả lời có bỏ luôn không.
+- Chơi linh hoạt bộ **5 bài thường + 4 bài có điều kiện** (mục 3, 4j, 4k), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
 - Người chơi **rất khó chịu khi AI đọc sai ảnh guide hoặc nói bừa**: trước khi sửa số liệu của một bài phải mở lại ảnh guide và đối chiếu từng chi tiết (mốc lên cấp, số vàng roll, số sao, đồ). Không chắc thì nói rõ là chưa chắc.
 - Bố cục giao diện:
   - Bên phải mỗi cấp: bàn cờ **lục giác 4×7 (`Xếp đội hình`)** kèm hộp xanh **`Làm gì ngay lúc này`** ngay phía dưới.
@@ -17,8 +18,8 @@
   - Phân biệt rõ `1★ đủ` vs `★★` (tướng 4–5v phụ chỉ cần 1★ là ngừng khoanh shop).
   - Tool **Chọn Lõi** (HTML + quét trực tiếp `quet.py`) tự nhận diện lõi mở bài ở 2-1 và tự chấm điểm / đuổi lõi sai tộc ngay khi chọn nhánh.
 
-## 3. Bộ 10 đội hình (Blitz 19.1b–19.1c; `ah`, `jv` lấy từ MetaTFT + TFTAcademy, xem mục 4h; `gf`, `io` là bài có điều kiện, xem mục 4j; `il`, `bn` là bài có điều kiện tự chế, xem mục 4k)
-> **Bộ bài hiện tại (16/12/2026): `jh`, `ah`, `ky`, `jv`, `mk`, `sm`, và 4 bài có điều kiện `gf`, `io`, `il`, `bn`.** Mô tả `vn`, `zc`, `nk`, `zv` bên dưới là bài ĐÃ BỎ, chỉ để tra cứu.
+## 3. Bộ 9 đội hình (Blitz 19.1b–19.1c; `jv` lấy từ MetaTFT + TFTAcademy, xem mục 4h; `gf`, `io` là bài có điều kiện, xem mục 4j; `il`, `bn` là bài có điều kiện tự chế, xem mục 4k)
+> **Bộ bài hiện tại (19/12/2026): `jh`, `ky`, `jv`, `mk`, `sm`, và 4 bài có điều kiện `gf`, `io`, `il`, `bn`.** Mô tả `ah`, `vn`, `zc`, `nk`, `zv` bên dưới là bài ĐÃ BỎ, chỉ để tra cứu.
 > **Đã bỏ `zv` Zeri Vi (11/12/2026)**: Fast 10 khó, Zeri bị giảm ở 19.1c. Mô tả cũ bên dưới chỉ để tham khảo, không còn trong tool.
 1. **`sm` — Smeech Session (Ionic Spark Jazz Jinx · Fast 9, xả chính ở Cấp 8 · TB C9 2.58 / C10 1.90)**
    - **When to play**: Lõi `Tận Hưởng Nào` / `Song Sát Tốc Hành` / `May Mắn Nhân Bốn`, mở `3 Ionic Spark` (`Elise · Yunara · Annie`) hoặc đồ `Cung · Đai · Nước Mắt`. **Bài dự phòng khỏe nhất** khi không có lõi đặc thù của 3 bài kia.
@@ -240,3 +241,10 @@
 - **Illaoi ra sân sớm (người chơi, 19/12 chiều: "cho illao lên tích nhiệm vụ trước thì ngon hơn"):** Illaoi chỉ tích Danh Vọng khi đứng sân và tung chiêu, mà bản đầu để Illaoi ngồi hàng ✋. Giờ `SANTOP[b].raSan` (hiện chỉ `il: ["Illaoi"]`) + `santopRaSan()`: đội 🛡 Giữ máu xếp con này vào trước (nhãn tím "tích"), ô "🎲 Đang gom" có thẻ **RA SÂN**. Bài `bn` chưa đặt `raSan` (chưa rõ Malzahar có cần đứng sân trước khi đủ nhạc cụ không). Bản trang `top1_19_gom2`.
 - **Cài lúc đang trong trận:** 19/12 người chơi đang ở vòng 1-3 vẫn bảo "Cài luôn đi / đừng chần chừ". Cách hiểu của AI: sửa xong thứ người chơi vừa nhờ thì cài luôn rồi nhắc bấm F5, đừng hỏi lại; việc xóa dữ liệu đã tick (thêm / bỏ bài) thì vẫn nói trước.
 - Thử trên bản sao (người chơi đang trong trận): 3.000 ca đã chốt + 500 ca chưa chốt, so với bản cũ: khoanh chỉ thêm mảnh 🎲, bán chỉ thêm con xa 1★, không con nào vừa khoanh vừa bảo bán; `kiemBai` 10 bài thiếu 0. **Chưa thử trong trận thật.** Bản trang `top1_19_gom`.
+
+## 4r. 19/12/2026 chiều: BỎ bài Ashe Reroll (`ah`)
+- Người chơi (nguyên văn): "với bỏ các bài reroll đi, mình không thích chơi". Trước đó chơi Ashe Reroll 2 trận: hạng 4 (mục 4p) và trận 19/12 lúc 1 giờ (4-6 còn 13 máu, 0 vàng, nhật ký không có hạng).
+- **Đã bỏ `ah`** theo checklist README: `BR`, `WTP`, `POS`, `HEX`, `NOW_TIPS`, `RT`, `N` (8 ô, đánh lại số cột `c` cho 8 bài sau), `HOLD`, `TASKS` (kbah, asah, llah, zcah, tlah) + `LOCKT` + `MOKHOA` + `THAY`, `GOI`, `ECO`, `ECOKT`, `CAP10`, `EMB`, `GRP`, `META`, `METAL`, `IR`, `CARRY`, `TANKFIRST`, `AB`, `TRB`, `AUGFIT`, `AUGSETUP`, `AUGSRC`, lời dặn `ROWS`, `FLEX`, `helpHtml`, thẻ `<title>` (9 Bài). Giữ lại dữ liệu theo TÊN TƯỚNG (`COST`, `UTR`, `UB.Ashe`, `LHINT` của Ashe / Kobuko / Lulu / Taliyah): vẫn đúng với game, đội giữ máu còn dùng.
+- Còn 5 bài thường (đều bậc A): `jh` → `ky` → `jv` → `mk` → `sm`, phím 1–5; 🎲 `gf`, `io`, `il`, `bn` phím 6–9. Tool không còn bài bậc S nào: 2 bài bậc S còn lại của MetaTFT (Vệ Sĩ Jax, K/DA Qiyana) đều là reroll.
+- **Chưa rõ:** `il` (Draven + Kai'Sa 3★) và `bn` (Malzahar + Syndra 3★) cũng roll ở Cấp 7 (`kieu:"reroll"`, `rrCap:7`). Người chơi vừa nhờ sửa Illaoi nên AI giữ 2 bài này và hỏi lại.
+- Đã thử trên bản sao (`?nolive=1`): `grep '\bah\b' html/app/*.js` không còn kết quả, `kiemBai()` thiếu 0, không lỗi console, 9 bài × 8 cấp vẽ đủ, phím 1–9 đúng cột, lúc chưa chốt cầm Ashe / Lulu vẫn xếp đội giữ máu được. Bản trang `top9_19_boashe`. **Cài bản này thì dữ liệu đã tick bị xóa** (danh sách mã bài đổi).

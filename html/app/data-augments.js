@@ -189,26 +189,6 @@ const AB={
   txt:"Kayle Pentakill Rock (Fast 9): không bắt buộc lõi. Ưu tiên Lò Rèn Thần Thoại, Ấn Đồ Tể, Nhất Thống, Lõi Kinh Tế/XP và Đồ Gậy/Cung/Đai!",
   stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Bậc A · TB 4.25 · Sắt–Vàng TB 4.15 (2 số này tải 19/12, sau bản vá 18/12) · dừng ở Cấp 8 TB 5.78 · tới Cấp 9 TB 3.69 · Cấp 10 TB 2.12"
  },
- ah:{
-  kieu:"reroll",
-  tr:["Beach Pop","Hyperpop","Juggernaut","Choreographer","Swiftstriker","Arcanist"],
-  rec:[
-   ["Death by a Thousand Cuts","★ TFTAcademy khuyên (#1) · lõi Tốc Kích"],
-   ["Trade Sector","★ TFTAcademy khuyên (#2)"],
-   ["Flowing Tears","★ TFTAcademy khuyên (#3)"],
-   ["Cybernetic Uplink","TFTAcademy khuyên"],
-   ["Seraphim's Staff","TFTAcademy khuyên"],
-   ["All That Shimmers","TFTAcademy khuyên"],
-   ["Prismatic Ticket","TFTAcademy khuyên"],
-   ["Solo Plate","TFTAcademy khuyên"]
-  ],
-  avoid:[],
-  pri:["Items","Econ","Combat"],
-  advEarly:"Ashe Reroll (2-1 / 3-2): ưu tiên Trang bị rồi Kinh tế (TFTAcademy). Lõi guide khuyên: Ngàn Nhát Cắt, Khu Giao Dịch, Lệ Lưu Ly, Trượng Đại Thiên Sứ, Kim Long Lấp Lánh, Vé Kim Cương.",
-  advLate:"Ashe Reroll (4-2): ưu tiên Chiến đấu hoặc Trang bị cho Ashe + Lulu + Annie.",
-  txt:"Ashe Reroll (reroll Cấp 6): không bắt buộc lõi. Loại lõi theo TFTAcademy: Trang bị → Kinh tế → Chiến đấu.",
-  stat:"MetaTFT 19.2 (3 ngày, Bạch Kim+): Ashe reroll Cấp 6 · Bậc S · TB 4.10 · Sắt–Vàng TB 3.95 · dừng ở Cấp 7 TB 5.23 · tới Cấp 8 TB 3.33 · Cấp 9 TB 2.25"
- },
  gf:{
   kieu:"fast9",
   tr:["Gu Feng","Hitmaker","Manager","Bodyguard"],
@@ -336,5 +316,5 @@ const LOIH=[
  ["Classical Crown",["jh"],"Ấn Cổ Điển → đi Jhin Cổ Điển!"],
  ["Portable Forge",["ky"],"Tạo Tác cho Kayle → hợp Kayle Pentakill Rock (không cần lõi tộc)!"]
 ];
-const TRB={"Beach Pop":["ah","bn"],Hyperpop:["ah"],Choreographer:["ah"],Classical:["jh"],Encore:["jh"],Bodyguard:["jh"],Jazz:["sm","jh","ky"],"Ionic Spark":["io","sm"],"Gu Feng":["gf"],Illbeats:["sm","il"],Hitmaker:["sm","jh"],Arcanist:["sm","mk","jh","ky","ah"],Slayer:["sm","ky"],Swiftstriker:["mk","ky","ah"],Frontman:["jh","ky"],Juggernaut:["mk","ky","ah","jv"],Pentakill:["mk","ky","jv"],Rock:["mk","ky","jv"],Trickshot:["jv","il"],Renegade:["jv"]};
+const TRB={"Beach Pop":["bn"],Classical:["jh"],Encore:["jh"],Bodyguard:["jh"],Jazz:["sm","jh","ky"],"Ionic Spark":["io","sm"],"Gu Feng":["gf"],Illbeats:["sm","il"],Hitmaker:["sm","jh"],Arcanist:["sm","mk","jh","ky"],Slayer:["sm","ky"],Swiftstriker:["mk","ky"],Frontman:["jh","ky"],Juggernaut:["mk","ky","jv"],Pentakill:["mk","ky","jv"],Rock:["mk","ky","jv"],Trickshot:["jv","il"],Renegade:["jv"]};
 const TR={S:0,A:1,B:2,C:3,D:4};

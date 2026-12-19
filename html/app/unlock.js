@@ -25,13 +25,8 @@ const MOKHOA = {
   kymk: [{ cap: 7 }, { con: 4, toc: ["Pentakill", "Swiftstriker"] }],
   kyky: [{ cap: 7 }, { con: 4, toc: ["Pentakill", "Swiftstriker"] }],
   mkmk: [{ sao: 9, toc: ["Pentakill"] }],
-  kbah: [{ do: 1, u: ["Ziggs"], mon: "Lulu", s: 2 }],
-  asah: [{ do: 2, u: ["Renekton", "Taric", "Zoe"], mon: "Ashe" }],
-  llah: [{ san: ["Ziggs", "Kobuko"] }, { dem: "10 chiêu", ic: "✨", t: "Ziggs + Kobuko cùng đứng trên sân (bật 2 Hyperpop), tung chiêu tổng 10 lần" }],
-  zcah: [{ cap: 7 }, { con: 5, toc: ["Beach Pop", "Juggernaut"] }],
   zcjv: [{ cap: 7 }, { con: 5, toc: ["Beach Pop", "Juggernaut"] }],
   zcbn: [{ cap: 7 }, { con: 5, toc: ["Beach Pop", "Juggernaut"] }],
-  tlah: [{ gia: 5 }],
   samjv: [{ do: 2, u: ["Gnar"], mon: "Vayne" }],
   samjh: [{ do: 2, u: ["Katarina"], mon: "Jhin" }],
   vyjv: [{ cap: 7 }, { sao: 5, toc: ["Rock", "Trickshot"] }],
@@ -54,7 +49,6 @@ const MOKHOA = {
 //   Tool tự chọn trong danh sách: ưu tiên đội ĐỦ điều kiện để mở khóa, rồi tướng đã có, rồi thứ tự ghi ở đây.
 //   Danh sách do AI chọn theo tộc (guide chỉ vẽ đội đã mở khóa).
 const THAY = {
-  ah: { Kobuko: ["Annie", "Zoe"], Ashe: ["Renekton", "Zoe"], Lulu: ["Kobuko", "Renekton", "Zoe"], Zac: ["Renekton", "Yorick", "Braum", "Zoe"], Taliyah: ["Graves"] },
   jv: { Samira: { 1: ["Karthus"], 2: ["Annie", "Varus"], 3: ["Karthus", "Varus"], "": ["Varus", "Karthus"] }, Vayne: { 4: ["Yorick", "Varus", "Karthus"], "": ["Samira", "Varus", "Karthus"] }, Zac: { 4: ["Annie", "Yorick", "Renekton"], "": ["Renekton", "Braum", "Annie"] }, Pyke: ["Samira", "Varus"] },
   jh: { Samira: ["Lucian", "Galio", "Kennen"], Thresh: ["Katarina"], Vladimir: ["Renata"], Smeech: ["Senna", "Xayah"] },
   ky: { Kayle: ["Gnar", "Karthus"], Smeech: ["Viego"] },
