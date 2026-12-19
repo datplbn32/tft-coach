@@ -10,8 +10,6 @@ function helpHtml() {
 <li><b>5. Smeech Session (bậc A · Jazz Jinx):</b> Lõi <code>Tận Hưởng Nào / Song Sát Tốc Hành</code>, mở <code>3 Ionic Spark</code> hoặc đồ <code>Cung/Đai/Nước Mắt</code> (bài dự phòng khi không hợp bài nào ở trên).</li>
 <li><b>6. 🎲 Xayah Cổ Phong (có điều kiện · săn Top 1):</b> CHỈ chơi khi có <code>Xayah</code> <b>trước vòng đi chợ 3-4</b> + đồ <code>Nước Mắt/Kiếm B.F.</code> + đang thắng. Để Xayah trên sân suốt để mở <b>Wukong · Janna · Lee Sin</b>. Đủ 4 Cổ Phong thì chọn Cuộn: <b>Quái Thú</b> = đường lên Cấp 11 (thua 2 trận liên tiếp là bị loại), <b>Thỉnh Nguyện</b> = an toàn.</li>
 <li><b>7. 🎲 Ionic Spark (có điều kiện · săn Top 1):</b> CHỈ chơi khi ra <code>lõi Ionic Spark</code>, hoặc có 3 Ionic Spark mà 2 con đã 2★ và đang thắng. Cấp 7 mở Jinx = <b>7 Ionic Spark</b> (được vàng + Encore). Có lõi <code>Nhạc Hội Muôn Màu</code>: giữ 7 Ionic Spark 10 vòng rồi xếp đủ 10.</li>
-<li><b>8. 🎲 Illaoi Máy In Tiền (có điều kiện · reroll Cấp 7):</b> CHỈ chơi khi có <code>Illaoi 2★</code> + <code>Draven / Kai'Sa</code> sớm + đang thắng. <b>Ôm 50–70v</b>: Illaoi tung chiêu tích Danh Vọng theo vàng đang giữ, đủ thì tung chiêu ra vàng. Cấp 7 ở 3-6 rồi <b>chỉ roll phần vàng trên 50v</b> tới khi <b>Draven + Kai'Sa 3★</b>, sau đó mới lên 8 (rank thấp: về nhất 38%).</li>
-<li><b>9. 🎲 Ban Nhạc Gọi Baron (tự chế · reroll Cấp 7):</b> CHỈ chơi khi có <code>Malzahar + Syndra</code> sớm + đồ <code>Gậy</code>. Cấp 7 roll phần vàng trên 50v tới khi Malzahar + Syndra 3★. <b>Mua đủ 5 nhạc cụ Baron</b> ở shop (tool khoanh ♪) + Malzahar gây 60.000 sát thương → mở <b>Baron 7v</b> (chiếm 2 ô). Bài AI tự ghép, chưa ai thử trong trận thật.</li>
 </ul></div>
 <div class="help-card"><b>Khi nào chốt bài? Khi ĐỦ dữ kiện</b>
 <ul>
@@ -48,11 +46,11 @@ function helpHtml() {
 <div class="help-card"><b>Tool Chọn Lõi &amp; Quét Shop tự đổi theo bài</b>
 <ul>
 <li>Ở vòng 2-1 (chưa chọn bài): quét màn hình Lõi tự báo <b>Lõi nào mở thẳng bài nào</b>!</li>
-<li>Bấm chốt 1 bài (hoặc phím <code>1–9</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
+<li>Bấm chốt 1 bài (hoặc phím <code>1–7</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
 </ul></div>
 <div class="help-card"><b>Phím tắt</b>
 <ul>
-<li><code>1–9</code>: Chọn bài (bài thứ 10 bấm chuột) · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
+<li><code>1–7</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
 </ul></div>`;
 }
 

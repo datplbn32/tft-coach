@@ -5,12 +5,12 @@
 - Trước đó: Patch 19.1c (≈8–9/12/2026).
 - 19.1c ảnh hưởng 4 bài: ⬆ Pentakill 15/35/40%, Morde 1250 Máu (Kayle cũng tăng ở 19.1b) · ⬇ Smeech ST diện rộng 315/475→225/350 (bù Ionic Spark 5 mạnh hơn) · ⬇ Vayne chống chịu 50%→40%, TF Tứ Quý 8v→6v · ⬇ Zeri xuyên giáp 40%→35%.
 - Đồ 19.1c: ⬆ Cuồng Đao/Mũ Phù Thủy 60%, Shojin 18%, Bùa Xanh, Ionic Spark, Crownguard · ⬇ Huyết Kiếm 15%, The Collector.
-- Thứ tự ưu tiên trong tool (cột cây, phím 1–5, thẻ Chọn Lõi) từ 19/12/2026: **jh → ky → jv → mk → sm** (đều bậc A của MetaTFT). Đã bỏ `ah` Ashe Reroll (19/12, mục 4r), `vn`, `zc` (14/12), `nk` (13/12), `zv` (11/12). Chi tiết ở mục 4h. Thêm/bỏ bài: làm theo checklist trong `README.md`.
+- Thứ tự ưu tiên trong tool (cột cây, phím 1–5, thẻ Chọn Lõi) từ 19/12/2026: **jh → ky → jv → mk → sm** (đều bậc A của MetaTFT). Đã bỏ `ah` Ashe Reroll và 2 bài 🎲 tự chế `il`, `bn` (19/12, mục 4r, 4s), `vn`, `zc` (14/12), `nk` (13/12), `zv` (11/12). Chi tiết ở mục 4h. Thêm/bỏ bài: làm theo checklist trong `README.md`.
 
 ## 2. Thói quen & Yêu cầu của người chơi
 - Người mới chơi, không phải lập trình viên, **lười đọc chữ dài** → mọi hướng dẫn trên tool phải **siêu ngắn gọn (1 dòng/ý)**, chỉ rõ từng bước.
-- **Không thích bài reroll** (19/12/2026, nguyên văn: "bỏ các bài reroll đi, mình không thích chơi"): đã bỏ Ashe Reroll dù là bậc S. **Đừng thêm bài reroll nào nữa** (kể cả K/DA Qiyana reroll Cấp 6, Vệ Sĩ Jax). `il` / `bn` (bài 🎲 tự chế, roll Cấp 7) còn giữ, đang chờ người chơi trả lời có bỏ luôn không.
-- Chơi linh hoạt bộ **5 bài thường + 4 bài có điều kiện** (mục 3, 4j, 4k), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
+- **Không thích bài reroll** (19/12/2026, nguyên văn: "bỏ các bài reroll đi, mình không thích chơi"): đã bỏ Ashe Reroll dù là bậc S. **Đừng thêm bài reroll nào nữa** (kể cả K/DA Qiyana reroll Cấp 6, Vệ Sĩ Jax). Hỏi lại về `il` / `bn` (bài 🎲 tự chế, roll Cấp 7) thì người chơi trả lời "Bỏ cả hai": đã bỏ luôn (mục 4s). Tool không còn bài reroll nào.
+- Chơi linh hoạt bộ **5 bài thường + 2 bài có điều kiện** (mục 3, 4j), chốt bài trong `Bắt đầu trận`. Người chơi muốn **chốt khi đã đủ dữ kiện** (lõi 2-1, tướng, mảnh đồ, tộc / Ấn, tướng shop hay ra), không chốt vội.
 - Người chơi **rất khó chịu khi AI đọc sai ảnh guide hoặc nói bừa**: trước khi sửa số liệu của một bài phải mở lại ảnh guide và đối chiếu từng chi tiết (mốc lên cấp, số vàng roll, số sao, đồ). Không chắc thì nói rõ là chưa chắc.
 - Bố cục giao diện:
   - Bên phải mỗi cấp: bàn cờ **lục giác 4×7 (`Xếp đội hình`)** kèm hộp xanh **`Làm gì ngay lúc này`** ngay phía dưới.
@@ -18,8 +18,8 @@
   - Phân biệt rõ `1★ đủ` vs `★★` (tướng 4–5v phụ chỉ cần 1★ là ngừng khoanh shop).
   - Tool **Chọn Lõi** (HTML + quét trực tiếp `quet.py`) tự nhận diện lõi mở bài ở 2-1 và tự chấm điểm / đuổi lõi sai tộc ngay khi chọn nhánh.
 
-## 3. Bộ 9 đội hình (Blitz 19.1b–19.1c; `jv` lấy từ MetaTFT + TFTAcademy, xem mục 4h; `gf`, `io` là bài có điều kiện, xem mục 4j; `il`, `bn` là bài có điều kiện tự chế, xem mục 4k)
-> **Bộ bài hiện tại (19/12/2026): `jh`, `ky`, `jv`, `mk`, `sm`, và 4 bài có điều kiện `gf`, `io`, `il`, `bn`.** Mô tả `ah`, `vn`, `zc`, `nk`, `zv` bên dưới là bài ĐÃ BỎ, chỉ để tra cứu.
+## 3. Bộ 7 đội hình (Blitz 19.1b–19.1c; `jv` lấy từ MetaTFT + TFTAcademy, xem mục 4h; `gf`, `io` là bài có điều kiện, xem mục 4j)
+> **Bộ bài hiện tại (19/12/2026): `jh`, `ky`, `jv`, `mk`, `sm`, và 2 bài có điều kiện `gf`, `io`.** Mô tả `ah`, `il`, `bn`, `vn`, `zc`, `nk`, `zv` bên dưới là bài ĐÃ BỎ, chỉ để tra cứu.
 > **Đã bỏ `zv` Zeri Vi (11/12/2026)**: Fast 10 khó, Zeri bị giảm ở 19.1c. Mô tả cũ bên dưới chỉ để tham khảo, không còn trong tool.
 1. **`sm` — Smeech Session (Ionic Spark Jazz Jinx · Fast 9, xả chính ở Cấp 8 · TB C9 2.58 / C10 1.90)**
    - **When to play**: Lõi `Tận Hưởng Nào` / `Song Sát Tốc Hành` / `May Mắn Nhân Bốn`, mở `3 Ionic Spark` (`Elise · Yunara · Annie`) hoặc đồ `Cung · Đai · Nước Mắt`. **Bài dự phòng khỏe nhất** khi không có lõi đặc thù của 3 bài kia.
@@ -248,3 +248,10 @@
 - Còn 5 bài thường (đều bậc A): `jh` → `ky` → `jv` → `mk` → `sm`, phím 1–5; 🎲 `gf`, `io`, `il`, `bn` phím 6–9. Tool không còn bài bậc S nào: 2 bài bậc S còn lại của MetaTFT (Vệ Sĩ Jax, K/DA Qiyana) đều là reroll.
 - **Chưa rõ:** `il` (Draven + Kai'Sa 3★) và `bn` (Malzahar + Syndra 3★) cũng roll ở Cấp 7 (`kieu:"reroll"`, `rrCap:7`). Người chơi vừa nhờ sửa Illaoi nên AI giữ 2 bài này và hỏi lại.
 - Đã thử trên bản sao (`?nolive=1`): `grep '\bah\b' html/app/*.js` không còn kết quả, `kiemBai()` thiếu 0, không lỗi console, 9 bài × 8 cấp vẽ đủ, phím 1–9 đúng cột, lúc chưa chốt cầm Ashe / Lulu vẫn xếp đội giữ máu được. Bản trang `top9_19_boashe`. Danh sách mã bài đổi nên trang xóa dữ liệu lưu trong trình duyệt, nhưng khi `chup.py` đang chạy thì trang lấy lại ngay từ `/state` (đã đọc `pollLive` / `stApply`: bài đang chọn không còn thì về "Tất cả"). Vì vậy đã cài lúc người chơi đang ở vòng 3-6 với bài `jh`.
+
+## 4s. 19/12/2026 chiều: BỎ nốt 2 bài 🎲 tự chế `il` (Illaoi Máy In Tiền) và `bn` (Ban Nhạc Gọi Baron)
+- AI hỏi "Illaoi Máy In Tiền và Ban Nhạc Gọi Baron cũng roll ở Cấp 7: có bỏ luôn 2 bài này không?", người chơi trả lời (nguyên văn): "Bỏ cả hai".
+- **Đã bỏ** theo checklist README: mọi bảng theo mã bài (như mục 4r) + `SANTOP.il` / `SANTOP.bn`, `TASKS` vyil / zcbn / bnbn (+ `LOCKT`, `MOKHOA`, `THAY`), `GOI` il3–5 / bn3–5, 2 mục trong `helpHtml`, "phím 1–7", thẻ `<title>` (7 Bài). Bản trang `top7_19_boreroll`.
+- **Giữ lại (cố ý):** dữ liệu theo tên tướng (`COST`, `UTR`, `UB`, `LHINT` của Baron Nashor…); `NHACCU` (để máy quét vẫn nhận ra thẻ nhạc cụ trong shop, không đọc nhầm thành tướng); `nhacCan()` giờ luôn trả `[]`; kiểu điều kiện `{nhac:5}` trong `unlock.js`; code chung của bài reroll (`kieu:"reroll"`, `rrCap`, nhắc "chưa đủ 50v") và của `SANTOP.raSan` (Illaoi ra sân, mục 4q) không còn bài nào dùng nhưng để nguyên, không gây lỗi.
+- Còn **7 bài**: `jh` → `ky` → `jv` → `mk` → `sm` (phím 1–5) và 🎲 `gf`, `io` (phím 6–7). Không còn bài nào `kieu:"reroll"`.
+- Đã thử trên bản sao (`?nolive=1`): `kiemBai()` thiếu 0, không lỗi console, 7 bài × 8 cấp × 3 kiểu tướng đang có (168 ca, có cả tướng của 3 bài đã bỏ) vẽ đủ, phím 1–7 đúng bài, phím 8–9 không làm gì; chưa chốt mà cầm Illaoi / Draven / Malzahar / Syndra thì tool xếp đội giữ máu bình thường, không còn "mua giữ"; trạng thái cũ từ `chup.py` có bài đang chọn là `il` / `bn` thì trang về "Tất cả". `grep '\bbn\b' html/app/*.js` còn 2 kết quả KHÔNG phải mã bài: lớp CSS `shf bn` (`early.js`) và biến cục bộ `bn` (`tree.js`).

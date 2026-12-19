@@ -26,11 +26,9 @@ const MOKHOA = {
   kyky: [{ cap: 7 }, { con: 4, toc: ["Pentakill", "Swiftstriker"] }],
   mkmk: [{ sao: 9, toc: ["Pentakill"] }],
   zcjv: [{ cap: 7 }, { con: 5, toc: ["Beach Pop", "Juggernaut"] }],
-  zcbn: [{ cap: 7 }, { con: 5, toc: ["Beach Pop", "Juggernaut"] }],
   samjv: [{ do: 2, u: ["Gnar"], mon: "Vayne" }],
   samjh: [{ do: 2, u: ["Katarina"], mon: "Jhin" }],
   vyjv: [{ cap: 7 }, { sao: 5, toc: ["Rock", "Trickshot"] }],
-  vyil: [{ cap: 7 }, { sao: 5, toc: ["Rock", "Trickshot"] }],
   pkjv: [{ cap: 7 }, { vang: 85 }],
   thjh: [{ con: 4, toc: ["Classical"] }, { dem: "275 giây", ic: "🎵", t: "Địch bị tướng Cổ Điển Mê Hoặc tổng 275 giây: cứ giữ đủ 4 Cổ Điển trên sân là tự tới" }],
   vljh: [{ cap: 8 }, { mot: 1 }],
@@ -40,7 +38,6 @@ const MOKHOA = {
   algf: [{ cap: 7 }, { con: 4, toc: ["Heartsteel", "Prodigy"] }],
   tbio: [{ do: 1, u: ["Annie"], mon: "Shyvana", s: 2 }],
   gwio: [{ con: 3, toc: ["Ionic Spark"] }, { dem: "250 cổ vũ", ic: "📣", t: "Người hâm mộ Ionic Spark cổ vũ 250 lần: cứ giữ tộc Ionic Spark bật từ đầu trận là tự tới" }],
-  bnbn: [{ nhac: 5 }, { san: ["Malzahar"] }, { dem: "60.000", ic: "💥", t: "Malzahar mạnh nhất gây tổng 60.000 sát thương" }],
   rkmk: "rk", rkjv: "rk", rksm: "rk", rkgf: "rk", rkio: "rk",
   rk: [{ cap: 8 }, { dem: "Thắng 4 liền", ic: "🏆", t: "Từ Cấp 8: thắng 4 trận liên tiếp" }, { hoac: 1 }, { dem: "Thua 3 liền", ic: "💀", t: "Từ Cấp 8: thua 3 trận liên tiếp" }]
 };
@@ -56,8 +53,6 @@ const THAY = {
   sm: { Jinx: ["Yunara", "Elise"], Smeech: ["Rell", "Viego"] },
   gf: { Wukong: ["Galio", "Braum"], Janna: ["Lux", "Kayn", "Ekko", "Neeko"], "Lee Sin": ["Sett"], Alune: ["Ezreal"] },
   io: { Tibbers: ["Briar", "Shyvana", "Aurora"], Jinx: ["Yunara", "Aurora", "Shyvana"], Gwen: ["Lux", "Briar", "Yunara"] },
-  il: { Vayne: ["Varus", "Camille", "Gnar"] },
-  bn: { Zac: ["Annie", "Renekton", "Gragas"], "Baron Nashor": ["Garen", "Lux"] }
 };
 // THEM: đổi thêm 1 con KHÔNG bị khóa, chỉ dùng khi thay xong vẫn thiếu điều kiện mở: bài → tướng khóa → ô cấp → [[ai ra, [ai vào]]].
 const THEM = {

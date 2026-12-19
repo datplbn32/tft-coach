@@ -2,7 +2,7 @@
 // - Gửi danh sách tướng cần mua & dữ liệu Lõi để khoanh trên màn hình TFT.
 // - Nhận tướng vừa mua (tự tick Đã có) & kết quả quét 3 thẻ Lõi (tư vấn chọn/đổi).
 const AUG_DB = AUG.map(a => ({ en: a.n, vi: (AV[a.n] && AV[a.n][0]) || a.n, tier: a.t, types: a.ty }));
-const ROSTER_ALL = [...Object.keys(COST), ...Object.keys(typeof NHACCU !== "undefined" ? NHACCU : {})];     // + nhạc cụ Baron (bài bn)
+const ROSTER_ALL = [...Object.keys(COST), ...Object.keys(typeof NHACCU !== "undefined" ? NHACCU : {})];     // + nhạc cụ Baron (để máy quét nhận ra thẻ)
 
 var LIVE_STATE = { ok: false, in_game: false, augments: null, lastBuy: "", lastBuyAt: 0, seen: {} };  // seen: tướng → số lượt đã hiện ở shop (chup.py đếm)
 var _lastSyncSig = "";
@@ -337,7 +337,7 @@ function pushSync(force) {
       kieu: C.kieu || "",
       // Bài reroll: ô (hàng) cao nhất còn nhắc "chưa đủ 50v, đừng đổi shop" (Ashe: Cấp 6 → 3 · Illaoi / Baron: Cấp 7 → 4)
       rr_o: C.kieu === "reroll" ? capHang(C.rrCap || 6) : 3,
-      // Nhạc cụ Baron còn thiếu (bài bn): máy quét ghi "♪ NHẠC CỤ BARON" thay vì "★ MUA"
+      // Nhạc cụ Baron còn thiếu (bài Ban Nhạc, đã bỏ 19/12/2026 nên luôn rỗng): máy quét ghi "♪ NHẠC CỤ BARON" thay vì "★ MUA"
       nhac: hasB ? nhacCan(sel) : [],
       // Bài Vayne chưa mở Pyke: ở Cấp 7 máy quét nhắc "ÔM VÀNG MỞ PYKE x/85v" thay cho "LÊN CẤP 8 · ĐỪNG ôm vàng"
       pyke: hasB && sel === "jv" && typeof locked === "function" && locked("Pyke") ? 1 : 0,

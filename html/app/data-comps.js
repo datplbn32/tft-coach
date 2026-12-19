@@ -1,9 +1,11 @@
-// Dữ liệu 9 đội hình săn Top 1 (Patch 19.2, thứ tự ưu tiên: jh → ky → jv → mk → sm; gf, io, il, bn = bài CÓ ĐIỀU KIỆN, chỉ chơi khi đủ, xem SANTOP):
+// Dữ liệu 7 đội hình săn Top 1 (Patch 19.2, thứ tự ưu tiên: jh → ky → jv → mk → sm; gf, io = bài CÓ ĐIỀU KIỆN, chỉ chơi khi đủ, xem SANTOP):
+// 19/12/2026 chiều (lần 2): BỎ nốt 2 bài 🎲 tự chế roll Cấp 7: Illaoi Máy In Tiền và Ban Nhạc Gọi Baron (người chơi: "Bỏ cả hai").
+//   Tool không còn bài reroll nào. Dữ liệu theo TÊN TƯỚNG (COST, UTR, UB, LHINT, NHACCU…) vẫn giữ: đúng với game, đội giữ máu / máy quét còn dùng.
 // 19/12/2026 chiều: BỎ Ashe Reroll (bậc S · TB 4.10). Người chơi: "bỏ các bài reroll đi, mình không thích chơi" (chơi 2 trận: hạng 4 và thua sớm).
 // 19/12/2026: bản vá giữa kỳ 18/12 (19.2b): Annie khiên 325/375/525 → 300/350/475, Jax đòn cường hóa 200/300/480 → 190/285/450 (% SMPT), sửa lỗi Smeech đếm R&B.
 //   Tải lại MetaTFT 19/12 (3 ngày, Bạch Kim+): thứ hạng 10 bài gần như không đổi nên KHÔNG thêm / bỏ bài, chỉ cập nhật META / METAL.
-//   Ashe Reroll 4.10 · jh 4.23 (lên từ 4.33) · ky 4.25 · il 4.27 · mk 4.30 · sm 4.31 (lên từ 4.40) · jv 4.34 · bn 4.37 · io 4.41 · gf 4.52. Riot không vá nữa tới 19.3 (6/1).
-// 17/12/2026: cập nhật theo MetaTFT 19.2 (3 ngày, Bạch Kim+, tải 17/12/2026). Bậc S: Ashe Reroll (TB 4.10). Bậc A: il 4.26 · ky 4.30 · jv 4.30 · mk 4.31 · jh 4.33 (tụt từ S) · bn 4.35 (cụm gần nhất) · io 4.40 · sm 4.40 · gf 4.49.
+//   Ashe Reroll 4.10 · jh 4.23 (lên từ 4.33) · ky 4.25 · Illaoi 4.27 · mk 4.30 · sm 4.31 (lên từ 4.40) · jv 4.34 · Ban Nhạc 4.37 · io 4.41 · gf 4.52. Riot không vá nữa tới 19.3 (6/1).
+// 17/12/2026: cập nhật theo MetaTFT 19.2 (3 ngày, Bạch Kim+, tải 17/12/2026). Bậc S: Ashe Reroll (TB 4.10). Bậc A: Illaoi 4.26 · ky 4.30 · jv 4.30 · mk 4.31 · jh 4.33 (tụt từ S) · Ban Nhạc 4.35 (cụm gần nhất) · io 4.40 · sm 4.40 · gf 4.49.
 //   Bàn cờ 19.2 của 9 bài kia vẫn khớp với tool; riêng mk đổi sang phiên bản mới (cụm 431001: Garen · Mel · Nidalee thay Locke · Swain · Gnar).
 //   Các số TB ghi trong ghi chú từng ô (trừ mk) là của bản 19.1c, dùng để so các cách xếp với nhau.
 // 14/12/2026: xếp theo bậc MetaTFT (19.1c, 3 ngày, Bạch Kim+). Bậc S: jh, Ashe Reroll, ky. Bậc A: jv, mk, sm.
@@ -17,12 +19,6 @@
 // gf: Xayah Cổ Phong (MetaTFT cụm 430022 "Fast 9" · TB 4.66, nhất 15.8% ở Bạch Kim+; Sắt–Vàng TB 4.35, nhất 19.0% · TFTAcademy "BEAST Gu Feng" bậc X, khó)
 // io: Ionic Spark (MetaTFT cụm 430028 "Fast 9" · TB 4.48, nhất 12.8% ở Bạch Kim+; Sắt–Vàng TB 4.22, nhất 13.1% · TFTAcademy "Ionic Spark" bậc C)
 //   Bàn cờ Cấp 8–9 của 2 bài theo TFTAcademy; bàn Cấp 3–7 do AI ghép từ bàn đầu trận của MetaTFT.
-// 16/12/2026 thêm 2 bài có điều kiện "tự chế" (người chơi thích tự chế, xem PROJECT_MEMORY mục 4k). Cả 2 reroll ở CẤP 7 (AB[k].rrCap = 7):
-// il: Illaoi Máy In Tiền (MetaTFT cụm 430032 "Illbeats Draven" reroll Cấp 7 · TB 4.46 Bạch Kim+ · TFTAcademy "Draven Kai'Sa" bậc B):
-//   Draven + Kai'Sa 3★ rồi mới lên 8; Illaoi ôm vàng tích Danh Vọng, đủ thì tung chiêu ra vàng. Đội cuối + chỗ đứng theo TFTAcademy.
-// bn: Ban Nhạc Gọi Baron (TỰ CHẾ: MetaTFT không có cụm riêng; gần nhất là cụm 430011 "Malzahar lvl 7 reroll or 9 push for Baron" · TB 4.66
-//   + TFTAcademy "Malzahar Prodigy" bậc B). Malzahar + Syndra 3★ ở Cấp 7, mua đủ 5 nhạc cụ Baron (NHACCU) mở Baron.
-//   Bàn Cấp 4–5 theo bàn đầu trận MetaTFT; bàn Cấp 6–10 và chỗ đứng do AI ghép (ghi rõ trong ghi chú từng ô).
 // Tên trên thẻ shop (máy quét đọc) → tên trong tool
 const TEN_GAME={"Renata Glasc":"Renata"};
 const tenTool = u => TEN_GAME[u] || u;
@@ -37,8 +33,6 @@ const BR={
  sm:["Smeech Session (Jazz Jinx)","#7c3aed","Xả ở Cấp 8 rồi lên 9 · MetaTFT bậc A (TB 4.40)","★ Mở 3 Ionic Spark / Lõi Tận Hưởng Nào · Song Sát Tốc Hành · đồ Cung·Đai·Nước Mắt"],
  gf:["Xayah Cổ Phong (lên Cấp 11)","#65a30d","🎲 CÓ ĐIỀU KIỆN · 4 Cổ Phong rồi phi Cấp 10–11 · rank thấp TB 4.28","🎲 Chỉ chơi khi có Xayah SỚM (trước vòng đi chợ 3-4) + đồ Shojin · Vô Cực + đang thắng / Lõi Hành Trình Bất Tử"],
  io:["Ionic Spark (Jinx · Shyvana)","#db2777","🎲 CÓ ĐIỀU KIỆN · 7 Ionic Spark từ Cấp 7, lên 9–10 · rank thấp TB 4.20","🎲 Chỉ chơi khi ra Lõi Ionic Spark (Nhạc Hội · Thắp Sáng Bầu Trời · Trái Tim Hòa Nhịp…) hoặc mở 3 Ionic Spark 2★ đang thắng"],
- il:["Illaoi Máy In Tiền (Draven · Kai'Sa)","#ca8a04","🎲 CÓ ĐIỀU KIỆN · reroll Cấp 7: Draven + Kai'Sa 3★ rồi lên 8 · rank thấp: về nhất 38%","🎲 Chỉ chơi khi có Illaoi 2★ + Draven / Kai'Sa sớm + đang thắng / đồ Kiếm B.F. · Cung · Găng"],
- bn:["Ban Nhạc Gọi Baron (Malzahar · Syndra)","#0891b2","🎲 CÓ ĐIỀU KIỆN · TỰ CHẾ · reroll Cấp 7: Malzahar + Syndra 3★ · đủ 5 nhạc cụ mở Baron · rank thấp: có Baron ở Cấp 8 về nhất 34%","🎲 Chỉ chơi khi có Malzahar + Syndra sớm + đồ Gậy (Malzahar ăn nhiều Gậy) + đang thắng"]
 };
 const WTP={
  sm:{
@@ -118,28 +112,6 @@ const WTP={
   needAug:true,
   note:"🎲 Bài săn Top 1: 7 Ionic Spark ở Cấp 7 cho vàng + Encore (nhân bản tướng Ionic Spark, dễ 3★ Shyvana / Jinx nhất). Mở giống bài Smeech: không có lõi Ionic Spark thì đi Smeech."
  },
- il:{
-  augs:["Illbeats Crown","Illbeats Circlet","Swordsmith","Sword Overflow","Focused Fire","Legion Of Threes","Construct a Companion","Armed and Generous","Cloning"],
-  augTxt:"Vương Miện / Vòng Tròn Illbeats · Thợ Rèn Kiếm · Đam Mê Kiếm · Quân Đoàn 3 Sao · Người Bạn Vàng · không có lõi vẫn chơi được",
-  units:["Illaoi","Draven","Kai'Sa","Braum"],
-  minU:2,
-  unitTxt:"Illaoi 2★ + Draven / Kai'Sa (3v)",
-  items:["Kiếm B.F.","Găng Đấu Tập","Cung Gỗ","Nước Mắt"],
-  itemTxt:"Kiếm B.F. · Găng (Vô Cực cho Draven) · Cung (Cuồng Đao cho Kai'Sa) · Nước Mắt (Shojin)",
-  needAug:false,
-  note:"🎲 Bài săn Top 1 (AI chế từ bài Draven Kai'Sa): roll ở Cấp 7 tới khi Draven + Kai'Sa 3★ rồi mới lên 8. Rank thấp: 2 con 3★ ở Cấp 8 về nhất 38%, Cấp 9 về nhất 57%; cả hai mới 2★ thì TB 4.61. Có người khác cùng gom Draven / Kai'Sa thì đổi bài."
- },
- bn:{
-  augs:["Staffsmith","Wand Overflow","Cooking Pot","Deadlier Caps","Chalice of Power","Solo Plate","Heroic Grab Bag++","Double Trouble","Cloning"],
-  augTxt:"Thợ Rèn Gậy · Đam Mê Gậy · Nồi Nấu Ăn · Mũ Tử Thần · Cặp Đôi Hoàn Cảnh · không có lõi vẫn chơi được",
-  units:["Malzahar","Syndra","Neeko","Lux"],
-  minU:2,
-  unitTxt:"Malzahar + Syndra (3v) · Neeko / Lux",
-  items:["Gậy Quá Khổ","Găng Đấu Tập","Nước Mắt","Giáp Lưới"],
-  itemTxt:"Gậy Quá Khổ · Găng (Găng Bảo Thạch, Mũ Rabadon cho Malzahar) · Nước Mắt (Bùa Xanh cho Syndra)",
-  needAug:false,
-  note:"🎲 Bài TỰ CHẾ (AI ghép, chưa ai thử trong trận thật): Malzahar + Syndra 3★ ở Cấp 7, mua đủ 5 nhạc cụ Baron trong shop (Trống · Phong Cầm · Cello · Trumpet · Sứ Giả Khe Nứt) để mở Baron 7v. Malzahar là bài Phi Thường nhiều người chơi: có người cùng gom Malzahar thì đổi bài."
- }
 };
 const POS={
  sm:{
@@ -177,16 +149,6 @@ const POS={
   b:["Aurora · Elise (hàng 3)","Jinx (góc trái)","Miss Fortune (ô 3)"],
   tip:"Đứng CỤM bên trái để màn sương của Gwen che cả đội (TFTAcademy). Gặp địch có chiêu diện rộng thì đứng thưa ra."
  },
- il:{
-  f:["Illaoi (ô 2)","Swain (ô 3)","Olaf (ô 4)","Braum (ô 5)","Aatrox (hàng 2, sau Olaf)"],
-  b:["Vayne (góc trái hàng cuối)","Kai'Sa (ô 5)","Draven (ô 6)","Twisted Fate (góc phải)"],
-  tip:"Theo đội cuối của TFTAcademy. Hàng 1: Illaoi · Swain · Olaf · Braum. Aatrox (3 Rock) hàng 2 sau Olaf. Hàng cuối: Vayne góc trái, Kai'Sa · Draven · Twisted Fate góc phải."
- },
- bn:{
-  f:["Baron (ô 3)","Zac (ô 4)","Braum (ô 5)","Garen (ô 6)","Taric · Ekko (hàng 2, hai bên nhạc cụ Beach Pop)"],
-  b:["Syndra (hàng 3, ngay sau nhạc cụ)","Malzahar (góc phải hàng cuối)"],
-  tip:"AI xếp (guide không có bàn này). Nhạc cụ Beach Pop ở hàng 2, kề Zac · Braum · Taric · Ekko · Syndra (cả 3 Beach Pop đều kề). Malzahar góc phải hàng cuối như guide Malzahar."
- }
 };
 const SHORT_NM={"Dr. Mundo":"Mundo","Nunu & Willump":"Nunu","Twisted Fate":"TF",Mordekaiser:"Morde"};
 const SUMMON={
@@ -269,30 +231,6 @@ const HEX={
    alt:{gocNhan:"Thường",goc:["Dr. Mundo"],mat:["Briar","Lux","Yunara"],nhan:"🎲 10 Ionic",title:"CHỈ khi có lõi Nhạc Hội Muôn Màu Ionic Spark và đã gom đủ chữ ký (10 vòng có 7 Ionic Spark)",
     u:[[0,1,"Tibbers"],[0,2,"Shyvana"],[1,0,"Annie"],[1,1,"Gwen"],[1,2,"Briar"],[2,1,"Aurora"],[2,2,"Elise"],[3,0,"Jinx"],[3,1,"Lux"],[3,2,"Yunara"]],tip:"CHỈ KHI có lõi Nhạc Hội + đủ chữ ký: đặt cả 10 Ionic Spark → 93% về nhất, 1★ cũng được. Không có lõi đó thì KHÔNG được mốc 10, đừng xếp kiểu này. Ô đứng do AI xếp."}}
  },
- il:{
-  0:{u:[[0,2,"Olaf"],[0,3,"Illaoi"],[3,0,"Gnar"]],tip:"Illaoi + Olaf hàng 1, Gnar góc trái hàng cuối. Gom Illaoi 2★ sớm."},
-  1:{u:[[0,2,"Sett"],[0,3,"Illaoi"],[3,0,"Gnar"],[3,5,"Draven"]],tip:"2 Illbeats (Illaoi + Draven): mở Bàn Phối Nhạc, giai đoạn 2–3 dồn Decibel vào VÀNG (guide MetaTFT). Gnar cầm hộ đồ Draven."},
-  2:{u:[[0,2,"Illaoi"],[0,3,"Olaf"],[0,4,"Braum"],[3,4,"Kai'Sa"],[3,5,"Draven"]],tip:"3 Illbeats (Illaoi · Braum · Draven). Illaoi không cần đồ: đồ cho Draven, Kai'Sa, Braum."},
-  3:{u:[[0,1,"Illaoi"],[0,2,"Swain"],[0,3,"Olaf"],[0,4,"Braum"],[3,4,"Kai'Sa"],[3,5,"Draven"]],tip:"Xếp sẵn như đội cuối: hàng 1 Illaoi · Swain · Olaf · Braum, Kai'Sa + Draven góc phải. Ôm 50–70v cho Illaoi tích Danh Vọng."},
-  4:{u:[[0,1,"Illaoi"],[0,2,"Swain"],[0,3,"Olaf"],[0,4,"Braum"],[1,3,"Aatrox"],[3,0,"Vayne"],[3,4,"Kai'Sa"],[3,5,"Draven"]],tip:"Mở Vayne → 3 Rock (Vayne · Olaf · Swain) có Aatrox, đặt hàng 2 sau Olaf. Roll phần vàng trên 50v tới khi Draven + Kai'Sa 3★."},
-  5:{u:[[0,1,"Illaoi"],[0,2,"Swain"],[0,3,"Olaf"],[0,4,"Braum"],[1,3,"Aatrox"],[3,0,"Vayne"],[3,4,"Kai'Sa"],[3,5,"Draven"],[3,6,"Twisted Fate"]],tip:"Đội cuối của TFTAcademy: thêm Twisted Fate (4 Xạ Thuật Sư) góc phải cạnh Draven."},
-  6:{u:[[0,1,"Illaoi"],[0,2,"Swain"],[0,3,"Olaf"],[0,4,"Braum"],[1,3,"Aatrox"],[3,0,"Vayne"],[3,4,"Kai'Sa"],[3,5,"Draven"],[3,6,"Twisted Fate"],[3,1,"Yuumi / Mel / Rell"]],tip:"Cấp 9: Yuumi (4 Illbeats) / Mel đứng hàng cuối cạnh Vayne; chọn Rell thì đặt hàng 1 bên phải Braum. Ô của con thứ 9 do AI xếp."},
-  7:{u:[[0,1,"Illaoi"],[0,2,"Swain"],[0,3,"Olaf"],[0,4,"Braum"],[1,3,"Aatrox"],[3,0,"Vayne"],[3,4,"Kai'Sa"],[3,5,"Draven"],[3,6,"Twisted Fate"],[0,5,"Rell"],[3,1,"Yuumi / Mel"]],tip:"Cấp 10: Rell hàng 1 + Yuumi / Mel hàng cuối. Ô của 2 con này do AI xếp."}
- },
- bn:{
-  0:{u:[[0,3,"Kennen"],[3,2,"Neeko"],[3,4,"Lux"]],tip:"Đầu trận: Kennen chắn, Neeko + Lux (2 Phi Thường) đứng sau. Thấy Malzahar là mua."},
-  1:{u:[[0,3,"Amumu"],[3,2,"Neeko"],[3,4,"Lux"],[3,6,"Malzahar"]],tip:"Bàn đầu trận MetaTFT (TB 3.98, thắng 64%): 3 Phi Thường. Neeko cầm hộ đồ Malzahar khi chưa có Malzahar."},
-  2:{u:[[0,3,"Braum"],[0,4,"Ekko"],[3,2,"Neeko"],[3,4,"Lux"],[3,6,"Malzahar"]],tip:"Bàn MetaTFT ở Cấp 5 (TB 4.43, thắng 67%). Lux cầm hộ đồ Syndra."},
-  3:{u:[[0,2,"Amumu"],[0,3,"Braum"],[0,4,"Ekko"],[3,4,"Lux"],[3,5,"Syndra"],[3,6,"Malzahar"]],tip:"AI đổi Neeko → Syndra để gom Syndra sớm (bàn gốc MetaTFT có Neeko, TB 4.30)."},
-  4:{u:[[0,3,"Zac"],[0,4,"Braum"],[1,2,"Taric"],[1,3,"Nhạc cụ"],[1,4,"Ekko"],[2,3,"Syndra"],[3,5,"Lux"],[3,6,"Malzahar"]],tip:"3 Beach Pop (Syndra · Zac · Taric) → có nhạc cụ Beach Pop: đặt hàng 2, kề Zac · Braum · Taric · Ekko · Syndra. Ô đứng do AI xếp.",
-     pre:{khi:"Zac",u:[[0,3,"Annie"],[0,4,"Braum"],[1,3,"Taric"],[1,4,"Ekko"],[2,3,"Syndra"],[3,5,"Lux"],[3,6,"Malzahar"]],tip:"CHƯA mở Zac: Annie đứng thay (Syndra · Taric · Ekko · Braum · Annie = 5 Beach Pop / Dũng Sĩ khác nhau) → mở Zac. Mới 2 Beach Pop nên chưa có nhạc cụ Beach Pop."}},
-  5:{u:[[0,2,"Baron Nashor"],[0,3,"Zac"],[0,4,"Braum"],[1,2,"Taric"],[1,3,"Nhạc cụ"],[1,4,"Ekko"],[2,3,"Syndra"],[3,6,"Malzahar"]],tip:"ĐÃ mở Baron: Baron (chiếm 2 ô đội hình) đứng hàng 1. Ô đứng do AI xếp.",
-     pre:{khi:"Baron Nashor",u:[[0,2,"Garen"],[0,3,"Zac"],[0,4,"Braum"],[1,2,"Taric"],[1,3,"Nhạc cụ"],[1,4,"Ekko"],[2,3,"Syndra"],[3,5,"Lux"],[3,6,"Malzahar"]],tip:"CHƯA mở Baron: Garen (cầm hộ đồ Baron) + Lux đứng thay. Mua đủ 5 nhạc cụ Baron để trên ghế."}},
-  6:{u:[[0,2,"Baron Nashor"],[0,3,"Zac"],[0,4,"Braum"],[1,2,"Taric"],[1,3,"Nhạc cụ"],[1,4,"Ekko"],[2,3,"Syndra"],[0,5,"Garen"],[3,6,"Malzahar"]],tip:"Garen vào lại (2 Biên Đạo với Syndra). Ô đứng do AI xếp.",
-     pre:{khi:"Baron Nashor",u:[[0,2,"Garen"],[0,3,"Zac"],[0,4,"Braum"],[1,2,"Taric"],[1,3,"Nhạc cụ"],[1,4,"Ekko"],[2,3,"Syndra"],[0,5,"Nidalee"],[3,5,"Lux"],[3,6,"Malzahar"]],tip:"CHƯA mở Baron ở Cấp 9: Garen + Lux + Nidalee đứng thay."}},
-  7:{u:[[0,1,"Nidalee"],[0,2,"Baron Nashor"],[0,3,"Zac"],[0,4,"Braum"],[1,2,"Taric"],[1,3,"Nhạc cụ"],[1,4,"Ekko"],[2,3,"Syndra"],[0,5,"Garen"],[3,6,"Malzahar"]],tip:"Cấp 10: thêm Nidalee (3 Biên Đạo: Syndra · Garen · Nidalee). Ô đứng do AI xếp.",
-     pre:{khi:"Baron Nashor",u:[[0,1,"Nidalee"],[0,2,"Garen"],[0,3,"Zac"],[0,4,"Braum"],[1,2,"Taric"],[1,3,"Nhạc cụ"],[1,4,"Ekko"],[2,3,"Syndra"],[3,4,"Neeko"],[3,5,"Lux"],[3,6,"Malzahar"]],tip:"CHƯA mở Baron ở Cấp 10: Lux + Neeko đứng thay (4 Phi Thường với Malzahar · Ekko)."}}
- }
 };
 const NOW_TIPS={
  sm:[
@@ -365,28 +303,8 @@ const NOW_TIPS={
   ["Lên Cấp 9 (5-2) · Thêm Miss Fortune (2 Hitmaker với Jinx)","Roll (~36v) nâng Gwen · Miss Fortune 2★","Encore dồn vào con 4v nhiều bản nhất (Shyvana / Jinx / Aurora)"],
   ["Lên Cấp 10 · Thường: thêm Rakan / Dr. Mundo (TB ~2)","Có lõi Nhạc Hội + đủ chữ ký: đặt CẢ 10 IONIC SPARK (bấm thẻ 🎲 10 Ionic) → 93% về nhất","Vàng dư + Encore → Shyvana / Jinx 3★ (khoảng 3/100 ván ra tướng 4–5v 3★)"]
  ],
- il:[
-  ["Mua Illaoi (gom 2★ sớm) · Olaf · Gnar","Ghép Vô Cực Kiếm (Kiếm B.F. + Găng) cho Draven, Cuồng Đao cho Kai'Sa","CHỈ theo bài này khi Illaoi 2★ sớm + có Draven / Kai'Sa + đang thắng"],
-  ["Lên Cấp 4 ở 2-1 · KHÔNG roll · Giữ chuỗi thắng","2 Illbeats (Illaoi + Draven): Bàn Phối Nhạc dồn vào VÀNG ở giai đoạn 2–3 (guide MetaTFT)","Gnar cầm hộ đồ Draven"],
-  ["Lên Cấp 5 ở 2-5 · KHÔNG roll · Tích 50v","3 Illbeats (Illaoi · Braum · Draven) · Kai'Sa vào","Illaoi KHÔNG cần đồ: đồ cho Draven → Kai'Sa → Braum"],
-  ["Lên Cấp 6 ở 3-2 · KHÔNG roll · ÔM 50–70v","Illaoi tung chiêu được Danh Vọng theo vàng đang giữ (tối đa 70v); đủ Danh Vọng thì mỗi lần tung chiêu ra vàng","Gom Draven · Kai'Sa · Olaf 2★ → Cấp 7 mở Vayne"],
-  ["Lên Cấp 7 ở 3-6 · ROLL phần vàng trên 50v tới khi Draven + Kai'Sa 3★","Từ 4-1: Bàn Phối Nhạc chuyển sang MÁU cho Braum (guide MetaTFT)","Mở Vayne → 3 Rock, có Aatrox"],
-  ["Lên Cấp 8 KHI Draven + Kai'Sa đã 3★ (rank thấp: về nhất 38%)","Thêm Twisted Fate (4 Xạ Thuật Sư) · roll nhẹ Vayne 2★","Máu ≤ 40 mà chưa đủ 3★: roll sâu, đừng ôm vàng"],
-  ["Lên Cấp 9 · Thêm Yuumi (4 Illbeats) / Mel / Rell","Rank thấp: Cấp 9 về nhất 50–59%","Đồ dư cho Vayne (Cuồng Đao · Thủy Quái · Cung Xanh)"],
-  ["Lên Cấp 10 nếu dư vàng · Yuumi + Rell / Mel + Rell","Rất ít ván tới đây","Illaoi đã thành Đĩa Bạch Kim thì vẫn ra vàng mỗi lần tung chiêu"]
- ],
- bn:[
-  ["Mua Phi Thường (Neeko · Lux) + Kennen / Lillia","Ghép đồ Gậy cho Malzahar (Găng Bảo Thạch · Mũ Rabadon)","CHỈ theo bài này khi có Malzahar + Syndra sớm + đồ Gậy + đang thắng"],
-  ["Lên Cấp 4 ở 2-1 · KHÔNG roll · Giữ chuỗi thắng","Neeko cầm hộ đồ Malzahar · Amumu cầm hộ đồ Braum","Thấy Malzahar · Syndra (3v) là mua, giữ trên ghế"],
-  ["Lên Cấp 5 ở 2-5 · KHÔNG roll · Tích 50v","Braum + Ekko vào (3 Phi Thường)","Lux cầm hộ đồ Syndra"],
-  ["Lên Cấp 6 ở 3-2 · KHÔNG roll · Tích 50v","Đồ Malzahar xong trước 4-1 · Thấy NHẠC CỤ BARON ở shop là mua từ giờ (tool khoanh ♪)","Mua sẵn Taric + Annie: Cấp 7 cần 5 Beach Pop / Dũng Sĩ khác nhau để mở Zac"],
-  ["Lên Cấp 7 ở 3-6 · ROLL phần vàng trên 50v tới khi Malzahar + Syndra 3★","Thấy NHẠC CỤ BARON ở shop là MUA (tool khoanh): Trống · Phong Cầm · Cello · Trumpet · Sứ Giả Khe Nứt","Đủ 5 Beach Pop / Dũng Sĩ khác nhau → mở Zac"],
-  ["Lên Cấp 8 KHI Malzahar + Syndra đã 3★","Đủ 5 nhạc cụ Baron + Malzahar gây 60.000 sát thương → MỞ BARON 7v (chiếm 2 ô)","Chưa mở Baron: Garen + Lux đứng thay · Garen cầm hộ đồ Baron"],
-  ["Lên Cấp 9 · Garen vào lại (2 Biên Đạo với Syndra)","Rank thấp: Malzahar + Syndra 3★ + Baron ở Cấp 9 về nhất 58% (177 ván)","Baron: Vô Cực Kiếm · Bàn Tay Công Lý · Kiếm Tử Thần"],
-  ["Lên Cấp 10 nếu dư vàng · Thêm Nidalee (3 Biên Đạo)","Rất ít ván tới đây","Giữ nhạc cụ Beach Pop kề Syndra · Zac · Taric"]
- ]
 };
-const GRP={jh:"ad",ky:"ap",jv:"ad",mk:"ap",sm:"ad",gf:"ad",io:"ad",il:"ad",bn:"ap"};
+const GRP={jh:"ad",ky:"ap",jv:"ad",mk:"ap",sm:"ad",gf:"ad",io:"ad"};
 const AP=["Đồ AP"],AD=["Đồ AD"],TK=["Đồ chống chịu"];
 // Mốc giai đoạn RIÊNG từng bài (ghi đè ROWS[i].r khi đang chọn bài đó). Bài reroll lên cấp chậm hơn mốc chung!
 const RT={
@@ -394,12 +312,10 @@ const RT={
  jh:[null,null,null,null,"3-6 → 4-1 (Thresh thay Katarina)","4-2 → 4-7 (roll Jhin + Thresh 2★ rồi DỪNG)","5-1 / sớm nhất có thể",null],
  gf:[null,null,null,null,null,"4-2 → 5-1 (roll Xayah · Wukong 2★ rồi DỪNG)","5-2 (phi lên 9)","6-5 (Quái Thú: thắng liên tiếp → Cấp 11)"],
  io:[null,null,null,null,null,"4-2 → 5-1 (roll Jinx · Shyvana 2★ rồi DỪNG)","5-2 (phi lên 9)","6-6"],
- il:[null,null,null,null,"3-6 → 4-7 (roll trên 50v tới khi Draven · Kai'Sa 3★)","5-1 / 5-6 (khi Draven · Kai'Sa đã 3★)","6-5","7-1+"],
- bn:[null,null,null,null,"3-6 → 4-7 (roll trên 50v tới khi Malzahar · Syndra 3★)","5-1 / 5-6 (khi Malzahar · Syndra đã 3★)","6-6","7-1+"]
 };
 const rowR=(b,i)=>(RT[b]&&RT[b][i])||(ROWS[i]?ROWS[i].r:"");
 const ROWS=[
- {l:"Cấp 1–2",r:"1-1 → 1-4",g:["KHÔNG roll","Chốt 1 bài khi ĐỦ When to play","Jhin · Kayle · Vayne Dũng Sĩ · Morde · Smeech (đều bậc A)","🎲 Đủ điều kiện mới chơi: Xayah Cổ Phong · Ionic Spark · Illaoi Máy In Tiền · Ban Nhạc Gọi Baron"],t:["Jhin: Kiếm B.F.","Kayle: Gậy·Cung","Vayne: Cung·Kiếm B.F.","Morde: Gậy·Cung","Smeech: Cung·Đai"],tl:"Chọn bài theo When to play"},
+ {l:"Cấp 1–2",r:"1-1 → 1-4",g:["KHÔNG roll","Chốt 1 bài khi ĐỦ When to play","Jhin · Kayle · Vayne Dũng Sĩ · Morde · Smeech (đều bậc A)","🎲 Đủ điều kiện mới chơi: Xayah Cổ Phong · Ionic Spark"],t:["Jhin: Kiếm B.F.","Kayle: Gậy·Cung","Vayne: Cung·Kiếm B.F.","Morde: Gậy·Cung","Smeech: Cung·Đai"],tl:"Chọn bài theo When to play"},
  {l:"Cấp 3–4",r:"2-1 → 2-4",g:["Lên 4 ở 2-1 · KHÔNG roll","Ghép sớm 1–2 đồ giữ máu","Cầm hộ đồ đúng tướng sẽ bán sau"],t:["Cuồng Đao","Vô Cực","Thú Tượng","Giáp Tâm Linh"],tl:"Ghép sớm giữ máu"},
  {l:"Cấp 5",r:"2-5 → 3-1",g:["Lên 5 ở 2-5 · KHÔNG roll","Tích đủ 50 vàng (+5 lãi/vòng)","Morde/Vayne: gom cặp 1–2v lên 2★ mở khóa!"],t:["Warmog","Bùa Xanh / Shojin","Cung Xanh"],tl:"Tích 50v & lõi đồ"},
  {l:"Cấp 6",r:"3-2 → 3-4",g:["Lên 6 ở 3-2 · Giữ 50v · Tra Lõi 3-2","Smeech: đeo đủ 3 đồ lên Yunara/Elise mở Jinx!","Vayne: tích hướng 85v mở Pyke · Jhin: đặt đủ 4 Cổ Điển"],t:["Găng Bảo Thạch","Trượng Hư Vô","Huyết Kiếm","Áo Choàng Bóng Tối"],tl:"Chuẩn bị mở khóa C7"},
@@ -473,24 +389,6 @@ const N=[
  {b:"io",c:6,row:5,ch:[["Shyvana",2,TK],["Annie",2],["Tibbers",2],["Elise",2],["Gwen",1,AP],["Aurora",1],["Leona / Miss Fortune",1],["Jinx",2,AD]],bench:["Miss Fortune","Leona","Dr. Mundo"],note:"Cấp 8 ở 4-2: roll (~36v) tới Jinx 2★ + Shyvana 2★ rồi DỪNG. Dừng hẳn ở Cấp 8 thì TB 6.10: phải lên 9."},
  {b:"io",c:6,row:6,ch:[["Shyvana",2,TK],["Annie",2],["Tibbers",2],["Elise",2],["Gwen",1,AP],["Leona",1],["Aurora",2],["Miss Fortune",1],["Jinx",2,AD]],bench:["Dr. Mundo","Rakan","Rell"],note:"Hạng TB 4.13 (3.447 bàn)! 7 Ionic Spark + Leona + Miss Fortune. Đội của guide TFTAcademy."},
  {b:"io",c:6,row:7,ch:[["Shyvana",3],["Annie",2],["Tibbers",2],["Elise",2],["Gwen",2],["Leona",2],["Dr. Mundo / Rakan / Rell",1],["Aurora",2],["Miss Fortune",2],["Jinx",3]],bench:[],note:"Cấp 10: Rakan (TB 1.94) / Rell (2.30) / Dr. Mundo (2.35). 3★ Shyvana / Jinx là đích khi dư vàng + Encore, không bắt buộc. Có lõi Nhạc Hội đủ chữ ký: cả 10 Ionic Spark = 93% về nhất."},
- // ===== Nhánh: il — Illaoi Máy In Tiền (bài có điều kiện, reroll Cấp 7, thêm 16/12/2026) =====
- {b:"il",c:7,row:0,ch:[["Illaoi",1],["Olaf",1],["Gnar",1]],bench:["Sett","Taric","Draven","Kai'Sa"],note:"🎲 Bài có điều kiện (AI chế từ bài Draven Kai'Sa). Gom Illaoi 2★ sớm, thấy Draven / Kai'Sa (3v) là mua. Chưa có thì chưa chốt bài này."},
- {b:"il",c:7,row:1,ch:[["Sett",1],["Illaoi",2],["Gnar",2,AD],["Draven",1,AD]],bench:["Olaf","Taric","Kai'Sa"],note:"Hạng TB 4.01 · thắng 64% (MetaTFT: Draven · Gnar · Illaoi · Sett)! 2 Illbeats mở Bàn Phối Nhạc: giai đoạn 2–3 dồn Decibel vào VÀNG (guide MetaTFT). Gnar cầm hộ đồ Draven. Không roll."},
- {b:"il",c:7,row:2,ch:[["Braum",1,TK],["Olaf",2],["Illaoi",2],["Draven",2,AD],["Kai'Sa",1,AD]],bench:["Swain","Gnar"],note:"Hạng TB 3.65 · thắng 63% (MetaTFT)! 3 Illbeats (Illaoi · Braum · Draven). Không roll, tích 50v. Illaoi không cần đồ: đồ cho Draven → Kai'Sa → Braum."},
- {b:"il",c:7,row:3,ch:[["Braum",2,TK],["Olaf",2],["Swain",1],["Illaoi",2],["Draven",2,AD],["Kai'Sa",2,AD]],bench:["Vayne","Twisted Fate"],note:"Hạng TB 4.50 (MetaTFT)! Cấp 6 ở 3-2: thêm Swain. Không roll, ÔM 50–70v: Illaoi tung chiêu được Danh Vọng theo vàng đang giữ (+1 mỗi 10v, tối đa 70v); đủ Danh Vọng thì tung chiêu ra vàng. Gom Draven · Kai'Sa · Olaf 2★ → Cấp 7 mở Vayne."},
- {b:"il",c:7,row:4,ch:[["Braum",2,TK],["Olaf",2],["Swain",2],["Illaoi",3],["Draven",3,AD],["Kai'Sa",3,AD],["Vayne",1]],bench:["Twisted Fate"],note:"Hạng TB 3.80 (rank thấp, khi Draven + Kai'Sa đã 3★)! Cấp 7 ở 3-6: mở Vayne. ROLL phần vàng trên 50v tới khi Draven + Kai'Sa 3★ (Illaoi 3★ thì càng tốt). Từ 4-1: Bàn Phối Nhạc chuyển sang MÁU cho Braum."},
- {b:"il",c:7,row:5,ch:[["Braum",2,TK],["Olaf",2],["Swain",2],["Illaoi",3],["Draven",3,AD],["Kai'Sa",3,AD],["Vayne",2],["Twisted Fate",1]],bench:["Yuumi","Mel","Rell"],note:"Hạng TB 2.11 · về nhất 38% (rank thấp, Draven + Kai'Sa 3★ ở Cấp 8)! CHỈ lên 8 khi 2 con đã 3★ (cả hai mới 2★: TB 4.61). Thêm Twisted Fate (4 Xạ Thuật Sư), roll nhẹ Vayne 2★."},
- {b:"il",c:7,row:6,ch:[["Braum",2,TK],["Olaf",2],["Swain",2],["Illaoi",3],["Draven",3,AD],["Kai'Sa",3,AD],["Vayne",2],["Twisted Fate",1],["Yuumi / Mel / Rell",1]],bench:["Rell","Mel"],note:"Hạng TB 1.83 · về nhất 50% (thêm Yuumi = 4 Illbeats, rank thấp)! Mel: TB 1.61 · Rell: TB 1.68 (ít ván hơn)."},
- {b:"il",c:7,row:7,ch:[["Braum",2],["Olaf",2],["Swain",2],["Rell",1],["Illaoi",3],["Draven",3],["Kai'Sa",3],["Vayne",2],["Twisted Fate",2],["Yuumi / Mel",1]],bench:[],note:"Cấp 10: Yuumi + Rell (TB 1.57) hoặc Mel + Rell (TB 1.58), rank thấp. Rất ít ván tới đây."},
- // ===== Nhánh: bn — Ban Nhạc Gọi Baron (bài có điều kiện TỰ CHẾ, reroll Cấp 7, thêm 16/12/2026) =====
- {b:"bn",c:8,row:0,ch:[["Kennen",1],["Neeko",1],["Lux",1]],bench:["Lillia","Amumu","Malzahar"],note:"🎲 Bài TỰ CHẾ (AI ghép, chưa thử trong trận thật). Đội mở đầu của guide Malzahar MetaTFT: Kennen · Neeko · Lillia · Malzahar. Ghép đồ Gậy. Chưa có Malzahar + Syndra thì chưa chốt bài này."},
- {b:"bn",c:8,row:1,ch:[["Amumu",1,TK],["Neeko",2,AP],["Lux",1],["Malzahar",1,AP]],bench:["Braum","Ekko","Syndra"],note:"Hạng TB 3.98 · thắng 64% (MetaTFT: Amumu · Lux · Malzahar · Neeko)! 3 Phi Thường. Neeko cầm hộ đồ Malzahar, Amumu cầm hộ đồ Braum. Không roll."},
- {b:"bn",c:8,row:2,ch:[["Braum",1,TK],["Ekko",1],["Neeko",2],["Lux",2,AP],["Malzahar",2,AP]],bench:["Syndra","Taric","Amumu"],note:"Hạng TB 4.43 · thắng 67% (MetaTFT)! Lux cầm hộ đồ Syndra. Không roll, tích 50v. Thấy Syndra là mua, giữ trên ghế."},
- {b:"bn",c:8,row:3,ch:[["Amumu",2],["Braum",2,TK],["Ekko",2],["Lux",2],["Syndra",2,AP],["Malzahar",2,AP]],bench:["Taric","Annie","Neeko"],note:"Cấp 6 ở 3-2: AI đổi Neeko → Syndra để gom Syndra sớm (bàn gốc MetaTFT có Neeko: TB 4.30). Không roll, tích 50v. Đồ Malzahar xong trước 4-1 (guide). Mua sẵn Taric + Annie."},
- {b:"bn",c:8,row:4,ch:[["Zac",1,TK],["Braum",2,TK],["Taric",2],["Ekko",2],["Lux",2],["Syndra",3,AP],["Malzahar",3,AP]],bench:["Annie","Garen"],note:"Hạng TB 4.42 (rank thấp, Malzahar + Syndra 3★ ở Cấp 7). Cấp 7 ở 3-6: ROLL phần vàng trên 50v tới khi Malzahar + Syndra 3★. Chưa mở Zac: Annie đứng thay (Dũng Sĩ thứ 5) → mở Zac. Thấy nhạc cụ Baron ở shop là mua. Bàn Cấp 6–10 do AI ghép."},
- {b:"bn",c:8,row:5,ch:[["Baron Nashor",1,AD],["Zac",2,TK],["Braum",2,TK],["Taric",2],["Ekko",2],["Syndra",3,AP],["Malzahar",3,AP]],bench:["Garen","Lux","Nidalee"],note:"Hạng TB 2.20 · về nhất 34% (rank thấp, Malzahar + Syndra 3★ + Baron ở Cấp 8, 225 ván)! CHỈ lên 8 khi 2 con đã 3★. Baron chiếm 2 ô. Chưa mở Baron (đủ 5 nhạc cụ + Malzahar gây 60.000 sát thương): Garen (cầm hộ đồ Baron) + Lux đứng thay."},
- {b:"bn",c:8,row:6,ch:[["Baron Nashor",1,AD],["Zac",2,TK],["Braum",2,TK],["Garen",1],["Taric",2],["Ekko",2],["Syndra",3,AP],["Malzahar",3,AP]],bench:["Nidalee","Lux"],note:"Hạng TB 1.58 · về nhất 58% (rank thấp, Malzahar + Syndra 3★ + Baron ở Cấp 9, 177 ván)! Garen vào lại (2 Biên Đạo với Syndra)."},
- {b:"bn",c:8,row:7,ch:[["Baron Nashor",1],["Zac",2],["Braum",2],["Garen",2],["Nidalee",1],["Taric",2],["Ekko",2],["Syndra",3],["Malzahar",3]],bench:[],note:"Cấp 10: thêm Nidalee (3 Biên Đạo). Rất ít ván (rank thấp 23 ván, TB 1.22)."}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const cost=n=>COST[n.split(" / ")[0]];
@@ -586,10 +484,8 @@ const HOLD={
  ky:{Gnar:"Kayle",Varus:"Kayle",Annie:"Yorick",Taric:"Yorick",Karthus:"Mel"},
  gf:{Ezreal:"Xayah",Sett:"Wukong"},
  io:{Yunara:"Jinx",Annie:"Shyvana",Aurora:"Gwen"},
- il:{Gnar:"Draven"},
- bn:{Neeko:"Malzahar",Lux:"Syndra",Amumu:"Braum",Garen:"Baron Nashor"}
 };
-const LOCKT={Jinx:["jxsm","jxio"],Wukong:["wkgf"],Janna:["jngf"],"Lee Sin":["lsgf"],Alune:["algf"],Tibbers:["tbio"],Gwen:["gwio"],Smeech:["smsm","smjh","smky"],Samira:["samjh","samjv"],Thresh:["thjh"],Vladimir:["vljh"],Kayle:["kymk","kyky"],Mordekaiser:["mkmk"],Vayne:["vyjv","vyil"],Pyke:["pkjv"],Zac:["zcjv","zcbn"],"Baron Nashor":["bnbn"],Rakan:["rkmk","rkjv","rksm","rkgf","rkio"]};
+const LOCKT={Jinx:["jxsm","jxio"],Wukong:["wkgf"],Janna:["jngf"],"Lee Sin":["lsgf"],Alune:["algf"],Tibbers:["tbio"],Gwen:["gwio"],Smeech:["smsm","smjh","smky"],Samira:["samjh","samjv"],Thresh:["thjh"],Vladimir:["vljh"],Kayle:["kymk","kyky"],Mordekaiser:["mkmk"],Vayne:["vyjv"],Pyke:["pkjv"],Zac:["zcjv"],Rakan:["rkmk","rkjv","rksm","rkgf","rkio"]};
 const LHINT={
  Jinx:"cấp 7: 3 đồ hoàn chỉnh trên Yunara / Elise / Annie",
  Smeech:"cấp 9: 9 hệ KHÔNG duy nhất (bài Smeech tự đủ 9/9 · bài Kayle cần Viego + Camille làm hệ 9)",
@@ -637,9 +533,6 @@ const TASKS=[
  {id:"tbio",b:"io",a:1,z:4,u:"Tibbers",k:["Annie"],t:"Mở khóa Tibbers 3v: Annie 2★ cầm 1 món đồ (cho cầm đồ tank của Shyvana)."},
  {id:"jxio",b:"io",a:3,z:5,u:"Jinx",k:["Yunara"],t:"Mở khóa Jinx 4v (Cấp 7): 1 tướng Ionic Spark hoặc Hitmaker cầm đủ 3 đồ hoàn chỉnh. Cho Yunara cầm 3 đồ của Jinx."},
  {id:"gwio",b:"io",a:4,z:7,u:"Gwen",t:"Mở khóa Gwen 5v: người hâm mộ Ionic Spark cổ vũ 250 lần. Cứ giữ Ionic Spark bật từ đầu trận là tự đủ."},
- {id:"vyil",b:"il",a:3,z:4,u:"Vayne",k:["Olaf","Draven","Kai'Sa"],t:"Mở khóa Vayne 4v (Cấp 7): tổng 5★ của các tướng Rock / Xạ Thuật Sư KHÁC NHAU trên sân. Draven 2★ + Kai'Sa 2★ (Xạ Thuật Sư) + Olaf 2★ (Rock) = 6★ là đủ → lên Cấp 7 là Vayne ra trong shop."},
- {id:"zcbn",b:"bn",a:3,z:4,u:"Zac",k:["Taric","Annie"],t:"Mở khóa Zac 4v (Cấp 7): 5 tướng Beach Pop hoặc Dũng Sĩ KHÁC NHAU trên sân. Syndra · Taric · Ekko · Braum là 4 con → đặt thêm Annie (hoặc Gragas / Olaf / Renekton) là mở."},
- {id:"bnbn",b:"bn",a:2,z:6,u:"Baron Nashor",k:["Malzahar"],t:"Mở khóa Baron Nashor 7v: có đủ 5 nhạc cụ Baron CÙNG LÚC (mua ở shop, mỗi mức giá 1 cái: Trống 1v · Phong Cầm 2v · Cello 3v · Trumpet 4v · Sứ Giả Khe Nứt 5v; nhạc cụ nằm ghế, không ra sân được) VÀ Malzahar mạnh nhất gây tổng 60.000 sát thương. Mỗi nhạc cụ: cả đội +3% Sức Mạnh Phép Thuật, Malzahar gấp đôi. Baron chiếm 2 ô đội hình."},
  {id:"rkmk",b:"mk",a:5,z:5,u:"Rakan",t:"(Không bắt buộc) Mở khóa Rakan 7v: từ Cấp 8, thắng 4 trận liên tiếp HOẶC thua 3 trận liên tiếp. Chưa mở thì dùng Rell."},
  {id:"rkjv",b:"jv",a:5,z:5,u:"Rakan",t:"(Không bắt buộc) Mở khóa Rakan 7v: từ Cấp 8, thắng 4 trận liên tiếp HOẶC thua 3 trận liên tiếp. Chưa mở thì dùng Rell."},
  {id:"rksm",b:"sm",a:5,z:5,u:"Rakan",t:"(Không bắt buộc) Mở khóa Rakan 7v: từ Cấp 8, thắng 4 trận liên tiếp HOẶC thua 3 trận liên tiếp. Chưa mở thì dùng Yone / Rell."},
@@ -654,9 +547,7 @@ const GOI={
  mk3:["Yorick","Swain"],mk4:["Mordekaiser","Garen","Kayle","Mel"],mk5:["Garen","Mel","Nidalee"],
  jv3:["Braum","Annie","Yorick"],jv4:["Vayne","Zac","Graves","Yorick"],jv5:["Pyke","Twisted Fate","Rakan","Rell"],
  gf3:["Wukong","Janna"],gf4:["Lee Sin","Alune","Leona"],gf5:["Miss Fortune","Dr. Mundo","Rell"],
- io3:["Jinx","Briar"],io4:["Shyvana","Aurora","Gwen"],io5:["Miss Fortune","Leona","Dr. Mundo"],
- il3:["Swain","Kai'Sa"],il4:["Vayne","Twisted Fate"],il5:["Yuumi","Mel","Rell"],
- bn3:["Syndra","Taric","Annie"],bn4:["Zac","Garen","Lux"],bn5:["Garen","Nidalee","Lux"]
+ io3:["Jinx","Briar"],io4:["Shyvana","Aurora","Gwen"],io5:["Miss Fortune","Leona","Dr. Mundo"]
 };
 const RL={Amumu:"f",Aphelios:"c",Draven:"c",Malzahar:"c",Garen:"f","Baron Nashor":"f",Kobuko:"f",Lulu:"c",Zac:"f",Renekton:"f",Graves:"c",Ashe:"c",Zoe:"c",Syndra:"c",Taliyah:"c",Nidalee:"f",Jhin:"c",Thresh:"f",Vladimir:"c",Katarina:"c",Renata:"c",Nasus:"f",Kennen:"f",Senna:"c",Xayah:"c",Neeko:"c",Lillia:"f",Evelynn:"f",Ekko:"f",Akali:"f",Seraphine:"c",Ahri:"c","Kai'Sa":"c",Elise:"f",Sett:"f",Yunara:"c",Ziggs:"c",Annie:"f",Lucian:"c",Galio:"f",Braum:"f",Jinx:"c",Yuumi:"c",Shyvana:"f",Mel:"c",Smeech:"c",Rell:"f",Yone:"f",Rakan:"f",Kayn:"f",Ezreal:"c",Illaoi:"f","K'Sante":"f",Jax:"f",Bard:"c",Leona:"f","Dr. Mundo":"f","Nunu & Willump":"f",Vi:"f",Zeri:"c",Gragas:"f","Twisted Fate":"c",Olaf:"f",Gnar:"c",Karthus:"c",Taric:"f",Viego:"f",Swain:"f",Camille:"f",Yorick:"f",Kayle:"c",Locke:"f",Mordekaiser:"f",Vayne:"c",Pyke:"f",Varus:"c",Samira:"c",Wukong:"f","Lee Sin":"f",Janna:"c",Alune:"c","Miss Fortune":"c",Aurora:"c",Gwen:"f",Tibbers:"f",Briar:"f",Lux:"c"};
 const pic=x=>{const f=x.split(" / ")[0];return COST[f]?`<img class="sp" style="border-color:${KC[COST[f]]}" src="${face(f)}" alt="" ${FBI}>`:""};
@@ -734,26 +625,6 @@ const ECO={
   ["r","Lên 9 (5-2) · Roll (~36v) nâng Gwen · Miss Fortune 2★ rồi lên 10"],
   ["s","Lên 10 (6-6) · Roll (~23v) · dư vàng: Shyvana / Jinx 3★"]
  ],
- il:[
-  ["s","KHÔNG roll · Mua Illaoi (gom 2★), Olaf, Gnar · Đi chợ: Vô Cực / Kiếm B.F. / Cung / Nước Mắt"],
-  ["s","Lên 4 ở 2-1 · KHÔNG roll · Bàn Phối Nhạc dồn vào VÀNG"],
-  ["s","Lên 5 ở 2-5 · KHÔNG roll · Tích đủ 50v"],
-  ["s","Lên 6 ở 3-2 · KHÔNG roll · Ôm 50–70v cho Illaoi tích Danh Vọng"],
-  ["r","Lên 7 ở 3-6 · Roll phần vàng trên 50v mỗi vòng tới khi Draven · Kai'Sa 3★"],
-  ["s","Lên 8 (5-1 / 5-6) KHI Draven · Kai'Sa đã 3★ · roll nhẹ (~24v) tìm Vayne 2★ + Twisted Fate"],
-  ["s","Lên 9 (6-5) · Thêm Yuumi / Mel / Rell · roll nhẹ (~19v) nâng Vayne · Twisted Fate 2★"],
-  ["s","Lên 10 nếu dư vàng · Thêm Rell"]
- ],
- bn:[
-  ["s","KHÔNG roll · Mua Neeko · Lux · Kennen · Đi chợ: Gậy Quá Khổ / Găng / Mũ Rabadon"],
-  ["s","Lên 4 ở 2-1 · KHÔNG roll · Giữ chuỗi thắng"],
-  ["s","Lên 5 ở 2-5 · KHÔNG roll · Tích đủ 50v"],
-  ["s","Lên 6 ở 3-2 · KHÔNG roll · Tích đủ 50v"],
-  ["r","Lên 7 ở 3-6 · Roll phần vàng trên 50v mỗi vòng tới khi Malzahar · Syndra 3★ · mua nhạc cụ Baron"],
-  ["s","Lên 8 (5-1 / 5-6) KHI Malzahar · Syndra đã 3★ · roll nhẹ (~22v) tìm Zac 2★"],
-  ["s","Lên 9 (6-6) · Garen vào lại · roll nhẹ (~22v) nâng Zac · Garen 2★"],
-  ["s","Lên 10 nếu dư vàng · Thêm Nidalee"]
- ]
 };
 const CAP10={
  sm:{c10:"Yone (1.90 · 2 Đồ Tể + Heartsteel!) hoặc Rakan (1.80) / Rell (2.09 · 2 R&B)",c11:"Rell (2 R&B với Mel) / Dr. Mundo / Bard (4 Jazz!)",c12:"Bard (4 Jazz) + 5v 2★ bất kỳ",sp:"Chảo + Áo Choàng = Ấn Đồ Tể (2 Đồ Tể với Smeech + thêm 1 hệ cho 3 Jazz!) · Xẻng/Chảo kép = +1 ô!"},
@@ -763,8 +634,6 @@ const CAP10={
  ky:{c10:"Rell (2 R&B với Mel · TB 2.02) hoặc Yone (TB 1.95)",c11:"Lucian (4 Jazz) / Locke (3 Tốc Kích)",c12:"Tướng 5v 2★ bất kỳ",sp:"Ấn Đồ Tể / Pentakill / Rock giúp đủ 9 hệ mở Smeech sớm!"},
  gf:{c10:"Rakan (TB 1.54) / Sona (1.65) / Rell (1.86) / Aphelios (1.92)",c11:"CẤP 11 THẬT (Cuộn Quái Thú): thêm tướng 5–7v bất kỳ · 4 Cổ Phong ở Cấp 11 = 99,7% về nhất",c12:"Tướng 5v 2★ bất kỳ",sp:"Quái Thú: nhận XP bằng 20% máu đang có, mỗi trận thắng thêm XP; THUA 2 TRẬN LIÊN TIẾP = BỊ LOẠI. Không chắc thì lấy Cuộn Thỉnh Nguyện (TB 3.27, an toàn hơn)."},
  io:{c10:"Rakan (TB 1.94) / Rell (2.30) / Dr. Mundo (2.35) · đủ chữ ký Nhạc Hội: 10 Ionic Spark (TB 1.09)",c11:"Dr. Mundo / Nunu & Willump",c12:"Tướng 5v 2★ bất kỳ",sp:"Ấn Ionic Spark (lõi Vương Miện / Vòng Tròn) gắn cho Miss Fortune / Leona → đủ mốc Ionic Spark sớm hơn 1 tướng."},
- il:{c10:"Yuumi + Rell (TB 1.57) / Mel + Rell (TB 1.58)",c11:"Yuumi + Mel + Rell",c12:"Tướng 5v 2★ bất kỳ",sp:"Ấn Illbeats (lõi Vương Miện / Vòng Tròn Illbeats) gắn cho Kai'Sa → 4 Illbeats sớm, bản phối mạnh hơn 65% (MetaTFT: Kai'Sa 3★ cầm Ấn IllBeats TB 2.26–2.36)."},
- bn:{c10:"Nidalee (3 Biên Đạo với Syndra + Garen)",c11:"Lux (3 Phi Thường với Malzahar + Ekko)",c12:"Tướng 5v 2★ bất kỳ",sp:"Ấn Beach Pop (Xẻng + Nước Mắt) gắn cho Braum / Ekko → 4 Beach Pop; 5 Beach Pop thì thêm nhạc cụ Beach Pop thứ 2 (AI gợi ý, chưa có số liệu)."}
 };
 const L2N={an:"Ấn / Vương miện tộc",kt:"Kinh tế (vàng, XP, lãi)",do:"Đồ / Chiến đấu"};
 const ECOKT={
@@ -800,14 +669,6 @@ const ECOKT={
    4:["s","Lõi kinh tế: lên 7 sớm (3-2 / 3-3) bật 7 Ionic Spark → được vàng + Encore sớm!"],
    5:["r","Lõi kinh tế: lên 8 sớm roll Jinx 2★ + Shyvana 2★ rồi phi thẳng Cấp 9!"]
  },
- il:{
-   4:["r","Lõi kinh tế: dư vàng thì roll nhiều hơn mỗi vòng mà vẫn giữ 50v → Draven · Kai'Sa 3★ sớm rồi lên 8!"],
-   5:["s","Lên 8 sớm hơn khi đã 3★ · roll nhẹ nâng Vayne · Twisted Fate 2★ rồi lên 9!"]
- },
- bn:{
-   4:["r","Lõi kinh tế: dư vàng thì roll nhiều hơn mà vẫn giữ 50v → Malzahar · Syndra 3★ sớm, mua đủ nhạc cụ Baron!"],
-   5:["s","Lên 8 sớm hơn khi đã 3★ → gọi Baron sớm hơn cả phòng!"]
- }
 };
 const EMB={
  sm:"Ấn Đồ Tể (Chảo + Áo Choàng) bật 2 Đồ Tể với Smeech + thêm 1 hệ cho 3 Jazz! Ấn Jazz tăng thẳng 4 Jazz!",
@@ -817,18 +678,16 @@ const EMB={
  ky:"Ấn Đồ Tể (thêm hệ cho Smeech) hoặc Ấn Pentakill / Rock gắn cho Galio / Mel → thêm 1 hệ, mở Smeech dễ hơn!",
  gf:"Cổ Phong KHÔNG có Ấn, phải đủ cả 4 tướng thật. 2 Cuộn chỉ gắn được cho tướng Cổ Phong: gắn cho Lee Sin (guide).",
  io:"Ấn Ionic Spark (lõi Vương Miện / Vòng Tròn Ionic Spark) gắn cho Leona / Miss Fortune → đủ 7 Ionic Spark sớm hơn 1 tướng (AI gợi ý).",
- il:"Ấn Illbeats (lõi Vương Miện / Vòng Tròn Illbeats) gắn cho Kai'Sa → 4 Illbeats sớm, bản phối mạnh hơn 65% (MetaTFT: Kai'Sa 3★ cầm Ấn IllBeats TB 2.26–2.36).",
- bn:"Ấn Beach Pop (Xẻng + Nước Mắt) gắn cho Braum / Ekko → 4 Beach Pop (AI gợi ý, chưa có số liệu)."
 };
 const LOCKU={};
 const CMP=[["Kiếm B.F.","AD"],["Cung Gỗ","AD"],["Gậy Quá Khổ","AP"],["Nước Mắt","AP"],["Giáp Lưới",""],["Áo Choàng Bạc",""],["Đai Khổng Lồ",""],["Găng Đấu Tập",""],["Xẻng",""]];
 const LOCKED=new Set();
 const EARLYU={};Object.keys(BR).forEach(b=>{EARLYU[b]=new Set();N.filter(n=>n.b===b&&n.row<=4).forEach(n=>{n.ch.forEach(c=>split(c[0]).forEach(x=>{if(COST[x]&&COST[x]<=3&&!LOCKED.has(x))EARLYU[b].add(x)}));(n.bench||[]).forEach(x=>{if(COST[x]&&COST[x]<=3&&!LOCKED.has(x))EARLYU[b].add(x)})})});
 const EU=[...new Set(Object.values(EARLYU).flatMap(s=>[...s]))].sort((a,b)=>COST[a]-COST[b]||a.localeCompare(b));
-const META={jh:4.23,ky:4.25,jv:4.34,mk:4.30,sm:4.31,gf:4.52,io:4.41,il:4.27,bn:4.37};   // MetaTFT 19.2b, 3 ngày, Bạch Kim+ (tải 19/12/2026, sau bản vá 18/12) · bn: bài tự chế, lấy số cụm Malzahar gần nhất
-const METAL={mk:3.97,jh:3.97,il:4.01,sm:4.09,bn:4.12,ky:4.15,io:4.19,jv:4.21,gf:4.25};   // cùng nguồn, rank Sắt–Vàng (người chơi ở Bạc): dùng để nhỉnh nhẹ khi các bài ngang nhau
+const META={jh:4.23,ky:4.25,jv:4.34,mk:4.30,sm:4.31,gf:4.52,io:4.41};   // MetaTFT 19.2b, 3 ngày, Bạch Kim+ (tải 19/12/2026, sau bản vá 18/12)
+const METAL={mk:3.97,jh:3.97,sm:4.09,ky:4.15,io:4.19,jv:4.21,gf:4.25};   // cùng nguồn, rank Sắt–Vàng (người chơi ở Bạc): dùng để nhỉnh nhẹ khi các bài ngang nhau
 const uPts=(b,uc)=>Math.round(uc*40/EARLYU[b].size)/10;
-const IR={ky:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],jh:["Kiếm B.F.","Găng Đấu Tập","Áo Choàng Bạc","Nước Mắt"],sm:["Cung Gỗ","Đai Khổng Lồ","Nước Mắt"],mk:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],jv:["Cung Gỗ","Gậy Quá Khổ","Kiếm B.F.","Găng Đấu Tập"],gf:["Nước Mắt","Kiếm B.F.","Găng Đấu Tập","Cung Gỗ"],io:["Cung Gỗ","Gậy Quá Khổ","Kiếm B.F.","Găng Đấu Tập"],il:["Kiếm B.F.","Găng Đấu Tập","Cung Gỗ","Nước Mắt"],bn:["Gậy Quá Khổ","Găng Đấu Tập","Nước Mắt","Giáp Lưới"]};
+const IR={ky:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],jh:["Kiếm B.F.","Găng Đấu Tập","Áo Choàng Bạc","Nước Mắt"],sm:["Cung Gỗ","Đai Khổng Lồ","Nước Mắt"],mk:["Gậy Quá Khổ","Cung Gỗ","Đai Khổng Lồ"],jv:["Cung Gỗ","Gậy Quá Khổ","Kiếm B.F.","Găng Đấu Tập"],gf:["Nước Mắt","Kiếm B.F.","Găng Đấu Tập","Cung Gỗ"],io:["Cung Gỗ","Gậy Quá Khổ","Kiếm B.F.","Găng Đấu Tập"]};
 const uimg=face;
 const CIMG={"Kiếm B.F.":"bfsword","Cung Gỗ":"recurvebow","Gậy Quá Khổ":"needlesslylargerod","Nước Mắt":"tearofthegoddess","Giáp Lưới":"chainvest","Áo Choàng Bạc":"negatroncloak","Đai Khổng Lồ":"giantsbelt","Găng Đấu Tập":"sparringgloves","Xẻng":"spatula"};
 const cimg=n=>CDNI("items/da_component_"+CIMG[n]);
@@ -853,8 +712,8 @@ const FLEX=[
  ["da_deathblade","c","ad","Đồ #1 cho Jhin (Cổ Điển)"],
  ["da_morellonomicon","c","all","Đồ chuẩn cho Vladimir (Cổ Điển) — Mê Hoặc + Đốt máu"]
 ];
-const CARRY={jh:"Jhin",ky:"Kayle",jv:"Vayne",mk:"Mordekaiser",sm:"Jinx",gf:"Xayah",io:"Jinx",il:"Draven",bn:"Malzahar"};
-// ----- Bài CÓ ĐIỀU KIỆN (săn Top 1: gf, io thêm 15/12/2026 · il, bn thêm 16/12/2026) -----
+const CARRY={jh:"Jhin",ky:"Kayle",jv:"Vayne",mk:"Mordekaiser",sm:"Jinx",gf:"Xayah",io:"Jinx"};
+// ----- Bài CÓ ĐIỀU KIỆN (săn Top 1: gf, io thêm 15/12/2026 · Illaoi Máy In Tiền, Ban Nhạc Gọi Baron thêm 16/12, đã bỏ 19/12/2026) -----
 // Tool KHÔNG xếp hạng các bài này chung với bài thường; chỉ hiện dòng 🎲 khi đủ điều kiện, người chơi tự bấm.
 // dk() → [[hình tướng / chữ, đã đủ?, chữ giải thích], …]: ĐỦ HẾT mới báo. Mốc máu 60 và "2 con 2★" do AI đặt theo lời guide ("đang thắng", "bài Ionic đã lên sao").
 // khoanh: tướng nên khoanh ở shop từ sớm khi chưa chốt bài (mua 1★ rồi bán lại không lỗ).
@@ -893,40 +752,11 @@ const SANTOP={
   loi:"3 Ionic Spark đã lên sao: có thể đi 7 Ionic Spark (được vàng + Encore nhân bản tướng).",
   giuLoi:{loi:["Ionic Spark Prismatic Tour","Ionic Spark Prismatic Tour+"],giu:["Briar","Lux","Yunara"]}
  },
- il:{
-  manh:["Illaoi","Draven","Kai'Sa"], dang:() => !!HAVE.Illaoi,
-  // Illaoi chỉ tích Danh Vọng khi ĐỨNG SÂN và tung chiêu (theo vàng đang giữ) → có là cho ra sân ngay, kể cả lúc chưa chốt bài.
-  // Người chơi dặn 19/12/2026: "cho Illaoi lên tích nhiệm vụ trước thì ngon hơn".
-  raSan:["Illaoi"], raSanTip:"Illaoi phải ĐỨNG SÂN và tung chiêu mới tích Danh Vọng (giữ càng nhiều vàng tích càng nhanh, tối đa 70v). Ngồi ghế thì không tích được gì.",
-  // Illaoi 2v: thấy là mua tới 2★. Có Illaoi rồi mới gom Draven / Kai'Sa (3v), có 1 trong 2 con là đủ điều kiện
-  gom:() => [...((HAVE.Illaoi || 0) < 2 ? ["Illaoi"] : []), ...(HAVE.Illaoi && !(HAVE.Draven || HAVE["Kai'Sa"]) ? ["Draven", "Kai'Sa"] : [])],
-  dk:() => [
-   ["Illaoi", (HAVE.Illaoi || 0) >= 2, "Có Illaoi 2★ trước 3-2"],
-   ["Draven", !!(HAVE.Draven || HAVE["Kai'Sa"]), "Có Draven hoặc Kai'Sa (3v)"],
-   ["❤60+", _mauOk(), "Máu còn từ 60 (đang thắng)"]
-  ],
-  loi:"Illaoi 2★ + Draven / Kai'Sa sớm: có thể reroll Cấp 7 lấy Draven + Kai'Sa 3★ (rank thấp: lên Cấp 8 về nhất 38%)."
- },
- bn:{
-  manh:["Malzahar","Syndra"], dang:() => !!(HAVE.Malzahar || HAVE.Syndra),
-  // 2 con 3v: chỉ gom khi đã có 1 con hoặc đã có Gậy (không thì tốn 6v đầu trận cho bài chưa có gì)
-  gom:() => HAVE.Malzahar || HAVE.Syndra || (EARLY.c["Gậy Quá Khổ"] || 0) > 0 ? ["Malzahar", "Syndra"].filter(u => !HAVE[u]) : [],
-  dk:() => {
-   const gay = (EARLY.c["Gậy Quá Khổ"] || 0) + ["da_jeweledgauntlet", "da_rabadonsdeathcap"].reduce((n, f) => n + soDo(f), 0);
-   return [
-    ["Malzahar", !!HAVE.Malzahar, "Có Malzahar (3v)"],
-    ["Syndra", !!HAVE.Syndra, "Có Syndra (3v)"],
-    ["Gậy", gay >= 1, "Có Gậy Quá Khổ (hoặc đã ghép Găng Bảo Thạch / Mũ Rabadon)"],
-    ["❤60+", _mauOk(), "Máu còn từ 60 (đang thắng)"]
-   ];
-  },
-  loi:"Malzahar + Syndra sớm: có thể reroll Cấp 7 lấy cả 2 con 3★, mua đủ 5 nhạc cụ để mở Baron (bài tự chế, chưa thử trong trận thật)."
- }
 };
-// Nhạc cụ Baron (đơn vị trong shop của bài bn, tên trên thẻ shop game tiếng Việt → giá). KHÔNG có trong COST (không phải tướng, không ra sân được).
+// Nhạc cụ Baron (đơn vị trong shop, tên trên thẻ shop game tiếng Việt → giá; bài Ban Nhạc dùng nó đã bỏ 19/12/2026, giữ để máy quét vẫn nhận ra thẻ). KHÔNG có trong COST (không phải tướng, không ra sân được).
 // Máy quét đọc tên thẻ (ROSTER_ALL có thêm các tên này) và khoanh "♪ NHẠC CỤ BARON"; mua rồi thì ghi vào EARLY.nc (live.js) để thôi khoanh.
 const NHACCU={"Trống":1,"Phong Cầm":2,"Cello":3,"Trumpet":4,"Sứ Giả Khe Nứt":5};
-const nhacCan = b => b === "bn" && STG >= 3 && typeof locked === "function" && locked("Baron Nashor") ? Object.keys(NHACCU).filter(u => !(EARLY.nc || []).includes(u)) : [];
+const nhacCan = b => [];     // nhạc cụ còn phải mua của bài b: hiện không bài nào cần (bài Ban Nhạc Gọi Baron đã bỏ 19/12/2026), live.js vẫn gọi hàm này
 const coLoi = ds => ((typeof EARLY !== "undefined" && EARLY.ag) || []).some(a => ds.includes(a.en));
 // Tướng phải giữ thêm vì lõi đã chọn (rỗng nếu bài không có / chưa có lõi đó)
 const giuTheoLoi = b => { const g = SANTOP[b] && SANTOP[b].giuLoi; return g && coLoi(g.loi) ? g.giu : []; };
@@ -940,7 +770,7 @@ const santopDu = b => EARLY.lk === b || (STG <= 3 && SANTOP[b].dk().every(x => x
 //   santopGiu(): mảnh đang cầm của bài đã bắt đầu gom (SANTOP[b].dang) → KHÔNG bảo bán. Hết cửa thì bán được (1★ bán không lỗ).
 // Luật gom (mua con nào trước, khi nào thôi) do AI đặt, guide không ghi.
 const santopTheo = () => (STG > 3 || EARLY.lk || !_mauOk() || (sel !== "all" && (!BR[sel] || SANTOP[sel] || HAVE[CARRY[sel]]))) ? [] : Object.keys(SANTOP).filter(b => BR[b] && SANTOP[b].gom);
-// Mỗi lúc chỉ gom 1 bài "đắt" (gf / il / bn): đã cầm mảnh của bài nào thì dồn cho bài đó (bài có nhiều ô ✓ nhất), thôi khoanh
+// Mỗi lúc chỉ gom 1 bài "đắt" (hiện chỉ còn gf): đã cầm mảnh của bài nào thì dồn cho bài đó (bài có nhiều ô ✓ nhất), thôi khoanh
 // mảnh mở đầu của bài 🎲 khác để khỏi chôn vàng trên ghế. Bài io (mảnh rẻ, `re`) gom song song.
 const _stTien = b => SANTOP[b].dk().filter(d => d[1] && d[0][0] !== "❤").length;
 const santopMua = () => {
@@ -951,7 +781,7 @@ const santopMua = () => {
 const santopGiu = () => { const m = new Map(); santopTheo().filter(b => SANTOP[b].dang()).forEach(b => SANTOP[b].manh.forEach(u => { if (HAVE[u] && !m.has(u)) m.set(u, b); })); return m; };
 // Mảnh bài 🎲 đang gom mà phải ĐỨNG SÂN mới tích được (SANTOP[b].raSan): Map tướng → lời giải thích. Đội giữ máu xếp mấy con này vào trước.
 const santopRaSan = () => { const m = new Map(); santopTheo().filter(b => SANTOP[b].raSan && SANTOP[b].dang()).forEach(b => SANTOP[b].raSan.forEach(u => { if (HAVE[u]) m.set(u, SANTOP[b].raSanTip || ""); })); return m; };
-const TANKFIRST={jh:false,ky:false,jv:false,mk:false,sm:false,gf:false,io:false,il:false,bn:false};
+const TANKFIRST={jh:false,ky:false,jv:false,mk:false,sm:false,gf:false,io:false};
 const cIcon=c=>`<img src="${cimg(c)}" alt="${esc(c)}" title="${esc(c)}" ${FBI}>`;
 
 // ===== Tộc của từng tướng + mốc kích tộc (nguồn: bảng tra MetaTFT Set 19, tải 12/12/2026) =====

@@ -237,52 +237,6 @@ const AB={
   txt:"Ionic Spark (bài có điều kiện): cần lõi Ionic Spark hoặc mở 3 Ionic Spark 2★ đang thắng. Không có thì đi Smeech (mở giống hệt). Loại lõi theo TFTAcademy: Kinh tế → Trang bị → Chiến đấu.",
   stat:"MetaTFT 19.2 (3 ngày): Bạch Kim+ TB 4.41 · Sắt–Vàng TB 4.19 (2 số này tải 19/12, sau bản vá 18/12) · dừng Cấp 8 TB 6.34 · Cấp 9 TB 4.19 · Cấp 10 TB 2.20 · 19.2: lõi Nhạc Hội Ionic Spark giờ phải dùng tướng 2★ để ký tên"
  },
- il:{
-  kieu:"reroll",
-  rrCap:7,
-  tr:["Illbeats","Trickshot","Rock","Frontman","Juggernaut"],
-  rec:[
-   ["Illbeats Crown","★ Ấn Illbeats: 4 Illbeats sớm (bản phối mạnh hơn 65%)"],
-   ["Illbeats Circlet","★ Ấn Illbeats cho Kai'Sa (MetaTFT: Kai'Sa 3★ cầm Ấn IllBeats TB 2.26–2.36)"],
-   ["Swordsmith","TFTAcademy khuyên (đồ Kiếm B.F. cho Draven)"],
-   ["Sword Overflow","TFTAcademy khuyên"],
-   ["Focused Fire","TFTAcademy khuyên"],
-   ["Solo Plate","TFTAcademy khuyên"],
-   ["All That Shimmers","TFTAcademy khuyên"],
-   ["Legion Of Threes","TFTAcademy khuyên (bài 3 vàng lên 3★)"],
-   ["Construct a Companion","MetaTFT bậc S cho bài này"],
-   ["Armed and Generous","MetaTFT bậc S cho bài này"],
-   ["Cloning","MetaTFT bậc S cho bài này"]
-  ],
-  avoid:[],
-  pri:["Items","Econ","Combat"],
-  advEarly:"Illaoi Máy In Tiền (2-1 / 3-2): ưu tiên Trang bị (đồ Draven / Kai'Sa) rồi Kinh tế (TFTAcademy). Ra Ấn Illbeats là lấy.",
-  advLate:"Illaoi Máy In Tiền (4-2): ưu tiên Chiến đấu / Trang bị cho Draven + Kai'Sa.",
-  txt:"Illaoi Máy In Tiền (bài có điều kiện, reroll Cấp 7): không bắt buộc lõi. Loại lõi theo TFTAcademy: Trang bị → Kinh tế → Chiến đấu.",
-  stat:"MetaTFT 19.2 (3 ngày): Bậc A · Bạch Kim+ TB 4.27 · Sắt–Vàng TB 4.01 (2 số này tải 19/12, sau bản vá 18/12) · dừng Cấp 7 TB 6.07 · Cấp 8 TB 3.15 · Cấp 9 TB 1.97 · (19.1c, rank thấp: Draven + Kai'Sa 3★ ở Cấp 8 TB 2.11)"
- },
- bn:{
-  kieu:"reroll",
-  rrCap:7,
-  tr:["Beach Pop","Juggernaut","Prodigy","Choreographer"],
-  rec:[
-   ["Staffsmith","TFTAcademy khuyên (Malzahar ăn nhiều Gậy)"],
-   ["Wand Overflow","TFTAcademy khuyên + MetaTFT bậc A cho Malzahar"],
-   ["Cooking Pot","TFTAcademy khuyên"],
-   ["Deadlier Caps","TFTAcademy khuyên"],
-   ["Chalice of Power","TFTAcademy khuyên"],
-   ["Solo Plate","TFTAcademy khuyên"],
-   ["Heroic Grab Bag++","TFTAcademy khuyên"],
-   ["Double Trouble","MetaTFT bậc S cho bài Malzahar"],
-   ["Cloning","MetaTFT bậc S cho bài Malzahar"]
-  ],
-  avoid:[],
-  pri:["Econ","Items","Combat"],
-  advEarly:"Ban Nhạc Gọi Baron (2-1 / 3-2): ưu tiên Kinh tế rồi Trang bị (theo guide Malzahar của TFTAcademy). Lõi Gậy / Mũ là đẹp.",
-  advLate:"Ban Nhạc Gọi Baron (4-2): ưu tiên Chiến đấu / Trang bị cho Malzahar + Syndra.",
-  txt:"Ban Nhạc Gọi Baron (bài TỰ CHẾ, có điều kiện, reroll Cấp 7): không bắt buộc lõi. Loại lõi theo guide Malzahar của TFTAcademy: Kinh tế → Trang bị → Chiến đấu.",
-  stat:"Bài tự chế, MetaTFT KHÔNG có cụm riêng. Cụm gần nhất ở 19.2 (Malzahar Phi Thường): Bạch Kim+ TB 4.37 · Sắt–Vàng TB 4.12 (2 số này tải 19/12, sau bản vá 18/12) · (19.1c, rank thấp: Malzahar + Syndra 3★ ở Cấp 7 TB 4.42 · thêm Baron ở Cấp 8 TB 2.20, 225 ván)"
- }
 };
 var AUGB="jh",AUGR="",AUGQ="";
 const LOIH=[
@@ -316,5 +270,5 @@ const LOIH=[
  ["Classical Crown",["jh"],"Ấn Cổ Điển → đi Jhin Cổ Điển!"],
  ["Portable Forge",["ky"],"Tạo Tác cho Kayle → hợp Kayle Pentakill Rock (không cần lõi tộc)!"]
 ];
-const TRB={"Beach Pop":["bn"],Classical:["jh"],Encore:["jh"],Bodyguard:["jh"],Jazz:["sm","jh","ky"],"Ionic Spark":["io","sm"],"Gu Feng":["gf"],Illbeats:["sm","il"],Hitmaker:["sm","jh"],Arcanist:["sm","mk","jh","ky"],Slayer:["sm","ky"],Swiftstriker:["mk","ky"],Frontman:["jh","ky"],Juggernaut:["mk","ky","jv"],Pentakill:["mk","ky","jv"],Rock:["mk","ky","jv"],Trickshot:["jv","il"],Renegade:["jv"]};
+const TRB={Classical:["jh"],Encore:["jh"],Bodyguard:["jh"],Jazz:["sm","jh","ky"],"Ionic Spark":["io","sm"],"Gu Feng":["gf"],Illbeats:["sm"],Hitmaker:["sm","jh"],Arcanist:["sm","mk","jh","ky"],Slayer:["sm","ky"],Swiftstriker:["mk","ky"],Frontman:["jh","ky"],Juggernaut:["mk","ky","jv"],Pentakill:["mk","ky","jv"],Rock:["mk","ky","jv"],Trickshot:["jv"],Renegade:["jv"]};
 const TR={S:0,A:1,B:2,C:3,D:4};
