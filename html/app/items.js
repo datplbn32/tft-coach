@@ -217,7 +217,7 @@ function giuHtml(P) {
 // ----- Đồ hoàn chỉnh nhặt được (rơi từ quái, vòng đi chợ, lõi cho) -----
 // ----- Đồ đang có → nên gắn cho ai -----
 // Món không nằm trong đồ chuẩn của bài (ghép tạm giữ máu, nhặt được): chọn người cầm theo loại đồ
-function thuaChoAi(f) {
+function thuaChoAi(f, tk) {
   const t = anToc(f);
   if (t) return tocBai(t)
     ? { an: t, to: null, note: `Ấn ${t}: gắn cho tướng KHÔNG có tộc ${t} → bài được +1 ${t}` }
@@ -227,7 +227,11 @@ function thuaChoAi(f) {
   const ad = GRP[sel] === "ad";
   if (f === "da_thiefsgloves") return { to: holderByRole("f"), note: "chiếm cả 3 ô đồ → gắn cho tướng phụ đang KHÔNG cầm gì" };
   if (f.startsWith("da_tacticians")) return { to: holderByRole("f"), note: "+1 ô đội hình → gắn cho tướng nào trên bàn cũng được" };
-  if (cat.includes("T")) return { to: holderManh("f"), note: "đồ chống chịu → tướng đỡ đòn chính" };
+  // tk = đỡ đòn chính của bài đang đứng trên bàn (doChoAi truyền vào). Trước 19/12/2026 lấy "con hàng đầu sao cao nhất, đắt nhất":
+  // trận Kayle Mũ Thích Nghi + Áo Choàng Lửa nằm trên Locke, Yorick (đỡ đòn chính) chỉ có 1 món tới hết trận.
+  if (cat.includes("T")) return tk
+    ? { to: tk, note: `đồ chống chịu → ${tk} (đỡ đòn chính của bài)` }
+    : { to: holderManh("f"), note: "đồ chống chịu → tướng hàng đầu khỏe nhất (chưa có đỡ đòn chính trên bàn)" };
   const hop = !cat || cat.includes(ad ? "A" : "M");
   if (!hop) return { to: holderByRole("c") === carry ? holderByRole("f") : holderByRole("c"), note: `đồ ${ad ? "phép" : "vật lý"}, bài này đánh ${ad ? "vật lý" : "phép"} → gắn tạm tướng phụ; có Đập đồ thì đập món này`, sai: true };
   return { to: HAVE[carry] ? carry : holder(carry) || holderByRole("c"), note: `hợp chủ lực ${carry}: gắn nếu ${carry} chưa đủ 3 món, đủ rồi thì gắn sát thương phụ` };
@@ -299,6 +303,11 @@ function doChoAi(P) {
   const chinh = new Set([typeof CARRY !== "undefined" ? CARRY[sel] : "", (P.allWant.find(w => w.tk) || {}).u]);
   const thieuRieng = x => chinh.has(x) ? P.allWant.filter(w => w.u === x && !P.doneSet.has(w.u + "|" + w.f)).length : 0;
   const hoCho = u => xepHo(ban.filter(x => con(x) - thieuRieng(x) > 0), u)[0] || null;     // tướng cầm hộ (xepHo ở tracker.js)
+  // Đỡ đòn chính đang đứng trên bàn: đồ chống chịu LẺ (không phải đồ chuẩn của ai) gắn cho nó trước. Chỉ để dành ô cho món chuẩn
+  // của nó ĐÃ CÓ MẢNH: ghép được ngay (P.now) hoặc tool đang giữ ít nhất 1 mảnh chờ ghép (P.giu). Món chuẩn chưa có mảnh nào thì
+  // không giữ ô trống (ô trống không đỡ được đòn nào). Người chơi 19/12: Thú Tượng + Vương Miện của Thresh "rất quan trọng".
+  const tkC = (P.allWant.find(w => w.tk) || {}).u, tkBan = tkC && ban.includes(tkC) ? tkC : null;
+  const sapGhep = u => u === tkBan ? new Set([...(P.now || []), ...(P.giu || []).map(x => x.w)].filter(w => w && w.u === u).map(w => w.f)).size : 0;
   // Món đang nằm sẵn trên tướng nào (khóa "@tướng|món", tướng còn đứng trên bàn) → để yên ở đó
   const dinh = {};
   Object.keys(IH).forEach(k => {
@@ -339,7 +348,7 @@ function doChoAi(P) {
   const coDinh = f => ((dinh[f] || []).length ? (f === "da_thiefsgloves" ? 2 : 1) : 0);
   them.sort((a, b) => coDinh(b) - coDinh(a));
   them.forEach(f => {
-    let g = thuaChoAi(f);
+    let g = thuaChoAi(f, tkBan);
     const xoa = ((EARLY.g || {})[f] || 0) > 0;
     const sanCo = layDinh(f);
     if (sanCo) { dat({ ...g, f, to: sanCo, note: `đang nằm trên ${sanCo} (đã ghép cho ${sanCo}). ${g.note || ""}`, xoa, kho: false, dangCam: true }); return; }
@@ -367,18 +376,70 @@ function doChoAi(P) {
         .sort((a, b) => (dem[a] || 0) - (dem[b] || 0) || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a])[0] || null;
       if (to) (anCo[to] = anCo[to] || []).push(g.an);
       else note += " · chưa có tướng hợp còn ô trống → để kho";
-    } else if (!to || con(to) <= 0) {
+    } else if (!to || con(to) - sapGhep(to) <= 0) {
       const goc = to, cat = catOf(f) || "TAM";
       const uu = cat.includes("T") || g.sai ? "f" : "c";
       // tướng còn ô trống: đồ chuẩn cùng loại trước, rồi đúng vai (chống chịu → hàng đầu, sát thương → chủ lực phụ), ít đồ, đắt hơn
       // sau đó: tướng KHÔNG có đồ chuẩn dự kiến (không chiếm ô của đồ chuẩn sau này), ít đồ, đắt hơn
-      to = ban.filter(u => con(u) > 0).sort((a, b) => (!g.sai && hopLoai(b, cat)) - (!g.sai && hopLoai(a, cat)) || (vaiU(b) === uu) - (vaiU(a) === uu)
+      to = ban.filter(u => con(u) - sapGhep(u) > 0).sort((a, b) => (!g.sai && hopLoai(b, cat)) - (!g.sai && hopLoai(a, cat)) || (vaiU(b) === uu) - (vaiU(a) === uu)
         || (UB[a] || []).length - (UB[b] || []).length || (dem[a] || 0) - (dem[b] || 0) || COST[b] - COST[a])[0] || null;
-      note = goc && to ? `${goc} đã đủ 3 món → gắn ${to}. ${note}` : !to ? "mọi tướng trên bàn đã đủ 3 món → để kho (hoặc thay món kém hơn)" : note;
+      note = goc && to ? `${goc} ${con(goc) > 0 ? "để dành ô cho đồ chuẩn sắp ghép" : "đã đủ 3 món"} → gắn ${to}. ${note}` : !to ? "mọi tướng trên bàn đã đủ 3 món → để kho (hoặc thay món kém hơn)" : note;
     }
     dat({ ...g, f, to, note, xoa, kho: !to });
   });
   return out;
+}
+// ===== Quà của fan Ionic Spark (19/12/2026 khuya, PROJECT_MEMORY mục 4x) =====
+// 7 Ionic Spark: cứ 2 trận đánh người chơi được vàng + 1 món DÙNG 1 LẦN, kéo thả lên 1 tướng Ionic Spark. Dữ liệu game:
+// data.metatft.com/lookups/TFTSet19_latest_en_us.json → traits "DA_IonicSpark19" + armory_items "DA_IonicSpark19_*" (tải 19/12/2026).
+// Trận Ionic Spark 19/12 (hạng 6): "có mấy cái đồ của ionic spark mà không biết lắp kiểu gì luôn". Bảng hình: [món] → [mặt tướng].
+// Tên tiếng Việt trong game chưa tra được nên gọi theo hình. Ai nhận món nào (chủ lực / tướng phép / đỡ đòn chính) do AI đặt.
+const QUAFAN = [
+  // [đuôi mã hình, gọi theo hình, tác dụng, kiểu chọn tướng: ad = chủ lực, ap = tướng phép của bài, hp = đỡ đòn chính, nb = nhân bản]
+  ["smalladconsumable", "Nốt nhạc đỏ", "+15% Sức Mạnh Công Kích (cùng hình: +10% hoặc +50% Tỉ Lệ Chí Mạng)", "ad"],
+  ["largeasconsumable", "Tia chớp vàng", "+12% hoặc +50% Tốc Độ Đánh", "ad"],
+  ["sonaconsumable", "Bánh tim hồng của Sona", "+15% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật", "ad"],
+  ["largeapconsumable", "Hoa bốn cánh xanh tím", "+15% hoặc +50% Sức Mạnh Phép Thuật", "ap"],
+  ["largehpconsumable", "Trái tim xanh lá", "+15% hoặc +50% Máu tối đa", "hp"],
+  ["greaterencore", "Encore (bong bóng tim cam)", "nhân bản 1 tướng Ionic Spark bất kỳ: ra 1 bản 1★ trên ghế", "nb9"],
+  ["lesserencore", "Encore Nhỏ (bong bóng tim xanh)", "nhân bản 1 tướng Ionic Spark từ 3 vàng trở xuống", "nb3"],
+];
+const laIonic = u => (UTR[u] || []).includes("Ionic Spark");
+function quaFanAi(kieu, P) {
+  const carry = CARRY[sel], tk = (P.allWant.find(w => w.tk) || {}).u;
+  if (kieu === "ad") return laIonic(carry) ? [{ u: carry }] : [];
+  if (kieu === "hp") return tk && laIonic(tk) ? [{ u: tk }] : [];
+  // các ô của đội cuối (Cấp 9) + nhãn đồ của ô đó
+  const cuoi = N.filter(n => n.b === sel && n.row === 6).flatMap(n => n.ch.map(c => ({ u: pickedOf(c[0]), st: c[1] || 1, nh: c[2] || [] }))).filter(x => laIonic(x.u));
+  if (kieu === "ap") return cuoi.filter(x => x.nh.includes("Đồ AP")).map(x => ({ u: x.u })).slice(0, 1);
+  // nhân bản: chỉ tướng còn đứng ở đội cuối, chưa đủ sao; chủ lực trước, đỡ đòn chính sau, rồi con đắt hơn
+  const cap = kieu === "nb3" ? 3 : 9;
+  return cuoi.filter(x => COST[x.u] <= cap && (HAVE[x.u] || 0) < Math.max(2, x.st))
+    .sort((a, b) => (b.u === carry) - (a.u === carry) || (b.u === tk) - (a.u === tk) || COST[b.u] - COST[a.u])
+    .slice(0, 2).map(x => ({ u: x.u, st: Math.max(2, x.st) }));
+}
+function quaFanHtml(P) {
+  if (sel === "all" || !AB[sel]) return "";
+  const ban = tuongTrenBan();
+  // chỉ hiện khi đội đang xếp đã đủ 7 Ionic Spark (mốc có quà), hoặc bài chơi dọc Ionic Spark từ Cấp 7
+  if (!(ban.filter(laIonic).length >= 7 || (AB[sel].tr || [])[0] === "Ionic Spark" && STG >= 4)) return "";
+  const nhom = new Map();                                              // gom theo người nhận: [quà][quà] → [mặt]
+  QUAFAN.forEach(q => {
+    const ai = quaFanAi(q[3], P);
+    const k = q[3] + "|" + ai.map(x => x.u).join(",");
+    if (!nhom.has(k)) nhom.set(k, { qs: [], ai });
+    nhom.get(k).qs.push(q);
+  });
+  const cach = "Kéo thả món quà lên tướng đó. Dùng xong là mất, chỉ dùng được cho tướng Ionic Spark.";
+  return `<h4${tipA("Đủ 7 Ionic Spark: cứ 2 trận đánh người chơi, fan tặng vàng + 1 món quà dùng 1 lần. Hình dưới: món nào dùng cho ai.")}>🎁 Quà fan → dùng cho ai</h4><div class="cai">`
+    + [...nhom.values()].map(({ qs, ai }) => {
+      const kieu = qs[0][3], nb = kieu[0] === "n";
+      const ten = ai.map(x => x.u).join(" / ");
+      const nguoi = ai.length
+        ? ai.map(x => `<span class="cai-u xu${HAVE[x.u] ? "" : " chua"}"${tipA(x.u + (HAVE[x.u] ? "" : ": chưa có → giữ món quà trong khay, có " + x.u + " rồi dùng") + (nb ? `: dùng đúng lúc ${x.u} thiếu 1 bản là lên ${x.st}★ ngay` : ""))}>${faceIc(x.u)}${nb ? `<b>${x.st}★</b>` : HAVE[x.u] ? "" : "<b>✋</b>"}</span>`).join("")
+        : `<b class="giu"${tipA(nb ? "Các tướng Ionic Spark của đội cuối đã đủ sao → dùng cho con đắt nhất đang thiếu 1 bản để lên 3★" : "Bài này không có tướng hợp → dùng cho tướng Ionic Spark mạnh nhất đang đứng trên bàn")}>?</b>`;
+      return `<div class="cai-r">${qs.map(q => `<span class="cai-i"${tipA(`${q[1]}: ${q[2]}${ten ? " → " + ten : ""}. ${cach}`)}>${itIc("da_ionicspark19_" + q[0])}</span>`).join("")}<span class="ar">→</span>${nguoi}</div>`;
+    }).join("") + `</div>`;
 }
 function choAiHtml(P) {
   const l = doChoAi(P);

@@ -347,3 +347,27 @@ Người chơi: "Phân tích trận Kayle vừa rồi đi". Đọc `html_log.jso
 - Tên hiện trong kết quả: `data-hien` (đã gắn cho ô đồ, đồ dùng 1 lần, tộc), không có thì `data-ten`.
 - **Thử (bản sao, `?nolive=1`):** máy tính 1024×768 và cỡ điện thoại 375×812: bấm ô + gõ + bấm kết quả + Enter + Esc đều chạy; ô "Tìm" của Bắt đầu trận giờ gõ được; 8 chế độ (chưa chốt + 7 bài) × 10 từ khóa: 0 lỗi, kết quả nào cũng tìm lại được ô gốc; console không lỗi. Chưa thử trên điện thoại thật.
 - Bản trang `top7_19_timnhanh`.
+
+## 4x. 19/12/2026 đêm: trận Ionic Spark hạng 6 (`anh/2026-12-19_1934`): quà fan, lõi Ấn theo mốc tộc, đồ chống chịu về đỡ đòn chính
+
+Người chơi: "có mấy cái đồ của ionic spark mà không biết lắp kiểu gì luôn, mà có lõi ico spark mà không chọn à?" và bấm "Sửa đi" cho câu hỏi "Sửa để đồ chống chịu ưu tiên gắn cho tướng đỡ đòn chính?".
+
+**Trận (đọc từ `html_log.jsonl`, trang lúc đó bản `top7_19_timkiem`):** chốt Smeech ở 2-5, đổi sang Ionic Spark 2-7 (85 máu). Cấp 6 ở 3-2, Cấp 7 ở 3-5, Cấp 8 ở 4-2 (63v → 11v → roll về 0). Máu 77 (3-1) → 56 (4-1) → 26 (4-6) → loại ở 5-3, hạng 6. Lõi: Silver Spoon, Team Building, Soul Awakening (đều là thẻ tool khoanh CHỌN). Từ 4-2 tới 4-6 chỉ có 0–12v (cùng kiểu trận Kayle; nhắc `cho_lai` của mục 4w lúc đó chưa chạy, và máu 56 < 70 nên dù chạy cũng không chờ).
+
+**1. Lõi "Vòng Tròn Ionic Spark" ở 4-2.** Bộ đầu tool khoanh CHỌN nó (9,7 điểm, lý do "đủ 7 Ionic Spark sớm"); đổi 2 ô kia ra Song Ca Kỳ Lạ III / Thức Tỉnh Linh Hồn (bậc A ở 4-2, 10,7 điểm) thì tool chuyển sang CHỌN lõi chiến đấu. **Lúc đó người chơi đã có đủ 7 tướng Ionic Spark** (Briar mua ở 4-1; ảnh `195327.jpg` sân mới bật 6 vì Briar còn trên ghế), nên Ấn không mở thêm mốc nào (mốc kế là 10): **không lấy không phải lỗi chơi**. Lỗi của tool: chấm lõi Ấn không nhìn mốc tộc đã bật hay chưa, lý do ghi sai.
+- **Sửa (`anMoc` trong `live.js` + `rank_augments` trong `quet.py`):** lõi "<Tộc> Crown / Circlet" đang có ★ trong `AB[b].rec`: trang đếm tướng tộc đó đang xếp trên bàn + Ấn đã có, so với **mốc của bài** (mốc cao nhất mà số tướng tộc đó ở đội Cấp 9 + 1 Ấn với tới).
+  - Chưa đủ mốc → lý do "★★ đang n/mốc … → Ấn bật mốc X ngay"; máy quét thấy "★★" cộng thêm **2,5** → 12,2 điểm, thắng lõi chiến đấu bậc A (10,7).
+  - Đã đủ mốc → bỏ ★, lý do "đủ 7 Ionic Spark rồi, Ấn không mở thêm mốc" → chỉ còn là lõi hợp bài (+1,2; 6,9 điểm) → thua lõi chiến đấu, có thể báo ĐỔI.
+  - Lý do phải ≤ 46 ký tự (máy quét cắt dài hơn thành "trấn phái này"). Chữ ký chấm lại (`prev_aug_sig`) thêm danh sách lõi "★★" để mốc đổi thì chấm lại.
+- **Thử:** chấm lại đúng 3 bộ thẻ lượt 4-2 của trận bằng `rank_augments` cũ / mới (thiếu 6/7: CHỌN Vòng Tròn 12,2 ở cả 3 bộ; đủ 7/7: CHỌN lõi chiến đấu như trận thật, Vòng Tròn 6,9); 2-1 "Vương Miện Ionic Spark" lúc 4/7: 15,1 CHỌN. Máy quét cũ / mới cho kết quả giống hệt trên 79 ảnh của trận.
+- **Mức +2,5 và cách tính "mốc của bài" do AI đặt, guide không ghi.**
+
+**2. Quà fan Ionic Spark (`QUAFAN`, `quaFanAi`, `quaFanHtml` trong `items.js`).** 7 Ionic Spark: cứ 2 trận đánh người chơi được vàng + 1 món dùng 1 lần, chỉ dùng lên tướng Ionic Spark (nguồn: `data.metatft.com/lookups/TFTSet19_latest_en_us.json`, traits `DA_IonicSpark19`, armory_items `DA_IonicSpark19_*`). Trang không có chữ nào về mấy món này.
+- Bảng hình **"🎁 Quà fan → dùng cho ai"** ngay dưới "Đồ → gắn cho ai" (hiện khi đội đang xếp đủ 7 Ionic Spark, hoặc bài dọc Ionic Spark từ Cấp 7): [hình quà] → [mặt tướng], chữ chỉ hiện khi rê / chạm. Nốt nhạc đỏ (AD / chí mạng), tia chớp (tốc đánh), bánh tim hồng của Sona → chủ lực (Jinx); hoa bốn cánh (AP) → tướng nhãn "Đồ AP" của đội Cấp 9 (Gwen); tim xanh lá (máu) → đỡ đòn chính (Shyvana); Encore (nhân bản mọi tướng) → chủ lực / đỡ đòn chính chưa 2★; Encore Nhỏ (≤ 3v) → tướng ≤ 3v của đội cuối chưa đủ sao. Tướng chưa có thì mặt mờ + ✋ (giữ quà trong khay).
+- Hình lấy từ CDN MetaTFT `items/da_ionicspark19_<…>` (cả 7 hình đều tải được). **Tên tiếng Việt trong game chưa tra được nên gọi theo hình; ai nhận món nào do AI đặt.**
+- Ảnh trận (so bằng mắt với hình CDN, **chưa chắc chắn**): khay có 2 Búa Rèn (đe đỏ) nằm từ 3-5 tới hết trận chưa dùng, vài Máy Sao Chép Cỡ Nhỏ (lõi Team Building cho), đồ gỡ; quà fan (nốt nhạc đỏ, tim xanh) tới 5-1 mới có và đã dùng trước 5-3.
+
+**3. Đồ chống chịu lẻ → đỡ đòn chính (`thuaChoAi(f, tk)`, `doChoAi` trong `items.js`).** Trận Kayle: Mũ Thích Nghi + Áo Choàng Lửa tool xếp cho Locke, Yorick (đỡ đòn chính, nhãn TK) chỉ có Thú Tượng tới hết trận. Nguyên nhân: `holderManh("f")` chọn con hàng đầu sao cao nhất / đắt nhất, không biết ai là đỡ đòn chính.
+- Giờ `doChoAi` truyền đỡ đòn chính đang đứng trên bàn (`tkBan`) vào `thuaChoAi`: đồ chống chịu không phải đồ chuẩn của ai → gắn cho nó trước. Chỉ **để dành ô** cho món chuẩn của nó đã có mảnh (ghép ngay được `P.now`, hoặc đang giữ ≥ 1 mảnh `P.giu`); món chuẩn chưa có mảnh nào thì không giữ ô trống. Món đã nằm trên tướng khác (`IH["@u|f"]`) thì ở yên. Vẫn chỉ **một chỗ** chọn người (`doChoAi`).
+- **Thử (bản sao, `?nolive=1`):** dựng lại trận Kayle 5-4: Mũ Thích Nghi → Yorick (trước: Locke), Áo Choàng Lửa đang nằm trên Locke thì ở yên; Yorick có 2 món chuẩn ghép ngay được → đồ lẻ sang Locke / Galio; trận Ionic Spark: Trái Tim Kiên Định → Shyvana, đang giữ Đai cho Warmog thì → Leona. 336 tình huống ngẫu nhiên (7 bài × 8 cấp × 6): 0 lỗi, không tướng nào quá 3 món, không gắn cho tướng ngoài bàn. Console không lỗi.
+- **Quy tắc "để dành ô khi đã có mảnh" do AI đặt.** Bản trang `top7_19_quafan`. Chưa qua trận thật.

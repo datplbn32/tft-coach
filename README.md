@@ -35,7 +35,8 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 - **Phần đồ dạng hình (14/12/2026):** người dùng lười đọc chữ, nên phần đồ trong `Bảng theo dõi` chủ yếu là **hình**; chữ giải thích nằm trong `data-tip` và chỉ hiện khi rê chuột (máy tính) hoặc chạm (điện thoại) (`#tipbox`, đoạn đầu `html/app/items.js`). Gồm:
   - **Bảng ghép đồ** kiểu "item cheat sheet" (`bangGhepHtml`): hàng trên = mảnh đang có (bấm để thêm, `−` để bớt), ô = đồ ghép ra; viền vàng = đồ chuẩn của bài, sáng xanh = ghép được ngay, mờ = bài không dùng. Thay ô "Mảnh đồ đang có" cũ.
   - "Ghép đồ ngay" / "Giữ lại" / "Đồ cần ghép tiếp": mảnh + mảnh → đồ → mặt tướng, không còn chữ tên đồ.
-  - "Đồ → gắn cho ai" gom theo tướng (mặt tướng ← các món); viền đỏ = sai loại (nên đập), viền đứt = cầm hộ tướng chưa mua.
+  - "Đồ → gắn cho ai" gom theo tướng (mặt tướng ← các món); viền đỏ = sai loại (nên đập), viền đứt = cầm hộ tướng chưa mua. Đồ chống chịu lẻ đi tới **đỡ đòn chính** của bài trước (19/12/2026), trừ khi nó cần ô cho món chuẩn đã có mảnh.
+  - "🎁 Quà fan → dùng cho ai" (19/12/2026, `quaFanHtml`): chỉ hiện khi đủ 7 Ionic Spark; hình món quà dùng 1 lần → mặt tướng nên nhận (chủ lực / tướng phép / đỡ đòn chính / tướng nên nhân bản).
   - "Đồ dùng 1 lần": biểu tượng 👤 (Sao Chép) / Búa Rèn / 🧲 (Nam Châm) + số lượng; cách dùng hiện thành chuỗi hình (biểu tượng → tướng).
   - **Bảng đồ gộp (14/12/2026, sau trận Neeko hạng 4):** bảng ghép đồ là chỗ nhập MỌI món: bấm 1 ô đồ = có thêm món đó (đủ 2 mảnh thì tính là vừa ghép: trừ mảnh, nhớ ở `EARLY.gh` để bấm `−` trả lại; không đủ thì là vừa nhặt: `EARLY.g`). Nhặt / ghép đúng đồ chuẩn của ai thì đánh dấu luôn người đó (`IH`). Dưới bảng có hàng **Ấn** (22 Ấn, Ấn đúng tộc bài viền vàng), mục thu gọn **Tạo tác · Ánh sáng · Hỗ trợ**, và hàng **Đồ dùng 1 lần**. Ô "Đồ nhặt được" riêng đã bỏ.
   - **Chia đồ (`doChoAi`):** mỗi tướng **tối đa 3 món** (trận 13/12 Neeko bị xếp 5 món). Chỉ chia cho tướng đã có và đang đứng trên bàn cờ của cấp đang chơi (kể cả tướng đứng thay / đứng tạm). Món thừa: tướng có ≥ 2 đồ chuẩn cùng loại trước, rồi đúng vai, rồi tướng không có đồ chuẩn dự kiến. Ấn đúng tộc: tướng CHƯA có tộc đó, mỗi tướng 1 Ấn cùng tộc. Ấn khác tộc / không còn ô → "📦 để kho". Tướng sắp thay ra (ô "XUỐNG BENCH" / "BÁN NGAY", tức `swapPairs`) không nhận đồ, đồ của nó chia lại.
@@ -140,6 +141,7 @@ Người dùng dặn 17/12/2026: thêm đội hình mới thì **phải có luô
 5. **`WTP[k].augs`:** lõi 2-1 đủ để chốt bài; **`EMB[k]`**: Ấn nên dùng.
 6. **Kiểm:** `kiemBai("mã")` báo thiếu bảng, ít hơn 8 lõi, sai tên lõi. Rồi mở tab Chọn Lõi: lõi của tộc mình không bị báo "sai bài".
 7. Bài "tự chế" không có số liệu: vẫn phải có đủ các bảng trên, và **nói rõ phần nào AI tự chọn**.
+8. **Lõi Ấn của tộc chính** ("<Tộc> Crown / Circlet"): ghi vào `rec` với ★ ở đầu lý do. Tool tự xét mốc tộc (`anMoc` trong `live.js`): đội chưa đủ mốc thì đẩy lõi này lên trên lõi chiến đấu, đủ mốc rồi thì hạ xuống lõi hợp bài thường. Không cần ghi tay "đủ 7 … sớm".
 
 ## B. `html/app/data-augments.js`: lõi
 

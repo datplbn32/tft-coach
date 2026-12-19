@@ -419,6 +419,7 @@ button[data-tip],label[data-tip],summary[data-tip]{cursor:pointer}
 .cai-i{position:relative;display:inline-flex;border:2px solid var(--itink);border-radius:7px}
 .cai-i img{width:28px;height:28px;border-radius:5px;display:block}
 .cai-i.sai{border-color:#ef4444}.cai-i.ho{border-style:dashed}
+.cai-u.xu b{display:block;width:auto;height:auto;border:0}.cai-u.chua .sp{opacity:.45;filter:grayscale(1)}
 .cai-h{position:absolute;right:-6px;bottom:-6px}.cai-h .sp{width:15px!important;height:15px!important;border-radius:50%!important;border-width:1.5px!important}
 #trk .cai-x{position:absolute;top:-7px;right:-7px;width:16px;height:16px;padding:0;font-size:11px;line-height:13px;border-radius:8px;background:#ef4444;color:#fff;border:0}
 #trk .gj .sp{width:26px;height:26px}

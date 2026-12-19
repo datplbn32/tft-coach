@@ -503,6 +503,10 @@ def rank_augments(cards, aug_ctx):
                     s += 3.8 if is_core else 1.2
                     if is_core:
                         s = max(s, 9.0)   # lõi mở bài của bài đang chơi: không bị báo ĐỔI chỉ vì bậc thống kê thấp
+                    if raw_note.startswith("★★"):
+                        # Ấn tộc của bài mà mốc tộc đó CHƯA bật (trang tính, anMoc trong live.js): bật mốc ngay → hơn lõi chiến đấu
+                        # thường bậc A (7.5 + 3.2 ở 4-2). Mức +2.5 do AI đặt (19/12/2026), guide không ghi.
+                        s += 2.5
                     note = raw_note.lstrip("★ ").strip() or "hợp bài này"
                     tag = "trấn phái" if is_core else "hợp bài"
                     why.append(f"{tag}: {note}" if len(note) <= 46 else f"{tag} này")
@@ -1540,6 +1544,9 @@ class ScreenScanner:
                 sig = (aug_c.get("branch"), aug_c.get("stage"), aug_c.get("pick"),
                        tuple(a.get("en") for a in aug_c.get("chosen") or []),
                        tuple(sorted((aug_c.get("items") or {}).items())),
+                       # lõi Ấn đang "★★ thiếu mốc" hay đã đủ mốc (trang tính theo đội đang xếp): đổi thì chấm lại
+                       tuple(sorted(k for k, v in (aug_c.get("rec_why") or {}).items() if str(v).startswith("★★"))),
+                       tuple(sorted(aug_c.get("rec") or [])),
                        tuple((c["name"], c["can_roll"]) for c in aug_cards))
                 if sig != self.prev_aug_sig or not self.last_aug:
                     self.last_aug = rank_augments(aug_cards, aug_c)

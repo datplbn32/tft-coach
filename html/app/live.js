@@ -282,6 +282,26 @@ function renderAugAsk() {
     + `<button type="button" class="bq" data-agl="${q.l}" data-agq="1"${tipA("Bỏ qua (bấm + ở dòng Lõi đã chọn để hỏi lại)")}>✕</button>`;
 }
 
+// Lõi Ấn của bài ("<Tộc> Crown / Circlet", đang có ★): giá trị tùy mốc tộc đó ĐÃ bật hay chưa (19/12/2026, PROJECT_MEMORY mục 4x).
+// Trận Ionic Spark 19/12: 4-2 ra "Vòng Tròn Ionic Spark" lúc đã đủ 7 Ionic Spark, tool vẫn ghi "đủ 7 Ionic Spark sớm".
+//  - mốc của bài chưa bật (đang n < mốc)  → "★★…": máy quét cộng thêm điểm để Ấn thắng lõi chiến đấu thường
+//  - mốc đã bật (Ấn không mở thêm mốc nào) → bỏ ★, ghi rõ; máy quét coi như lõi hợp bài bình thường
+// Mốc của bài = mốc cao nhất mà (số tướng tộc đó ở đội Cấp 9 + 1 Ấn) với tới. Cách tính này do AI đặt, guide không ghi.
+function anMoc(en, why) {
+  const m = /^(.+) (Crown|Circlet)$/.exec(en);
+  if (!m || !TBP[m[1]] || !String(why).startsWith("★") || sel === "all") return why;
+  const t = m[1], co = u => (UTR[u] || []).includes(t);
+  const cuoi = N.filter(n => n.b === sel && n.row === 6).flatMap(n => n.ch.map(c => pickedOf(c[0]))).filter(co).length;
+  const moc = TBP[t].filter(x => x <= cuoi + 1).pop();
+  if (!moc) return why;
+  const an = Object.keys(BUILT || {}).reduce((s, f) => s + (anToc(f) === t ? BUILT[f] || 0 : 0), 0);
+  const n = tuongTrenBan().filter(co).length + an;
+  const ten = (typeof TVI !== "undefined" && TVI[t]) || t;
+  // Chữ ngắn (máy quét chỉ vẽ lý do tới 46 ký tự dưới thẻ lõi)
+  if (n >= moc) return `đủ ${moc} ${ten} rồi, Ấn không mở thêm mốc`;
+  const bat = TBP[t].filter(x => x <= n + 1).pop() || 0, dang = TBP[t].filter(x => x <= n).pop() || 0;
+  return `★★ đang ${n}/${moc} ${ten} → ` + (bat > dang ? `Ấn bật mốc ${bat} ngay` : `có Ấn còn thiếu ${moc - n - 1}`);
+}
 function pushSync(force) {
   const hasB = sel !== "all";
   const C = hasB ? (AB[sel] || {}) : {};
@@ -303,7 +323,7 @@ function pushSync(force) {
   const allOurTraits = new Set(Object.entries(AB).flatMap(([k, x]) => SANTOP[k] ? (x.tr || []).slice(0, 1) : x.tr || []));
   const myTrSet = hasB ? new Set(C.tr || []) : allOurTraits;
   const recNames = new Set((C.rec || []).map(x => x[0]));
-  const recWhy = Object.fromEntries((C.rec || []).map(([n, w]) => [n, w]));
+  const recWhy = Object.fromEntries((C.rec || []).map(([n, w]) => [n, anMoc(n, w)]));
   const mySpec = Object.entries(spec).filter(([n, t]) => myTrSet.has(t) && !recNames.has(n)).map(([n]) => n);
   const avoid = [...new Set([
     ...(hasB ? (C.avoid || []) : []),
