@@ -5,7 +5,7 @@
   + Tự gửi tướng bạn vừa mua và gợi ý Lõi về trang Cây lên cấp TFT.html qua cổng 18765.
 - Phát luôn trang tool qua Wi-Fi nhà: điện thoại (cùng Wi-Fi) mở http://<IP máy tính>:18765 là xem được.
 """
-import ctypes, ipaddress, json, socket, sys, threading, time, urllib.parse, winsound
+import ctypes, ipaddress, json, os, re, socket, sys, threading, time, urllib.parse, winsound
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ctypes import wintypes
 from datetime import datetime
@@ -120,6 +120,37 @@ def log_file():
 chung = {"rev": 0, "by": "", "seq": 0, "data": None}
 
 
+# Bài người chơi tự chế (trang "Bài của tôi"): 1 file .js để mở bằng file, qua máy chủ hay trên điện thoại đều đọc được.
+BAI_FILE = HTML_DIR / "app" / "bai-tu-che.js"
+bai_lock = threading.Lock()
+
+
+def doc_luc_bai():
+    try:
+        m = re.search(r'"luc":\s*(\d+)', BAI_FILE.read_text(encoding="utf-8"))
+        return int(m.group(1)) if m else 0
+    except (OSError, ValueError):
+        return 0
+
+
+bai_luc = {"luc": doc_luc_bai()}
+
+
+def ghi_bai(d):
+    """Ghi bộ bài mới nếu mới hơn bản đang có. Trả về số hiệu đang giữ. Trang web tự lọc lại từng ô khi đọc (sachBai)."""
+    luc, bai = d.get("luc"), d.get("bai")
+    an = [str(k)[:4] for k in (d.get("an") or [])][:30]      # bài có sẵn người chơi đã bỏ
+    if type(luc) is not int or luc <= 0 or not isinstance(bai, list) or len(bai) > 30 or not all(isinstance(b, dict) for b in bai):
+        raise ValueError("bài tự chế sai kiểu")
+    with bai_lock:
+        if luc > bai_luc["luc"]:
+            tam = BAI_FILE.with_suffix(".tmp")
+            tam.write_text("window.BAI_FILE=" + json.dumps({"luc": luc, "bai": bai, "an": an}) + ";\n", encoding="utf-8")
+            os.replace(tam, BAI_FILE)
+            bai_luc["luc"] = luc
+        return bai_luc["luc"]
+
+
 class NhatKy(BaseHTTPRequestHandler):
     def _cors(self, code, ctype=None):
         self.send_response(code)
@@ -165,6 +196,7 @@ class NhatKy(BaseHTTPRequestHandler):
                     "mo_khoa": list(live["mo_khoa"]),   # tướng mở khóa máy quét tự nhận ra (Pyke): trang web tự tick ô nhiệm vụ
                     "state_rev": chung["rev"],  # trạng thái dùng chung: số hiệu + trang vừa gửi
                     "state_by": chung["by"],
+                    "bai_luc": bai_luc["luc"],  # số hiệu bộ bài tự chế: trang khác thấy mới hơn thì tải lại
                 }
                 if "since" in q:
                     # Trang mới: mỗi trang (máy tính / điện thoại) tự nhớ đã nhận tới lượt mua nào → mở 2 nơi không mất lượt
@@ -238,6 +270,16 @@ class NhatKy(BaseHTTPRequestHandler):
                 return
             self._cors(200, "application/json; charset=utf-8")
             self.wfile.write(json.dumps({"rev": rev}).encode("utf-8"))
+            return
+        if self.path == "/bai":
+            try:
+                luc = ghi_bai(json.loads(body.decode("utf-8")))
+            except Exception as ex:
+                print("Lỗi lưu bài tự chế:", ex)
+                self._cors(400)
+                return
+            self._cors(200, "application/json; charset=utf-8")
+            self.wfile.write(json.dumps({"luc": luc}).encode("utf-8"))
             return
         if self.path == "/sync":
             try:

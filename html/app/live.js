@@ -466,6 +466,7 @@ function stApply(o) {
   L2 = o.l2 || ""; STG = Math.max(0, Math.min(ROWS.length - 1, +o.stg || 0)); ALL = !!o.all;
   EARLY = Object.assign({ c: {}, u: {}, t: {} }, o.early || {});
   IH = o.ih || {}; BUILT = o.built || {};
+  if (o.early && o.early.lk && !BR[o.early.lk]) delete EARLY.lk;
   sel = o.b === "all" || BR[o.b] ? o.b : "all";
   saveJSON("tftPick", PICK); saveJSON("tftDone", DONE); saveJSON("tftHave", HAVE);
   try { localStorage.setItem("tftL2", L2); localStorage.setItem("tftBranch", sel); } catch (_) {}
@@ -500,6 +501,7 @@ async function pollLive() {
     }
     LIVE_STATE.seq = typeof d.seq === "number" ? d.seq : null;
     LIVE_STATE.lan = d.lan || "";
+    if (baiDoi(d.bai_luc)) return;                    // trang kia vừa thêm / sửa bài tự chế → tải lại
     // Trạng thái dùng chung: trang khác vừa đổi (hoặc trang này vừa mở mà chup.py đã có sẵn) → lấy về cho giống nhau
     if (!NOLIVE && typeof d.state_rev === "number" && d.state_rev !== _stRev) {
       const cuaMinh = d.state_by === PAGE_ID;
@@ -528,7 +530,7 @@ async function pollLive() {
     LIVE_STATE.augments = d.augments || null;
     if (d.augments && d.augments.cards && d.augments.cards.length) AUG_HOI = d.augments.cards.filter(c => c.en);
     const augThe = d.augments && d.augments.cards && d.augments.cards.length ? d.augments.cards : null;
-    if (wasOff) pushSync(true);
+    if (wasOff) { pushSync(true); guiBai(); }
     // Tướng hiện ở shop (chup.py đếm): đổi thì vẽ lại hộp Bắt đầu trận
     const seenSig = JSON.stringify(d.seen || {});
     const seenDoi = seenSig !== JSON.stringify(LIVE_STATE.seen || {});

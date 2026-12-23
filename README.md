@@ -18,6 +18,7 @@ Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
 - **Đội giữ máu tạm:** qua 2-1 chưa chốt được thì tool xếp một đội tạm từ tướng đang có + shop hay ra; chốt xong thì hiện "Bắt đầu xoay" (giữ ai, bán dần ai).
 - **Mua ai trước khi ít vàng (17/12/2026):** trang tính điểm mua từng tướng (`html/app/early.js` → `diemMua`, gửi máy quét ở `aug.diem_mua`), `quet.py` → `uu_tien_mua` chọn nhóm thẻ đáng nhất trong số vàng đang có rồi ghi **ƯU TIÊN 1, 2, 3** ngay trên thẻ shop; thẻ quá tầm vàng thì khung xám "hết vàng". Đủ vàng mua hết thì khoanh như cũ.
 - **Bảng 🛡 Giữ máu (17/12/2026):** chưa chốt bài thì đầu Bảng theo dõi là bàn cờ nhỏ (ai đứng trước / sau, ai cầm đồ), hàng 🛒 mua ai trước, hàng 💰 bán được ai (bấm ✕ khi đã bán).
+- **➕ Bài của tôi (22/12/2026, `html/app/builder.js` + `custom.js`):** người chơi tự xếp bài bằng cách bấm hình (từ đầu hoặc chép bài có sẵn): tướng, chỗ đứng, sao, đồ, chủ lực, đỡ đòn, Giữ vàng / Roll theo từng cấp, lõi. Lưu xong bài hiện cạnh các bài có sẵn, tool nhắc và khoanh shop như thường. Máy tính và điện thoại dùng chung.
 - **Mở khóa tướng (17/12/2026, `html/app/unlock.js`):** cấp nào còn tướng khóa thì bàn cờ có 2 thẻ **🔒 Chưa mở** (người đứng thay viền cam, xếp sao cho đủ điều kiện mở) và **✓ Đã mở** (đúng guide). Dưới bàn cờ là dải hình cách mở từng tướng, ô nào xong thì ✓ xanh, đủ hết thì khung xanh. Thấy tướng đó ở shop là tool tự đánh dấu đã mở. Người đứng thay được khoanh ở shop, được chia đồ, không bị bảo bán.
 - **Lõi:** chấm theo lượt (2-1 / 3-2 / 4-2), theo bài, theo lõi đã chọn và số đồ đang có. Số liệu ở `html/app/data-augfit.js` (xem mục "Số liệu lõi").
 - **Đồ** (`html/app/items.js`): món nào ghép ngay, mảnh nào giữ, đồ nhặt được gắn cho ai, đồ dùng 1 lần (Máy Sao Chép Tướng Tí Hon / Cỡ Nhỏ / thường, Búa Rèn = đập đồ, Nam Châm Ma Thuật = hút đồ; tên lấy từ bản dịch trong game), mẹo xếp theo tộc (Aatrox của Rock, nhạc cụ của Beach Pop).
@@ -142,6 +143,14 @@ Người dùng dặn 17/12/2026: thêm đội hình mới thì **phải có luô
 6. **Kiểm:** `kiemBai("mã")` báo thiếu bảng, ít hơn 8 lõi, sai tên lõi. Rồi mở tab Chọn Lõi: lõi của tộc mình không bị báo "sai bài".
 7. Bài "tự chế" không có số liệu: vẫn phải có đủ các bảng trên, và **nói rõ phần nào AI tự chọn**.
 8. **Lõi Ấn của tộc chính** ("<Tộc> Crown / Circlet"): ghi vào `rec` với ★ ở đầu lý do. Tool tự xét mốc tộc (`anMoc` trong `live.js`): đội chưa đủ mốc thì đẩy lõi này lên trên lõi chiến đấu, đủ mốc rồi thì hạ xuống lõi hợp bài thường. Không cần ghi tay "đủ 7 … sớm".
+
+## A4. Bài người chơi tự chế (`custom.js`, `builder.js`, `bai-tu-che.js`)
+
+- **Không làm checklist này cho bài tự chế**: `napBai` trong `custom.js` tự đổ bài vào mọi bảng. Thêm bảng mới cho bài có sẵn (kiểu `HOLD`, `TASKS`…) thì nhớ đổ thêm trong `napBai`.
+- `bai-tu-che.js` là **dữ liệu của người chơi**, `chup.py` ghi (`POST /bai`), đừng sửa tay hay xóa. Bản sao trong trình duyệt: `tftBaiTuChe`; bài xếp dở: `tftBaiNhap`. Mã bài: `xa` … `xz`.
+- Đồ của bài tự chế nằm ở `UB_BAI`; `dungDo(mã)` tráo vào `UB` trước khi tính phần đồ.
+- Có tướng khóa mới thì thêm cách mở vào `MO_TUONG` (`custom.js`).
+- **Người chơi bỏ bài có sẵn** (nút 🗑 Bỏ, bật lại được): mã nằm ở `an` trong `bai-tu-che.js`; `custom.js` gỡ bài đó khỏi các bảng lúc mở trang, dữ liệu gốc còn nguyên. Muốn thử đủ 7 bài thì mở trang chưa bỏ bài nào (`BAI.an` rỗng).
 
 ## B. `html/app/data-augments.js`: lõi
 

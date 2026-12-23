@@ -372,10 +372,14 @@ function doChoAi(P) {
     let to = g.to && ban.includes(g.to) ? g.to : null, note = g.note;
     if (g.kho) to = null;
     else if (g.an) {                                                  // Ấn đúng tộc: tướng chưa có tộc đó, ít đồ nhất
+      const chon = Object.entries((BAI_TC[sel] || {}).anT || {}).filter(([, l]) => l.includes(f)).map(x => x[0]);      // bài tự chế: người chơi đã định gắn Ấn này cho ai
       to = ban.filter(u => !coToc(u, g.an) && !(anCo[u] || []).includes(g.an) && con(u) > 0)
-        .sort((a, b) => (dem[a] || 0) - (dem[b] || 0) || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a])[0] || null;
+        .sort((a, b) => chon.includes(b) - chon.includes(a) || (dem[a] || 0) - (dem[b] || 0) || (HAVE[b] || 0) - (HAVE[a] || 0) || COST[b] - COST[a])[0] || null;
+      const cho = chon.find(u => !(anCo[u] || []).includes(g.an) && !ban.includes(u));
+      if (cho && !chon.includes(to)) { to = null; note = `Ấn ${TVI0[g.an] || g.an}: GIỮ trong kho, chờ ${cho} (bạn chọn) rồi mới gắn, gắn rồi không gỡ ra được`; }
+      else if (to && chon.includes(to)) note = `Ấn ${TVI0[g.an] || g.an}: bạn đã chọn gắn cho ${to}`;
       if (to) (anCo[to] = anCo[to] || []).push(g.an);
-      else note += " · chưa có tướng hợp còn ô trống → để kho";
+      else if (!cho) note += " · chưa có tướng hợp còn ô trống → để kho";
     } else if (!to || con(to) - sapGhep(to) <= 0) {
       const goc = to, cat = catOf(f) || "TAM";
       const uu = cat.includes("T") || g.sai ? "f" : "c";

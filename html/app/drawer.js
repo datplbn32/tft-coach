@@ -76,7 +76,7 @@ function augGd(n) {
 function agRow(a, tag) {
   const v = AV[a.n];
   const img = v && v[1] ? `<img class="ai" src="https://cdn.metatft.com/file/metatft/augments/${v[1]}.png" alt="" onerror="this.remove()">` : "";
-  return `<div class="ag">${img}<span class="tr t-${a.t}">${a.t}</span><div><b>${esc(v ? v[0] : a.n)}</b>${tag ? `<em>${esc(tag)}</em>` : ""}<small>${RV[a.r] || "?"} · ${a.ty.map(x => TYV[x] || x).join(", ")}${v ? " · " + esc(a.n) : ""}${augGd(a.n) ? `<br>Theo lượt: ${augGd(a.n)}` : ""}</small></div></div>`;
+  return `<div class="ag" data-tt="l:${esc(a.n)}">${img}<span class="tr t-${a.t}">${a.t}</span><div><b>${esc(v ? v[0] : a.n)}</b>${tag ? `<em>${esc(tag)}</em>` : ""}<small>${RV[a.r] || "?"} · ${a.ty.map(x => TYV[x] || x).join(", ")}${v ? " · " + esc(a.n) : ""}${augGd(a.n) ? `<br>Theo lượt: ${augGd(a.n)}` : ""}</small></div></div>`;
 }
 
 function loiHtml(ok) {
@@ -409,7 +409,7 @@ function duKienHtml() {
 const BE_TUONG = c => Object.keys(COST).filter(u => COST[u] === c && !KHOA.has(u)).length;
 const _BE = [1, 2, 3, 4, 5].reduce((m, c) => (m[c] = Math.max(1, BE_TUONG(c)), m), {});
 // Đồ chuẩn của từng bài (để món ĐÃ GHÉP cũng tính là dữ kiện)
-const DO_BAI = Object.fromEntries(Object.keys(BR).map(b => [b, new Set(N.filter(n => n.b === b && n.row >= 4).flatMap(n => n.ch.filter(c => c[2]).flatMap(c => split(c[0]).flatMap(u => (UB[u] || []).slice(0, 3).map(x => x[0])))))]));
+const DO_BAI = Object.fromEntries(Object.keys(BR).map(b => [b, new Set(N.filter(n => n.b === b && n.row >= 4).flatMap(n => n.ch.filter(c => c[2]).flatMap(c => split(c[0]).flatMap(u => ((UB_BAI[b] || {})[u] || UB[u] || []).slice(0, 3).map(x => x[0])))))]));
 // Lõi hợp bài: trừ đi điểm trung bình của bài đó, để bài có danh sách lõi dài không được lợi
 const LOI_TB = Object.fromEntries(Object.keys(BR).map(b => [b, typeof AUGFIT !== "undefined" && AUGFIT[b] ? Object.values(AUGFIT[b]).reduce((s, x) => s + x[0], 0) / Math.max(1, AUG.length) : 0]));
 function tiLeCo() {                                // người cầm ngần này tướng thì trung bình có sẵn 1 con giá c với xác suất bao nhiêu

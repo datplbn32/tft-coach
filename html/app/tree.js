@@ -13,10 +13,11 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_19_quafan";
+const COMP_VER = "top7_19_tangtheo";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
-const COMP_KEYS = Object.keys(BR).join(",");
+// Bài tự chế (custom.js) không tính vào đây: người chơi thêm / xóa bài của mình thì dữ liệu đang chơi vẫn còn.
+const COMP_KEYS = BAI_SAN.join(",");      // gồm cả bài người chơi đã bỏ: bỏ / hiện lại bài không làm mất dữ liệu đang chơi
 try {
   if (localStorage.getItem("tftCompVer") !== COMP_VER) {
     if (localStorage.getItem("tftCompKeys") !== COMP_KEYS)
@@ -189,6 +190,7 @@ try {
 } catch (_) {}
 
 var EARLY = Object.assign({ c: {}, u: {}, t: {} }, loadJSON("tftEarly", {}));
+if (EARLY.lk && !BR[EARLY.lk]) delete EARLY.lk;          // bài tự chế đã xóa
 if (!EARLY.t) EARLY.t = {};
 var IH = loadJSON("tftItHave", {});
 var BUILT = loadJSON("tftBuilt", {});
@@ -1125,6 +1127,7 @@ function applyLocks() {
 applyLocks();
 
 const els = N.map(n => {
+  dungDo(n.b);                                            // bài tự chế có bảng đồ riêng (custom.js)
   const [, col] = BR[n.b];
   const node = addBox("node", nodeHtml(n), { b: n.b });
   node.style.cssText += `--c:${col};width:${NW}px`;
@@ -1386,10 +1389,12 @@ stg.innerHTML = stgHtml();
 function rerenderChips() {
   applyLocks();
   els.forEach(x => {
+    dungDo(x.n.b);
     x.node.innerHTML = nodeHtml(x.n);
     if (x.bench) x.bench.innerHTML = benchHtml(x.n);
     if (x.hex) x.hex.innerHTML = hexBoxHtml(x.n);
   });
+  dungDo(sel);
 }
 
 // Thẻ cấp bên trái: hiện mốc giai đoạn của bài đang chọn
@@ -1397,6 +1402,7 @@ function syncRowR() {
   lvs.forEach((d, i) => { const e = d.querySelector(".r"); if (e) e.textContent = rowR(sel, i) + (RT[sel] && RT[sel][i] ? " · " + BR[sel][0].split(" ")[0] : ""); });
 }
 function refreshUI() {
+  dungDo(sel);
   if (typeof viTriDon === "function" && viTriDon()) saveT();      // tướng đã bán: bỏ ghi nhớ "món đang nằm trên tướng đó"
   rerenderChips();
   if (typeof rootHtml === "function") root.innerHTML = rootHtml();
@@ -1408,6 +1414,7 @@ function refreshUI() {
 
 function pick(k) {
   sel = k;
+  dungDo(k);
   if (k !== "all" && typeof AUGB !== "undefined" && AB[k]) AUGB = k;
   fl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
   w.querySelectorAll("[data-b]").forEach(el => el.classList.toggle("dim", k !== "all" && el.dataset.b !== k));

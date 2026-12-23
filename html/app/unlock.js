@@ -271,7 +271,7 @@ function kiemBai(chi) {
   const thieu = [], nho = [], bang = { AB, WTP, HEX, NOW_TIPS, ECO, POS, GRP, CARRY, META, IR, EMB, AUGFIT, AUGSETUP, AUGSRC };
   const tenLoi = new Set([...Object.keys(AV), ...AUG.map(x => Array.isArray(x) ? x[0] : x.n || x.name || x)]);
   Object.keys(BR).filter(k => !chi || k === chi).forEach(k => {
-    Object.entries(bang).forEach(([t, o]) => { if (!o[k]) thieu.push(`${k}: thiếu bảng ${t}`); });
+    Object.entries(bang).forEach(([t, o]) => { if (!o[k] && !(t === "META" && BAI_TC[k])) thieu.push(`${k}: thiếu bảng ${t}`); });
     if (!RT[k]) nho.push(`(lưu ý) ${k}: chưa có mốc lên cấp riêng (RT), đang dùng mốc chung`);
     if (N.filter(n => n.b === k).length !== 8) thieu.push(`${k}: N phải đủ 8 ô cấp`);
     if (typeof SANTOP !== "undefined" && SANTOP[k] && !(SANTOP[k].manh && SANTOP[k].dang && SANTOP[k].gom)) thieu.push(`${k}: bài 🎲 thiếu SANTOP.manh / dang / gom (mảnh nên mua giữ, README bảng dữ liệu)`);
