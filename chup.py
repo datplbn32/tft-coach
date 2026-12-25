@@ -343,9 +343,12 @@ def log_quet(res, cur_ctx, nho, seen=None):
             cuoi[k] = v
     cuoi["bai"] = bai if bai != "(chưa chốt)" else cuoi.get("bai", bai)
     # Màn hình kết thúc trận → 1 dòng hạng cuối (mỗi trận 1 lần; vòng mới của trận sau mới cho ghi lại)
-    if res.get("hang") and not nho.get("hang"):
-        nho["hang"] = res["hang"]
+    # Đọc lại ra hạng khác (lần đầu nhầm vào hoạt cảnh) → ghi thêm dòng "sua": dòng ket_thuc CUỐI CÙNG là đúng
+    if res.get("hang") and res["hang"] != nho.get("hang"):
         e = {"nguon": "quet", "ket_thuc": True, "hang": res["hang"]}
+        if nho.get("hang"):
+            e["sua"] = nho["hang"]
+        nho["hang"] = res["hang"]
         e.update({k: cuoi[k] for k in ("bai", "vong", "cap", "mau", "vang") if k in cuoi})
         # Ghi vào log của CHÍNH trận đó (màn hình cuối đôi khi bị chụp sang thư mục mới khi để lâu hơn 3 phút)
         tm = cuoi.get("thu_muc")

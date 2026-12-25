@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_19_tangtheo";
+const COMP_VER = "top7_20_bay_pentakill";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 // Bài tự chế (custom.js) không tính vào đây: người chơi thêm / xóa bài của mình thì dữ liệu đang chơi vẫn còn.
@@ -234,6 +234,13 @@ const locked = u => !!LOCKT[u] && !LOCKT[u].some(id => DONE[id]) && !HAVE[u];
 // Tool tự chọn kiểu ĐANG ÁP DỤNG (ap) theo trạng thái mở khóa + lựa chọn alt; bấm thẻ khác lúc chưa mở chỉ là xem tạm (HEXV, không lưu).
 // thuc = true: bỏ qua phần xem tạm (phần chia đồ luôn tính theo bàn cờ đang áp dụng).
 const HEXV = {};
+// Người chơi đang theo kiểu `alt` của bài b không? `alt.mac` = kiểu alt là MẶC ĐỊNH (chưa bấm gì thì theo nó); bấm kiểu gốc lưu 0.
+// `alt.ra` / `alt.vao` = tướng bỏ / thêm so với ô cấp trong N (danh sách mua, bán, tìm, chia đồ đổi theo); `alt.note / tips / eco` = chữ riêng.
+const altChon = (b, a) => { const v = (EARLY.hxa || {})[b]; return v === undefined ? !!(a && a.mac) : !!v; };
+function altDang(b, row) {
+  const a = typeof HEX !== "undefined" && HEX[b] && HEX[b][row] && HEX[b][row].alt;
+  return a && !(a.can && locked(a.can)) && altChon(b, a) ? a : null;
+}
 function hexOf(b, row, thuc) {
   const hd = typeof HEX !== "undefined" && HEX[b] && HEX[b][row];
   if (!hd) return null;
@@ -243,7 +250,7 @@ function hexOf(b, row, thuc) {
   if (!khoa.length && !hd.alt) return hd;
   const k = b + row, tu = khoa.length ? 0 : 1;                            // 0 = còn tướng chưa mở, 1 = đã mở hết
   const altOk = !!hd.alt && !(hd.alt.can && locked(hd.alt.can));
-  const ap = altOk && (EARLY.hxa || {})[b] ? 2 : tu;                      // kiểu đang áp dụng
+  const ap = altOk && altChon(b, hd.alt) ? 2 : tu;                      // kiểu đang áp dụng
   if (HEXV[k] && (HEXV[k][0] !== khoa.join() || HEXV[k][1] === 2 && !hd.alt)) delete HEXV[k];      // vừa mở khóa / bỏ tick: quay về kiểu đang áp dụng
   const v = !thuc && HEXV[k] ? HEXV[k][1] : ap;
   const kq = { alt: hd.alt, altOk, khoa, tabs: true, v, tu, ap, tip: hd.tip, u: hd.u, thay: new Map(), du: [] };
@@ -747,7 +754,7 @@ function sellHtml(n) {
   const swOutUnits = new Set(swPar.flatMap(r => split(r[0])));
 
   const gone = [...par.ch.flatMap(nm), ...pf]
-    .filter(x => !swOut.has(x) && split(x).every(y => COST[y] && !curSet.has(y) && !curSwIn.has(y)) && !(n.note || "").includes("bán " + x));
+    .filter(x => !swOut.has(x) && split(x).every(y => COST[y] && !curSet.has(y) && !curSwIn.has(y)) && !noteCua(n).includes("bán " + x));
   const parOnBoard = new Set([
     ...par.ch.flatMap(c => split(c[0])).filter(y => !swOutUnits.has(y)),
     ...pf,
@@ -927,11 +934,12 @@ function forkHtml(n) {
   return txt && (L2 !== "an" || n.row <= 5) ? `<div class="fork on"><b>Lõi 2: ${esc(L2N[L2])}</b><small>${esc(txt)}</small></div>` : "";
 }
 
+const noteCua = n => (altDang(n.b, n.row) || {}).note || n.note || "";
 function ecoHtml(n) {
   const kt = ECOKT[n.b] || ECOKT;
   const eList = ECO[n.b] || ECO.f8 || [];
   const t = (L2 === "kt" && kt[n.row]) || eList[n.row];
-  return t ? `<div class="eco ${t[0] === "r" ? "roll" : "save"}"><b>${t[0] === "r" ? "Đổi shop" : "Tích vàng"}</b> ${esc(t[1])}</div>` : "";
+  return t ? `<div class="eco ${t[0] === "r" ? "roll" : "save"}"><b>${t[0] === "r" ? "Đổi shop" : "Tích vàng"}</b> ${esc((!(L2 === "kt" && kt[n.row]) && (altDang(n.b, n.row) || {}).eco) || t[1])}</div>` : "";
 }
 
 function cap10Html(n) {
@@ -1049,7 +1057,8 @@ function hexBoxHtml(n) {
   const hd = hexOf(n.b, n.row);
   if (!hd) return "";
   const curR = ROWS[n.row] || ROWS[0];
-  const tipList = Array.isArray(NOW_TIPS) ? (NOW_TIPS[n.row] || []) : ((NOW_TIPS[n.b] && NOW_TIPS[n.b][n.row]) || []);
+  const altD = altDang(n.b, n.row);
+  const tipList = altD && altD.tips ? altD.tips : Array.isArray(NOW_TIPS) ? (NOW_TIPS[n.row] || []) : ((NOW_TIPS[n.b] && NOW_TIPS[n.b][n.row]) || []);
   const tips = [...tipList];                                              // cách mở khóa vẽ bằng hình ở moKhoaHtml (unlock.js)
   const trenBan = new Set(hd.u.flatMap(x => split(x[2])));     // kiểu xếp "chưa mở khóa" không vẽ ô của tướng chưa mở → không nhắc "đứng tạm"
   if (n.row === STG && (sel === "all" || n.b === sel)) ownedSubsOf(n).forEach((t, u) => trenBan.has(u) && tips.unshift(`${t} đứng TẠM ở ô của ${u} (ô ghi "tạm" trên bàn cờ). Mua được ${u} thì đổi vào, rồi mới bán ${t}.`));
@@ -1069,7 +1078,7 @@ function hexBoxHtml(n) {
 function nodeHtml(n) {
   const [bn, , tag] = BR[n.b];
   return `<h2>${esc(bn)} <span style="font-size:12px;color:var(--mute);font-weight:400">${esc(tag)}</span></h2>
-    ${ecoHtml(n)}${forkHtml(n)}${board(n)}${n.note ? `<div class="note">${esc(n.note)}</div>` : ""}${cap10Html(n)}`;
+    ${ecoHtml(n)}${forkHtml(n)}${board(n)}${noteCua(n) ? `<div class="note">${esc(noteCua(n))}</div>` : ""}${cap10Html(n)}`;
 }
 
 // ===== 5. Chuẩn bị dữ liệu kế thừa đồ & khởi tạo DOM cây =====
@@ -1118,7 +1127,8 @@ N.forEach(n => { n.ch0 = n.ch; });
 function applyLocks() {
   N.forEach(n => {
     const L = LOCKU[n.b] || {};
-    n.ch = n.ch0.map(c => {
+    const a = altDang(n.b, n.row), ra = (a && a.ra) || [];
+    n.ch = (a && a.vao ? [...n.ch0.filter(c => !ra.includes(c[0])), ...a.vao] : n.ch0).map(c => {
       const r = L[c[0]];
       return r && !DONE[r[0]] && !HAVE[c[0]] ? [r[1], c[1]] : c;
     });
@@ -1515,7 +1525,7 @@ w.addEventListener("click", e => {
       delete HEXV[k];
       if (hd.alt && hd.altOk && (i === 2 || i === hd.tu)) {               // chọn hẳn kiểu thường / kiểu thay thế cho cả bài (nhớ trong ván)
         EARLY.hxa = EARLY.hxa || {};
-        if (i === 2) EARLY.hxa[m[1]] = 1; else delete EARLY.hxa[m[1]];
+        if (i === 2) EARLY.hxa[m[1]] = 1; else if (hd.alt.mac) EARLY.hxa[m[1]] = 0; else delete EARLY.hxa[m[1]];
         saveE();
       } else if (i !== hd.ap) HEXV[k] = [hd.khoa.join(), i];             // còn lại: chỉ xem tạm
       refreshUI();
@@ -1551,7 +1561,8 @@ w.addEventListener("click", e => {
 document.getElementById("newg").onclick = () => {
   STG = 0; ALL = false; L2 = "";
   DONE = {}; PICK = {}; HAVE = {};
-  EARLY = { c: {}, u: {}, t: {} }; IH = {}; BUILT = {};
+  const giuKieu = (EARLY.hxa || {}).mk === 0 ? { hxa: { mk: 0 } } : {};      // đã chọn kiểu 5 Pentakill thì ván sau vẫn theo
+  EARLY = { c: {}, u: {}, t: {}, ...giuKieu }; IH = {}; BUILT = {};
   if (typeof vanMoiLive === "function") vanMoiLive();
   try {
     localStorage.setItem("tftL2", "");

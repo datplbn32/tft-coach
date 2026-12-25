@@ -122,6 +122,12 @@ function timRoll() {
   return [...mo, ...ds];
 }
 
+// Tướng của ô cấp đang chơi mà CHƯA có con nào (bỏ tướng còn khóa): máy quét dùng để nhắc ROLL BÙ ở cấp xả tiền
+function thieuBan() {
+  const n = N.find(x => x.b === sel && x.row === STG);
+  return n ? n.ch.filter(c => !haveAny(c[0]) && !split(c[0]).every(locked)).map(c => pickedOf(c[0]) || split(c[0])[0]).flatMap(tenGame) : [];
+}
+
 const ALL_TRAITS = ["Classical","Hitmaker","Jazz","Pentakill","Swiftstriker","Rock","Beach Pop","Choreographer","Heartsteel","K/DA","Ionic Spark","True Damage","Arcanist","Illbeats","Renegade","Slayer","Bodyguard","Frontman","Manager","Juggernaut","Prodigy","Encore","Hyperpop","Trickshot","Gu Feng"];
 // Lõi mở bài: chỉ lõi hợp 1–2 bài mới QUYẾT ĐỊNH bài ("chốt bài X"); lõi hợp ≥ 3 bài chỉ là "hợp nhiều bài".
 const tenNgan = k => BR[k][0].split(" ")[0];
@@ -356,6 +362,7 @@ function pushSync(force) {
       // Tướng đã 2★ và đang cần lên 3★: máy quét ghi "↑ LÊN 3★" thay vì "↑ LÊN 2★"
       sao3: wanted.filter(u => HAVE[u] === 2).flatMap(tenGame),
       tim: hasB ? timRoll() : [],
+      thieu: hasB ? thieuBan() : [],
       // Mảnh của bài 🎲 còn cửa: máy quét ghi "★ MUA GIỮ · săn Top 1" (mua thử, không hợp thì bán lại không lỗ)
       thu: THU_RIENG.flatMap(tenGame),
       // Tướng mở bài của bài đang nghiêng (chưa chốt) → "★ MUA · mở bài <tên>" · con mua tạm lấp ô trống (đã chốt) → "MUA TẠM"

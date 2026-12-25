@@ -29,7 +29,7 @@ const BR={
  jh:["Jhin Cổ Điển","#0d9488","Xả ở Cấp 8 rồi lên 9 · 4 Cổ Điển cả trận · MetaTFT bậc A (TB 4.33)","★ Mở Katarina · Nasus · Renata · Samira (4 Cổ Điển) / Lõi Lưu Danh Nhà Hát · Khiên Đơn Đấu · May Mắn Nhân Bốn · đồ Kiếm B.F."],
  ky:["Kayle Pentakill Rock","#e11d48","Xả ở Cấp 8 rồi lên 9 · 3 Pentakill 3 Rock · MetaTFT bậc A (TB 4.30)","★ Mở Karthus · Olaf · Gnar KHÔNG có lõi Pentakill (có lõi → Morde) / Lõi Lò Rèn Thần Thoại · đồ Gậy·Cung"],
  jv:["Vayne Dũng Sĩ (Vayne · Graves)","#d97706","Xả ở Cấp 8 rồi lên 9 · 4 Dũng Sĩ + 3 Rock · MetaTFT bậc A (TB 4.30)","★ Mở Olaf · Gnar · Taric (+ Samira / Karthus) · đồ Cung Gỗ · Kiếm B.F. · Găng (đồ AD)"],
- mk:["Mordekaiser Pentakill","#dc2626","5 Pentakill + Garen · Mel · Xả ở Cấp 8 rồi lên 9 · MetaTFT bậc A (TB 4.31)","★ Mở 3 Pentakill / Lõi Cuồng Phong Tích Tụ · Nhạc Hội Pentakill · đồ Gậy·Cung·Đai"],
+ mk:["Mordekaiser Pentakill","#dc2626","7 Pentakill (hoặc 5 + Mel) · Xả ở Cấp 8 rồi lên 9 · MetaTFT bậc A (TB 4.31)","★ Mở 3 Pentakill / Lõi Cuồng Phong Tích Tụ · Nhạc Hội Pentakill · đồ Gậy·Cung·Đai"],
  sm:["Smeech Session (Jazz Jinx)","#7c3aed","Xả ở Cấp 8 rồi lên 9 · MetaTFT bậc A (TB 4.40)","★ Mở 3 Ionic Spark / Lõi Tận Hưởng Nào · Song Sát Tốc Hành · đồ Cung·Đai·Nước Mắt"],
  gf:["Xayah Cổ Phong (lên Cấp 11)","#65a30d","🎲 CÓ ĐIỀU KIỆN · 4 Cổ Phong rồi phi Cấp 10–11 · rank thấp TB 4.28","🎲 Chỉ chơi khi có Xayah SỚM (trước vòng đi chợ 3-4) + đồ Shojin · Vô Cực + đang thắng / Lõi Hành Trình Bất Tử"],
  io:["Ionic Spark (Jinx · Shyvana)","#db2777","🎲 CÓ ĐIỀU KIỆN · 7 Ionic Spark từ Cấp 7, lên 9–10 · rank thấp TB 4.20","🎲 Chỉ chơi khi ra Lõi Ionic Spark (Nhạc Hội · Thắp Sáng Bầu Trời · Trái Tim Hòa Nhịp…) hoặc mở 3 Ionic Spark 2★ đang thắng"],
@@ -172,9 +172,9 @@ const HEX={
   2:{u:[[0,2,"Olaf"],[0,3,"Annie / Yorick"],[1,1,"Viego"],[3,0,"Karthus"],[3,1,"Gnar"]],tip:"4 Pentakill (Olaf · Gnar · Karthus · Viego) đã đủ sẵn điều kiện mở Kayle ở Cấp 7! Giữ vàng 50v."},
   3:{u:[[0,2,"Olaf"],[0,3,"Yorick / Annie"],[0,4,"Swain / Camille"],[1,1,"Viego"],[3,0,"Gnar"],[3,1,"Karthus"]],tip:"Lên 6 thay Annie = Swain (2 Pháp Sư) + kẹp Camille (3 Rock + 2 Đồ Tể) hoặc Yorick nếu ra sớm!"},
   4:{u:[[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[1,0,"Mordekaiser / Garen"],[3,1,"Kayle"],[3,2,"Karthus"],[3,3,"Gnar"]],tip:"Lên 7 TỰ MỞ Kayle 4v! Olaf + Karthus + Gnar 2★ (6★) + Viego · Kayle · Yorick (3★) = 9★ TỰ MỞ MORDEKAISER. Chưa có Morde: Garen."},
-  5:{u:[[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[0,5,"Garen"],[1,0,"Mordekaiser"],[2,0,"Mel"],[3,1,"Kayle"],[3,2,"Karthus"]],tip:"XẢ TIỀN (~30v): Yorick 2★ trước, rồi Garen · Mel 2★. Gnar nghỉ, đưa đồ cho Mordekaiser. Xong tích lên 9!"},
-  6:{u:[[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[0,5,"Garen"],[1,0,"Mordekaiser"],[2,0,"Mel"],[3,1,"Kayle"],[3,2,"Karthus"],[3,3,"Nidalee"]],tip:"TB 3.43! Nidalee = 3 Biên Đạo (Viego · Garen). Roll Mordekaiser 2★. Chưa có Nidalee: Rell ở hàng đầu (TB 3.76)."},
-  7:{u:[[0,1,"Rell / Rakan"],[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[0,5,"Garen"],[1,0,"Mordekaiser"],[2,0,"Mel"],[3,1,"Kayle"],[3,2,"Karthus"],[3,3,"Nidalee"]],tip:"Cấp 10: thêm Rell (TB 2.14). Có cả Rakan: thay Kayle (TB 1.56)."}
+  5:{u:[[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[0,5,"Garen"],[1,0,"Mordekaiser"],[2,0,"Mel"],[3,1,"Kayle"],[3,2,"Karthus"]],tip:"XẢ TIỀN (~30v): Yorick 2★ trước, rồi Garen · Mel 2★. Gnar nghỉ, đưa đồ cho Mordekaiser. Xong tích lên 9!",alt:{mac:1,ra:["Mel"],vao:[["Gnar",2]],nhan:"7 Pentakill",mat:["Gnar"],gocNhan:"5 Pentakill",goc:["Mel"],title:"Đội trận hạng 1 của bạn 25/12/2026",u:[[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[0,5,"Garen"],[1,0,"Mordekaiser"],[3,1,"Kayle"],[3,2,"Karthus"],[3,3,"Gnar"]],tip:"7 Pentakill (trận hạng 1 của bạn): giữ Gnar, KHÔNG cần Mel.",note:"7 Pentakill + Garen. Yorick 2★ trước, rồi Garen 2★. Đừng dừng ở Cấp 8: số đội dừng ở đây TB 6.81, phải lên 9.",tips:["XẢ TIỀN ở Cấp 8 (~30v): tìm Yorick 2★, rồi Garen 2★","Giữ Gnar trên sân cho đủ 7 Pentakill","Đủ rồi thì DỪNG ROLL, tích lên 9"],eco:"XẢ TIỀN CHÍNH ở Cấp 8 (4-2, ~30v)! Roll Yorick 2★ rồi Garen 2★ + Mordekaiser → lên 9"}},
+  6:{u:[[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[0,5,"Garen"],[1,0,"Mordekaiser"],[2,0,"Mel"],[3,1,"Kayle"],[3,2,"Karthus"],[3,3,"Nidalee"]],tip:"TB 3.43! Nidalee = 3 Biên Đạo (Viego · Garen). Roll Mordekaiser 2★. Có Rakan thì thay Kayle ngay (TB 2.06).",alt:{mac:1,ra:["Mel"],vao:[["Gnar",2]],nhan:"7 Pentakill",mat:["Gnar"],gocNhan:"5 Pentakill",goc:["Mel"],title:"Đội trận hạng 1 của bạn 25/12/2026",u:[[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[0,5,"Garen"],[1,0,"Mordekaiser"],[3,1,"Kayle"],[3,2,"Karthus"],[3,3,"Gnar"],[3,4,"Nidalee"]],tip:"Thêm Nidalee = 7 Pentakill + 3 Biên Đạo (Viego · Garen · Nidalee).",note:"7 Pentakill + 3 Biên Đạo: MetaTFT TB 4.26 (kiểu 5 Pentakill + Mel: TB 3.48). Mạnh hẳn khi lên 10 có Rakan. Roll ~36v tìm Mordekaiser 2★.",tips:["Lên Cấp 9 ở 5-2 · Roll (~36v) tìm Mordekaiser 2★","Thêm Nidalee (3 Biên Đạo)","Gặp Rakan là mua giữ cho Cấp 10"],eco:"Lên 9 ở 5-2 · Roll (~36v) tìm Mordekaiser 2★ · thêm Nidalee"}},
+  7:{u:[[0,1,"Rakan / Rell"],[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[0,5,"Garen"],[1,0,"Mordekaiser"],[2,0,"Mel"],[3,1,"Kayle"],[3,2,"Karthus"],[3,3,"Nidalee"]],tip:"Cấp 10: thêm Rakan (TB 1.53), chưa có thì Rell (TB 2.10). Có cả hai: thay Kayle (TB 1.57).",alt:{mac:1,ra:["Mel"],vao:[["Gnar",2]],nhan:"7 Pentakill",mat:["Gnar"],gocNhan:"5 Pentakill",goc:["Mel"],title:"Đội trận hạng 1 của bạn 25/12/2026",u:[[0,2,"Viego"],[0,3,"Olaf"],[0,4,"Yorick"],[0,5,"Garen"],[1,0,"Mordekaiser"],[3,1,"Kayle"],[3,2,"Karthus"],[3,3,"Gnar"],[3,4,"Nidalee"],[0,1,"Rakan / Rell"]],tip:"Thêm Rakan = 7 Pentakill + 4 Biên Đạo: đúng bàn hạng 1 của bạn.",note:"7 Pentakill + 4 Biên Đạo: MetaTFT TB 1.73 (mới 56 trận). Chưa có Rakan thì Rell đứng tạm.",tips:["Lên Cấp 10: thêm Rakan (4 Biên Đạo)","Chưa có Rakan: Rell đứng tạm","Mordekaiser 2★ + Nidalee 2★ rất dễ Top 1"],eco:"Lên 10: thêm Rakan (4 Biên Đạo) · chưa có thì Rell"}}
  },
  jv:{
   0:{u:[[0,4,"Taric"],[0,5,"Olaf"],[3,6,"Gnar"]],tip:"Mở Olaf · Gnar · Taric. Gom Olaf 2★ + Gnar 2★ sớm (cần tổng 5★ Rock / Xạ Thuật Sư để mở Vayne ở Cấp 7)."},
@@ -251,7 +251,7 @@ const NOW_TIPS={
   ["Lên Cấp 7 ở 3-5 · Mua Kayle + Yorick (6 Pentakill)","Olaf + Gnar + Karthus 2★ (6★) + Viego · Kayle · Yorick (3★) = 9★ MỞ MORDEKAISER!","Gặp Garen · Mel thì giữ trên ghế cho Cấp 8"],
   ["XẢ TIỀN CHÍNH ở Cấp 8 (4-2, ~30v)!","Yorick 2★ trước (1★ TB 5.73 · 2★ TB 3.83), rồi Garen · Mel 2★ → DỪNG ROLL!","Morde: Huyết Kiếm + Áo Choàng Bóng Tối + Cuồng Đao · Mel: Bùa Xanh + Morello + Hư Vô"],
   ["Lên Cấp 9 ở 5-2 · Roll Mordekaiser 2★ (~36v) (1★ TB 5.57 · 2★ TB 2.76)","Thêm Nidalee (3 Biên Đạo, TB 3.43)","Chưa có Nidalee: Rell (2 R&B với Mel, TB 3.76)"],
-  ["Lên Cấp 10: thêm Rell (TB 2.14)","Có Rakan: thay Kayle (TB 1.56)","Mordekaiser 2★ + Nidalee 2★ rất dễ Top 1"]
+  ["Lên Cấp 10: thêm Rakan (TB 1.53)","Chưa có Rakan: Rell (TB 2.10) · có cả hai: thay Kayle","Mordekaiser 2★ + Nidalee 2★ rất dễ Top 1"]
  ],
  jv:[
   ["CHỐT khi mở Olaf · Gnar · Taric và có Cung Gỗ / Kiếm B.F. (đồ AD)","Gom Olaf 2★ + Gnar 2★ (cần 5★ Rock / Xạ Thuật Sư để mở Vayne)","Ghép đồ AD + đồ tank NGAY để thắng sớm (TFTAcademy)"],
@@ -362,7 +362,7 @@ const N=[
  {b:"mk",c:3,row:4,ch:[["Viego",1],["Olaf",2],["Yorick",1,TK],["Mordekaiser / Garen",1,AD],["Kayle",1],["Karthus",2],["Gnar",2]],bench:["Mordekaiser","Garen","Mel"],note:"Bàn Cấp 7 hay gặp nhất của 19.2 (TB 3.76)! Lên 7 TỰ MỞ Kayle. Olaf + Gnar + Karthus 2★ (6★) + Viego · Kayle · Yorick (3★) = 9★ TỰ MỞ MORDEKAISER. Chưa có Morde: Garen (TB 3.82)."},
  {b:"mk",c:3,row:5,ch:[["Viego",1],["Olaf",2],["Yorick",2,TK],["Garen",2],["Mordekaiser",1,AD],["Mel",2,AP],["Kayle",1],["Karthus",2]],bench:["Nidalee","Rell","Rakan"],note:"Xả ~30v ở 4-2: Yorick 2★ trước (1★ TB 5.73 → 2★ TB 3.83), rồi Garen · Mel 2★. Garen · Mel vào thay Gnar. Bài chỉ mạnh khi tới Cấp 9 (dừng ở Cấp 8: TB 6.30) nên DỪNG ROLL sớm để lên 9!"},
  {b:"mk",c:3,row:6,ch:[["Viego",1],["Olaf",2],["Yorick",2,TK],["Garen",2,TK],["Mordekaiser",2,AD],["Mel",2,AP],["Kayle",1],["Karthus",2],["Nidalee",1]],bench:["Rell","Rakan"],note:"TB 3.43! Thêm Nidalee = 3 Biên Đạo (Viego · Garen · Nidalee) + 5 Pentakill. Roll ~36v tìm Mordekaiser 2★ (1★ TB 5.57 → 2★ TB 2.76). Chưa có Nidalee: Rell (TB 3.76)."},
- {b:"mk",c:3,row:7,ch:[["Rell / Rakan",1],["Viego",1],["Olaf",2],["Yorick",2],["Garen",2],["Mordekaiser",2],["Mel",2],["Kayle",1],["Karthus",2],["Nidalee",2]],bench:[],note:"Cấp 10: thêm Rell (TB 2.14). Có cả Rell lẫn Rakan: bỏ Kayle (TB 1.56)."},
+ {b:"mk",c:3,row:7,ch:[["Rakan / Rell",1],["Viego",1],["Olaf",2],["Yorick",2],["Garen",2],["Mordekaiser",2],["Mel",2],["Kayle",1],["Karthus",2],["Nidalee",2]],bench:[],note:"Cấp 10: thêm Rakan (TB 1.53), chưa có thì Rell (TB 2.10). Có cả hai: bỏ Kayle (TB 1.57)."},
 
  // ===== Nhánh: jv — Vayne Dũng Sĩ (MetaTFT "Juggernaut Vayne Graves" cụm 430002 + TFTAcademy "Vayne Graves", xả Cấp 8 rồi lên 9) =====
  {b:"jv",c:2,row:0,ch:[["Taric",1],["Olaf",2],["Gnar",2]],bench:["Samira","Karthus","Annie"],note:"Mở Olaf · Gnar · Taric. Gom Olaf 2★ + Gnar 2★ sớm: cần tổng 5★ Rock / Xạ Thuật Sư để mở Vayne ở Cấp 7."},
@@ -573,7 +573,7 @@ const ECO={
   ["s","Lên 7 ở 3-5 · Roll nhẹ (~5v) mua Kayle + Yorick → đủ 9★ TỰ MỞ MORDEKAISER ngay ở 7!"],
   ["r","XẢ TIỀN CHÍNH ở Cấp 8 (4-2, ~30v)! Roll Yorick 2★ rồi Garen · Mel 2★ + Mordekaiser → lên 9"],
   ["r","Lên 9 ở 5-2 · Roll (~36v) tìm Mordekaiser 2★ · thêm Nidalee"],
-  ["r","Lên 10: thêm Rell (2.14) · có Rakan thì thay Kayle (1.56)"]
+  ["r","Lên 10: thêm Rakan (1.53) · chưa có thì Rell (2.10)"]
  ],
  jv:[
   ["s","KHÔNG roll · Mua Olaf, Gnar, Taric (+ Samira / Karthus) · Đi chợ: Cung Gỗ / Kiếm B.F."],
@@ -628,7 +628,7 @@ const ECO={
 };
 const CAP10={
  sm:{c10:"Yone (1.90 · 2 Đồ Tể + Heartsteel!) hoặc Rakan (1.80) / Rell (2.09 · 2 R&B)",c11:"Rell (2 R&B với Mel) / Dr. Mundo / Bard (4 Jazz!)",c12:"Bard (4 Jazz) + 5v 2★ bất kỳ",sp:"Chảo + Áo Choàng = Ấn Đồ Tể (2 Đồ Tể với Smeech + thêm 1 hệ cho 3 Jazz!) · Xẻng/Chảo kép = +1 ô!"},
- mk:{c10:"Rell (TB 2.14 · 2 R&B với Mel) · có Rakan: thay Kayle (TB 1.56)",c11:"Rakan + Rell",c12:"Tướng 5v 2★ bất kỳ",sp:"Xẻng + Kiếm = Ấn Pentakill gắn cho Mel (TB 3.71) hoặc Nidalee (TB 2.80)!"},
+ mk:{c10:"Rakan (TB 1.53) · chưa có: Rell (TB 2.10)",c11:"Rakan + Rell",c12:"Tướng 5v 2★ bất kỳ",sp:"Xẻng + Kiếm = Ấn Pentakill gắn cho Mel (TB 3.71) hoặc Nidalee (TB 2.80)!"},
  jv:{c10:"Rakan (TB 2.10) / Rell (TB 2.22) hoặc Samira (TB 2.50 · 4 Xạ Thuật Sư + 3 Ngoại Đạo)",c11:"Samira + Rell / Rakan",c12:"Tướng 5v 2★ bất kỳ",sp:"Ấn Ngoại Đạo gắn cho Vayne (TFTAcademy) → 3 Ngoại Đạo với Graves + Pyke."},
  jh:{c10:"Rell (TB 1.67) hoặc Rakan",c11:"Senna / Xayah (2 Hitmaker)",c12:"Tướng 5v 2★ bất kỳ",sp:"Vòng Tròn / Vương Miện Cổ Điển = thêm 1 Cổ Điển (6 Cổ Điển)! Ấn Hitmaker gắn Smeech."},
  ky:{c10:"Rell (2 R&B với Mel · TB 2.02) hoặc Yone (TB 1.95)",c11:"Lucian (4 Jazz) / Locke (3 Tốc Kích)",c12:"Tướng 5v 2★ bất kỳ",sp:"Ấn Đồ Tể / Pentakill / Rock giúp đủ 9 hệ mở Smeech sớm!"},

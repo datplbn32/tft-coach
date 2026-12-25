@@ -49,7 +49,7 @@ const THAY = {
   jv: { Samira: { 1: ["Karthus"], 2: ["Annie", "Varus"], 3: ["Karthus", "Varus"], "": ["Varus", "Karthus"] }, Vayne: { 4: ["Yorick", "Varus", "Karthus"], "": ["Samira", "Varus", "Karthus"] }, Zac: { 4: ["Annie", "Yorick", "Renekton"], "": ["Renekton", "Braum", "Annie"] }, Pyke: ["Samira", "Varus"] },
   jh: { Samira: ["Lucian", "Galio", "Kennen"], Thresh: ["Katarina"], Vladimir: ["Renata"], Smeech: ["Senna", "Xayah"] },
   ky: { Kayle: ["Gnar", "Karthus"], Smeech: ["Viego"] },
-  mk: { Kayle: { 4: ["Swain", "Camille", "Annie"], "": ["Gnar", "Swain", "Camille"] }, Mordekaiser: { 4: ["Garen", "Swain"], "": ["Gnar", "Swain"] } },
+  mk: { Kayle: { 4: ["Swain", "Camille", "Annie"], "": ["Gnar", "Mel", "Swain", "Camille"] }, Mordekaiser: { 4: ["Garen", "Swain"], "": ["Gnar", "Mel", "Swain"] } },
   sm: { Jinx: ["Yunara", "Elise"], Smeech: ["Rell", "Viego"] },
   gf: { Wukong: ["Galio", "Braum"], Janna: ["Lux", "Kayn", "Ekko", "Neeko"], "Lee Sin": ["Sett"], Alune: ["Ezreal"] },
   io: { Tibbers: ["Briar", "Shyvana", "Aurora"], Jinx: ["Yunara", "Aurora", "Shyvana"], Gwen: ["Lux", "Briar", "Yunara"] },

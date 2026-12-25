@@ -1059,6 +1059,12 @@ def read_hang(img):
     r, g, b = _trung_vi(img, HANG_NUT)
     if not (b > 160 and 80 <= g <= 175 and r < 70):          # nút đo được xanh lá 86–113 (trận hạng 6 ngày 17/12 là 89: mốc cũ 90 bỏ sót)
         return None
+    # Hoạt cảnh "BẠN ĐỨNG HẠNG n" (hiện trước bảng 8 người, có nút THOÁT NGAY viền xanh lơ ở giữa dưới): nền bất kỳ nên đọc bậy.
+    # Trận 25/12/2026 hạng 1 bị ghi thành 7. Viền nút đo được [11,151,202] và [27,222,228]; bảng 8 người ở đó ~[50,95,60] và [42,75,123].
+    r1, g1, b1 = _trung_vi(img, (870, 992, 1050, 994))
+    r2, g2, b2 = _trung_vi(img, (870, 1035, 1050, 1038))
+    if min(g1, b1) > 125 and min(g2, b2) > 160 and max(r1, r2) < 90:
+        return None
     # Kiểu Đấu Thường? Ở cuối thanh (x≈1700): chỗ có hàng thì TỐI, khe giữa 2 hàng thì SÁNG (đo 78 ảnh cũ: 7/7 hàng, kiểu xếp hạng ≤ 3/7)
     a = np.asarray(img.convert("RGB")).astype(int)
     ys = [round(HANG_T_Y0 + HANG_T_DY * i) for i in range(8)]
@@ -1233,12 +1239,20 @@ class ScreenScanner:
                 if 1 <= len(disappeared) <= 3 and changed_other == 0:
                     self.pending_buy = disappeared
                     self._mua_g0 = self._g_truoc          # vàng của khung TRƯỚC khi ô trống đi
-            self._g_truoc = g_nay if g_nay is not None else self._g_truoc
+            # Vừa bấm mua, thẻ đang mờ dần nên đọc ra None 1–2 khung rồi mới thành ô trống: giữ tên cũ của ô đó để vẫn đếm là đã mua
+            # (trận 25/12/2026, 6-6: Rakan → None → trống, không đếm; tool cứ tưởng chưa có Rakan). Ô khác mà đổi = đổi shop, không giữ.
+            nho_shop, nho_ok = list(shop_now), list(affords)
+            if self.prev_shop is not None and self.prev_dx == dx and all(n is None or n == o or (n == "" and e) for o, n, e in zip(self.prev_shop, shop_now, empties)):
+                for i, (o, n) in enumerate(zip(self.prev_shop, shop_now)):
+                    if n is None and o:
+                        nho_shop[i], nho_ok[i] = o, self.prev_afford[i]
+            if nho_shop == list(shop_now):
+                self._g_truoc = g_nay if g_nay is not None else self._g_truoc
 
             moi = self.dem_moi(shop_now, empties)
 
-            self.prev_shop = shop_now
-            self.prev_afford = affords
+            self.prev_shop = nho_shop
+            self.prev_afford = nho_ok
             self.prev_dx = dx
 
             # Tạo khung khoanh quanh tướng nên mua (bỏ qua thẻ 1-3v bị xám do thiếu vàng)
@@ -1355,8 +1369,25 @@ class ScreenScanner:
         # 1d. Đã qua mốc lên cấp của bài (trang web gửi trong aug.lv_moc: [cấp, vòng, lượt, có điều kiện?]) mà cấp còn thấp
         #     → khoanh nút "Mua XP". Cấp 7 trở lên tốn nhiều vàng nên chỉ nhắc khi đã có 50v hoặc máu ≤ 40 (luật do AI đặt, không lấy từ guide).
         nhac_xp = cho_pyke = False
+        # ROLL BÙ: cấp xả tiền mà vòng xả tiền không còn vàng (vừa mua XP hết), vòng sau có vàng lại, bàn cấp này còn thiếu tướng
+        # → roll nốt số vàng guide ghi rồi mới tính lên cấp. Trận 25/12/2026 (hạng 1): lên Cấp 8 còn 1v, tới 5-1 có 63v, thiếu Yorick mà tool
+        # ghi "KHÔNG roll, đã qua lượt roll"; người chơi roll 9 lần ra Yorick, thắng liền 6 vòng. Mốc "mới roll dưới nửa" do AI đặt.
+        if self._roll.get("cap") != self.cap:
+            self._roll = {"cap": self.cap, "roll0": self.so_roll}
+        bu = False
+        rp0, o0 = aug_k.get("roll") or [], CAP_HANG.get(self.cap) if self.cap else None
+        p0 = rp0[o0] if o0 is not None and o0 < len(rp0) else None
+        if shop_now is not None and p0 and p0[0] == "xa" and p0[1] and self.vong and self.gold is not None:
+            R, so0, thieu_t = self._roll, int(p0[1]), aug_k.get("thieu") or []
+            if "bu" not in R and "vong0" in R and self.vong > R["vong0"] and thieu_t and self.gold >= so0 and (self.so_roll - R["roll0"]) * 4 < so0:
+                R["bu"], R["bu_san"] = self.vong, self.gold - so0
+            if R.get("bu") and not R.get("bu_xong"):
+                if not thieu_t or self.gold <= R["bu_san"] + 1 or self.vong != R["bu"]:
+                    R["bu_xong"] = self.vong
+                else:
+                    bu = True
         o_chu = ""                  # tên chủ lực còn 1★ khi tool bảo ở lại cấp này roll nâng 2★ thay vì lên Cấp 9 (khung đỏ ở mục 1e)
-        if shop_now is not None and self.cap and self.vong and (self.gold is None or self.gold >= 4):
+        if shop_now is not None and self.cap and self.vong and (self.gold is None or self.gold >= 4) and not bu:
             nen = None
             for m in aug_k.get("lv_moc") or []:
                 try:
@@ -1464,8 +1495,6 @@ class ScreenScanner:
         rp = aug_k.get("roll") or []
         o = CAP_HANG.get(self.cap) if self.cap else None
         plan = rp[o] if o is not None and o < len(rp) else None
-        if self._roll.get("cap") != self.cap:
-            self._roll = {"cap": self.cap}
         if shop_now is not None and plan and self.vong and self.gold is not None and _nut_hien(img, NUT_DOI, dx):
             som = None
             for m in aug_k.get("lv_moc") or []:
@@ -1485,7 +1514,11 @@ class ScreenScanner:
             if toi and loai in ("nhe", "xa", "roll") and "vong0" not in R:
                 R["vong0"] = self.vong                      # lượt roll của cấp này = 1 vòng (vòng đầu tiên tới mốc)
             dang = R.get("vong0") == self.vong
-            if loai in ("nhe", "xa") and so > 0 and dang:
+            if bu:
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#a855f7", f"ROLL BÙ tới còn {R['bu_san']}v\nThiếu: {', '.join((aug_k.get('thieu') or [])[:3])}", dict(o_r, loai="roll_bu")))
+            elif R.get("bu_xong") == self.vong and not nhac_xp:
+                boxes.append((x0 + dx, y0, x1 + dx, y1, "#22c55e", f"DỪNG ROLL · giữ {self.gold}v", dict(o_r, loai="dung_roll")))
+            elif loai in ("nhe", "xa") and so > 0 and dang:
                 if "san" not in R:
                     R["san"] = max(0, self.gold - so)
                 if R.get("xong") or (R.get("da_roll") and self.gold <= R["san"] + 1):
