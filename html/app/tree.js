@@ -13,8 +13,8 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_22_moi";
-const APP_VER = "2.2.0";
+const COMP_VER = "top7_22_dp2";
+const APP_VER = "2.2.1";
 // Đổi giao diện Sáng / Tối (lưu vào localStorage "tftTheme")
 (function () {
   let th = "";
@@ -260,50 +260,76 @@ const locked = u => !!LOCKT[u] && !LOCKT[u].some(id => DONE[id]) && !HAVE[u];
 // Tool tự chọn kiểu ĐANG ÁP DỤNG (ap) theo trạng thái mở khóa + lựa chọn alt; bấm thẻ khác lúc chưa mở chỉ là xem tạm (HEXV, không lưu).
 // thuc = true: bỏ qua phần xem tạm (phần chia đồ luôn tính theo bàn cờ đang áp dụng).
 const HEXV = {};
-// Người chơi đang theo kiểu `alt` của bài b không? `alt.mac` = kiểu alt là MẶC ĐỊNH (chưa bấm gì thì theo nó); bấm kiểu gốc lưu 0.
-// `alt.ra` / `alt.vao` = tướng bỏ / thêm so với ô cấp trong N (danh sách mua, bán, tìm, chia đồ đổi theo); `alt.note / tips / eco` = chữ riêng.
+// Người chơi đang theo kiểu `alt` (hoặc 1 trong nhiều Đội dự phòng ưu tiên #1 → #4 trong `hd.alts`) của bài b không?
+// Trả về chỉ số 1..N (1 = alts[0], 2 = alts[1]…) hoặc 0 (Đội chính / gốc).
+const altsOf = hd => (hd && Array.isArray(hd.alts) && hd.alts.length ? hd.alts : (hd && hd.alt ? [hd.alt] : []));
 const altKey = (b, a, row) => (a && a.rieng ? b + ":" + row : b);
-const altChon = (b, a, row) => {
-  const v = (EARLY.hxa || {})[altKey(b, a, row)];
-  if (v !== undefined) return !!v;
-  if (a && a.thieu && a.thieu.length && a.thieu.some(u => !HAVE[u])) return true;
-  return !!(a && a.mac);
-};
+function altIdxChon(b, alts, row) {
+  if (!alts.length) return 0;
+  const a0 = alts[0], v = (EARLY.hxa || {})[altKey(b, a0, row)];
+  if (v !== undefined) {
+    const n = +v;
+    return n >= 1 && n <= alts.length ? n : 0;
+  }
+  if (a0.thieu && a0.thieu.length && a0.thieu.some(u => !HAVE[u])) {
+    // Tự chọn đội dự phòng theo ưu tiên từ cao → thấp (#1 thắng mặc định; chỉ chuyển sang #2/#3 nếu đang cầm nhiều tướng của đội đó hơn hẳn)
+    let best = 0, bestS = -1;
+    alts.forEach((a, idx) => {
+      if (a.can && locked(a.can)) return;
+      const co = (a.dsU || []).filter(u => HAVE[u]).length;
+      const sc = (alts.length - idx) * 1.6 + co;
+      if (sc > bestS) { bestS = sc; best = idx + 1; }
+    });
+    return best;
+  }
+  return a0.mac ? 1 : 0;
+}
 function altDang(b, row) {
-  const a = typeof HEX !== "undefined" && HEX[b] && HEX[b][row] && HEX[b][row].alt;
-  return a && !(a.can && locked(a.can)) && altChon(b, a, row) ? a : null;
+  const hd = typeof HEX !== "undefined" && HEX[b] && HEX[b][row];
+  const alts = altsOf(hd);
+  const idx = altIdxChon(b, alts, row);
+  const a = idx > 0 ? alts[idx - 1] : null;
+  return a && !(a.can && locked(a.can)) ? a : null;
 }
 function hexOf(b, row, thuc) {
   const hd = typeof HEX !== "undefined" && HEX[b] && HEX[b][row];
   if (!hd) return null;
+  const alts = altsOf(hd);
   const coPre = hd.pre && locked(hd.pre.khi);
   const khoa = khoaTren(hd.u);                                           // tướng của bàn guide còn đang khóa
   if (coPre && !khoa.includes(hd.pre.khi)) khoa.push(hd.pre.khi);
-  if (!khoa.length && !hd.alt) return hd;
+  if (!khoa.length && !alts.length) return hd;
   const k = b + row, tu = khoa.length ? 0 : 1;                            // 0 = còn tướng chưa mở, 1 = đã mở hết
-  const altOk = !!hd.alt && !(hd.alt.can && locked(hd.alt.can));
-  const ap = altOk && altChon(b, hd.alt, row) ? 2 : tu;                  // kiểu đang áp dụng
-  if (HEXV[k] && (HEXV[k][0] !== khoa.join() || HEXV[k][1] === 2 && !hd.alt)) delete HEXV[k];      // vừa mở khóa / bỏ tick: quay về kiểu đang áp dụng
+  const altOks = alts.map(a => !(a.can && locked(a.can)));
+  const aIdx = altIdxChon(b, alts, row);
+  const ap = aIdx > 0 && altOks[aIdx - 1] ? (1 + aIdx) : tu;             // kiểu đang áp dụng (2 = #1, 3 = #2…)
+  if (HEXV[k] && (HEXV[k][0] !== khoa.join() || (HEXV[k][1] >= 2 && HEXV[k][1] > 1 + alts.length))) delete HEXV[k];
   const v = !thuc && HEXV[k] ? HEXV[k][1] : ap;
-  const kq = { alt: hd.alt, altOk, khoa, tabs: true, v, tu, ap, tip: hd.tip, u: hd.u, thay: new Map(), du: [] };
+  const kq = { alt: alts[0] || null, alts, altOks, altOk: !!altOks[0], khoa, tabs: true, v, tu, ap, tip: hd.tip, u: hd.u, thay: new Map(), du: [] };
   if (v === 1) {                                                        // đúng guide: ô "Smeech / Rell" vẽ hẳn tướng đã mở
     if (khoa.length) kq.u = hd.u.map(x => khoa.includes(split(x[2])[0]) ? [x[0], x[1], split(x[2])[0]] : x);
     return kq;
   }
-  const goc = v === 2 ? hd.alt : coPre ? hd.pre : hd;
+  const goc = v >= 2 ? (alts[v - 2] || hd) : coPre ? hd.pre : hd;
   const bm = banChuaMo(b, row, goc.u, khoa);
   kq.u = bm.u; kq.thay = bm.thay; kq.du = bm.du;
-  kq.tip = v === 2 || goc === hd.pre ? goc.tip : "";
+  kq.tip = v >= 2 || goc === hd.pre ? goc.tip : "";
   return kq;
 }
 
 function hexTabsHtml(n, hd) {
   if (!hd.tabs) return "";
-  const tabs = [], ten = hd.khoa.join(" · ");
+  const tabs = [], ten = hd.khoa.join(" · "), alts = hd.alts || (hd.alt ? [hd.alt] : []);
   if (hd.tu === 0) tabs.push([0, hd.khoa, "🔒 Chưa mở", "Kiểu xếp khi CHƯA mở " + ten]);
-  tabs.push(hd.tu === 0 ? [1, hd.khoa, "✓ Đã mở", "Kiểu xếp khi ĐÃ mở " + ten + " (theo guide)"] : [1, hd.alt.goc || [], hd.alt.gocNhan || "Theo guide", "Kiểu xếp theo guide"]);
-  if (hd.alt) tabs.push([2, hd.alt.mat || [], hd.alt.nhan || "Kiểu khác", (hd.alt.title || "Kiểu xếp khác") + (hd.altOk ? "" : ". Phải mở " + hd.alt.can + " trước")]);
-  return `<div class="hxv">${tabs.map(([i, mat, nhan, tt]) => `<button type="button" class="hxvb${hd.v === i ? " on" : ""}${hd.ap === i ? " dung" : ""}" data-hexv="${esc(n.b + n.row)}:${i}" title="${esc(tt + (hd.ap === i ? " (đang áp dụng)" : i === hd.tu || i === 2 && hd.altOk ? " (bấm để chọn)" : " (bấm để xem)"))}">${mat.map(u => `<img src="${face(u)}" alt="" ${FBI}>`).join("")}${esc(nhan)}</button>`).join("")}</div>`;
+  tabs.push(hd.tu === 0 ? [1, hd.khoa, "✓ Đã mở", "Kiểu xếp khi ĐÃ mở " + ten + " (theo guide)"] : [1, (alts[0] && alts[0].goc) || [], (alts[0] && alts[0].gocNhan) || "Theo guide", "Kiểu xếp đội chính"]);
+  alts.forEach((a, idx) => {
+    const ok = hd.altOks ? hd.altOks[idx] : hd.altOk;
+    tabs.push([2 + idx, a.mat || [], a.nhan || `🛡 #${idx + 1}`, (a.title || "Đội dự phòng") + (ok ? "" : ". Phải mở " + a.can + " trước")]);
+  });
+  return `<div class="hxv">${tabs.map(([i, mat, nhan, tt]) => {
+    const okAlt = i >= 2 && (hd.altOks ? hd.altOks[i - 2] : hd.altOk);
+    return `<button type="button" class="hxvb${hd.v === i ? " on" : ""}${hd.ap === i ? " dung" : ""}" data-hexv="${esc(n.b + n.row)}:${i}" title="${esc(tt + (hd.ap === i ? " (đang áp dụng)" : i === hd.tu || okAlt ? " (bấm để chọn)" : " (bấm để xem)"))}">${mat.map(u => `<img src="${face(u)}" alt="" ${FBI}>`).join("")}${esc(nhan)}</button>`;
+  }).join("")}</div>`;
 }
 
 const lockTag = u => locked(u) ? `<div class="it lk"><span>🔒 chưa mở</span></div>` : "";
@@ -1613,10 +1639,14 @@ w.addEventListener("click", e => {
     const [k, i0] = hv.dataset.hexv.split(":"), i = +i0, m = /^([a-z]+)(\d)$/.exec(k), hd = m && hexOf(m[1], +m[2]);
     if (hd && hd.tabs) {
       delete HEXV[k];
-      if (hd.alt && hd.altOk && (i === 2 || i === hd.tu)) {               // chọn hẳn kiểu thường / kiểu thay thế (nhớ trong ván)
+      const alts = hd.alts || (hd.alt ? [hd.alt] : []);
+      const okAlt = i >= 2 && i <= 1 + alts.length && (hd.altOks ? hd.altOks[i - 2] : hd.altOk);
+      if (alts.length && (okAlt || i === hd.tu)) {                        // chọn hẳn đội chính / đội dự phòng #1..#4 (nhớ trong ván)
         EARLY.hxa = EARLY.hxa || {};
-        const ak = altKey(m[1], hd.alt, +m[2]);
-        if (i === 2) EARLY.hxa[ak] = 1; else if (hd.alt.mac || (hd.alt.thieu && hd.alt.thieu.length)) EARLY.hxa[ak] = 0; else delete EARLY.hxa[ak];
+        const a0 = alts[0], ak = altKey(m[1], a0, +m[2]);
+        if (okAlt) EARLY.hxa[ak] = i - 1;
+        else if (a0.mac || (a0.thieu && a0.thieu.length)) EARLY.hxa[ak] = 0;
+        else delete EARLY.hxa[ak];
         saveE();
       } else if (i !== hd.ap) HEXV[k] = [hd.khoa.join(), i];             // còn lại: chỉ xem tạm
       refreshUI();

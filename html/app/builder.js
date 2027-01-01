@@ -1,7 +1,7 @@
 // ===== Trang "Bài của tôi": người chơi tự xếp bài bằng cách bấm hình =====
 // Bấm tướng ở lưới = thả vào bàn (tool chọn chỗ hợp vai) · bấm con trên bàn = chọn (đổi sao, 1 trong 2 tướng, đồ, vai) · bấm ô khác = chuyển chỗ.
 // Lưu xong trang tải lại, custom.js đổ bài vào các bảng như bài có sẵn. Bài đang xếp dở nằm ở localStorage "tftBaiNhap".
-const BLD = { b: null, cap: 5, dp: false, chon: "", chonPos: "", chonPhu: false, chonToc: false, moThaToc: false, boDo: 0, gia: 0, toc: "", hieu: "", loc: {}, xoa: "", bao: "", vai: "", mucLoi: false, mucNe: false, mucTc: false };
+const BLD = { b: null, cap: 5, dpIdx: -1, chon: "", chonPos: "", chonPhu: false, chonToc: false, moThaToc: false, boDo: 0, gia: 0, toc: "", hieu: "", loc: {}, xoa: "", bao: "", vai: "", mucLoi: false, mucNe: false, mucTc: false };
 const NHAP_KEY = "tftBaiNhap";
 const bld = document.createElement("div");
 bld.id = "bld"; bld.hidden = true;
@@ -89,12 +89,18 @@ function dsHtml() {
   </div></div>`;
 }
 
-// ----- Bàn cờ của ô cấp đang xếp (Đội chính hoặc Đội dự phòng) -----
-const dpObj = () => { const o = BLD.b.cap[BLD.cap]; if (!o.dp) o.dp = { u: [], toc: [] }; return o.dp; };
-const capNay = () => BLD.dp ? ((BLD.b.cap[BLD.cap].dp || {}).u || []) : BLD.b.cap[BLD.cap].u;
-const setCapNay = l => { if (BLD.dp) dpObj().u = l; else BLD.b.cap[BLD.cap].u = l; };
+// ----- Bàn cờ của ô cấp đang xếp (Đội chính: dpIdx = -1 · Đội dự phòng #1..#4: dpIdx = 0..3) -----
+const dpsArr = (i = BLD.cap) => { const o = BLD.b.cap[i]; if (!Array.isArray(o.dps)) o.dps = o.dp ? [o.dp] : []; delete o.dp; return o.dps; };
+const dpObj = () => {
+  const arr = dpsArr();
+  const idx = Math.max(0, Math.min(3, BLD.dpIdx));
+  while (arr.length <= idx) arr.push({ ten: "", u: [], toc: [] });
+  return arr[idx];
+};
+const capNay = () => BLD.dpIdx >= 0 ? ((dpsArr()[BLD.dpIdx] || {}).u || []) : BLD.b.cap[BLD.cap].u;
+const setCapNay = l => { if (BLD.dpIdx >= 0) dpObj().u = l; else BLD.b.cap[BLD.cap].u = l; };
 function banDang(dien) {
-  return BLD.dp ? dienDuPhong(BLD.b, BLD.cap, dien) : dien[BLD.cap];
+  return BLD.dpIdx >= 0 ? dienDuPhong(BLD.b, BLD.cap, dien, BLD.dpIdx) : dien[BLD.cap];
 }
 function oChon() {
   const l = capNay();
@@ -177,7 +183,8 @@ function datVai(vai, kia, bo, ten) {
 // Bấm "Lấy luôn" thì đội bật những tộc nào: tộc mới bật / lên mốc tô xanh, có số cũ → số mới
 function xemTruoc(us) {
   const cu = Object.fromEntries(bToc(cuaToi(us)).map(x => [x.t, x])), l = bToc(us.map(x => x[2])).filter(x => x.dat);
-  const tc = new Set(BLD.dp && ((BLD.b.cap[BLD.cap].dp || {}).toc || []).length ? BLD.b.cap[BLD.cap].dp.toc : (BLD.b.tocChinh || []));
+  const dpCur = BLD.dpIdx >= 0 ? (dpsArr()[BLD.dpIdx] || {}) : null;
+  const tc = new Set(dpCur && (dpCur.toc || []).length ? dpCur.toc : (BLD.b.tocChinh || []));
   const tang = x => x.dat > ((cu[x.t] || {}).dat || 0);
   l.sort((a, b) => tc.has(b.t) - tc.has(a.t) || tang(b) - tang(a));
   return `<div class="bxt"><b>Lấy luôn thì bật ${l.length} tộc:</b><div>${l.map(x => { const n = (cu[x.t] || { n: 0 }).n; return `<span class="${tang(x) ? "moi" : ""}" data-tt="t:${esc(x.t)}"><i>${bAnh(x.t)}</i>${tc.has(x.t) ? "★ " : ""}${esc(bTen(x.t))} <b>${n !== x.n ? `${n} → ${x.n}` : x.n}</b></span>`; }).join("")}</div></div>`;
@@ -386,17 +393,31 @@ function oddsHtml(i) {
   return `<div class="bodds" title="Tỉ lệ % ra tướng theo bậc (1v → 5v) trong shop ở cấp này. Tướng 7v tính chung tỉ lệ 5v sau khi mở khóa."><span>% ra tướng:</span>${od.map((p, j) => `<b style="--k:${KC[j + 1]}" class="${p ? "" : "z"}">${j + 1}v ${p}%</b>`).join("")}</div>`;
 }
 
-// Thanh chọn Đội chính / 🛡 Đội dự phòng + bảng chọn tộc dự phòng
+// Thanh chọn Đội chính + nhiều 🛡 Đội dự phòng ưu tiên từ cao → thấp (#1, #2, #3, #4)
 function dpBarHtml(i, dien) {
-  const o = BLD.b.cap[i], dp = o.dp || { u: [], toc: [] };
+  const o = BLD.b.cap[i], arr = dpsArr(i), cur = BLD.dpIdx >= 0 ? (arr[BLD.dpIdx] || { ten: "", u: [], toc: [] }) : null;
   const dat = dien[i].map(x => tenChinh(x[2])).filter(u => (COST[u] || 0) > GIA_DP[i]);
-  const coDp = (dp.u && dp.u.length) || (dp.toc && dp.toc.length);
   const allT = [...Object.keys(TBP)].sort((a, b) => bTen(a).localeCompare(bTen(b), "vi"));
-  return `<div class="bdp-tabs"><button type="button" data-bx="mode" data-v="0" aria-pressed="${!BLD.dp}">Đội chính (${soCho(o.u)}/${choCap(i)})</button>
-    <button type="button" data-bx="mode" data-v="1" aria-pressed="${BLD.dp}" class="${dat.length && !coDp ? "canh" : coDp ? "co" : ""}">🛡 Đội dự phòng${coDp ? " ✓" : dat.length ? ` (chưa ra ${GIA_DP[i] + 1}v+)` : ""}</button></div>
-    ${dat.length && !BLD.dp ? `<p class="bdp-goi">⚠ ${i ? "Cấp " + TEN_CAP[i] : "Đầu trận"} có <b>${esc(dat.join(", "))}</b> (${SHOP_ODDS[i][Math.min(4, Math.max(0, (COST[dat[0]] || 4) - 1))]}% ra shop) → nên bấm <b>🛡 Đội dự phòng</b> để xếp hoặc chỉ định tộc thay tạm.</p>` : ""}
-    ${BLD.dp ? `<div class="bdp-box"><div class="bdp-h"><b>Tộc hệ dự phòng</b><small>chọn bất kỳ — tool tự điền tướng ≤ ${GIA_DP[i]}v</small></div>
-      <div class="bltoc bdp-toc">${allT.map(t => `<button type="button" data-bx="dpToc" data-v="${esc(t)}" data-tt="t:${esc(t)}" aria-pressed="${(dp.toc || []).includes(t)}"><i>${bAnh(t)}</i>${esc(bTen(t))}</button>`).join("")}</div></div>` : ""}`;
+  const showCnt = Math.max(1, arr.length);
+  const dpTabs = Array.from({ length: showCnt }, (_, idx) => {
+    const d = arr[idx] || { ten: "", u: [], toc: [] };
+    const co = (d.u && d.u.length) || (d.toc && d.toc.length);
+    const lbl = d.ten ? d.ten : (d.toc && d.toc.length ? d.toc.slice(0, 2).map(bTen).join("/") : "");
+    return `<button type="button" data-bx="mode" data-v="${idx}" aria-pressed="${BLD.dpIdx === idx}" class="${idx === 0 && dat.length && !co ? "canh" : co ? "co" : ""}" title="Đội dự phòng ưu tiên #${idx + 1}${idx === 0 ? " (cao nhất)" : ""}">🛡 #${idx + 1}${lbl ? " · " + esc(lbl) : ""}${co ? " ✓" : idx === 0 && dat.length ? ` (≤${GIA_DP[i]}v)` : ""}</button>`;
+  }).join("");
+  const addBtn = showCnt < 4
+    ? `<button type="button" class="bdp-add" data-bx="themDp" title="Thêm đội dự phòng ưu tiên thấp hơn (#${showCnt + 1})">+ Dự phòng</button>`
+    : "";
+  return `<div class="bdp-tabs"><button type="button" data-bx="mode" data-v="-1" aria-pressed="${BLD.dpIdx < 0}">Đội chính (${soCho(o.u)}/${choCap(i)})</button>${dpTabs}${addBtn}</div>
+    ${dat.length && BLD.dpIdx < 0 ? `<p class="bdp-goi">⚠ ${i ? "Cấp " + TEN_CAP[i] : "Đầu trận"} có <b>${esc(dat.join(", "))}</b> (${SHOP_ODDS[i][Math.min(4, Math.max(0, (COST[dat[0]] || 4) - 1))]}% ra shop) → bấm <b>🛡 #1</b> để xếp đội dự phòng (tạo được tới 4 đội theo thứ tự ưu tiên #1 → #4).</p>` : ""}
+    ${BLD.dpIdx >= 0 ? `<div class="bdp-box">
+      <div class="bdp-top"><b>🛡 Ưu tiên #${BLD.dpIdx + 1}${BLD.dpIdx === 0 ? " (cao nhất)" : ""}</b>
+        <input class="bdp-ten" data-bg="dpTen" maxlength="24" placeholder="Tên ngắn (vd: Form Pentakill)" value="${esc(cur.ten || "")}" autocomplete="off">
+        ${BLD.dpIdx > 0 ? `<button type="button" data-bx="lenDp" title="Tăng độ ưu tiên (lên #${BLD.dpIdx})">⬆ Lên #${BLD.dpIdx}</button>` : ""}
+        ${BLD.dpIdx < arr.length - 1 ? `<button type="button" data-bx="xuongDp" title="Giảm độ ưu tiên (xuống #${BLD.dpIdx + 2})">⬇ Xuống #${BLD.dpIdx + 2}</button>` : ""}
+      </div>
+      <div class="bdp-h"><b>Tộc hệ dự phòng</b><small>chọn bất kỳ — tool tự điền tướng ≤ ${GIA_DP[i]}v</small></div>
+      <div class="bltoc bdp-toc">${allT.map(t => `<button type="button" data-bx="dpToc" data-v="${esc(t)}" data-tt="t:${esc(t)}" aria-pressed="${(cur.toc || []).includes(t)}"><i>${bAnh(t)}</i>${esc(bTen(t))}</button>`).join("")}</div></div>` : ""}`;
 }
 
 function xepHtml() {
@@ -409,15 +430,15 @@ function xepHtml() {
     <button type="button" class="chinh" data-bx="luu">💾 Lưu bài</button><button type="button" class="bdong" data-bx="dong">Đóng ✕</button></div>
   ${BLD.bao ? `<p class="bbao" role="alert">${esc(BLD.bao)}</p>` : ""}
   <div class="bcuon"><div class="bxep">
-    <section class="btrai"><div class="bcap" role="group" aria-label="Chọn cấp">${TEN_CAP.map((t, j) => { const n = soCho(b.cap[j].u), hasDp = !!(b.cap[j].dp && (b.cap[j].dp.u.length || b.cap[j].dp.toc.length)); return `<button type="button" data-bx="cap" data-v="${j}" aria-pressed="${i === j}" class="${n >= choCap(j) ? "du" : n ? "do2" : ""}">${j ? "Cấp " + t : t}<small>${n}/${choCap(j)}${b.cap[j].roll ? " 🎲" : ""}${hasDp ? " 🛡" : ""}</small></button>`; }).join("")}</div>
+    <section class="btrai"><div class="bcap" role="group" aria-label="Chọn cấp">${TEN_CAP.map((t, j) => { const n = soCho(b.cap[j].u), dpN = dsDpCap(b.cap[j]).filter(d => (d.u && d.u.length) || (d.toc && d.toc.length)).length; return `<button type="button" data-bx="cap" data-v="${j}" aria-pressed="${i === j}" class="${n >= choCap(j) ? "du" : n ? "do2" : ""}">${j ? "Cấp " + t : t}<small>${n}/${choCap(j)}${b.cap[j].roll ? " 🎲" : ""}${dpN ? (dpN > 1 ? ` 🛡×${dpN}` : " 🛡") : ""}</small></button>`; }).join("")}</div>
       ${oddsHtml(i)}
       ${dpBarHtml(i, dien)}
       ${banHtml(us)}
-      <div class="bhuong"><span>Hàng trên = phía địch</span><b>${that}/${choCap(i)} tướng${BLD.dp ? " (dự phòng)" : ""}</b></div>
+      <div class="bhuong"><span>Hàng trên = phía địch</span><b>${that}/${choCap(i)} tướng${BLD.dpIdx >= 0 ? ` (dự phòng #${BLD.dpIdx + 1})` : ""}</b></div>
       ${bTocHtml(cuaToi(us), dien)}
-      ${tu ? `<p class="bgoi">Con mờ có dấu <b>?</b> là tool tự điền cho đủ${BLD.dp ? ` (≤ ${GIA_DP[i]}v)` : ""}. <button type="button" data-bx="nhan">✓ Lấy luôn</button></p>${xemTruoc(us)}` : ""}
-      <div class="bnut">${BLD.dp
-        ? `<button type="button" data-bx="chepChinh">Chép đội chính (bỏ >${GIA_DP[i]}v)</button>${that || ((b.cap[i].dp || {}).toc || []).length ? `<button type="button" data-bx="xoaDp">Xóa dự phòng</button>` : ""}`
+      ${tu ? `<p class="bgoi">Con mờ có dấu <b>?</b> là tool tự điền cho đủ${BLD.dpIdx >= 0 ? ` (≤ ${GIA_DP[i]}v)` : ""}. <button type="button" data-bx="nhan">✓ Lấy luôn</button></p>${xemTruoc(us)}` : ""}
+      <div class="bnut">${BLD.dpIdx >= 0
+        ? `<button type="button" data-bx="chepChinh">Chép đội chính (bỏ >${GIA_DP[i]}v)</button>${that ? `<button type="button" data-bx="trong">Xóa bàn</button>` : ""}<button type="button" class="do" data-bx="xoaDp">✕ Xóa dự phòng #${BLD.dpIdx + 1}</button>`
         : `<span class="bseg"><button type="button" data-bx="roll" data-v="0" aria-pressed="${!b.cap[i].roll}">💰 Giữ vàng</button><button type="button" data-bx="roll" data-v="1" aria-pressed="${!!b.cap[i].roll}">🎲 Roll</button></span>
           ${i ? `<button type="button" data-bx="chepcap" data-v="${i - 1}">Chép ${i > 1 ? "Cấp " + TEN_CAP[i - 1] : "Đầu trận"}</button>` : ""}${i < 7 ? `<button type="button" data-bx="chepcap" data-v="${i + 1}">Chép Cấp ${TEN_CAP[i + 1]}</button>` : ""}${that ? `<button type="button" data-bx="trong">Xóa bàn</button>` : ""}`}</div>
       ${moBan.length ? `<div class="bkhoa"><b>Tướng phải mở khóa</b>${moBan.map(m => `<div><img src="${face(m.u)}" alt="" ${FBI}><span><b>${esc(m.u)}</b>: ${esc(MO_TUONG[m.u].t)}${m.thieu ? ` <em>⚠ ${esc(m.thieu)}</em>` : ""}</span></div>`).join("")}</div>` : ""}
@@ -474,7 +495,7 @@ function xongBld(ds, bao, an) {
 const VIEC = {
   dong: dongBld,
   drive: () => { if (typeof moDrive === "function") moDrive(); },
-  ve: () => { BLD.b = null; BLD.chon = ""; BLD.chonPhu = false; BLD.dp = false; BLD.bao = ""; veBld(); },
+  ve: () => { BLD.b = null; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; BLD.dpIdx = -1; BLD.bao = ""; veBld(); },
   tiep: () => moXep(docNhap()),
   boNhap: () => { try { localStorage.removeItem(NHAP_KEY); } catch (_) {} veBld(); },
   moi: () => moXep(baiTrang()),
@@ -488,8 +509,25 @@ const VIEC = {
   choi: v => { if (!BR[v]) return; dongBld(); pick(v); goStg(); },
   luu: luuBld,
   mau: v => { BLD.b.mau = v; veBld(); },
-  cap: v => { BLD.cap = +v; BLD.dp = false; BLD.chonPhu = false; BLD.chonToc = false; BLD.chonPos = ""; BLD.boDo = 0; if (!capNay().some(x => tenChinh(x[2]) === BLD.chon)) BLD.chon = ""; veBld(); },
-  mode: v => { BLD.dp = v === "1"; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; BLD.boDo = 0; veBld(); },
+  cap: v => { BLD.cap = +v; BLD.dpIdx = -1; BLD.chonPhu = false; BLD.chonToc = false; BLD.chonPos = ""; BLD.boDo = 0; if (!capNay().some(x => tenChinh(x[2]) === BLD.chon)) BLD.chon = ""; veBld(); },
+  mode: v => { BLD.dpIdx = +v; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; BLD.boDo = 0; veBld(); },
+  themDp: () => {
+    const arr = dpsArr();
+    if (!arr.length) arr.push({ ten: "", u: [], toc: [] });
+    if (arr.length >= 4) { BLD.bao = "Mỗi cấp tối đa 4 đội dự phòng."; veBld(); return; }
+    arr.push({ ten: "", u: [], toc: [] });
+    BLD.dpIdx = arr.length - 1; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; veBld();
+  },
+  lenDp: () => {
+    const arr = dpsArr(), i = BLD.dpIdx;
+    if (i > 0 && i < arr.length) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; BLD.dpIdx = i - 1; }
+    veBld();
+  },
+  xuongDp: () => {
+    const arr = dpsArr(), i = BLD.dpIdx;
+    if (i >= 0 && i < arr.length - 1) { [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]]; BLD.dpIdx = i + 1; }
+    veBld();
+  },
   roll: v => { BLD.b.cap[BLD.cap].roll = +v; veBld(); },
   gia: v => { BLD.gia = +v; veBld(); },
   toc: v => { BLD.toc = BLD.toc === v ? "" : v; veBld(); },
@@ -508,10 +546,15 @@ const VIEC = {
   },
   chepChinh: () => {
     const maxGia = GIA_DP[BLD.cap], dp = dpObj();
-    dp.u = dienBai(BLD.b)[BLD.cap].filter(x => (COST[tenChinh(x[2])] || 0) <= maxGia).map(x => x.slice(0, 4));
-    BLD.chon = ""; veBld();
+    dp.u = dienBai(BLD.b)[BLD.cap].filter(x => laOToc(x[2]) || (COST[tenChinh(x[2])] || 0) <= maxGia).map(x => x.slice(0, 4));
+    BLD.chon = ""; BLD.chonPos = ""; veBld();
   },
-  xoaDp: () => { delete BLD.b.cap[BLD.cap].dp; BLD.chon = ""; BLD.chonPhu = false; veBld(); },
+  xoaDp: () => {
+    const arr = dpsArr(), i = BLD.dpIdx;
+    if (i >= 0 && i < arr.length) arr.splice(i, 1);
+    BLD.dpIdx = arr.length ? Math.min(i, arr.length - 1) : -1;
+    BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; veBld();
+  },
   trong: () => { setCapNay([]); BLD.chon = ""; BLD.chonPhu = false; veBld(); },
   chepcap: v => {
     const us = dienBai(BLD.b)[+v], het = choCap(BLD.cap), moi = [];
@@ -543,7 +586,7 @@ const VIEC = {
     if (i >= 0) { l.splice(i, 1); if (BLD.chon === u) { BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; } veBld(); return; }
     if (soCho(l) + choNgoi(u) > choCap(BLD.cap)) { BLD.bao = `Bàn đã đủ ${choCap(BLD.cap)} chỗ. Bỏ bớt 1 con rồi thêm.`; veBld(); return; }
     const cu = [...BLD.b.cap].reverse().flatMap(o => o.u).find(x => tenChinh(x[2]) === u), p = oTrong(l, u, cu);
-    const dst = BLD.dp ? dpObj().u : l;
+    const dst = BLD.dpIdx >= 0 ? dpObj().u : l;
     dst.push([p[0], p[1], u, COST[u] <= 3 && BLD.cap >= 3 ? 2 : 1]); BLD.chon = u; BLD.chonPos = p[0] + "," + p[1]; BLD.chonToc = false; BLD.boDo = 0; veBld();
   },
   chonToc: () => { BLD.chonToc = !BLD.chonToc; BLD.chonPhu = false; veBld(); },
@@ -560,7 +603,7 @@ const VIEC = {
     const l = capNay();
     if (soCho(l) + 1 > choCap(BLD.cap)) { BLD.bao = `Bàn đã đủ ${choCap(BLD.cap)} chỗ. Bỏ bớt 1 con hoặc bấm vào 1 tướng rồi chọn "🏷 Đổi thành tộc bất kỳ".`; veBld(); return; }
     const p = oTrong(l, "@" + t);
-    const dst = BLD.dp ? dpObj().u : l;
+    const dst = BLD.dpIdx >= 0 ? dpObj().u : l;
     dst.push([p[0], p[1], "@" + t, 1]);
     BLD.chon = "@" + t; BLD.chonPos = p[0] + "," + p[1]; BLD.moThaToc = false; BLD.chonToc = false; BLD.boDo = 0;
     veBld();
@@ -617,11 +660,11 @@ const VIEC = {
   },
   loi: n => { const l = BLD.b.loi; BLD.mucLoi = true; if (l.includes(n)) BLD.b.loi = l.filter(x => x !== n); else if (l.length < 12) l.push(n); else BLD.bao = "Tối đa 12 lõi."; veBld(); },
 };
-function moXep(x) { if (!x || !x.ma) return; BLD.b = x; BLD.cap = 5; BLD.dp = false; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; BLD.moThaToc = false; BLD.boDo = 0; BLD.bao = ""; BLD.xoa = ""; _bcuon = {}; BLD.goc = JSON.stringify(x); veBld(); }
+function moXep(x) { if (!x || !x.ma) return; BLD.b = x; BLD.cap = 5; BLD.dpIdx = -1; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; BLD.moThaToc = false; BLD.boDo = 0; BLD.bao = ""; BLD.xoa = ""; _bcuon = {}; BLD.goc = JSON.stringify(x); veBld(); }
 function bamO(r, c) {
   const l = capNay(), x = l.find(q => q[0] === r && q[1] === c), dang = oChon();
   const ma = !x && banDang(dienBai(BLD.b)).find(q => q[4] && q[0] === r && q[1] === c);
-  if (ma) { const dst = BLD.dp ? dpObj().u : l; dst.push(ma.slice(0, 4)); BLD.chon = tenChinh(ma[2]); BLD.chonPos = r + "," + c; BLD.chonPhu = false; BLD.chonToc = false; BLD.boDo = 0; }
+  if (ma) { const dst = BLD.dpIdx >= 0 ? dpObj().u : l; dst.push(ma.slice(0, 4)); BLD.chon = tenChinh(ma[2]); BLD.chonPos = r + "," + c; BLD.chonPhu = false; BLD.chonToc = false; BLD.boDo = 0; }
   else if (dang && dang !== x) { if (x) { x[0] = dang[0]; x[1] = dang[1]; } dang[0] = r; dang[1] = c; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; }
   else {
     const same = x && dang === x;
@@ -639,6 +682,7 @@ bld.addEventListener("click", e => {
 bld.addEventListener("input", e => {
   if (!BLD.b) return;
   if (e.target.id === "bten") { BLD.b.ten = e.target.value; nhap(); }
+  else if (e.target.dataset.bg === "dpTen" && BLD.dpIdx >= 0) { dpObj().ten = e.target.value; nhap(); }
   else if (e.target.dataset.bg) { BLD.b.cap[BLD.cap].ghi = e.target.value; nhap(); }
 });
 bld.addEventListener("toggle", e => {

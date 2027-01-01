@@ -1,6 +1,16 @@
 // ===== Nhật ký phiên bản (hiện 1 lần mỗi khi có bản mới) =====
 const CHANGELOG = [
   {
+    ver: "2.2.1",
+    ngay: "01/01/2027",
+    tieuDe: "Nhiều Đội dự phòng xếp theo thứ tự ưu tiên #1 → #4",
+    muc: [
+      ["🛡", "Tạo tối đa 4 Đội dự phòng mỗi cấp (ưu tiên cao → thấp)", "Trong ➕ Bài của tôi, bấm + Dự phòng để thêm 🛡 #1, 🛡 #2, 🛡 #3, 🛡 #4; đặt tên gợi nhớ, bấm ⬆ Lên / ⬇ Xuống để đổi thứ tự ưu tiên bất kỳ lúc nào!"],
+      ["🎯", "Tự chọn đội dự phòng thông minh trong trận", "Khi chưa ra tướng đắt của Đội chính, cây chính tự ưu tiên #1 trước và tự chuyển sang #2/#3 nếu bạn cầm sẵn nhiều tướng của đội đó hơn — hoặc bấm chuyển tay từng thẻ ngay trên bàn cờ!"],
+      ["🏷", "Kết hợp trọn vẹn với ô \"Bất kỳ tộc\" & 1 trong 2 tướng", "Mỗi đội dự phòng đều có thể dùng ô 🏷 Bất kỳ tộc, cặp A / B, hoặc chỉ định tộc hệ dự phòng riêng để tool tự điền tướng ≤ 3v."],
+    ],
+  },
+  {
     ver: "2.2.0",
     ngay: "01/01/2027",
     tieuDe: "Thông báo bản mới, Lịch sử phân tích trận, Giao diện Tối & Máy quét thông minh hơn",

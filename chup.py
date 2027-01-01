@@ -11,7 +11,7 @@ from ctypes import wintypes
 from datetime import datetime
 from pathlib import Path
 
-APP_VER = "2.2.0"
+APP_VER = "2.2.1"
 GH_RELEASE_API = "https://api.github.com/repos/datplbn32/tft-coach/releases/latest"
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")

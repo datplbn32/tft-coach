@@ -82,15 +82,20 @@ function sachO(ds) {
   });
   return u;
 }
+const sachDp1 = d => {
+  if (!d || typeof d !== "object") return null;
+  const du = sachO(d.u), dt = [...new Set(Array.isArray(d.toc) ? d.toc : [])].filter(t => TOC_HOP.has(t)).slice(0, 4);
+  const ten = chuSach(d.ten, 24);
+  return (du.length || dt.length || ten) ? { ten, u: du, toc: dt } : null;
+};
 function sachBai(x) {
   if (!x || typeof x !== "object" || !/^x[a-z]$/.test(x.ma)) return null;
   const cap = Array.from({ length: 8 }, (_, i) => {
     const o = (Array.isArray(x.cap) && x.cap[i]) || {};
     const out = { u: sachO(o.u), roll: o.roll ? 1 : 0, ghi: chuSach(o.ghi, 160) };
-    if (o.dp && typeof o.dp === "object") {
-      const du = sachO(o.dp.u), dt = [...new Set(Array.isArray(o.dp.toc) ? o.dp.toc : [])].filter(t => TOC_HOP.has(t)).slice(0, 4);
-      if (du.length || dt.length) out.dp = { u: du, toc: dt };
-    }
+    const rawDps = Array.isArray(o.dps) ? o.dps : (o.dp ? [o.dp] : []);
+    const dps = rawDps.map(sachDp1).filter(Boolean).slice(0, 4);
+    if (dps.length) out.dps = dps;
     return out;
   });
   // Đồ: cho phép cầm nhiều món GIỐNG NHAU (vd 2 Warmog, 2 Cuồng Đao); tối đa 3 món mỗi bộ
@@ -357,29 +362,28 @@ function dienBai(b) {
   return res.map(r => r.map(x => [...x]));
 }
 
-// Điền Đội dự phòng cho cấp `row` (dùng tầm giá an toàn GIA_DP[row], vd Cấp 6 tối đa 3v — KHÔNG có 4v).
-// Nếu có `cap[row].dp.toc` (tộc chỉ định bất kỳ) → ưu tiên tối đa tộc đó + tộc có lợi cho team!
-// Nếu `cap[row].dp.u` rỗng nhưng cấp `row` có tướng đắt > GIA_DP[row] (vd Cấp 6 có 4v) và không chỉ định tộc khác → giữ sẵn các tướng rẻ của đội chính ở cấp đó rồi tự điền phần thiếu!
-function dienDuPhong(b, row, dienChinh) {
-  const o = b.cap[row] || { u: [] }, dp = o.dp || { u: [], toc: [] };
+// Danh sách các đội dự phòng của cấp `row` (ưu tiên từ cao đến thấp: #1 → #4; tương thích ngược `o.dp`)
+const dsDpCap = o => (o && Array.isArray(o.dps) ? o.dps : (o && o.dp ? [o.dp] : []));
+// Điền 1 Đội dự phòng thứ `dpIdx` (0 = ưu tiên #1, 1 = #2…) cho cấp `row` (dùng tầm giá an toàn GIA_DP[row], vd Cấp 6 tối đa 3v).
+function dienDuPhong(b, row, dienChinh, dpIdx = 0) {
+  const o = b.cap[row] || { u: [] }, list = dsDpCap(o), dp = list[dpIdx] || { ten: "", u: [], toc: [] };
   const maxGia = GIA_DP[row], het = choCap(row);
   const banChinh = (dienChinh || dienBai(b))[row] || [];
   const coDat = banChinh.some(x => (COST[tenChinh(x[2])] || 0) > maxGia);
   let u0 = (dp.u || []).map(x => [...x]);
-  // Nếu chưa xếp tay đội dự phòng & chưa chỉ định tộc riêng mà đội chính có tướng quá tầm (4v ở Cấp 6): giữ lại các con vừa tầm của đội chính làm nền
-  const dungNenChinh = !u0.length && !(dp.toc && dp.toc.length) && coDat;
+  // Chỉ tự lấy nền từ đội chính cho dự phòng #1 khi chưa xếp tay & chưa chỉ định tộc mà đội chính có tướng đắt
+  const dungNenChinh = dpIdx === 0 && !u0.length && !(dp.toc && dp.toc.length) && coDat;
   if (dungNenChinh) {
     u0 = banChinh.filter(x => (COST[tenChinh(x[2])] || 0) <= maxGia).map(x => [x[0], x[1], x[2], x[3], 1]);
   }
   const hasCustom = (dp.u && dp.u.length) || (dp.toc && dp.toc.length);
-  if (!hasCustom && !coDat) return [];
+  if (!hasCustom && !(dpIdx === 0 && coDat)) return [];
   const tc = (dp.toc && dp.toc.length)
     ? { w: Object.fromEntries(dp.toc.map(t => [t, 3.5])) }
     : tocChinhAuto(b, dienChinh || b.cap.map(q => q.u));
   const ch = chinhBai(b, dienChinh || b.cap.map(q => q.u));
   const ap = laApCarry(b, ch.carry);
   const uuMap = {}, viTri = {}, luuSao = {};
-  // Khi dùng tộc chỉ định riêng thì không ép kéo tướng ngoài tộc đó; chỉ giữ vị trí nếu trùng
   const uuHe = (dp.toc && dp.toc.length) ? 0.45 : 1.2;
   banChinh.forEach(x => {
     const u = tenChinh(x[2]);
@@ -527,29 +531,37 @@ function napBai(b, cot) {
     };
     themTrieu(cells, t);
     hex[i] = { u: cells, tip: tu.length ? "Bạn chưa xếp đủ cấp này, tool tự điền: " + tu.join(", ") + "." : "" };
-    // Đội dự phòng cho cấp này
-    const dpBan = dienDuPhong(b, i, ban);
-    if (dpBan.length) {
+    // Nhiều Đội dự phòng cho cấp này (xếp theo thứ tự ưu tiên từ cao → thấp: #1, #2, #3, #4)
+    const dpsList = dsDpCap(o);
+    const nDp = Math.max(dpsList.length, 1);
+    const chTen = us.map(x => x[2]);
+    const thieu = us.map(x => tenChinh(x[2])).filter(u => (COST[u] || 0) > GIA_DP[i]);
+    const alts = [];
+    for (let di = 0; di < nDp; di++) {
+      const dpBan = dienDuPhong(b, i, ban, di);
+      if (!dpBan.length) continue;
       const dpCells = dpBan.map(([r, c, u]) => [r, c, u]);
       themTrieu(dpCells, demToc(dpBan.map(x => x[2]), b.anT));
-      const dpTen = dpBan.map(x => x[2]), chTen = us.map(x => x[2]);
+      const dpTen = dpBan.map(x => x[2]);
       const khac = dpTen.some(u => !chTen.includes(u)) || chTen.some(u => !dpTen.includes(u));
-      if (khac) {
-        const dpToc = (o.dp && o.dp.toc) || [];
-        const thieu = us.map(x => tenChinh(x[2])).filter(u => (COST[u] || 0) > GIA_DP[i]);
-        const ra = chTen.filter(u => !dpTen.includes(u));
-        const vaoDp = dpBan.filter(x => !chTen.includes(x[2])).map(([, , u, s]) => { const l = nhan(u, dpBan); return l ? [u, s, [...l]] : [u, s]; });
-        const nhanDp = dpToc.length ? `🛡 Dự phòng · ${dpToc.map(x => TVI0[x] || x).join("/")}` : "🛡 Dự phòng";
-        hex[i].alt = {
-          rieng: 1, thieu, ra, vao: vaoDp, u: dpCells,
-          nhan: nhanDp, gocNhan: "Đội chính",
-          mat: dpBan.filter(x => !chTen.includes(x[2])).map(x => tenChinh(x[2])).slice(0, 2),
-          goc: thieu.slice(0, 2),
-          title: thieu.length ? `Đội dự phòng khi chưa ra ${thieu.join(", ")} ở ${ROWS[i].l}` : "Đội dự phòng của cấp này",
-          tip: thieu.length ? `Đội dự phòng (khi chưa ra ${thieu.join(", ")}): dùng tướng ≤ ${GIA_DP[i]}v giữ máu, gặp ${thieu.join(" / ")} là đổi sang Đội chính.` : `Đội dự phòng${dpToc.length ? " theo " + dpToc.map(x => TVI0[x] || x).join(" · ") : ""}.`,
-        };
-      }
+      if (!khac && !dpsList[di]) continue;
+      const dpObj0 = dpsList[di] || {}, dpToc = dpObj0.toc || [], tenRieng = dpObj0.ten || "";
+      const ra = chTen.filter(u => !dpTen.includes(u));
+      const vaoDp = dpBan.filter(x => !chTen.includes(x[2])).map(([, , u, s]) => { const l = laOToc(u) ? null : nhan(u, dpBan); return l ? [u, s, [...l]] : [u, s]; });
+      const stt = nDp > 1 ? `#${alts.length + 1}` : "Dự phòng";
+      const duoi = tenRieng || (dpToc.length ? dpToc.map(x => TVI0[x] || x).join("/") : "");
+      const nhanDp = duoi ? `🛡 ${stt} · ${duoi}` : `🛡 ${stt}`;
+      alts.push({
+        rieng: 1, uuTien: alts.length + 1, thieu, ra, vao: vaoDp, u: dpCells,
+        dsU: dpBan.map(x => tenChinh(x[2])).filter(u => COST[u]),
+        nhan: nhanDp, gocNhan: "Đội chính",
+        mat: dpBan.filter(x => !chTen.includes(x[2])).map(x => tenChinh(x[2])).filter(u => COST[u]).slice(0, 2),
+        goc: thieu.slice(0, 2),
+        title: `Đội dự phòng ưu tiên #${alts.length + 1}${tenRieng ? " (" + tenRieng + ")" : ""}${thieu.length ? ` khi chưa ra ${thieu.join(", ")}` : ""}`,
+        tip: `Đội dự phòng ưu tiên #${alts.length + 1}${duoi ? " (" + duoi + ")" : ""}${thieu.length ? ` — khi chưa ra ${thieu.join(", ")}, dùng tướng ≤ ${GIA_DP[i]}v giữ máu` : ""}.`,
+      });
     }
+    if (alts.length) { hex[i].alts = alts; hex[i].alt = alts[0]; }
     const v = i ? vao(i) : us.map(x => x[2]);
     const sau = [...new Set(ban.slice(i + 1).flatMap(q => q.map(x => tenChinh(x[2]))))].filter(u => u && COST[u] && !us.some(x => split(x[2]).includes(u)) && COST[u] <= GIA_CAP[i]).slice(0, 4);
     N.push({ b: k, c: cot, row: i, ch: us.map(([, , u, s]) => { const l = laOToc(u) ? null : nhan(u, us); return l ? [u, s, [...l]] : [u, s]; }), bench: sau, note: o.ghi });

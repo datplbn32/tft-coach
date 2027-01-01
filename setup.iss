@@ -1,6 +1,6 @@
 ; Inno Setup 6 script: đóng gói bản cài đặt TFT Coach (cài 1 chạm, có icon đẹp, gỡ sạch qua Windows Settings)
 #define MyAppName "TFT Coach"
-#define MyAppVersion "2.2.0"
+#define MyAppVersion "2.2.1"
 #define MyAppPublisher "TFT Coach"
 #define MyAppURL "https://github.com/datplbn32/tft-coach"
 #define MyAppExeName "TFT Coach.exe"
