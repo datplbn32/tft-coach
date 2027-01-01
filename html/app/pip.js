@@ -3,7 +3,7 @@
 // Hoạt động không cần jailbreak (iOS) và không cần cài app (Android/iOS). Chạm lại nút để tắt.
 
 (function () {
-  let _cv = null, _ctx = null, _vid = null, _on = false, _timer = 0;
+  let _cv = null, _ctx = null, _vid = null, _on = false, _timer = 0, _hb = 0;
 
   function taoMedia() {
     if (_cv) return;
@@ -15,10 +15,14 @@
     _vid = document.createElement("video");
     _vid.id = "pipVid";
     _vid.muted = true;
+    _vid.autoplay = true;
     _vid.playsInline = true;
+    _vid.setAttribute("muted", "");
+    _vid.setAttribute("autoplay", "");
     _vid.setAttribute("playsinline", "");
     _vid.setAttribute("webkit-playsinline", "");
-    _vid.style.cssText = "position:fixed;left:-9px;bottom:-9px;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1";
+    // Phải nằm TRONG khung nhìn (không âm tọa độ) để Safari iOS cho phép bật PiP
+    _vid.style.cssText = "position:fixed;right:2px;bottom:2px;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:0";
     document.body.appendChild(_vid);
 
     const setSt = on => {
@@ -29,14 +33,39 @@
         b.setAttribute("aria-pressed", _on);
       }
       clearInterval(_timer);
-      if (_on) _timer = setInterval(vePip, 1500);
+      if (_on) _timer = setInterval(vePip, 1200);
     };
     _vid.addEventListener("enterpictureinpicture", () => setSt(true));
     _vid.addEventListener("leavepictureinpicture", () => setSt(false));
     _vid.addEventListener("webkitpresentationmodechanged", () => {
       setSt(_vid.webkitPresentationMode === "picture-in-picture");
     });
+
+    vePip();
+    if (typeof _cv.captureStream === "function") {
+      try {
+        _vid.srcObject = _cv.captureStream(4);
+        const p = _vid.play();
+        if (p && p.catch) p.catch(() => {});
+        setTimeout(vePip, 150);
+      } catch (_) {}
+    }
   }
+
+  // Khởi động sẵn luồng video ẩn ngay ở cú chạm đầu tiên để lúc bấm "📺 Nổi" trên iOS Safari
+  // có thể gọi PiP ĐỒNG BỘ (không await) mà không bị lỗi "not triggered by a user activation"
+  function khoiDongSan() {
+    taoMedia();
+    vePip();
+    if (_vid && _vid.paused) {
+      try {
+        const p = _vid.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (_) {}
+    }
+  }
+  setTimeout(taoMedia, 400);
+  ["touchstart", "pointerdown"].forEach(ev => document.addEventListener(ev, khoiDongSan, { once: true, passive: true }));
 
   function veHex(c, x, y, r, fill, stroke, dash) {
     c.save();
@@ -241,35 +270,55 @@
       else muaTxt = "✓ Đủ tướng cho cấp này — giữ vàng!";
     }
     veThe(258, 88, "#f59e0b", "🛒 TƯỚNG CẦN MUA", bocDong(c, muaTxt, rw - 20, 2), "#fbbf24");
+    // Nhịp 1px giúp luồng captureStream trên Safari iOS luôn có khung hình mới
+    _hb = (_hb + 1) & 1;
+    c.fillStyle = _hb ? "#0b1220" : "#0c1322";
+    c.fillRect(W - 3, H - 3, 2, 2);
   }
 
-  async function batPip() {
+  function batPip() {
     taoMedia();
     vePip();
+    if (!_vid.srcObject && typeof _cv.captureStream === "function") {
+      try { _vid.srcObject = _cv.captureStream(4); } catch (_) {}
+    }
+    // Tắt nếu đang nổi
+    if (document.pictureInPictureElement) {
+      document.exitPictureInPicture().catch(() => {});
+      return;
+    }
+    if (_vid.webkitPresentationMode === "picture-in-picture") {
+      try { _vid.webkitSetPresentationMode("inline"); } catch (_) {}
+      return;
+    }
+    // Bắt buộc gọi play() KHÔNG await để KHÔNG mất user activation trên iOS Safari!
+    if (_vid.paused) {
+      try {
+        const p = _vid.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (_) {}
+    }
+    if (_vid.readyState < 2) {
+      const b = document.getElementById("bPip");
+      if (b) { b.textContent = "📺 Bấm lại"; setTimeout(() => { if (!_on && b) b.textContent = "📺 Nổi"; }, 2500); }
+      return;
+    }
+    // Gọi PiP ĐỒNG BỘ ngay trong cú bấm (ưu tiên API Safari iOS trước)
     try {
-      if (document.pictureInPictureElement) {
-        await document.exitPictureInPicture();
-        return;
-      }
-      if (_vid.webkitPresentationMode === "picture-in-picture") {
-        _vid.webkitSetPresentationMode("inline");
-        return;
-      }
-      if (!_vid.srcObject && typeof _cv.captureStream === "function") {
-        _vid.srcObject = _cv.captureStream(2);
-      }
-      await _vid.play();
-      if (document.pictureInPictureEnabled && typeof _vid.requestPictureInPicture === "function") {
-        await _vid.requestPictureInPicture();
-        return;
-      }
-      if (typeof _vid.webkitSetPresentationMode === "function") {
+      if (typeof _vid.webkitSetPresentationMode === "function" &&
+          (!_vid.webkitSupportsPresentationMode || _vid.webkitSupportsPresentationMode("picture-in-picture"))) {
         _vid.webkitSetPresentationMode("picture-in-picture");
         return;
       }
-      alert("Trình duyệt này chưa hỗ trợ PiP.\n• Trên iPhone/iPad: mở bằng Safari (iOS 15+) và bấm 📺 Nổi.\n• Trên Android: mở bằng Chrome hoặc cài file TFT-Coach-Android.apk để có bong bóng nổi thật!");
+      if (document.pictureInPictureEnabled && typeof _vid.requestPictureInPicture === "function") {
+        _vid.requestPictureInPicture().catch(err => {
+          alert("Chưa bật được PiP: " + (err && err.message ? err.message : err) + "\nHãy thử bấm nút 📺 Nổi thêm 1 lần nữa!");
+        });
+        return;
+      }
+      alert("Trình duyệt này chưa hỗ trợ PiP.\n• Trên iPhone/iPad: mở bằng Safari (iOS 15+) và bấm 📺 Nổi.\n• Trên Android: mở bằng Chrome hoặc cài TFT-Coach-Android.apk!");
     } catch (err) {
-      alert("Chưa bật được cửa sổ nổi PiP: " + (err && err.message ? err.message : err) + "\nMẹo: bấm lại lần nữa (Safari/Chrome yêu cầu bấm trực tiếp) hoặc dùng app Android TFT-Coach-Android.apk.");
+      alert("Chưa bật được PiP: " + (err && err.message ? err.message : err) + "\nHãy bấm nút 📺 Nổi thêm 1 lần nữa!");
     }
   }
 
