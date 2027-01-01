@@ -301,7 +301,7 @@ function doChoAi(P) {
   // Chủ lực và đỡ đòn chính còn thiếu đồ CHUẨN của chính nó thì ô trống để dành cho món đó, không cầm hộ
   // (trận Kayle 19/12: Huyết Kiếm của Smeech gắn vào ô thứ 3 của Kayle, Kayle hết chỗ cho Trượng Hư Vô đang giữ mảnh).
   const chinh = new Set([typeof CARRY !== "undefined" ? CARRY[sel] : "", (P.allWant.find(w => w.tk) || {}).u]);
-  const thieuRieng = x => chinh.has(x) ? P.allWant.filter(w => w.u === x && !P.doneSet.has(w.u + "|" + w.f)).length : 0;
+  const thieuRieng = x => chinh.has(x) ? P.allWant.filter(w => w.u === x && !P.doneSet.has(w.k || (w.u + "|" + w.f))).length : 0;
   const hoCho = u => xepHo(ban.filter(x => con(x) - thieuRieng(x) > 0), u)[0] || null;     // tướng cầm hộ (xepHo ở tracker.js)
   // Đỡ đòn chính đang đứng trên bàn: đồ chống chịu LẺ (không phải đồ chuẩn của ai) gắn cho nó trước. Chỉ để dành ô cho món chuẩn
   // của nó ĐÃ CÓ MẢNH: ghép được ngay (P.now) hoặc tool đang giữ ít nhất 1 mảnh chờ ghép (P.giu). Món chuẩn chưa có mảnh nào thì
@@ -327,7 +327,7 @@ function doChoAi(P) {
     : Object.keys(BUILT).find(k => k !== w.f && gocDo(k) === w.f && conLai(k) > 0) || w.f;
   const chuan = [];                                                     // chọn bản theo thứ tự ưu tiên, rồi xếp đồ của tướng ĐÃ CÓ trước, đồ cầm hộ sau (không ai bị quá 3 món)
   P.allWant.forEach(w => {
-    if (!P.doneSet.has(w.u + "|" + w.f)) return;
+    if (!P.doneSet.has(w.k || (w.u + "|" + w.f))) return;
     if (HAVE[w.u] && !ban.includes(w.u)) return;                       // chủ món đang xuống bench / sắp bán → chia lại như món thừa
     const f = banThat(w);
     used[f] = (used[f] || 0) + 1;
@@ -347,8 +347,10 @@ function doChoAi(P) {
   // món đang nằm sẵn trên ai thì xếp TRƯỚC (giữ chỗ của nó), Găng Đạo Tặc trước nhất vì cần cả 3 ô
   const coDinh = f => ((dinh[f] || []).length ? (f === "da_thiefsgloves" ? 2 : 1) : 0);
   them.sort((a, b) => coDinh(b) - coDinh(a));
+  const doNe = new Set((typeof BAI_TC !== "undefined" && BAI_TC[sel] && BAI_TC[sel].doNe) || []);
   them.forEach(f => {
     let g = thuaChoAi(f, tkBan);
+    if (doNe.has(gocDo(f))) g = { ...g, sai: true, note: "🚫 Đồ cần né (bạn chọn) — nên đập bằng Búa Rèn" };
     const xoa = ((EARLY.g || {})[f] || 0) > 0;
     const sanCo = layDinh(f);
     if (sanCo) { dat({ ...g, f, to: sanCo, note: `đang nằm trên ${sanCo} (đã ghép cho ${sanCo}). ${g.note || ""}`, xoa, kho: false, dangCam: true }); return; }
@@ -782,6 +784,7 @@ function doChonXep() {
   const units = [...new Set(P.allWant.map(w => w.u))];
   if (CARRY[sel] && !units.includes(CARRY[sel])) units.unshift(CARRY[sel]);
   const tr = new Set((AB[sel] || {}).tr || []);
+  const doNe = new Set((typeof BAI_TC !== "undefined" && BAI_TC[sel] && BAI_TC[sel].doNe) || []);
   const thieu = P.want;                                    // đồ chuẩn còn thiếu, chủ lực trước
   const tot = n => units.map(u => [u, hopU(n, u) + (u === CARRY[sel] ? 0.15 : 0)]).sort((a, b) => b[1] - a[1])[0] || ["", 0];
   const out = {};
@@ -789,12 +792,14 @@ function doChonXep() {
     let d = 0, u = "", ly = "";
     if (loai === "d") {
       const w = thieu.find(x => x.f === f);
-      if (w) { d = 10 - Math.min(2, thieu.indexOf(w) * 0.25); u = w.u; ly = "đồ chuẩn còn thiếu"; }
+      if (doNe.has(f) && !w) { d = 0.5; ly = "🚫 đồ cần né (bạn chọn)"; }
+      else if (w) { d = 10 - Math.min(2, thieu.indexOf(w) * 0.25); u = w.u; ly = "đồ chuẩn còn thiếu"; }
       else { const [bu, s] = tot(n); d = 2 + 3 * s; u = bu; ly = "không phải đồ chuẩn"; }
     } else if (loai === "a") {
       const goc = ITEN[en.replace(/^(Radiant|Prismatic) /, "")];
       const w = goc && P.allWant.find(x => x.f === ITDB[goc][1]);
-      if (w) { d = 11; u = w.u; ly = "ánh sáng của đồ chuẩn"; }
+      if (goc && doNe.has(ITDB[goc][1]) && !w) { d = 1.5; ly = "🚫 đồ cần né (bạn chọn)"; }
+      else if (w) { d = 11; u = w.u; ly = "ánh sáng của đồ chuẩn"; }
       else { const [bu, s] = tot(n); d = 5 + 3 * s; u = bu; ly = "đồ ánh sáng"; }
     } else if (loai === "t" || loai === "h") {
       const ua = units.find(x => (UALT[x] || []).includes(n));

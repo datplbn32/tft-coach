@@ -9,6 +9,7 @@ backup/
 /tools/
 /dl/
 /data/
+/dist/
 logs*
 __pycache__/
 *.tmp

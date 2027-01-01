@@ -1,7 +1,79 @@
-// ===== Ngăn kéo Chọn Lõi, Hướng dẫn người mới & Hộp Bắt đầu trận =====
+// ===== Ngăn kéo Chọn Lõi, Hướng dẫn người mới / cao thủ & Hộp Bắt đầu trận =====
+var HTAB = null;
 
 function helpHtml() {
-  return `<div class="help-card"><b>Nguyên tắc vàng: Chốt 1 bài khi ĐỦ dữ kiện + khớp "When to play"</b>
+  const tab = HTAB || (typeof CHE_DO !== "undefined" && CHE_DO === "pro" ? "pro" : "moi");
+  const tabs = `<div class="htabs">
+    <button type="button" data-htab="moi" aria-pressed="${tab === "moi"}">🎓 Mới chơi TFT (từ số 0)</button>
+    <button type="button" data-htab="tool" aria-pressed="${tab === "tool"}">🎯 Dùng TFT Coach</button>
+    <button type="button" data-htab="pro" aria-pressed="${tab === "pro"}">⚔ Cẩm nang Cao thủ</button>
+  </div>`;
+  const bangTiLe = typeof SHOP_ODDS !== "undefined" ? `<table class="htbl"><thead><tr><th>Cấp</th><th>1v</th><th>2v</th><th>3v</th><th>4v</th><th>5v</th></tr></thead><tbody>${SHOP_ODDS.map((o, i) => `<tr><td><b>Cấp ${i + 3}</b></td>${o.map(v => `<td>${v ? v + "%" : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
+
+  if (tab === "moi") return tabs + `
+<div class="help-card"><b>1. TFT (Đấu Trường Chân Lý) chơi thế nào trong 30 giây?</b>
+<ul>
+<li>8 người đấu vòng tròn. Ai hết <b>100 máu</b> trước bị loại, sống vào <b>Top 4</b> là thắng điểm!</li>
+<li>Mỗi vòng bạn nhận <b>vàng</b> → dùng vàng <b>Mua tướng</b> ở cửa hàng bên dưới → kéo tướng lên bàn cờ; vào trận tướng <b>tự đánh</b>.</li>
+<li><b>Lên sao:</b> mua đủ <b>3 con 1★ giống nhau</b> → tự gộp thành <b>2★</b> (mạnh gần gấp đôi); 3 con 2★ → <b>3★</b>.</li>
+<li><b>Tộc / Hệ:</b> đặt nhiều tướng chung biểu tượng tộc lên bàn → kích hoạt sức mạnh chung cho cả đội (nhìn cột bên trái màn hình game).</li>
+<li><b>Trang bị:</b> 2 <b>mảnh đồ</b> lắp lên cùng 1 tướng tự ghép thành <b>1 đồ hoàn chỉnh</b>. Mỗi tướng cầm tối đa <b>3 đồ</b>. Bán tướng 1★ <b>không lỗ vàng</b>, đồ trên tướng đó tự rơi về kho để lắp cho con khác!</li>
+</ul></div>
+<div class="help-card"><b>2. Luật Vàng &amp; Lợi tức (bí quyết lên rank nhanh nhất)</b>
+<ul>
+<li>Cuối mỗi vòng, cứ có <b>10 vàng</b> trong túi bạn được thưởng thêm <b>+1 vàng lãi</b>, tối đa <b>50 vàng = +5 vàng mỗi vòng</b>.</li>
+<li><b>Đừng bấm Đổi lại (Roll) linh tinh ở đầu trận!</b> Hãy tích lên <b>50 vàng</b> rồi chỉ tiêu phần thừa trên 50v để mua XP lên cấp.</li>
+<li><b>Ngoại lệ sống còn:</b> khi <b>Máu ≤ 40</b>, NGỪNG giữ lãi — dùng hết vàng lên cấp / roll nâng 2★ và ghép hết đồ ngay để khỏi bị loại!</li>
+</ul></div>
+<div class="help-card"><b>3. Khi nào bấm "Mua XP" lên cấp? (Mốc chuẩn mọi trận)</b>
+<ul>
+<li><b>Cấp 4</b> ở vòng <code>2-1</code> (khi có đội mạnh muốn thắng chuỗi) · <b>Cấp 5</b> ở <code>2-5</code> · <b>Cấp 6</b> ở <code>3-2</code> · <b>Cấp 7</b> ở <code>3-5</code> hoặc <code>4-1</code>.</li>
+<li><b>Cấp 8</b> ở vòng <code>4-2</code>: đây là lúc <b>xả tiền (roll)</b> để tìm chủ lực 4 vàng lên 2★ và hoàn thiện đội hình!</li>
+<li><b>Cấp 9</b> ở <code>5-1 / 5-2</code> (sau khi đội Cấp 8 đã 2★ ổn định) để thêm tướng 5 vàng gánh đội.</li>
+</ul></div>
+<div class="help-card"><b>4. Xếp vị trí &amp; Chia đồ cực dễ nhớ</b>
+<ul>
+<li><b>Tướng Đỡ đòn (Tank):</b> máu trâu / cận chiến (Vệ Sĩ, Dũng Sĩ, Cổ Điển…) → đứng <b>hàng 1 (trên cùng)</b> chắn đòn, cầm <b>đồ Giáp / Máu / Kháng phép</b>.</li>
+<li><b>Chủ lực (Carry):</b> đánh xa / gây sát thương chính → đứng <b>hàng 4 (góc dưới cùng)</b>, cầm <b>đồ Sát thương (Kiếm/Cung/Găng) hoặc Phép (Gậy/Nước Mắt)</b>.</li>
+<li>Đầu trận chưa ra chủ lực 4 vàng? Cứ cho 1 tướng rẻ <b>cầm hộ đồ</b> (tool đánh dấu sẵn), sau này mua được chủ lực thì bán con cầm hộ đi để chuyển đồ sang!</li>
+</ul></div>
+<div class="help-card"><b>5. Bảng % ra tướng theo cấp (Mùa 19)</b>
+<small class="sm">Cấp 6 chỉ có 5% ra tướng 4v — chưa ra chủ lực là bình thường, cứ dùng <b>🛡 Đội dự phòng</b> trước!</small>
+${bangTiLe}</div>
+<div class="help-card"><b>6. Cách chơi với TFT Coach cho người mới (chỉ cần 3 bước!)</b>
+<ul>
+<li><b>Bước 1:</b> Bật nút <b>🎓 Tân thủ</b> trên thanh trên cùng → đầu <b>Bảng theo dõi</b> sẽ hiện khung xanh <b>"Hướng dẫn từng bước"</b> chỉ bạn làm gì ngay vòng này.</li>
+<li><b>Bước 2:</b> Đầu trận chưa cần chốt bài: cứ mua tướng theo khung <b>★ MUA</b> mà tool khoanh trên màn hình game để giữ máu.</li>
+<li><b>Bước 3:</b> Sau vòng <b>2-4</b> (hoặc khi ra lõi mở bài), bấm chốt bài tool gợi ý → từ đó cứ xếp đúng bàn cờ lục giác bên phải, ghép đồ theo bảng và bấm <b>Mua XP / Roll</b> đúng lúc tool khoanh khung!</li>
+</ul></div>`;
+
+  if (tab === "pro") return tabs + `
+<div class="help-card"><b>1. Chế độ ⚔ Cao thủ &amp; Máy tính Xác suất Roll</b>
+<ul>
+<li>Bấm nút <b>🎓 Tân thủ</b> trên thanh trên cùng để chuyển sang <b>⚔ Cao thủ</b>: mở khóa máy tính <b>⚡ Xác suất Roll trực tiếp</b> ngay trong Bảng theo dõi (tự cập nhật theo cấp thật và vàng thật từ màn hình game).</li>
+<li>Chọn mức giá (<code>1v–5v</code>) và số bản bị lobby tranh để xem xác suất ra ít nhất 1 bản sau <b>1 / 5 / 10 / 15 / 20 lần roll</b> và chi phí trung bình — giúp quyết định roll ở Cấp 8 hay đẩy thẳng Cấp 9.</li>
+<li><b>Bể tướng Mùa 19:</b> <code>1v: 30</code> · <code>2v: 25</code> · <code>3v: 18</code> · <code>4v: 10</code> · <code>5v: 9</code> bản mỗi tướng (tướng đã mở khóa mới vào bể).</li>
+</ul>${bangTiLe}</div>
+<div class="help-card"><b>2. Tối ưu Kinh tế, Nhịp lên cấp &amp; Giữ mảnh đồ</b>
+<ul>
+<li><b>Chờ lấy lãi (máu ≥ 70):</b> tới mốc Cấp 7–8 mà lên xong còn <code>&lt; 10v</code>, tool tự báo <code>CHƯA LÊN CẤP</code> để ăn thêm 1–2 vòng lãi 50v (trừ khi bạn chủ động bấm Mua XP).</li>
+<li><b>Roll nâng 2★ trước khi lên 9:</b> máu <code>&lt; 50</code> mà chủ lực 4v vẫn 1★ thì ở lại Cấp 8 roll nâng 2★ trước, tránh lên 9 cạn vàng rồi chết ngay.</li>
+<li><b>Đồ chuẩn vs Slam giữ máu:</b> tool giữ mảnh cho <b>3 đồ Chủ lực + Tank chính</b>; khi ôm ≥ 4 mảnh lẻ, giai đoạn 4 máu ≤ 75, hoặc từ giai đoạn 5 thì tự xả luật giữ mảnh để slam giữ máu.</li>
+<li><b>Đội dự phòng &amp; ô A / B:</b> trong <b>➕ Bài của tôi</b>, tạo sẵn <b>🛡 Đội dự phòng</b> cho Cấp 6 (khi chưa ra 4v) và gắn <b>⇄ 1 trong 2 tướng</b> (<code>A / B</code>) để xoay linh hoạt không chết bài khi bị tranh.</li>
+</ul></div>
+<div class="help-card"><b>3. Tối ưu Bài của tôi &amp; Quét trực tiếp</b>
+<ul>
+<li><b>Tự lấy tướng thông minh:</b> tick <b>★ tộc chơi chính</b> (hoặc đặt Carry/Tank chính) rồi bấm <b>✓ Lấy luôn</b> — thuật toán beam-search tự tối ưu kích tối đa tộc hệ lợi cả đội (Biên Đạo, Vệ Sĩ, Hát Chính, Tốc Kích, Phi Thường, Jazz, R&amp;B…) + giữ mạch chuyển bài mượt.</li>
+<li><b>Nhiều bộ đồ ưu tiên &amp; Đồ trùng:</b> đặt <code>Bộ 1 ★ / Bộ 2 / Bộ 3</code> (hỗ trợ 2–3 món giống nhau) + đánh dấu <b>🚫 Đồ cần né</b> để máy quét tự né ngay ở màn hình <b>Chọn Một</b> (Lò Rèn / Tạo Tác).</li>
+<li><b>HUD mini trên game:</b> góc trên trái màn hình game hiện bài đang chơi, đội dự phòng, thiếu bao nhiêu vàng chạm mốc lãi tiếp theo và mốc lên cấp kế tiếp; thẻ shop nổi bật <b>⚡ LÊN 2★ / 3★ NGAY!</b> và <b>★ CHỦ LỰC</b>.</li>
+</ul></div>
+<div class="help-card"><b>4. Phím tắt nhanh</b>
+<ul>
+<li><code>1–9</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
+<li>Trong game: <code>Ctrl+Alt+S</code> chụp ảnh hỏi (<code>_HOI</code>) · <code>Ctrl+Alt+O</code> ẩn/hiện khung · <code>Ctrl+Alt+Q</code> tắt TFT Coach.</li>
+</ul></div>`;
+
+  return tabs + `<div class="help-card"><b>Nguyên tắc vàng: Chốt 1 bài khi ĐỦ dữ kiện + khớp "When to play"</b>
 <ul>
 <li><b>1. Jhin Cổ Điển (bậc A · xả Cấp 8 rồi lên 9):</b> Không cần lõi. Mở <code>Katarina · Nasus · Renata · Samira</code> (4 Cổ Điển, đặt đủ từ đầu để mở Thresh) + <code>Kiếm B.F.</code>. Katarina cầm 2 đồ mở Samira; Cấp 8 để <b>Thresh đứng một mình hàng đầu</b> mở Vladimir!</li>
 <li><b>2. Kayle Pentakill Rock (bậc A · xả Cấp 8 rồi lên 9):</b> Mở giống Morde (<code>Karthus · Olaf · Gnar</code>) nhưng <b>KHÔNG có lõi Pentakill</b>. Thêm Bard ở Cấp 6 → Cấp 7 mở Kayle; Cấp 8 xả ~60v roll Kayle · Yorick · Mel 2★.</li>
@@ -11,46 +83,30 @@ function helpHtml() {
 <li><b>6. 🎲 Xayah Cổ Phong (có điều kiện · săn Top 1):</b> CHỈ chơi khi có <code>Xayah</code> <b>trước vòng đi chợ 3-4</b> + đồ <code>Nước Mắt/Kiếm B.F.</code> + đang thắng. Để Xayah trên sân suốt để mở <b>Wukong · Janna · Lee Sin</b>. Đủ 4 Cổ Phong thì chọn Cuộn: <b>Quái Thú</b> = đường lên Cấp 11 (thua 2 trận liên tiếp là bị loại), <b>Thỉnh Nguyện</b> = an toàn.</li>
 <li><b>7. 🎲 Ionic Spark (có điều kiện · săn Top 1):</b> CHỈ chơi khi ra <code>lõi Ionic Spark</code>, hoặc có 3 Ionic Spark mà 2 con đã 2★ và đang thắng. Cấp 7 mở Jinx = <b>7 Ionic Spark</b> (được vàng + Encore). Có lõi <code>Nhạc Hội Muôn Màu</code>: giữ 7 Ionic Spark 10 vòng rồi xếp đủ 10.</li>
 </ul></div>
+<div class="help-card"><b>➕ Bài của tôi: tự xếp bài, đội dự phòng &amp; bộ đồ ưu tiên</b>
+<ul>
+<li>Bấm <b>➕ Bài của tôi</b> trên thanh trên cùng để tự tạo bài hoặc sửa từ bài có sẵn.</li>
+<li>Hỗ trợ: <b>★ Tộc chơi chính</b> + <b>✓ Lấy luôn</b> tự điền tướng lợi đội nhất, <b>🛡 Đội dự phòng</b> (cho Cấp 6 chưa ra 4v hoặc theo tộc bất kỳ), ô <b>⇄ 1 trong 2 tướng</b> (<code>A / B</code>), 4 vai trò (<b>⭐ Chủ lực · ☆ Phụ · 🛡 Tank chính · 🛡 Tank phụ</b>), <b>nhiều bộ đồ ưu tiên</b> + gắn <b>nhiều món giống nhau</b>, lọc tướng theo hiệu ứng (🔥 Giảm hồi máu, 🔮💔 Giảm kháng phép, ⚡ Khống chế…), <b>🧩 Tổng hợp linh kiện</b> và <b>🚫 Đồ cần né</b>.</li>
+</ul></div>
 <div class="help-card"><b>Khi nào chốt bài? Khi ĐỦ dữ kiện</b>
 <ul>
 <li>Hộp <b>Bắt đầu trận</b> có hàng <b>Dữ kiện chốt bài</b>: <code>Lõi 2-1</code> · <code>Tướng 3/3</code> · <code>Mảnh đồ 2/2</code> · <code>Shop 6/6 lượt</code>. Chưa đủ thì tool ghi <b>CHƯA CHỐT</b> và chỉ nói đang nghiêng bài nào.</li>
 <li>Đủ hết (thường sau vòng đi chợ 2-4) → tool ghi <b>CHỐT ĐƯỢC</b>. Hạn chót là lên Cấp 5 (≈ 3-2). Ra <b>lõi mở bài</b> thì chốt luôn.</li>
 <li><b>Shop hay ra:</b> TFT Coach tự đếm tướng hiện ở shop. Tướng hiện sớm / hiện nhiều thì sau này roll dễ ra, nên bài có tướng đó được cộng điểm. Tướng phải mở khóa: không tính lần hiện đầu tiên.</li>
 </ul></div>
-<div class="help-card"><b>Chọn lõi: không chỉ nhìn bậc S</b>
+<div class="help-card"><b>Chọn lõi &amp; Ghép đồ</b>
 <ul>
-<li>Tool chấm theo: <b>hợp bài</b> → <b>giai đoạn</b> (2-1 kinh tế / đồ, 4-2 chiến đấu) → <b>lõi đã chọn</b> (đã 1–2 lõi kinh tế thì thôi) → <b>đồ đang có</b> (đủ đồ rồi thì không lấy lõi trang bị).</li>
-<li>Chọn lõi xong, tool hiện <b>3 ảnh lõi</b> (★ = tool khuyên) → bấm ảnh lõi bạn đã chọn để tool nhớ. Lượt nào chưa bấm vẫn được giữ lại; lỡ bỏ qua thì bấm <b>+</b> ở dòng "Lõi đã chọn". Nhớ bấm <b>Mảnh đồ đang có</b> / <b>Đã ghép</b> để tool biết bạn đủ đồ chưa.</li>
+<li>Tool chấm lõi theo: <b>hợp bài</b> → <b>giai đoạn</b> (2-1 kinh tế / đồ, 4-2 chiến đấu) → <b>lõi đã chọn</b> → <b>đồ đang có</b>. Chọn xong bấm vào 1 trong <b>3 ảnh lõi</b> để tool nhớ.</li>
+<li><b>Bảng theo dõi</b> chia rõ: <b>Ghép đồ ngay</b>, <b>Giữ lại</b> và <b>Đồ → gắn cho ai</b>. Dùng ô <b>🔍 Tìm nhanh</b> trên thanh trên cùng để bấm tướng/mảnh/đồ ngay mà không cần cuộn trang.</li>
 </ul></div>
-<div class="help-card"><b>Đồ: giữ hay ghép ngay</b>
+<div class="help-card"><b>Vòng, cấp, vàng, máu &amp; Xem trên điện thoại</b>
 <ul>
-<li><b>Bảng theo dõi</b> chia rõ: <b>Ghép đồ ngay</b> (đủ mảnh, ghép để giữ máu) và <b>Giữ lại</b> (mảnh đang chờ mảnh kia để ra đồ chính).</li>
-<li>Nhặt được đồ hoàn chỉnh → mở <b>+ Thêm đồ nhặt được</b>, bấm món đó. Mục <b>Đồ đang có → gắn cho ai</b> chỉ chỗ gắn, món sai loại thì báo để <b>Đập đồ</b>.</li>
-<li>Có <b>Máy Sao Chép Tướng</b> (Tí Hon / Cỡ Nhỏ / thường), <b>Búa Rèn</b> (đập đồ), <b>Nam Châm Ma Thuật</b> (hút đồ) → bấm số lượng ở <b>Đồ dùng 1 lần</b>, tool chỉ nên dùng cho ai.</li>
-<li>Chưa chốt bài: hộp <b>Bắt đầu trận</b> có dòng <b>Đồ lúc chưa chốt</b> (món nào ghép luôn cũng không phí).</li>
-</ul></div>
-<div class="help-card"><b>Vòng, cấp, vàng và máu (tool tự đọc trên màn hình)</b>
-<ul>
-<li>Ô xanh trên thanh công cụ hiện <b>vòng · cấp · 💰 vàng · ❤ máu</b> của bạn. Đầu <b>Bảng theo dõi</b> có câu nên làm gì.</li>
-<li><b>Không cần bấm cấp nữa</b>: bạn lên cấp trong game thì tool tự chuyển sang ô của cấp đó. Muốn xem trước cấp khác vẫn bấm được.</li>
-<li><b>Lên cấp đúng lúc</b>: tool ghi cấp tiếp theo lên ở vòng nào. Tới mốc mà chưa lên thì tool khoanh xanh nút <b>Mua XP</b> trong game (Cấp 7 trở lên: chỉ giục khi bạn đã có 50v hoặc máu thấp). Lên cấp sớm hơn mốc thì tool nhắc giữ vàng.</li>
-<li><b>Máu ≤ 40</b>: tool chuyển sang báo đỏ: dùng vàng mạnh lên ngay, <b>ghép hết đồ</b>, không giữ lãi nữa.</li>
-<li>Không thấy số? Shop hoặc bảng xếp hạng bên phải đang bị che, hoặc màn hình không phải 1920×1080. Cấp chỉ đọc được khi game để <b>tiếng Việt</b>.</li>
-</ul></div>
-<div class="help-card"><b>Xem trên điện thoại</b>
-<ul>
-<li>Mở <b>TFT Coach</b> trên máy tính. Điện thoại <b>cùng Wi-Fi</b> mở Safari / Chrome, gõ địa chỉ hiện ở cửa sổ TFT Coach và ở ô xanh trên thanh công cụ (dạng <code>192.168.x.x:18765</code>).</li>
-<li>Máy tính và điện thoại <b>dùng chung dữ liệu</b>: tick ở đâu, bên kia tự đổi theo.</li>
-<li>Không mở file <code>.html</code> trực tiếp trên điện thoại (chỉ ra chữ). Lần đầu Windows hỏi cho Python dùng mạng → chọn <b>Riêng tư (Private)</b> → Allow.</li>
-</ul></div>
-<div class="help-card"><b>Tool Chọn Lõi &amp; Quét Shop tự đổi theo bài</b>
-<ul>
-<li>Ở vòng 2-1 (chưa chọn bài): quét màn hình Lõi tự báo <b>Lõi nào mở thẳng bài nào</b>!</li>
-<li>Bấm chốt 1 bài (hoặc phím <code>1–7</code>) → <b>Bàn cờ lục giác 4×7</b>, <b>Chọn Lõi (HTML + quét TFT)</b> và <b>Quét Shop</b> lập tức đổi chuẩn theo bài đó!</li>
+<li>Ô xanh trên thanh công cụ hiện <b>vòng · cấp · 💰 vàng · ❤ máu</b>. Trang tự chuyển cấp theo game, khoanh khung Mua XP / Roll / Shop / Chọn Một + hiện thanh HUD nhỏ góc trên trái game.</li>
+<li>Điện thoại <b>cùng Wi-Fi</b> mở Safari / Chrome vào địa chỉ <code>http://192.168.x.x:18765</code> để xem và tick đồng bộ thời gian thực với máy tính.</li>
 </ul></div>
 <div class="help-card"><b>Phím tắt</b>
 <ul>
-<li><code>1–7</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
+<li><code>1–9</code>: Chọn bài · <code>0</code>: Bắt đầu trận · <code>Space</code>: Sang cấp tiếp · <code>T</code>: Bảng theo dõi · <code>A</code>: Chọn Lõi · <code>H</code>: Hướng dẫn.</li>
 </ul></div>`;
 }
 
@@ -166,6 +222,7 @@ document.getElementById("drx").onclick = closeDr;
 dr.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.htab) { HTAB = b.dataset.htab; drb.innerHTML = helpHtml(); dr.scrollTop = 0; return; }
   if (b.dataset.lk !== undefined) {
     if (b.dataset.lk) EARLY.lk = b.dataset.lk; else delete EARLY.lk;
     saveE();

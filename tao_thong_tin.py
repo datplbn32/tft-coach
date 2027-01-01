@@ -10,6 +10,10 @@ sys.stdout.reconfigure(encoding="utf-8")
 GOC = Path(__file__).resolve().parent
 tai = Path(sys.argv[1])
 en, vi = (json.loads((tai / f).read_text(encoding="utf-8")) for f in ("en.json", "vi.json"))
+cd_path = tai / "cdragon_vi.json"
+cd = json.loads(cd_path.read_text(encoding="utf-8")) if cd_path.exists() else None
+cd_s19 = (cd or {}).get("sets", {}).get("19", {})
+cd_u = {c["apiName"]: c for c in cd_s19.get("champions", [])}
 js = (GOC / "html/app/data-comps.js").read_text(encoding="utf-8") + (GOC / "html/app/custom.js").read_text(encoding="utf-8")
 s = js[js.index("const COST={") + 11:]
 TEN = {a or b for a, b in re.findall(r'(?:"([^"]+)"|([A-Za-z]+)):\d', s[:s.index("}")])} | {"Alistar", "Sona", "Teemo"}
@@ -58,10 +62,13 @@ def tra(curve, cot):
     if cot in d:
         return d[cot]
     truoc, sau = [c for c in d if c < cot], [c for c in d if c > cot]
-    a, b = d[max(truoc)] if truoc else None, d[min(sau)] if sau else None
-    if a is None or b is None:
-        return a if b is None else b
-    return a if a == b else None        # ở giữa 2 số khác nhau: không đoán
+    if not truoc or not sau:
+        return d[max(truoc)] if truoc else d[min(sau)] if sau else None
+    c1, c2 = max(truoc), min(sau)
+    v1, v2 = d[c1], d[c2]
+    if v1 == v2:
+        return v1
+    return v1 + (v2 - v1) * (cot - c1) / (c2 - c1)        # TFTCurveTable nội suy tuyến tính giữa 2 mốc kề nhau
 
 
 # Số của chiêu tăng theo chỉ số gì: nhãn \x03AP\x04 sau con số, trang vẽ thành ô màu (builder.js: ttSo)
@@ -183,6 +190,14 @@ for x in vi["traits"]:
         v["b"] = moc
     if n not in toc or len(v["m"]) > len(toc[n]["m"]):
         toc[n] = v
+if "Beach Pop" in toc and not toc["Beach Pop"].get("b"):
+    toc["Beach Pop"]["b"] = [
+        [3, "+25% Tốc Độ Đánh và +5 Hồi Năng Lượng cho tướng Beach Pop được cường hóa"],
+        [5, "+45% Tốc Độ Đánh và +9 Hồi Năng Lượng cho tướng Beach Pop được cường hóa"],
+        [7, "Sau 10 giây giao tranh, hồi 20% Máu tối đa và nhận 30 Năng Lượng"],
+    ]
+if "Beat Master" in toc:
+    toc["Beat Master"]["m"] = toc["Beat Master"]["m"].replace("?/?/500%", "70%/105%/500%")
 
 rieng = {x.get("en_name") or x["name"] for x in vi["traits"] if x.get("type") == "unique"}      # tộc chỉ 1 tướng có (Tango của Twisted Fate…)
 ten_en = {x["apiName"]: x for x in en["units"]}
@@ -196,19 +211,54 @@ for x in vi["units"]:
     if n == "Akali" and "K/DA" not in e["traits"]:
         continue            # tool dùng Akali K/DA
     a, st = x["ability"], x["stats"]
+    cu = cd_u.get(x["apiName"])
+    if cu and cu.get("stats"):
+        st = {**st, **{k: v for k, v in cu["stats"].items() if v is not None}}
     b = {**(x.get("curveTable") or {}), **(x.get("curveValues") or {})}
-    for q in (a.get("attributeCalcs") or {}).values():
+    calcs = json.loads(json.dumps(a.get("attributeCalcs") or {}))
+    att_v = json.loads(json.dumps(a.get("attributeValues") or {}))
+    if cu and (cu.get("ability") or {}).get("variables"):
+        cv = {v["name"].lower(): v["value"] for v in cu["ability"]["variables"] if isinstance(v.get("value"), list) and len(v["value"]) >= 4}
+        for k in list(b):
+            if k.lower() in cv:
+                vals = cv[k.lower()]
+                if all(isinstance(vals[i], (int, float)) for i in (1, 2, 3)):
+                    b[k] = [[1, vals[1]], [2, vals[2]], [3, vals[3]]]
+        for q in calcs.values():
+            for z in q.get("terms", []):
+                rk = (z.get("row") or "").lower()
+                if rk in cv and all(isinstance(cv[rk][i], (int, float)) for i in (1, 2, 3)):
+                    nv = [cv[rk][1], cv[rk][2], cv[rk][3]]
+                    if z.get("type") == "scaled" and isinstance(z.get("coefficient"), list):
+                        z["coefficient"] = nv
+                    elif z.get("type") == "flat" and isinstance(z.get("values"), list):
+                        z["values"] = nv
+    for q in calcs.values():
         for z in q.get("terms", []):
             if z.get("row") and z["row"] not in b and isinstance(z.get("values") or z.get("coefficient"), list):
                 b[z["row"]] = [[i + 1, k] for i, k in enumerate(z.get("values") or z["coefficient"])]
     for c in ("curveValues", "curveTable"):
-        b.update(a.get(c) or {})
+        for k, v in (a.get(c) or {}).items():
+            if k not in b:
+                b[k] = v
     r = (vi["roles"].get(x.get("role")) or "")
     VAI[x.get("role")] = r
     if n in tuong and len(tuong[n]["m"]) > 0:
         continue
-    tuong[n] = {"c": a["name"], "m": chu(a["desc"], b, a.get("attributeValues"), True, n, calcs=a.get("attributeCalcs")), "r": r if isinstance(r, str) else r.get("name", ""),
-                "s": [st.get("hp"), st.get("armor"), st.get("magicResist"), st.get("damage"), st.get("attackSpeed"), st.get("range"), st.get("initialMana"), st.get("mana")]}
+    m_txt = chu(a["desc"], b, att_v, True, n, calcs=calcs)
+    if n == "Nunu & Willump":
+        m_txt = m_txt.replace("gây ?{AP}", "gây 120/180/1500{AP}")
+    elif n == "Viego":
+        m_txt = m_txt.replace("Triệu hồi ? thanh kiếm", "Triệu hồi 10 (+tích lũy) thanh kiếm")
+    elif n == "Jinx":
+        m_txt = m_txt.replace("?{AS} tên lửa", "16+{AS} tên lửa")
+    elif n == "Sona":
+        m_txt = m_txt.replace("nhận ? Năng Lượng", "nhận 30/30/100 Năng Lượng")
+    hp = st.get("hp")
+    if hp is None:
+        hp = 1000
+    tuong[n] = {"c": a["name"], "m": m_txt, "r": r if isinstance(r, str) else r.get("name", ""),
+                "s": [hp, st.get("armor"), st.get("magicResist"), st.get("damage"), st.get("attackSpeed"), st.get("range"), st.get("initialMana"), st.get("mana")]}
     q = [t for t in e["traits"] if t in rieng and t in toc and toc[t]["m"]]
     if q:
         tuong[n]["q"] = q
@@ -229,7 +279,14 @@ for f in MON:
         thieu_do.append(f); continue
     b = {**(x.get("curveTable") or {}), **(x.get("curveValues") or {})}
     g = [m.lower() for m in x.get("composition") or []]
-    do[f] = {"t": x["name"], "s": [chu(q, b, noi=f, icon=True) for q in re.findall(r"<TFTCurveTable[^>]*/>", x.get("statLine") or "")], "m": chu(x.get("desc"), b, noi=f), "g": g}
+    m_do = chu(x.get("desc"), b, noi=f)
+    if f == "da_nashorstooth":
+        m_do = m_do.replace("thành ? nếu", "thành 4 nếu")
+    elif f == "da_hextechgunblade":
+        m_do = re.sub(r"\n?Hồi Máu Đồng Minh:\s*\?", "", m_do).strip()
+    elif f == "da_swiftstriker19_emblem":
+        m_do = m_do.replace("gây ? sát thương chuẩn", "gây 12+ sát thương chuẩn")
+    do[f] = {"t": x["name"], "s": [chu(q, b, noi=f, icon=True) for q in re.findall(r"<TFTCurveTable[^>]*/>", x.get("statLine") or "")], "m": m_do, "g": g}
     manh.update({m: theo_ma[m]["name"] for m in g if m in theo_ma})
 
 # Lõi: mọi lõi có tên trong AV (data-augments.js)

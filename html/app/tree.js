@@ -13,7 +13,7 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_20_bay_pentakill";
+const COMP_VER = "top7_21_tuche2";
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 // Bài tự chế (custom.js) không tính vào đây: người chơi thêm / xóa bài của mình thì dữ liệu đang chơi vẫn còn.
@@ -236,10 +236,16 @@ const locked = u => !!LOCKT[u] && !LOCKT[u].some(id => DONE[id]) && !HAVE[u];
 const HEXV = {};
 // Người chơi đang theo kiểu `alt` của bài b không? `alt.mac` = kiểu alt là MẶC ĐỊNH (chưa bấm gì thì theo nó); bấm kiểu gốc lưu 0.
 // `alt.ra` / `alt.vao` = tướng bỏ / thêm so với ô cấp trong N (danh sách mua, bán, tìm, chia đồ đổi theo); `alt.note / tips / eco` = chữ riêng.
-const altChon = (b, a) => { const v = (EARLY.hxa || {})[b]; return v === undefined ? !!(a && a.mac) : !!v; };
+const altKey = (b, a, row) => (a && a.rieng ? b + ":" + row : b);
+const altChon = (b, a, row) => {
+  const v = (EARLY.hxa || {})[altKey(b, a, row)];
+  if (v !== undefined) return !!v;
+  if (a && a.thieu && a.thieu.length && a.thieu.some(u => !HAVE[u])) return true;
+  return !!(a && a.mac);
+};
 function altDang(b, row) {
   const a = typeof HEX !== "undefined" && HEX[b] && HEX[b][row] && HEX[b][row].alt;
-  return a && !(a.can && locked(a.can)) && altChon(b, a) ? a : null;
+  return a && !(a.can && locked(a.can)) && altChon(b, a, row) ? a : null;
 }
 function hexOf(b, row, thuc) {
   const hd = typeof HEX !== "undefined" && HEX[b] && HEX[b][row];
@@ -250,7 +256,7 @@ function hexOf(b, row, thuc) {
   if (!khoa.length && !hd.alt) return hd;
   const k = b + row, tu = khoa.length ? 0 : 1;                            // 0 = còn tướng chưa mở, 1 = đã mở hết
   const altOk = !!hd.alt && !(hd.alt.can && locked(hd.alt.can));
-  const ap = altOk && altChon(b, hd.alt) ? 2 : tu;                      // kiểu đang áp dụng
+  const ap = altOk && altChon(b, hd.alt, row) ? 2 : tu;                  // kiểu đang áp dụng
   if (HEXV[k] && (HEXV[k][0] !== khoa.join() || HEXV[k][1] === 2 && !hd.alt)) delete HEXV[k];      // vừa mở khóa / bỏ tick: quay về kiểu đang áp dụng
   const v = !thuc && HEXV[k] ? HEXV[k][1] : ap;
   const kq = { alt: hd.alt, altOk, khoa, tabs: true, v, tu, ap, tip: hd.tip, u: hd.u, thay: new Map(), du: [] };
@@ -1100,8 +1106,10 @@ const nx = c => X0 + c * PITCH + BW + BG;
 const root = addBox("root", `<h2>Bắt đầu trận</h2>`);
 root.style.width = "760px";
 const bands = ROWS.map(() => { const d = document.createElement("div"); d.className = "band"; w.prepend(d); return d; });
-const lvs = ROWS.map(R => {
-  const d = addBox("lv", `<b>${esc(R.l)}</b><div class="r">${esc(R.r)}</div><ul>${R.g.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${R.t ? `<div class="note" style="margin-top:6px;color:var(--mute)">${esc(R.tl)}</div><div class="tags">${R.t.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}`);
+const lvs = ROWS.map((R, ri) => {
+  const od = typeof SHOP_ODDS !== "undefined" && SHOP_ODDS[ri];
+  const odHtml = od ? `<div class="odds" title="Tỉ lệ % ra tướng theo bậc (1v → 5v) ở cấp này">${od.map((p, j) => `<span style="--k:${KC[j + 1]}" class="${p ? "" : "z"}">${j + 1}v <b>${p}%</b></span>`).join("")}</div>` : "";
+  const d = addBox("lv", `<b>${esc(R.l)}</b><div class="r">${esc(R.r)}</div>${odHtml}<ul>${R.g.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${R.t ? `<div class="note" style="margin-top:6px;color:var(--mute)">${esc(R.tl)}</div><div class="tags">${R.t.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}`);
   d.style.width = GUT + "px";
   return d;
 });
@@ -1523,9 +1531,10 @@ w.addEventListener("click", e => {
     const [k, i0] = hv.dataset.hexv.split(":"), i = +i0, m = /^([a-z]+)(\d)$/.exec(k), hd = m && hexOf(m[1], +m[2]);
     if (hd && hd.tabs) {
       delete HEXV[k];
-      if (hd.alt && hd.altOk && (i === 2 || i === hd.tu)) {               // chọn hẳn kiểu thường / kiểu thay thế cho cả bài (nhớ trong ván)
+      if (hd.alt && hd.altOk && (i === 2 || i === hd.tu)) {               // chọn hẳn kiểu thường / kiểu thay thế (nhớ trong ván)
         EARLY.hxa = EARLY.hxa || {};
-        if (i === 2) EARLY.hxa[m[1]] = 1; else if (hd.alt.mac) EARLY.hxa[m[1]] = 0; else delete EARLY.hxa[m[1]];
+        const ak = altKey(m[1], hd.alt, +m[2]);
+        if (i === 2) EARLY.hxa[ak] = 1; else if (hd.alt.mac || (hd.alt.thieu && hd.alt.thieu.length)) EARLY.hxa[ak] = 0; else delete EARLY.hxa[ak];
         saveE();
       } else if (i !== hd.ap) HEXV[k] = [hd.khoa.join(), i];             // còn lại: chỉ xem tạm
       refreshUI();

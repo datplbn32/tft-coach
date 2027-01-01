@@ -222,7 +222,7 @@ class NhatKy(BaseHTTPRequestHandler):
         path = urllib.parse.unquote(url.path)
         if path in ("", "/"):
             self.send_response(302)
-            self.send_header("Location", "/" + urllib.parse.quote(TRANG))
+            self.send_header("Location", "/" + urllib.parse.quote(TRANG) + ("?" + url.query if url.query else ""))
             self.end_headers()
             return
         f = (HTML_DIR / path.lstrip("/")).resolve()
@@ -511,7 +511,9 @@ def vong_quet():
             time.sleep(0.3)             # TFT không ở trước màn hình: không cần dò dày
             continue
         try:
-            img = ImageGrab.grab().convert("RGB")
+            img = ImageGrab.grab()
+            if img.mode != "RGB":
+                img = img.convert("RGB")
             t_chup = time.perf_counter()
             with live_lock:
                 cur_ctx = {"roster": list(ctx["roster"]), "wanted": list(ctx["wanted"]), "have": list(ctx["have"]), "costs": dict(ctx["costs"]), "aug": dict(ctx["aug"])}
@@ -606,7 +608,8 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     threading.Thread(target=vong_quet, daemon=True).start()
     print("=== TFT COACH ĐANG CHẠY ===")
-    print("Quét shop tức thì (~1ms) + khoanh tướng + đọc Lõi + tự chụp 15s.")
+    print(f"Mở trên máy tính: http://127.0.0.1:{PORT}")
+    print("Quét shop tức thì (~1ms) + khoanh chủ lực/dự phòng + đọc Lõi + nhắc mốc lãi + tự chụp 15s.")
     print("Phím tắt: Ctrl+Alt+S chụp tay | Ctrl+Alt+O tắt/bật khung khoanh | Ctrl+Alt+Q thoát.")
     if live["lan"]:
         print(f"Xem trên ĐIỆN THOẠI (cùng Wi-Fi): mở Safari / Chrome, gõ  {live['lan']}")

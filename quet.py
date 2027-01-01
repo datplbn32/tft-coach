@@ -1263,6 +1263,8 @@ class ScreenScanner:
             mo = set((ctx.get("aug") or {}).get("mo") or [])         # chưa chốt: tướng MỞ BÀI của bài đang nghiêng (early.js nghiengMo)
             mo_ten = (ctx.get("aug") or {}).get("mo_ten") or ""
             tam = set((ctx.get("aug") or {}).get("tam") or [])       # đã chốt, sân còn ô trống: con rẻ mua tạm (early.js lapO)
+            chinh = set((ctx.get("aug") or {}).get("chinh") or [])   # chủ lực / tank chính (ưu tiên dễ thấy khi roll nhanh)
+            dp_u = set((ctx.get("aug") or {}).get("dp") or [])       # tướng thuộc đội dự phòng đang áp dụng
             # Không đủ vàng mua hết → đánh số ƯU TIÊN 1, 2, 3 theo điểm trang gửi (early.js diemMua)
             diem = (ctx.get("aug") or {}).get("diem_mua") or {}
             g_shop = read_gold(img, dx)
@@ -1281,7 +1283,8 @@ class ScreenScanner:
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#94a3b8", f"{so[i]} · hết vàng"))
                         else:
                             du3 = ((diem.get(name) or [0])[0] or 0) % 3 == 2
-                            viec = ("♪ NHẠC CỤ" if name in nhac else "LÊN SAO" if du3 else "MUA GIỮ" if name in thu
+                            viec = ("♪ NHẠC CỤ" if name in nhac else "LÊN SAO" if du3 else "CHỦ LỰC" if name in chinh
+                                    else "MUA GIỮ" if name in thu else "DỰ PHÒNG" if name in dp_u
                                     else "MUA TẠM" if name in tam else "MỞ BÀI" if name in mo and name not in have else "MUA")
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e" if so[i] == 1 else "#facc15", f"ƯU TIÊN {so[i]} · {viec}"))
                         continue
@@ -1290,6 +1293,14 @@ class ScreenScanner:
                     elif name in thu:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#a855f7",
                                       ("↑ LÊN 2★" if name in have else "★ MUA GIỮ") + " · săn Top 1"))
+                    elif ((diem.get(name) or [0])[0] or 0) % 3 == 2:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15",
+                                      "⚡ LÊN 3★ NGAY!" if name in sao3 else "⚡ LÊN 2★ NGAY!"))
+                    elif name in chinh:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15" if name in have else "#10b981",
+                                      "★ CHỦ LỰC · LÊN 3★" if name in sao3 else "★ CHỦ LỰC · LÊN 2★" if name in have else "★ CHỦ LỰC · MUA"))
+                    elif name in dp_u:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#06b6d4", "🛡 DỰ PHÒNG · 2★" if name in have else "🛡 DỰ PHÒNG"))
                     elif name in have:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15", "↑ LÊN 3★" if name in sao3 else "↑ LÊN 2★"))
                     elif name in tam:
@@ -1428,8 +1439,8 @@ class ScreenScanner:
                 else:
                     self._cho_xp = (nen[0], self.vong, self.xp)
             # Máu ≤ 40 mà cấp kế là Cấp 9 trở lên: chỉ nhắc lên cấp khi lên xong còn ≥ 30v để roll; không thì ở lại roll nâng 2★
-            # (khung đỏ ở nút Đổi lại bên dưới). Luật do AI đặt, guide không ghi mốc máu.
-            o_lai = bool(nen and nen[0] >= 9 and mau_thap and lan is not None and thieu > -30)
+            # (khung đỏ ở nút Đổi lại bên dưới; cả khi không đọc được XP vẫn giữ lại nếu vàng < 70).
+            o_lai = bool(nen and nen[0] >= 9 and mau_thap and ((lan is not None and thieu > -30) or (lan is None and self.gold is not None and self.gold < 70)))
             # Chủ lực còn 1★ (trang web gửi tên ở aug.chu_1) mà máu < 50: CHƯA lên Cấp 9, ở lại roll nâng 2★ (khung đỏ ở nút Đổi lại, mục 1e).
             # Trận 16/12 (Vayne hạng 3): 5-5 máu 43, Vayne vẫn 1★ vì bị tranh, lên 9 xong còn 7v không roll được. Mốc máu 50 do AI đặt.
             chu_1 = aug_k.get("chu_1") or ""
@@ -1625,7 +1636,29 @@ class ScreenScanner:
                     if c is tot:
                         boxes.append((x - 112, 905, x + 112, 1050, "#22c55e", f"CHỌN{' → ' + c['u'] if c['u'] else ''}", {"cho": "duoi", "loai": "chon_do"}))
                     elif c["diem"] <= 3:
-                        boxes.append((x - 112, 905, x + 112, 1050, "#ef4444", "✗ không hợp bài", {"cho": "duoi", "loai": "chon_do"}))
+                        lbl = "🚫 CẦN NÉ" if str(c.get("ly") or "").startswith("🚫") else "✗ không hợp bài"
+                        boxes.append((x - 112, 905, x + 112, 1050, "#ef4444", lbl, {"cho": "duoi", "loai": "chon_do"}))
+
+        # 5. Thanh HUD mini gọn ở góc trên trái (không che thanh vòng): báo bài đang theo, chế độ dự phòng & nhắc gần mốc lãi 10/20/30/40/50v
+        if shop_now is not None and not self.last_aug:
+            parts = []
+            ten_bai = (aug_k.get("comp_name") or "").split(" (")[0]
+            if ten_bai:
+                parts.append(f"🎯 {ten_bai}")
+            if aug_k.get("dp_ten"):
+                parts.append(aug_k["dp_ten"])
+            mau_hud = "#38bdf8"
+            if self.gold is not None and 8 <= self.gold < 50 and self.gold % 10 in (8, 9) and not mau_thap:
+                moc_lai = ((self.gold // 10) + 1) * 10
+                parts.append(f"🪙 thiếu {moc_lai - self.gold}v lấy lãi {moc_lai}v")
+                mau_hud = "#facc15"
+            elif self.cap and self.vong:
+                # Nhắc nhẹ mốc lên cấp kế tiếp để chuẩn bị tiền
+                ke = [m for m in (aug_k.get("lv_moc") or []) if len(m) >= 3 and not m[3] and int(m[0]) == self.cap + 1]
+                if ke:
+                    parts.append(f"⬆ C{ke[0][0]} ở {ke[0][1]}-{ke[0][2]}")
+            if parts:
+                boxes.append((12, 10, 420, 36, mau_hud, " · ".join(parts), {"cho": "goc"}))
 
         # 4. Vòng đi chợ (x-4 từ giai đoạn 2, không có shop): bảng chữ ở góc dưới trái, chỗ khán giả đứng nên không che gì
         if shop_now is None and self.vong and self.vong[0] >= 2 and self.vong[1] == 4 and not self.last_aug and not self.last_chon:

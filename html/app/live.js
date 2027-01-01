@@ -318,10 +318,13 @@ function pushSync(force) {
   const doManh = Object.values(EARLY.c || {}).reduce((s, n) => s + (+n || 0), 0);
   const diem = typeof diemMua === "function" ? diemMua(wanted) : {};      // mua ai trước khi không đủ vàng (early.js)
   const cho = typeof diChoGui === "function" ? diChoGui() : null;        // đi chợ: nên lấy mảnh / món / tướng nào (items.js)
+  const altD = hasB && typeof altDang === "function" ? altDang(sel, STG) : null;
+  const dpU = altD && altD.rieng && altD.vao ? altD.vao.map(c => split(c[0])[0]).filter(u => COST[u]) : [];
+  const dpTen = altD && altD.rieng ? (altD.nhan || "🛡 Dự phòng") : "";
+  const chinhU = hasB ? [...new Set([CARRY[sel], ...(typeof BAI_TC !== "undefined" && BAI_TC[sel] ? [BAI_TC[sel].tank, BAI_TC[sel].carry2, BAI_TC[sel].tank2] : [])].filter(u => u && COST[u]))] : [];
   const sig = sel + "|" + STG + "|" + wanted.join(",") + "|" + have.map(x => x + ":" + HAVE[x]).join(",")
     + "|" + ag.map(a => a.en).join(",") + "|" + doXong + "/" + doManh + "|" + luotLoi()
-    // ô mở khóa đã tick (Pyke → thôi nhắc ôm 85v) + nhạc cụ Baron đã mua (thôi khoanh ♪): đổi cũng phải gửi lại máy quét
-    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",") + "|" + JSON.stringify(diem) + JSON.stringify(cho) + "|" + THU_RIENG.join(",") + "|" + MO_RIENG.join(",") + MO_TEN + "|" + TAM_RIENG.join(",");
+    + "|" + Object.keys(DONE).filter(k => DONE[k]).join(",") + "|" + (EARLY.nc || []).join(",") + "|" + JSON.stringify(diem) + JSON.stringify(cho) + "|" + THU_RIENG.join(",") + "|" + MO_RIENG.join(",") + MO_TEN + "|" + TAM_RIENG.join(",") + "|" + dpTen + "|" + dpU.join(",");
   if (!force && sig === _lastSyncSig) return;
   _lastSyncSig = sig;
   const spec = typeof TRAIT_SPEC !== "undefined" ? TRAIT_SPEC : {};
@@ -368,6 +371,8 @@ function pushSync(force) {
       // Tướng mở bài của bài đang nghiêng (chưa chốt) → "★ MUA · mở bài <tên>" · con mua tạm lấp ô trống (đã chốt) → "MUA TẠM"
       mo: MO_RIENG.flatMap(tenGame), mo_ten: MO_TEN,
       tam: TAM_RIENG.flatMap(tenGame),
+      chinh: chinhU.flatMap(tenGame),
+      dp: dpU.flatMap(tenGame), dp_ten: dpTen,
       // {tướng: [số bản đang cầm, điểm mua bản 1, 2, 3]}: không đủ vàng mua hết thì máy quét đánh số ƯU TIÊN 1, 2, 3 theo điểm này
       diem_mua: Object.fromEntries(Object.entries(diem).flatMap(([u, d]) => tenGame(u).map(g => [g, d]))),
       // Mốc lên cấp của bài: [cấp, vòng, lượt, có điều kiện?]. Máy quét đọc được vòng + cấp thì khoanh nút Mua XP khi đã qua mốc

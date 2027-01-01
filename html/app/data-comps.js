@@ -511,6 +511,8 @@ const LHINT={
  "Baron Nashor":"có đủ 5 nhạc cụ Baron cùng lúc (mua ở shop: Trống 1v · Phong Cầm 2v · Cello 3v · Trumpet 4v · Sứ Giả Khe Nứt 5v) + Malzahar mạnh nhất gây tổng 60.000 sát thương"
 };
 const SLOTS=[0,4,5,6,7,8,9,10];
+// Tỉ lệ % ra tướng theo bậc (1v, 2v, 3v, 4v, 5v) ở từng ô cấp (Đầu/C3 → C10 · TFT Mùa 19, MetaTFT/TFTAcademy)
+const SHOP_ODDS=[[75,25,0,0,0],[55,30,15,0,0],[45,33,20,2,0],[30,40,25,5,0],[16,30,43,10,1],[15,20,32,30,3],[10,17,25,33,15],[5,10,20,40,25]];
 const TASKS=[
  {id:"jxsm",b:"sm",a:3,z:5,u:"Jinx",t:"Mở khóa Jinx 4v (Cấp 7): lắp đủ 3 trang bị hoàn chỉnh lên 1 tướng Ionic Spark hoặc Hitmaker (Yunara cầm 3 đồ Jinx hoặc Elise cầm 3 đồ Shyvana) → Jinx hiện ngay trong shop ở Cấp 7!"},
  {id:"smsm",b:"sm",a:5,z:7,u:"Smeech",t:"Tự mở khóa Smeech 7v ở Cấp 9 (9 hệ KHÔNG duy nhất): đặt đủ 8 con Cấp 8 (Annie, Braum, Galio, Shyvana, Jinx, Lucian, Yuumi, Mel) là TỰ ĐỘNG ĐỦ 9/9 hệ — bấm lên Cấp 9 là Smeech ra ngay!"},

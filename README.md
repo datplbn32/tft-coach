@@ -1,13 +1,15 @@
-# TFT: cách chơi và ảnh trận
+# TFT Coach — Trợ lý Đấu Trường Chân Lý (Tân thủ A→Z & Cao thủ)
 
-- `html/Cây lên cấp TFT.html`: cách chơi, mở bằng trình duyệt. Code và dữ liệu nằm trong `html/app/`.
-- `chup.bat` (hoặc shortcut `TFT Coach`): chụp màn hình khi chơi để gửi Claude xem lại.
+- **Cách mở nhanh nhất:** Bấm đúp **`TFT Coach.exe`** (hoặc biểu tượng **TFT Coach** trên Desktop / Start Menu) — tự kiểm tra môi trường, khởi động máy quét và mở giao diện web.
+- **Cài đặt / Gỡ cài đặt trên Windows:** Chạy file cài đặt **`TFT-Coach-Setup-v2.1.0.exe`** (tải ở mục Releases trên GitHub) để cài 1 chạm có icon & gỡ sạch trong Windows Settings.
+- `html/Cây lên cấp TFT.html`: giao diện chính, code và dữ liệu nằm trong `html/app/`.
+- `chup.bat` / `TFT Coach.exe`: chụp màn hình khi chơi & quét trực tiếp shop / lõi / chọn đồ / vàng / máu / vòng / cấp.
   - Tự chụp mỗi 15 giây khi TFT đang ở trước màn hình.
-  - Ctrl+Alt+S: chụp ngay lúc muốn hỏi (ảnh có đuôi `_HOI`).
-  - Ctrl+Alt+O: tắt/bật khung khoanh. Ctrl+Alt+Q: tắt.
+  - `Ctrl+Alt+S`: chụp ngay lúc muốn hỏi (ảnh có đuôi `_HOI`).
+  - `Ctrl+Alt+O`: tắt/bật khung khoanh. `Ctrl+Alt+Q`: tắt TFT Coach.
   - Ảnh nằm ở `anh/<ngày_giờ>/`, mỗi trận một thư mục.
 
-Cài trên máy khác: Python 3.12 và `python -m pip install pillow`.
+Cài thủ công trên máy khác: Python 3.12+ và `python -m pip install pillow numpy` (hoặc để `TFT Coach.exe` tự cài).
 
 ## Tool làm được gì (tóm tắt)
 

@@ -391,4 +391,26 @@ Người chơi: "có mấy cái đồ của ionic spark mà không biết lắp 
 - **MetaTFT cụm 431001 (88.381 trận, 25/12):** Cấp 9: 5 Pentakill + Garen · Mel · Nidalee TB 3.48 (3.088 trận) · 7 Pentakill + Garen · Nidalee TB 4.26 (1.003) · bỏ Kayle, có Rakan TB 2.06 (1.118). Cấp 10: 7 Pentakill + Nidalee · Rakan TB 1.73 (chỉ 56 trận) · bàn cũ + Rakan 1.53 (150) · + Rell 2.10 (890). Tức là 7 Pentakill không mạnh hơn bàn cũ theo số liệu chung, chỉ Cấp 10 có Rakan mới ngang.
 - **Sửa trang:** `HEX.mk[5..7].alt` có `mac:1` (kiểu 7 Pentakill là mặc định vì người chơi bảo áp dụng trận này; bấm thẻ "5 Pentakill" là về bàn MetaTFT, nhớ qua Ván mới). `alt.ra / vao / note / tips / eco` làm danh sách mua, bán, tìm, chia đồ và chữ đổi theo (`altDang`, `applyLocks`, `noteCua` trong `tree.js`). Cấp 10 đổi thành Rakan trước, Rell sau.
 - **Sửa máy quét:** (1) **ROLL BÙ** (log `nhac` loại `roll_bu`): cấp xả tiền mà vòng xả tiền hết vàng, vòng sau có lại ≥ số guide ghi, mới roll dưới nửa, bàn còn thiếu tướng (`aug.thieu`) → roll nốt rồi mới nhắc lên cấp. Trận này 5-1 có 63v, tool ghi "KHÔNG roll", người chơi roll ra Mel 2★ + Yorick rồi thắng giữ 74 máu tới 6-2. (2) `read_hang` bỏ qua hoạt cảnh "BẠN ĐỨNG HẠNG n" (nút THOÁT NGAY); `chup.py` đọc lại ra hạng khác thì ghi thêm dòng `ket_thuc` có `sua`: **dòng cuối là đúng**. (3) Thẻ đọc ra None rồi mới trống vẫn đếm là mua (Rakan 6-6).
-- **Chưa sửa, mới thấy 1 trận:** dồn cả Huyết Kiếm + Cuồng Đao cho Viego cầm hộ (tool chia 2 người); Dr. Mundo + Twisted Fate cầm đủ đồ làm đội tạm ở 4-3 → 5-1; máu 30 ở 6-6 vẫn lên Cấp 10 thay vì roll.
+- **Chưa sửa, mới thấy 1 trận:** dồn cả Huyết Kiếm + Cuồng Đao cho Viego cầm hộ (tool chia 2 người); Dr. Mundo + Twisted Fate cầm đủ đồ làm đội tạm ở 4-3 → 5-1; máu 30 ở 6-6 vẫn lên Cấp 10 thay vì roll (đã sửa trong v2.1.0: `o_lai` áp dụng cả khi không đọc được XP nếu vàng < 70).
+
+## 4aa. 01/01/2027 (v2.1.0 · `top7_21_tuche2`): Nâng cấp toàn diện Bài của tôi, Tân thủ ↔ Cao thủ, Máy quét & Bộ cài `.exe`
+- **Số liệu sống chuẩn 100% (`tao_thong_tin.py`, `data-info.js`, `data-comps.js`):** tính nội suy `curveTable` + gộp bản live CommunityDragon Patch 19.2b (`Annie 300/350/475`, `Jax 190/285/450`, `Locke/Shyvana/Tibbers 1000`, `Beach Pop 3/5/7`, `Beat Master 70%/105%/500%`, 0 dấu `?` còn lại). Thêm bảng `SHOP_ODDS` Mùa 19 hiển thị `% ra tướng` (1v–5v) ở cả cây chính và trang Bài của tôi.
+- **Tự điền thông minh + Đội dự phòng + 1 trong 2 tướng (`custom.js`, `builder.js`, `tree.js`):**
+  - `dienBan` (beam-search) ưu tiên tối đa **★ tộc chơi chính** (`tocChinh` hoặc tự suy từ Chủ lực / Tank) + tộc lợi toàn đội (`TOC_LOI`) + cân bằng tuyến trước/sau + mở khóa tướng + mạch chuyển bài.
+  - **🛡 Đội dự phòng (`cap[i].dp`)** theo từng cấp (tự tạo khi cấp ≤ 6 có tướng > 3v, chọn tộc dự phòng bất kỳ hoặc tự xếp, tự bật ở cây chính khi chưa sở hữu tướng đắt).
+  - **⇄ 1 trong 2 tướng (`A / B`)** trên mọi ô lục giác (cả đội chính lẫn đội dự phòng).
+  - Hỗ trợ đủ 4 vai trò (**⭐ Chủ lực · ☆ Phụ · 🛡 Tank chính · 🛡 Tank phụ**) + tự chọn tướng cầm hộ đồ (`HOLD`) đầu trận.
+- **Nhiều bộ đồ ưu tiên, đồ trùng, linh kiện, đồ cần né, lọc hiệu ứng & chỉ số icon (`builder.js`, `tracker.js`, `items.js`):**
+  - Mỗi tướng tạo được nhiều bộ đồ ưu tiên (`Bộ 1 ★ / Bộ 2 / Bộ 3`, nút `✨ Điền đồ chuẩn`) và gắn nhiều món giống nhau (`×2`, `×3`, khóa duy nhất `w.k`).
+  - Dưới mục `Lõi hợp bài`: **🧩 Tổng hợp linh kiện** cả bài và **🚫 Đồ cần né (`doNe`)** — tích hợp vào gợi ý ghép đồ và màn hình Chọn Một của máy quét.
+  - Lọc tướng theo hiệu ứng (**🔥 Giảm hồi máu · 🛡💔 Giảm giáp · 🔮💔 Giảm kháng phép · ⚡ Khống chế · ⬇ Suy yếu · 💚 Buff đội**).
+  - Tooltip tướng đổi dòng chữ chỉ số dài thành dãy **biểu tượng SVG gọn nhẹ** (`ST_IC` / `ttChiSo`). Bố cục tối ưu màn hình **1920×1080** (`.bxep` rộng 1680px, `.btocl` 2 cột).
+- **Chế độ kép 🎓 Tân thủ ↔ ⚔ Cao thủ (`tracker.js`, `drawer.js`):**
+  - Nút `#bMode` trên thanh công cụ: **🎓 Tân thủ** hiện khung xanh `Hướng dẫn từng bước` ngay đầu Bảng theo dõi; **⚔ Cao thủ** mở máy tính **⚡ Xác suất Roll & Bể tướng** trực tiếp theo cấp thật.
+  - Ngăn kéo `? Hướng dẫn` chia 3 tab: **🎓 Mới chơi TFT (từ số 0)** (kèm bảng % ra tướng), **🎯 Dùng TFT Coach**, **⚔ Cẩm nang Cao thủ**.
+- **Nâng cấp máy quét & lớp phủ (`quet.py`, `vien.py`, `chup.py`, `live.js`):**
+  - `vien.py`: đo đúng độ rộng chữ bằng `tkinter.font.Font.measure`, viền đen tăng tương phản, chống tràn mép màn hình, hỗ trợ thẻ nhiều dòng, thêm thanh **HUD mini góc trên trái** (`cho="goc"`), thoát luồng Tk sạch không lỗi `Tcl_AsyncDelete`.
+  - `quet.py`: thêm nhãn shop **⚡ LÊN 2★ / 3★ NGAY!** (đang có đôi), **★ CHỦ LỰC**, **🛡 DỰ PHÒNG**, nhãn lò rèn **🚫 CẦN NÉ**, HUD mini báo bài / dự phòng / nhắc thiếu 1–2v chạm mốc lãi / mốc lên cấp kế tiếp, sửa `o_lai` khi máu ≤ 40 ở Cấp 8→9 dù không đọc được XP. Tốc độ quét thực tế ~8–10 ms/khung (không thêm `ocr()`).
+  - `chup.py`: giữ nguyên query string khi chuyển hướng `/` (ví dụ `/?nolive=1`), bỏ bản sao `.convert("RGB")` dư thừa.
+- **Đóng gói & Phát hành (`launcher.cs`, `TFT Coach.exe`, `coach.ico`, `html/favicon.ico`, `setup.iss`, `tao_shortcut.bat`):**
+  - Icon tùy chỉnh mới, launcher `TFT Coach.exe` 1 chạm (tự kiểm tra Python + `pillow`/`numpy`, bật `chup.py` thu gọn, mở trang web), shortcut Desktop & Start Menu, bộ cài Inno Setup `dist/TFT-Coach-Setup-v2.1.0.exe` (giữ nguyên `bai-tu-che.js` cũ khi nâng cấp, bản cài mới dùng `bai-tu-che.default.js` mở đủ 7 bài meta).
