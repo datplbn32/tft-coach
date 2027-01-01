@@ -16,3 +16,7 @@ __pycache__/
 /x
 # File của trình soạn code
 .idea/
+android-overlay/.gradle/
+android-overlay/build/
+android-overlay/app/build/
+android-overlay/app/src/main/assets/

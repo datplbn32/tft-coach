@@ -11,7 +11,7 @@ from ctypes import wintypes
 from datetime import datetime
 from pathlib import Path
 
-APP_VER = "2.2.1"
+APP_VER = "2.3.0"
 GH_RELEASE_API = "https://api.github.com/repos/datplbn32/tft-coach/releases/latest"
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -50,7 +50,8 @@ tran = {"thu_muc": None, "lan_cuoi": 0.0}
 HTML_DIR = (ROOT / "html").resolve()
 TRANG = "Cây lên cấp TFT.html"
 MIME = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-        ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon"}
+        ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon",
+        ".json": "application/manifest+json; charset=utf-8"}
 
 
 def ip_lan():

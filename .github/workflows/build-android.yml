@@ -1,0 +1,66 @@
+name: Build Android Overlay APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-overlay/**'
+      - 'html/**'
+      - '.github/workflows/build-android.yml'
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Bundle offline TFT Coach web assets & icon into Android project
+        run: |
+          mkdir -p android-overlay/app/src/main/assets/html
+          mkdir -p android-overlay/app/src/main/res/drawable
+          cp -r html/* android-overlay/app/src/main/assets/html/
+          if [ -f html/app/bai-tu-che.default.js ]; then
+            cp html/app/bai-tu-che.default.js android-overlay/app/src/main/assets/html/app/bai-tu-che.js
+          fi
+          cp html/icon-192.png android-overlay/app/src/main/res/drawable/ic_tft_coach.png
+
+      - name: Build Android Overlay APK (Gradle)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Assemble APK
+        working-directory: android-overlay
+        run: gradle assembleDebug --no-daemon
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p out-apk
+          cp android-overlay/app/build/outputs/apk/debug/app-debug.apk out-apk/TFT-Coach-Android.apk
+          ls -lh out-apk/TFT-Coach-Android.apk
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TFT-Coach-Android-APK
+          path: out-apk/TFT-Coach-Android.apk
+
+      - name: Attach APK to GitHub Release (if release event)
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" out-apk/TFT-Coach-Android.apk --clobber

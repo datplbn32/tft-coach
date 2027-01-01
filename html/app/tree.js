@@ -13,8 +13,8 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_22_dp2";
-const APP_VER = "2.2.1";
+const COMP_VER = "top7_23_mobile";
+const APP_VER = "2.3.0";
 // Đổi giao diện Sáng / Tối (lưu vào localStorage "tftTheme")
 (function () {
   let th = "";

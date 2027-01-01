@@ -1,6 +1,16 @@
 // ===== Nhật ký phiên bản (hiện 1 lần mỗi khi có bản mới) =====
 const CHANGELOG = [
   {
+    ver: "2.3.0",
+    ngay: "01/01/2027",
+    tieuDe: "Overlay nổi đè lên TFT Mobile cho cả iOS (PiP) & Android (APK bong bóng nổi)",
+    muc: [
+      ["📺", "Cửa sổ nổi Picture-in-Picture (PiP) cho iPhone (iOS) & Android", "Bấm nút 📺 Nổi trên thanh công cụ để hiện cửa sổ nổi mini (bàn cờ 4×7 + việc cần làm + đồ ghép + tướng mua) đè trực tiếp lên TFT Mobile — không cần jailbreak hay cài app!"],
+      ["🤖", "App Android Overlay bong bóng nổi + xuyên chạm (TFT-Coach-Android.apk)", "Cài file APK trên GitHub Releases lên máy Android: bong bóng nổi ở góc màn hình TFT Mobile, chạm mở bảng xếp đội hình, có nút 👻 Mờ xuyên chạm để bấm xuyên vào game! Chạy được cả Offline + đồng bộ Google Drive lẫn kết nối PC Wi-Fi."],
+      ["📱", "Cài ra Màn hình chính như ứng dụng thật (PWA)", "Thêm manifest.json & icon 192/512px cho Safari iOS (Chia sẻ → Thêm vào MH chính) và Chrome Android."],
+    ],
+  },
+  {
     ver: "2.2.1",
     ngay: "01/01/2027",
     tieuDe: "Nhiều Đội dự phòng xếp theo thứ tự ưu tiên #1 → #4",
@@ -240,6 +250,8 @@ ${bangTiLe}</div>
 <ul>
 <li>Ô xanh trên thanh công cụ hiện <b>vòng · cấp · 💰 vàng · ❤ máu</b>. Trang tự chuyển cấp theo game, khoanh khung Mua XP / Roll / Shop / Chọn Một + hiện thanh HUD nhỏ góc trên trái game.</li>
 <li>Điện thoại <b>cùng Wi-Fi</b> mở Safari / Chrome vào địa chỉ <code>http://192.168.x.x:18765</code> để xem và tick đồng bộ thời gian thực với máy tính.</li>
+<li><b>📺 Nổi đè lên TFT Mobile (iOS &amp; Android):</b> Bấm nút <b>📺 Nổi</b> trên thanh công cụ để mở cửa sổ Picture-in-Picture nổi ngay trên game (hiện bàn cờ mini, đồ ghép, tướng cần mua). Trên iPhone: dùng Safari và bấm <i>Chia sẻ → Thêm vào MH chính</i> để chạy toàn màn hình.</li>
+<li><b>🤖 Android Overlay bong bóng nổi (APK riêng):</b> Tải <code>TFT-Coach-Android.apk</code> ở GitHub Releases cài lên máy Android để có bong bóng kéo thả, mở full bảng TFT Coach và chế độ <b>👻 Mờ xuyên chạm</b> ngay trên TFT Mobile!</li>
 </ul></div>
 <div class="help-card"><b>Phím tắt</b>
 <ul>
