@@ -61,12 +61,22 @@ const ghepCap = (a, b) => b && b !== a ? a + " / " + b : a;
 // Ấn → tộc: { mã Ấn: tộc }. data-items.js nạp trước file này
 const ANTOC = Object.fromEntries(Object.values(ITDB).filter(v => v[2] === "n").map(v => { const n = v[0].replace(/ Emblem$/, ""); return [v[1], Object.keys(TBP).find(t => t.toLowerCase() === n.toLowerCase())]; }).filter(v => v[1]));
 const TOC_HOP = new Set(Object.keys(TBP));
+// Ô tộc hệ bất kỳ trên bàn cờ: dạng "@<Tên tộc tiếng Anh>" (vd "@Bodyguard", "@Slayer") = đặt 1 tướng bất kỳ thuộc tộc đó
+const laOToc = s => typeof s === "string" && s[0] === "@" && TOC_HOP.has(s.slice(1));
+const tocCuaO = s => laOToc(s) ? s.slice(1) : "";
+const tocTruoc = t => /Bodyguard|Juggernaut|Frontman|Slayer|Choreographer|Pentakill|Rock|Beach Pop|Heartsteel/.test(t);
+const tenOHien = raw => laOToc(raw) ? "Bất kỳ " + (TVI0[tocCuaO(raw)] || tocCuaO(raw)) : raw;
 function sachO(ds) {
   const co = new Set(), oDa = new Set(), u = [];
   (Array.isArray(ds) ? ds : []).forEach(q => {
     if (!Array.isArray(q)) return;
     const [r, c, raw, s] = q, k = r + "," + c;
-    const ps = [...new Set(split(String(raw || "")).map(t => t.trim()))].filter(t => Object.hasOwn(COST, t)).slice(0, 2);
+    const sRaw = String(raw || "").trim();
+    if (laOToc(sRaw)) {
+      if (![0, 1, 2, 3].includes(r) || ![0, 1, 2, 3, 4, 5, 6].includes(c) || oDa.has(k)) return;
+      oDa.add(k); u.push([r, c, sRaw, 1]); return;
+    }
+    const ps = [...new Set(split(sRaw).map(t => t.trim()))].filter(t => Object.hasOwn(COST, t)).slice(0, 2);
     if (![0, 1, 2, 3].includes(r) || ![0, 1, 2, 3, 4, 5, 6].includes(c) || !ps.length || co.has(ps[0]) || oDa.has(k)) return;
     co.add(ps[0]); oDa.add(k); u.push([r, c, ps.join(" / "), [1, 2, 3].includes(s) ? s : 1]);
   });
@@ -134,10 +144,16 @@ const soCho = us => us.reduce((s, x) => s + choNgoi(x[2]), 0);
 const choCap = row => SLOTS[row] || 3;                                        // Đầu (Cấp 3): tối đa 3
 const GIA_CAP = [2, 3, 3, 3, 4, 5, 7, 7];                                     // tướng đắt nhất tool tự điền ở mỗi ô cấp
 const GIA_DP  = [2, 3, 3, 3, 4, 4, 5, 5];                                     // tầm giá an toàn của Đội dự phòng (Cấp 6 tối đa 3v!)
-// anT: Ấn đang gắn { tướng: [mã Ấn] } → tướng đó tính thêm tộc của Ấn
+// anT: Ấn đang gắn { tướng: [mã Ấn] } → tướng đó tính thêm tộc của Ấn. Ô "@Tộc" cộng +1 thẳng vào tộc đó
 const demToc = (us, anT) => {
-  const d = {};
-  new Set(us.map(tenChinh).filter(Boolean)).forEach(u => [...(UTR[u] || []), ...((anT || {})[u] || []).map(f => ANTOC[f])].forEach(t => { if (t) d[t] = (d[t] || 0) + 1; }));
+  const d = {}, seen = new Set();
+  us.forEach(raw => {
+    if (laOToc(raw)) { const t = tocCuaO(raw); d[t] = (d[t] || 0) + 1; return; }
+    const u = tenChinh(raw);
+    if (!u || seen.has(u)) return;
+    seen.add(u);
+    [...(UTR[u] || []), ...((anT || {})[u] || []).map(f => ANTOC[f])].forEach(t => { if (t) d[t] = (d[t] || 0) + 1; });
+  });
   return d;
 };
 const mocToc = t => (t === "Heartsteel" || t === "R&B" ? [1, ...(TBP[t] || [])] : TBP[t] || [1]);
@@ -145,7 +161,7 @@ const mocToc = t => (t === "Heartsteel" || t === "R&B" ? [1, ...(TBP[t] || [])] 
 function oTrong(us, u, muon) {
   const ban = new Set(us.map(x => x[0] + "," + x[1])), tr = (r, c) => !ban.has(r + "," + c);
   if (muon && tr(muon[0], muon[1])) return [muon[0], muon[1]];
-  const t = dungTruoc(tenChinh(u));
+  const t = laOToc(u) ? tocTruoc(tocCuaO(u)) : dungTruoc(tenChinh(u));
   for (const r of t ? [0, 1, 2, 3] : [3, 2, 1, 0]) for (const c of t ? [3, 2, 4, 1, 5, 0, 6] : [0, 6, 1, 5, 2, 4, 3]) if (tr(r, c)) return [r, c];
   return null;
 }
@@ -235,7 +251,7 @@ function dienBan(u0, het, maxGia, opt) {
           const heSo = loai === "ap" ? (ap ? 1.15 : 0.48) : loai === "ad" ? (ap ? 0.72 : 1.12) : 1.0;
           s += (b0 + (lv - 1) * b1) * heSo;
         } else if (!mw) {
-          const coGoc = baseNames.some(u => (UTR[u] || []).includes(t));
+          const coGoc = baseNames.some(u => laOToc(u) ? tocCuaO(u) === t : (UTR[u] || []).includes(t));
           s += coGoc ? (1.3 + (lv - 1) * 1.1) : (0.45 + (lv - 1) * 0.4);
         }
       } else if (mw > 0) {
@@ -250,7 +266,7 @@ function dienBan(u0, het, maxGia, opt) {
     // Thưởng nhẹ tổng số tộc kích hoạt để ưu tiên kẹp nhiều tộc nhỏ có ích
     s += actCnt * 0.65;
     // Cân bằng hàng trước / hàng sau (tránh toàn giấy hoặc toàn tank trừ khi tộc chính là cận chiến như Đồ Tể)
-    const fr = names.filter(dungTruoc).length, tot = names.length;
+    const fr = names.filter(u => laOToc(u) ? tocTruoc(tocCuaO(u)) : dungTruoc(u)).length, tot = names.length;
     if (tot >= 3) {
       if (fr === 0) s -= 2.4;
       else if (fr === 1 && tot >= 5) s -= 0.8;
@@ -535,16 +551,16 @@ function napBai(b, cot) {
       }
     }
     const v = i ? vao(i) : us.map(x => x[2]);
-    const sau = [...new Set(ban.slice(i + 1).flatMap(q => q.map(x => tenChinh(x[2]))))].filter(u => u && !us.some(x => split(x[2]).includes(u)) && COST[u] <= GIA_CAP[i]).slice(0, 4);
-    N.push({ b: k, c: cot, row: i, ch: us.map(([, , u, s]) => { const l = nhan(u, us); return l ? [u, s, [...l]] : [u, s]; }), bench: sau, note: o.ghi });
-    const them = v.length ? (i ? "Thêm " : "Mua ") + v.join(", ") : "";
+    const sau = [...new Set(ban.slice(i + 1).flatMap(q => q.map(x => tenChinh(x[2]))))].filter(u => u && COST[u] && !us.some(x => split(x[2]).includes(u)) && COST[u] <= GIA_CAP[i]).slice(0, 4);
+    N.push({ b: k, c: cot, row: i, ch: us.map(([, , u, s]) => { const l = laOToc(u) ? null : nhan(u, us); return l ? [u, s, [...l]] : [u, s]; }), bench: sau, note: o.ghi });
+    const them = v.length ? (i ? "Thêm " : "Mua ") + v.map(tenOHien).join(", ") : "";
     const eco = !o.roll ? "KHÔNG roll" : i === xa ? `XẢ TIỀN CHÍNH (~50v)! Roll ${dich(i)}` : `Roll con nào còn 1★`;
     ECO[k].push([o.roll ? "r" : "s", [DAU[i], eco, them].filter(Boolean).join(" · ")]);
     const anO = Object.entries(b.anT || {}).filter(([u]) => us.some(x => split(x[2]).includes(u))).flatMap(([u, l]) => l.map(f => `Có Ấn ${TVI0[ANTOC[f]] || ANTOC[f]} thì gắn cho ${u}`));
     NOW_TIPS[k].push([o.ghi, ...anO, them ? `${DAU[i]} · ${them}` : DAU[i], o.roll ? eco : "KHÔNG roll · giữ vàng lấy lãi",
       ...Object.entries(hold).filter(([h, c]) => us.some(x => split(x[2]).includes(h)) && !us.some(x => split(x[2]).includes(c))).map(([h, c]) => `${h} cầm hộ đồ của ${c}`)].filter(Boolean));
   });
-  const nhanO = l => l.map(([r, c, u]) => `${u} (hàng ${r + 1}, ô ${c + 1})`);
+  const nhanO = l => l.map(([r, c, u]) => `${tenOHien(u)} (hàng ${r + 1}, ô ${c + 1})`);
   POS[k] = { f: nhanO(cuoi.filter(x => x[0] < 2)), b: nhanO(cuoi.filter(x => x[0] > 1)), tip: `Chủ lực ${carry}${carry2 ? ` · phụ ${carry2}` : ""}${tank ? ` · tank ${tank}` : ""}${tank2 ? ` · tank phụ ${tank2}` : ""}.` };
   // Mở bài, mảnh đồ
   const mo = [...new Set(ban.slice(0, 3).flatMap(us => us.map(x => tenChinh(x[2]))))].filter(u => u && COST[u] <= 3 && !MO_TUONG[u]).slice(0, 5);
@@ -668,6 +684,7 @@ function luuBai(ds, an) {
   const g = { luc: Math.max(Date.now(), BAI.luc + 1), bai: ds.map(sachBai).filter(Boolean), an: an || BAI.an };
   localStorage.setItem(BAI_KEY, JSON.stringify(g));
   BAI.luc = g.luc; BAI.bai = g.bai; BAI.an = g.an; BAI.moiHonFile = true;
+  if (typeof driveAutoPush === "function") driveAutoPush(g);
   return guiBai();
 }
 function guiBai() {

@@ -407,7 +407,7 @@ function recPills(slug) {
 // ===== Chế độ Tân thủ (hướng dẫn từng bước) ↔ Cao thủ (máy tính xác suất roll & bể tướng) =====
 let CHE_DO = "moi";
 try { CHE_DO = localStorage.getItem("tftCheDo") === "pro" ? "pro" : "moi"; } catch (_) {}
-const PRO_CALC = { g: 4, tranh: 0 };
+const PRO_CALC = { g: 4, tranh: 0, can: 1 };
 const POOL_SZ = { 1: 30, 2: 25, 3: 18, 4: 10, 5: 9 };
 const TIER_CNT = (() => {
   const c = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
@@ -437,10 +437,23 @@ function huongDanBuocHtml(P) {
   if (CHE_DO !== "moi") return "";
   const g = typeof vangHienTai === "function" ? vangHienTai() : -1;
   const hp = typeof mauHienTai === "function" ? mauHienTai() : 0;
+  const v = typeof vongHienTai === "function" ? vongHienTai() : null;
+  const streak = typeof LIVE_STATE !== "undefined" ? (LIVE_STATE.streak || 0) : 0;
   const cap = (typeof capHienTai === "function" && capHienTai()) || [3, 4, 5, 6, 7, 8, 9, 10][STG] || 3;
+  const laQuai = v && (v[0] === 1 || v[1] === 7);
+  const laCho = v && v[0] >= 2 && v[1] === 4;
+  const laLoi = v && ((v[0] === 2 && v[1] === 1) || (v[0] === 3 && v[1] === 2) || (v[0] === 4 && v[1] === 2));
   const buoc = [];
-  if (hp && hp <= 40) {
+  if (laQuai) {
+    buoc.push(`<b>👾 Vòng Quái (${v[0]}-${v[1]}):</b> Không cần bấm Mua XP hay Đổi lại! Hãy dọn ghế chờ chạm mốc lãi (10/20/30/40/50v) và chuẩn bị nhặt mảnh đồ mới.`);
+  } else if (laCho) {
+    buoc.push(`<b>🛒 Vòng Đi Chợ (${v[0]}-${v[1]}):</b> Ưu tiên lấy <b>mảnh đồ</b> theo mục Đi chợ bên dưới trước; cùng mảnh mới ưu tiên tướng đắt hoặc tướng của bài.`);
+  } else if (hp && hp <= 40) {
     buoc.push(`<b>❤ Máu còn ${hp} (nguy hiểm):</b> Thôi giữ 50v! Bấm Đổi lại nâng tướng lên 2★ và ghép hết đồ ngay để giữ Top 4.`);
+  } else if (streak >= 4) {
+    buoc.push(`<b>🔥 Đang chuỗi thắng ${streak}:</b> Giữ đội hình mạnh nhất (có thể ghép đồ / đẩy cấp giữ chuỗi) để ăn thêm +3v thưởng mỗi vòng!`);
+  } else if (streak <= -3 && hp > 45) {
+    buoc.push(`<b>❄ Đang chuỗi thua ${Math.abs(streak)}:</b> Đừng vội xả tiền lung tung — giữ mốc 50v và chờ mốc lên cấp (3-2 hoặc 4-2) xoay đội một thể.`);
   } else if (g >= 0 && g < 50 && g % 10 >= 8) {
     const moc = (Math.floor(g / 10) + 1) * 10;
     buoc.push(`<b>🪙 Đang ${g}v:</b> Bán 1–2 con không dùng để chạm <b>${moc}v</b> lấy thêm +1v lãi cuối vòng!`);
@@ -451,19 +464,33 @@ function huongDanBuocHtml(P) {
   } else {
     buoc.push(`<b>⬆ Nhịp trận (Cấp ${cap}):</b> Theo khung khoanh trên nút Mua XP / Đổi lại trong game để lên cấp và roll đúng lúc.`);
   }
+  if (laLoi) buoc.push(`<b>💎 Vòng Chọn Lõi (${v[0]}-${v[1]}):</b> Làm theo khung xanh <b>★ CHỌN</b> trên màn hình game, chọn xong bấm ảnh lõi để tool nhớ.`);
   if (sel === "all") {
     buoc.push(`<b>🛡 Giữ máu &amp; Chốt bài:</b> Đặt Đỡ đòn hàng 1, Đánh xa hàng 4. Gom 3 con giống nhau tự lên 2★. Khi hộp "Bắt đầu trận" báo đủ dữ kiện thì bấm <b>CHỐT BÀI</b>.`);
   } else {
     const altD = typeof altDang === "function" ? altDang(sel, STG) : null;
     if (altD && altD.rieng) buoc.push(`<b>🛡 Đang dùng ${esc(altD.nhan || "Dự phòng")}:</b> Chưa ra tướng đắt ở Cấp ${cap} thì cứ đánh đội dự phòng giữ máu, đừng xả tiền roll sớm.`);
-    else buoc.push(`<b>♟ Xếp bàn:</b> Xếp đúng vị trí bàn cờ bên phải. Ô ghi <b>tạm</b> = tướng bạn đang có đứng tạm, mua được tướng chính thì thay vào.`);
+    else buoc.push(`<b>♟ Xếp bàn:</b> Xếp đúng vị trí bàn cờ bên phải (rê chuột lên từng tướng để xem chiêu). Ô ghi <b>tạm</b> = tướng bạn đang có đứng tạm.`);
   }
   if (P && P.now && P.now.length) {
     buoc.push(`<b>⚔ Ghép đồ ngay:</b> Đủ mảnh ghép <b>${esc(P.now[0].v)}</b>! Chưa có ${esc(P.now[0].u)} thì cho người cầm hộ mang trước — sau bán đi đồ tự rớt lại kho.`);
   } else if (sel !== "all") {
-    buoc.push(`<b>🧩 Trang bị:</b> Mảnh có dấu ✋ là đang giữ cho đồ Chủ lực / Tank chính, đừng ghép bừa. Nhấn vào <b>? Hướng dẫn</b> bất cứ lúc nào để xem luật từ A→Z.`);
+    buoc.push(`<b>🧩 Trang bị:</b> Mảnh có dấu ✋ là đang giữ cho đồ Chủ lực / Tank chính, đừng ghép bừa. Nhấn vào <b>? Hướng dẫn</b> để xem luật A→Z &amp; từ điển.`);
   }
-  return `<div class="gdmoi"><b>🎓 Hướng dẫn từng bước (Cấp ${cap})</b><ol>${buoc.map(x => `<li>${x}</li>`).join("")}</ol></div>`;
+  return `<div class="gdmoi"><b>🎓 Hướng dẫn từng bước (Cấp ${cap}${v ? ` · ${v[0]}-${v[1]}` : ""})</b><ol>${buoc.map(x => `<li>${x}</li>`).join("")}</ol></div>`;
+}
+
+// Xác suất nhị thức trúng ít nhất `k` bản trong `N` ô shop với xác suất mỗi ô `p`
+function binomAtLeast(N, k, p) {
+  if (k <= 0) return 1;
+  if (p <= 0 || N < k) return 0;
+  if (p >= 1) return 1;
+  let miss = 0, c = 1;
+  for (let i = 0; i < k; i++) {
+    if (i > 0) c = c * (N - i + 1) / i;
+    miss += c * Math.pow(p, i) * Math.pow(1 - p, N - i);
+  }
+  return Math.max(0, Math.min(1, 1 - miss));
 }
 
 function proCalcHtml() {
@@ -471,21 +498,27 @@ function proCalcHtml() {
   const cap = (typeof capHienTai === "function" && capHienTai()) || [3, 4, 5, 6, 7, 8, 9, 10][STG] || 8;
   const row = Math.max(0, Math.min(7, cap - 3));
   const od = SHOP_ODDS[row] || SHOP_ODDS[5];
-  const g = PRO_CALC.g, pTier = (od[g - 1] || 0) / 100;
+  const g = PRO_CALC.g, can = PRO_CALC.can || 1, pTier = (od[g - 1] || 0) / 100;
   const maxPool = POOL_SZ[g] || 10, soTuong = Math.max(8, TIER_CNT[g] || 12);
   const conLai = Math.max(0, maxPool - PRO_CALC.tranh);
   const tongBe = Math.max(1, soTuong * maxPool - PRO_CALC.tranh);
   const pSlot = pTier * (conLai / tongBe);
   const pRoll = 1 - Math.pow(1 - pSlot, 5);
-  const avgGold = pRoll > 0.0001 ? Math.round(2 / pRoll) : 0;
+  const avgGold = pSlot > 0.0001 ? Math.round((2 * can) / (5 * pSlot)) : 0;
   const vang = typeof vangHienTai === "function" && vangHienTai() >= 2 ? vangHienTai() : 40;
   const nRoll = Math.floor(vang / 2);
-  const pVang = pRoll > 0 ? Math.round((1 - Math.pow(1 - pRoll, nRoll)) * 100) : 0;
-  const canh = conLai <= Math.ceil(maxPool * 0.4) ? `<div class="pc-w">⚠ Bể chỉ còn ${conLai}/${maxPool} bản — bị tranh nặng, cân nhắc lên cấp hoặc xoay bài!</div>` : "";
+  const pVang1 = pRoll > 0 ? Math.round((1 - Math.pow(1 - pRoll, nRoll)) * 100) : 0;
+  const pVangK = conLai >= can ? Math.round(binomAtLeast(nRoll * 5, can, pSlot) * 100) : 0;
+  const canh = conLai < can
+    ? `<div class="pc-w">🚫 Bể chỉ còn ${conLai}/${maxPool} bản — KHÔNG đủ để roll ${can} bản!</div>`
+    : conLai <= Math.ceil(maxPool * 0.4)
+      ? `<div class="pc-w">⚠ Bể chỉ còn ${conLai}/${maxPool} bản — bị tranh nặng, cân nhắc lên cấp hoặc xoay bài!</div>`
+      : "";
   return `<div class="probox"><div class="pro-h"><b>⚡ Cao thủ · Xác suất Roll (Cấp ${cap})</b><span class="pro-o">${od.map((p, j) => `<i style="--k:${KC[j + 1]}" class="${j + 1 === g ? "on" : ""}">${j + 1}v ${p}%</i>`).join("")}</span></div>
     <div class="pro-r"><span>Tìm bậc:</span>${[1, 2, 3, 4, 5].map(v => `<button type="button" data-pcg="${v}" aria-pressed="${g === v}">${v}v</button>`).join("")}
-      <span style="margin-left:6px">Đã mất/bị tranh:</span>${[0, 2, 4, 6].map(t => `<button type="button" data-pct="${t}" aria-pressed="${PRO_CALC.tranh === t}">${t}</button>`).join("")}</div>
-    <div class="pro-s"><span>Bể còn: <b>${conLai}/${maxPool}</b></span><span>1 lượt roll (5 ô): <b>${(pRoll * 100).toFixed(1)}%</b></span><span>TB 1 bản: <b>${avgGold ? "~" + avgGold + "v" : "0%"}</b></span><span>Roll ${vang}v (${nRoll} lượt): <b>${pVang}%</b></span></div>${canh}</div>`;
+      <span style="margin-left:5px">Cần:</span>${[1, 2, 3].map(k => `<button type="button" data-pck="${k}" aria-pressed="${can === k}">${k} bản</button>`).join("")}
+      <span style="margin-left:5px">Bị tranh:</span>${[0, 2, 4, 6].map(t => `<button type="button" data-pct="${t}" aria-pressed="${PRO_CALC.tranh === t}">${t}</button>`).join("")}</div>
+    <div class="pro-s"><span>Bể còn: <b>${conLai}/${maxPool}</b></span><span>1 lượt roll: <b>${(pRoll * 100).toFixed(1)}%</b></span><span>TB ${can} bản: <b>${avgGold && conLai >= can ? "~" + avgGold + "v" : "0%"}</b></span><span>Roll ${vang}v (${nRoll} lượt): <b>${can === 1 ? pVang1 + "%" : `≥1: ${pVang1}% · đủ ${can}: ${pVangK}%`}</b></span></div>${canh}</div>`;
 }
 
 function renderTrk() {
@@ -587,7 +620,7 @@ function renderTrk() {
     + `<div class="tg" data-timbox="tu">${us.map(x => {
       const st = HAVE[x] || 0;
       const tip = st >= 2 ? `${x} (đã ${st}★ — bấm để ${st === 2 && can3(x) ? "đánh dấu 3★" : "bỏ"})` : st === 1 ? `${x} (1★ — bấm đánh dấu 2★)` : `${x} (${COST[x]}v — bấm nếu đã có)`;
-      return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" data-ten="${esc(x)}" title="${esc(tip)}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>${st}★</b>` : ""}</button>`;
+      return `<button type="button" class="tf${st ? " on" : ""}${st >= 2 ? " s2" : ""}" style="--k:${KC[COST[x]]}" data-cyc="${esc(x)}" data-ten="${esc(x)}" data-tt="u:${esc(x)}" title="${esc(tip)}"><img src="${face(x)}" alt="" ${FBI}><span>${esc(x)}</span>${st >= 2 ? `<b>${st}★</b>` : ""}</button>`;
     }).join("")}</div>`
     + ngoaiBaiHtml(us)
     + (shopRaIcons(12) ? `<h4${tipA("TFT Coach tự đếm số lần mỗi tướng hiện ở shop từ đầu trận. Hiện nhiều = sau này roll dễ ra. Viền màu = tướng mở bài của bài đó.")}>🔁 Shop hay ra</h4><div class="shr">${shopRaIcons(12)}</div>` : "")
@@ -603,6 +636,7 @@ trk.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.pcg) { PRO_CALC.g = +b.dataset.pcg; PRO_CALC.tranh = Math.min(PRO_CALC.tranh, (POOL_SZ[PRO_CALC.g] || 10) - 1); renderTrk(); return; }
+  if (b.dataset.pck) { PRO_CALC.can = +b.dataset.pck; renderTrk(); return; }
   if (b.dataset.pct !== undefined) { PRO_CALC.tranh = +b.dataset.pct; renderTrk(); return; }
   if (b.dataset.agx != null) { (EARLY.ag || []).splice(+b.dataset.agx, 1); saveE(); refreshUI(); return; }
   if (b.dataset.agadd != null) { if (typeof augThem === "function") augThem(); return; }

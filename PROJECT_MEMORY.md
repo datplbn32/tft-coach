@@ -414,3 +414,20 @@ Người chơi: "có mấy cái đồ của ionic spark mà không biết lắp 
   - `chup.py`: giữ nguyên query string khi chuyển hướng `/` (ví dụ `/?nolive=1`), bỏ bản sao `.convert("RGB")` dư thừa.
 - **Đóng gói & Phát hành (`launcher.cs`, `TFT Coach.exe`, `coach.ico`, `html/favicon.ico`, `setup.iss`, `tao_shortcut.bat`):**
   - Icon tùy chỉnh mới, launcher `TFT Coach.exe` 1 chạm (tự kiểm tra Python + `pillow`/`numpy`, bật `chup.py` thu gọn, mở trang web), shortcut Desktop & Start Menu, bộ cài Inno Setup `dist/TFT-Coach-Setup-v2.1.0.exe` (giữ nguyên `bai-tu-che.js` cũ khi nâng cấp, bản cài mới dùng `bai-tu-che.default.js` mở đủ 7 bài meta).
+
+## 4ab. 01/01/2027 (v2.2.0 · `top7_22_moi`): Thông báo bản mới 1 lần, Ô "Bất kỳ tộc", Đồng bộ Google Drive, Lịch sử trận, Dark Mode & Máy quét v2.2
+- **Báo thay đổi 1 lần khi lên bản mới (`drawer.js`, `chup.py`, `live.js`):**
+  - `APP_VER = "2.2.0"` + `CHANGELOG`: tự bật hộp thoại `✨ CÓ GÌ MỚI` đúng 1 lần khi `localStorage.tftSeenVer !== APP_VER` (mở lại bất kỳ lúc nào qua nút `✨ v2.2.0` trong `? Hướng dẫn`).
+  - `chup.py` chạy `kiem_cap_nhat()` 1 lần lúc khởi động (timeout 4s, không chặn gì) kiểm tra GitHub Releases mới hơn → gửi qua `/live.update` → trang web báo 1 lần kèm nút tải trực tiếp file cài `.exe`.
+- **Điền ô "Bất kỳ tướng thuộc tộc/hệ" (`@<Trait>`) thẳng lên bàn cờ (`custom.js`, `builder.js`, `tree.js`, `live.js`):**
+  - Trong `➕ Bài của tôi`, bấm vào tướng trên bàn → **`🏷 Đổi thành tộc bất kỳ`** (hoặc bấm **`🏷 + Thả ô "Bất kỳ tộc…"`**) để đặt ô `@Bodyguard` / `@Slayer`… lên bất kỳ vị trí nào (cả đội chính & dự phòng).
+  - Tự cộng `+1` vào `demToc`, tự khớp bất kỳ tướng nào thuộc tộc đó bạn đã mua trên bàn cờ chính, và tự khoanh shop các tướng hợp tầm giá thuộc tộc đó khi ô còn trống.
+- **Đồng bộ bài tự chế qua Google Drive bằng Mã đăng nhập + Mật khẩu (`dong_bo_drive.gs`, `html/app/drive.js`, `chup.py`):**
+  - File Apps Script `dong_bo_drive.gs` chạy miễn phí trong chính Google Drive của người dùng (thư mục `TFT Coach Sync`, lưu mật khẩu băm SHA-256, tự tạo mã đăng nhập ở lần đầu).
+  - Nút `☁ Đồng bộ Drive` trong `➕ Bài của tôi` (hỗ trợ 1 chạm chép mã script, tự đẩy khi Lưu bài, tự đồng bộ 2 chiều lúc mở trang, đi qua proxy `/drive` an toàn của `chup.py` hoặc CORS trực tiếp). Cấu hình lưu riêng tư tại `data/drive_sync.json` (gitignored).
+- **Trung tâm Lịch sử & Phân tích sau trận (`chup.py` `GET /history` + `html/app/history.js`):**
+  - Nút `📊 Lịch sử` tổng hợp `anh/*/html_log.jsonl`: KPI tổng quan (số trận, Hạng TB, % Top 4, % Top 1, tốc độ quét TB), bảng hiệu suất theo từng bài, biểu đồ SVG Máu & Vàng theo vòng và nhận xét sai sót tự động sau trận.
+- **Giao diện Tối (`🌙`), Dải tộc bàn cờ chính (`.hxtr`), Tooltip toàn trang (`#ttbox`), Từ điển Tân thủ & Máy tính Roll nhiều bản (`tree.js`, `builder.js`, `drawer.js`, `tracker.js`):**
+  - Nút `#bTheme` bật/tắt Dark Mode mượt mà; mỗi bàn cờ lục giác trên cây chính hiện dải icon tộc kích hoạt; rê chuột lên tướng/tộc/đồ/lõi ở toàn trang đều mở `#ttbox` (ổn định với `ttCur`); Cao thủ chọn `Cần: 1 / 2 / 3 bản` tính xác suất nhị thức chính xác; Tân thủ nhận diện vòng Quái / Đi chợ / Lõi / Chuỗi thắng-thua + mục từ điển thuật ngữ.
+- **Nâng cấp máy quét & lớp phủ (`quet.py`, `vien.py`):**
+  - Phát hiện shop ra nhiều bản cùng 1 tướng (`⚡ LÊN 2★ NGAY! (×2)`, `⚡ ĐÔI CHỦ LỰC! (×2)`), đếm chuỗi thắng/thua (`streak`), nhận diện vòng Quái (`👾 Vòng quái`), nhắc trước 4-2 (`⚡ Vòng sau 4-2`), cảnh báo tụt ≥ 15 máu đột ngột trên thanh HUD góc trên trái kèm chấm màu trạng thái.

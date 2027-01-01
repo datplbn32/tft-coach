@@ -54,6 +54,25 @@ function getWantedUnits() {
   themGom(s);                                // đang theo bài thường mà bài 🎲 còn cửa: vẫn khoanh mảnh của nó
   MO_RIENG = []; MO_TEN = "";
   TAM_RIENG = typeof lapO === "function" ? lapO().ds.filter(u => !s.has(u)) : [];
+  // Ô "Bất kỳ tộc" (@Trait) trên bàn cờ cấp hiện tại chưa có tướng đáp ứng → khoanh các tướng hợp tầm giá của tộc đó
+  const hdNow = typeof hexOf === "function" ? hexOf(sel, STG) : null;
+  if (hdNow && typeof laOToc === "function") {
+    const fixed = new Set(hdNow.u.flatMap(x => laOToc(x[2]) ? [] : split(x[2])).filter(u => COST[u]));
+    const used = new Set(fixed);
+    const maxG = (typeof GIA_CAP !== "undefined" && GIA_CAP[STG]) || 4;
+    hdNow.u.forEach(x => {
+      if (!laOToc(x[2])) return;
+      const t = tocCuaO(x[2]);
+      const co = typeof chonTuongToc === "function" ? chonTuongToc(t, used) : "";
+      if (co) { used.add(co); return; }
+      Object.keys(COST).forEach(u => {
+        if (COST[u] <= maxG && (UTR[u] || []).includes(t) && !fixed.has(u) && !(typeof locked === "function" && locked(u)) && !s.has(u)) {
+          TAM_RIENG.push(u);
+          s.add(u);
+        }
+      });
+    });
+  }
   TAM_RIENG.forEach(u => s.add(u));          // sân còn ô trống: con rẻ để lấp tạm
   // Bỏ khoanh tướng đã 2★ (trừ con cần 3★); tướng 4–5v chỉ cần 1★ (như Leona, Rell) có 1 con là ngừng khoanh để đỡ tốn vàng!
   return [...s].filter(u => {
@@ -416,10 +435,11 @@ function renderLiveBox() {
     el.className = "lstat " + (!LIVE_STATE.ok ? "off" : LIVE_STATE.in_game ? "on" : "wait");
     // Đang mở trên máy tính (bằng file) và chup.py cho biết địa chỉ Wi-Fi → hiện để gõ vào điện thoại
     const dt = LIVE_STATE.ok && LIVE_STATE.lan && location.protocol === "file:" ? " · 📱 " + LIVE_STATE.lan.replace("http://", "") : "";
+    const stTxt = LIVE_STATE.streak >= 2 ? ` · 🔥+${LIVE_STATE.streak}` : LIVE_STATE.streak <= -2 ? ` · ❄${LIVE_STATE.streak}` : "";
     el.textContent = !LIVE_STATE.ok
       ? "● Quét Shop/Lõi: CHƯA BẬT"
       : LIVE_STATE.in_game
-        ? "● Đang quét TFT" + (LIVE_STATE.round ? " · " + LIVE_STATE.round : "") + (LIVE_STATE.level ? " · Cấp " + LIVE_STATE.level : "") + (LIVE_STATE.gold != null ? " · 💰" + LIVE_STATE.gold : "") + (LIVE_STATE.hp ? " · ❤" + LIVE_STATE.hp : "") + dt
+        ? "● Đang quét TFT" + (LIVE_STATE.round ? " · " + LIVE_STATE.round : "") + (LIVE_STATE.level ? " · Cấp " + LIVE_STATE.level : "") + (LIVE_STATE.gold != null ? " · 💰" + LIVE_STATE.gold : "") + (LIVE_STATE.hp ? " · ❤" + LIVE_STATE.hp : "") + stTxt + dt
         : "● Quét Shop/Lõi: ĐANG CHẠY" + dt;
     if (dt) el.title = "Xem trên điện thoại (cùng Wi-Fi): mở Safari / Chrome, gõ " + LIVE_STATE.lan;
   }
@@ -557,6 +577,8 @@ async function pollLive() {
 
     LIVE_STATE.round = typeof d.round === "string" && /^\d-\d$/.test(d.round) ? d.round : null;
     LIVE_STATE.level = typeof d.level === "number" && d.level >= 1 && d.level <= 11 ? d.level : null;
+    LIVE_STATE.streak = typeof d.streak === "number" ? d.streak : 0;
+    if (d.update && typeof hienCapNhatXa === "function") hienCapNhatXa(d.update);
     if (augThe) hoiNhan(augThe);
     // Máy quét tự nhận ra đã mở khóa tướng (Pyke: hết 1 vòng giao tranh còn ≥ 85v từ Cấp 7) → tự tick ô nhiệm vụ mở khóa đó
     let moDoi = false;

@@ -1,7 +1,8 @@
 # TFT Coach — Trợ lý Đấu Trường Chân Lý (Tân thủ A→Z & Cao thủ)
 
 - **Cách mở nhanh nhất:** Bấm đúp **`TFT Coach.exe`** (hoặc biểu tượng **TFT Coach** trên Desktop / Start Menu) — tự kiểm tra môi trường, khởi động máy quét và mở giao diện web.
-- **Cài đặt / Gỡ cài đặt trên Windows:** Chạy file cài đặt **`TFT-Coach-Setup-v2.1.0.exe`** (tải ở mục Releases trên GitHub) để cài 1 chạm có icon & gỡ sạch trong Windows Settings.
+- **Cài đặt / Gỡ cài đặt trên Windows:** Chạy file cài đặt **`TFT-Coach-Setup-v2.2.0.exe`** (tải ở mục Releases trên GitHub) để cài 1 chạm có icon & gỡ sạch trong Windows Settings.
+- **Đồng bộ bài tự chế qua Google Drive:** Mở `➕ Bài của tôi` → `☁ Đồng bộ Drive` (dùng file `dong_bo_drive.gs` chạy trong chính Drive của bạn, đăng nhập nhanh bằng Mã đăng nhập + Mật khẩu).
 - `html/Cây lên cấp TFT.html`: giao diện chính, code và dữ liệu nằm trong `html/app/`.
 - `chup.bat` / `TFT Coach.exe`: chụp màn hình khi chơi & quét trực tiếp shop / lõi / chọn đồ / vàng / máu / vòng / cấp.
   - Tự chụp mỗi 15 giây khi TFT đang ở trước màn hình.

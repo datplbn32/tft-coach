@@ -1,6 +1,6 @@
 ; Inno Setup 6 script: đóng gói bản cài đặt TFT Coach (cài 1 chạm, có icon đẹp, gỡ sạch qua Windows Settings)
 #define MyAppName "TFT Coach"
-#define MyAppVersion "2.1.0"
+#define MyAppVersion "2.2.0"
 #define MyAppPublisher "TFT Coach"
 #define MyAppURL "https://github.com/datplbn32/tft-coach"
 #define MyAppExeName "TFT Coach.exe"
@@ -39,6 +39,7 @@ Source: "quet.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "vien.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "chup.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "tao_shortcut.bat"; DestDir: "{app}"; Flags: ignoreversion
+Source: "dong_bo_drive.gs"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "html\*"; DestDir: "{app}\html"; Excludes: "app\bai-tu-che*.js"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "html\app\bai-tu-che.default.js"; DestDir: "{app}\html\app"; DestName: "bai-tu-che.js"; Flags: onlyifdoesntexist

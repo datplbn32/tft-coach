@@ -5,11 +5,14 @@
   + Tự gửi tướng bạn vừa mua và gợi ý Lõi về trang Cây lên cấp TFT.html qua cổng 18765.
 - Phát luôn trang tool qua Wi-Fi nhà: điện thoại (cùng Wi-Fi) mở http://<IP máy tính>:18765 là xem được.
 """
-import ctypes, ipaddress, json, os, re, socket, sys, threading, time, urllib.parse, winsound
+import ctypes, ipaddress, json, os, re, socket, sys, threading, time, urllib.error, urllib.parse, urllib.request, winsound
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ctypes import wintypes
 from datetime import datetime
 from pathlib import Path
+
+APP_VER = "2.2.0"
+GH_RELEASE_API = "https://api.github.com/repos/datplbn32/tft-coach/releases/latest"
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ctypes.windll.kernel32.SetConsoleOutputCP(65001)
@@ -69,7 +72,7 @@ class MayChu(ThreadingHTTPServer):
 
 live_lock = threading.Lock()
 ctx = {"roster": [], "wanted": [], "have": [], "costs": {}, "aug": {}}
-live = {"in_game": False, "shop": None, "augments": None, "bought": [], "seq": 0, "seen": {}, "events": [], "lan": "", "gold": None, "hp": None, "round": None, "level": None, "mo_khoa": []}  # seen: tướng → số lượt đã hiện ở shop trong trận
+live = {"in_game": False, "shop": None, "augments": None, "bought": [], "seq": 0, "seen": {}, "events": [], "lan": "", "gold": None, "hp": None, "round": None, "level": None, "mo_khoa": [], "streak": 0, "update": None}  # seen: tướng → số lượt đã hiện ở shop trong trận
 overlay = vien.VienOverlay()
 
 
@@ -122,7 +125,196 @@ chung = {"rev": 0, "by": "", "seq": 0, "data": None}
 
 # Bài người chơi tự chế (trang "Bài của tôi"): 1 file .js để mở bằng file, qua máy chủ hay trên điện thoại đều đọc được.
 BAI_FILE = HTML_DIR / "app" / "bai-tu-che.js"
+DRIVE_CFG_FILE = ROOT / "data" / "drive_sync.json"
 bai_lock = threading.Lock()
+
+
+def _sem_gt(a, b):
+    def p(s):
+        return tuple(int(x) for x in re.findall(r"\d+", str(s or ""))[:3]) or (0, 0, 0)
+    return p(a) > p(b)
+
+
+def kiem_cap_nhat():
+    """Kiểm tra nhẹ bản phát hành mới nhất trên GitHub 1 lần lúc mở tool (timeout 4s, mất mạng bỏ qua im lặng)."""
+    try:
+        req = urllib.request.Request(GH_RELEASE_API, headers={"User-Agent": f"TFT-Coach/{APP_VER}", "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=4) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+        tag = str(d.get("tag_name") or "").lstrip("vV")
+        if tag and _sem_gt(tag, APP_VER):
+            exe = ""
+            for a in d.get("assets") or []:
+                nm = str(a.get("name") or "")
+                if nm.lower().endswith(".exe"):
+                    exe = a.get("browser_download_url") or ""
+                    break
+            with live_lock:
+                live["update"] = {
+                    "ver": tag,
+                    "title": str(d.get("name") or f"TFT Coach v{tag}")[:120],
+                    "body": str(d.get("body") or "")[:1800],
+                    "url": str(d.get("html_url") or ""),
+                    "exe_url": exe,
+                }
+            print(f"✨ Đã có bản mới trên GitHub: v{tag} ({d.get('html_url') or ''})")
+    except Exception:
+        pass
+
+
+def doc_drive_cfg():
+    try:
+        if DRIVE_CFG_FILE.is_file():
+            d = json.loads(DRIVE_CFG_FILE.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                return {"url": str(d.get("url") or ""), "user": str(d.get("user") or ""), "pass": str(d.get("pass") or ""), "auto": bool(d.get("auto", True))}
+    except Exception:
+        pass
+    return {"url": "", "user": "", "pass": "", "auto": True}
+
+
+def ghi_drive_cfg(d):
+    DRIVE_CFG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    obj = {
+        "url": str(d.get("url") or "").strip()[:300],
+        "user": str(d.get("user") or "").strip()[:32],
+        "pass": str(d.get("pass") or "")[:64],
+        "auto": bool(d.get("auto", True)),
+    }
+    DRIVE_CFG_FILE.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+    return obj
+
+
+def goi_drive_proxy(d):
+    url = str(d.get("url") or "").strip()
+    if not url.startswith("https://script.google.com/macros/s/") or "/exec" not in url:
+        return {"ok": False, "err": "Link Apps Script không hợp lệ (chỉ nhận https://script.google.com/macros/s/.../exec)."}
+    body = json.dumps({
+        "action": str(d.get("action") or "sync"),
+        "user": str(d.get("user") or ""),
+        "pass": str(d.get("pass") or ""),
+        "data": d.get("data"),
+    }, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "text/plain; charset=utf-8", "User-Agent": f"TFT-Coach/{APP_VER}"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            txt = r.read().decode("utf-8", "replace")
+            return json.loads(txt)
+    except urllib.error.HTTPError as e:
+        return {"ok": False, "err": f"Google Drive trả lỗi HTTP {e.code}. Kiểm tra lại quyền 'Bất kỳ ai' (Anyone) khi triển khai Apps Script."}
+    except Exception as e:
+        return {"ok": False, "err": f"Không kết nối được Google Drive: {e}"}
+
+
+def doc_lich_su():
+    """Tổng hợp lịch sử trận đấu + nhận xét sau trận từ các thư mục anh/<ngày_giờ>/html_log.jsonl."""
+    anh_dir = ROOT / "anh"
+    matches = []
+    if anh_dir.is_dir():
+        dirs = sorted([p for p in anh_dir.iterdir() if p.is_dir() and re.match(r"^\d{4}-\d{2}-\d{2}_\d{4}$", p.name)], reverse=True)[:35]
+        for d in dirs:
+            lf = d / "html_log.jsonl"
+            if not lf.is_file():
+                continue
+            bai, hang, max_cap, vong_cuoi, rolls = "", None, 0, "", 0
+            augs, pts_map, ms_list = [], {}, []
+            nhac_cnt = {}
+            c8_vong = ""
+            min_hp_top4 = 100
+            try:
+                for line in lf.read_text(encoding="utf-8", errors="replace").splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        o = json.loads(line)
+                    except Exception:
+                        continue
+                    if o.get("nhanh") and o["nhanh"] not in ("(chưa chốt)", "all"):
+                        bai = str(o["nhanh"])
+                    if o.get("doi_nhanh") and o["doi_nhanh"] not in ("(chưa chốt)", "all"):
+                        bai = str(o["doi_nhanh"])
+                    if o.get("bai") and o["bai"] != "(chưa chốt)":
+                        bai = str(o["bai"])
+                    if o.get("ket_thuc") and isinstance(o.get("hang"), int):
+                        hang = o["hang"]        # dòng kết thúc cuối cùng mới là hạng đúng
+                    if o.get("da_chon_loi"):
+                        nm = str(o["da_chon_loi"])
+                        if nm not in augs:
+                            augs.append(nm)
+                    if o.get("loai"):
+                        lo = str(o["loai"])
+                        nhac_cnt[lo] = nhac_cnt.get(lo, 0) + 1
+                    v = o.get("vong")
+                    if isinstance(v, str) and re.match(r"^\d-\d$", v):
+                        vong_cuoi = v
+                        p = pts_map.setdefault(v, {"r": v})
+                        if isinstance(o.get("mau"), int):
+                            p["hp"] = o["mau"]
+                            min_hp_top4 = min(min_hp_top4, o["mau"])
+                        if isinstance(o.get("vang"), int):
+                            p["g"] = o["vang"]
+                    cp = o.get("cap") or o.get("len_cap")
+                    if isinstance(cp, int):
+                        max_cap = max(max_cap, cp)
+                        if cp == 8 and not c8_vong and isinstance(v, str):
+                            c8_vong = v
+                    if isinstance(o.get("doi_shop_vong_truoc"), int):
+                        rolls += o["doi_shop_vong_truoc"]
+                    if isinstance(o.get("quet_ms"), (int, float)) and o["quet_ms"] > 0:
+                        ms_list.append(float(o["quet_ms"]))
+            except Exception:
+                continue
+            if not pts_map and hang is None and not bai:
+                continue
+            pts = [pts_map[k] for k in sorted(pts_map.keys(), key=lambda s: tuple(int(x) for x in s.split("-")))]
+            if len(pts) > 22:
+                step = max(1, len(pts) // 20)
+                pts = pts[::step] + ([pts[-1]] if pts[-1] is not pts[::step][-1] else [])
+            review = []
+            if nhac_cnt.get("om_vang"):
+                review.append(f"💸 Có {nhac_cnt['om_vang']} lần ôm vàng trễ mốc lên cấp — thử bấm Mua XP dứt khoát hơn.")
+            if nhac_cnt.get("khong_roll"):
+                review.append(f"🎲 Bấm Đổi lại {nhac_cnt['khong_roll']} lần ở giai đoạn nên giữ lãi 50v.")
+            if nhac_cnt.get("roll_bu"):
+                review.append("⚡ Có kích hoạt ROLL BÙ để tìm nốt tướng thiếu.")
+            if c8_vong and tuple(int(x) for x in c8_vong.split("-")) > (4, 3):
+                review.append(f"⏱ Lên Cấp 8 khá muộn (vòng {c8_vong} so với mốc chuẩn 4-2).")
+            if hang and hang <= 4 and min_hp_top4 <= 25:
+                review.append(f"🔥 Lội ngược dòng cực đỉnh từ {min_hp_top4} máu để vào Top {hang}!")
+            if not review:
+                review.append("✓ Nhịp lên cấp & kinh tế ổn định, không mắc lỗi lớn nào bị cảnh báo!" if (hang and hang <= 4) else "💡 Ghi thêm đồ & lõi để Coach phân tích sâu hơn ở trận sau.")
+            ngay = f"{d.name[8:10]}/{d.name[5:7]} {d.name[11:13]}:{d.name[13:15]}"
+            matches.append({
+                "id": d.name, "ngay": ngay, "bai": bai.split(" (")[0] if bai else "",
+                "hang": hang, "max_cap": max_cap, "vong_cuoi": vong_cuoi, "rolls": rolls,
+                "augs": augs[:3], "pts": pts, "review": review,
+                "avg_ms": round(sum(ms_list) / len(ms_list)) if ms_list else None,
+            })
+    ranked = [m for m in matches if isinstance(m.get("hang"), int)]
+    avg = sum(m["hang"] for m in ranked) / len(ranked) if ranked else None
+    top4 = round(100 * sum(1 for m in ranked if m["hang"] <= 4) / len(ranked)) if ranked else None
+    top1 = round(100 * sum(1 for m in ranked if m["hang"] == 1) / len(ranked)) if ranked else None
+    all_ms = [m["avg_ms"] for m in matches if m.get("avg_ms")]
+    by_comp = {}
+    for m in ranked:
+        t = m["bai"] or "Chưa chốt"
+        by_comp.setdefault(t, []).append(m["hang"])
+    comps = sorted([
+        {
+            "ten": t, "n": len(hs), "avg": sum(hs) / len(hs),
+            "top4": round(100 * sum(1 for h in hs if h <= 4) / len(hs)),
+            "top1": round(100 * sum(1 for h in hs if h == 1) / len(hs)),
+        }
+        for t, hs in by_comp.items()
+    ], key=lambda x: (-x["n"], x["avg"]))
+    return {
+        "matches": matches,
+        "comps": comps,
+        "stats": {
+            "total": len(matches), "avg": avg, "top4_pct": top4, "top1_pct": top1,
+            "avg_ms": round(sum(all_ms) / len(all_ms)) if all_ms else None,
+        },
+    }
 
 
 def doc_luc_bai():
@@ -194,6 +386,8 @@ class NhatKy(BaseHTTPRequestHandler):
                     "round": live["round"],     # vòng đang chơi ("3-2") và cấp của mình, đọc từ màn hình
                     "level": live["level"],
                     "mo_khoa": list(live["mo_khoa"]),   # tướng mở khóa máy quét tự nhận ra (Pyke): trang web tự tick ô nhiệm vụ
+                    "streak": live.get("streak", 0),    # chuỗi thắng (+N) / thua (-N)
+                    "update": live.get("update"),       # bản phát hành mới hơn trên GitHub (nếu có)
                     "state_rev": chung["rev"],  # trạng thái dùng chung: số hiệu + trang vừa gửi
                     "state_by": chung["by"],
                     "bai_luc": bai_luc["luc"],  # số hiệu bộ bài tự chế: trang khác thấy mới hơn thì tải lại
@@ -215,6 +409,16 @@ class NhatKy(BaseHTTPRequestHandler):
         if url.path == "/state":
             with live_lock:
                 data = json.dumps(chung, ensure_ascii=False).encode("utf-8")
+            self._cors(200, "application/json; charset=utf-8")
+            self.wfile.write(data)
+            return
+        if url.path == "/history":
+            data = json.dumps(doc_lich_su(), ensure_ascii=False).encode("utf-8")
+            self._cors(200, "application/json; charset=utf-8")
+            self.wfile.write(data)
+            return
+        if url.path == "/drive/cfg":
+            data = json.dumps(doc_drive_cfg(), ensure_ascii=False).encode("utf-8")
             self._cors(200, "application/json; charset=utf-8")
             self.wfile.write(data)
             return
@@ -280,6 +484,24 @@ class NhatKy(BaseHTTPRequestHandler):
                 return
             self._cors(200, "application/json; charset=utf-8")
             self.wfile.write(json.dumps({"luc": luc}).encode("utf-8"))
+            return
+        if self.path == "/drive/cfg":
+            try:
+                cfg = ghi_drive_cfg(json.loads(body.decode("utf-8")))
+            except Exception as ex:
+                print("Lỗi lưu cấu hình Drive:", ex)
+                self._cors(400)
+                return
+            self._cors(200, "application/json; charset=utf-8")
+            self.wfile.write(json.dumps({"ok": True, "user": cfg["user"]}).encode("utf-8"))
+            return
+        if self.path == "/drive":
+            try:
+                res = goi_drive_proxy(json.loads(body.decode("utf-8")))
+            except Exception as ex:
+                res = {"ok": False, "err": str(ex)}
+            self._cors(200, "application/json; charset=utf-8")
+            self.wfile.write(json.dumps(res, ensure_ascii=False).encode("utf-8"))
             return
         if self.path == "/sync":
             try:
@@ -561,6 +783,7 @@ def vong_quet():
                 live["round"] = res.get("round")
                 live["level"] = res.get("level")
                 live["mo_khoa"] = res.get("mo_khoa") or []
+                live["streak"] = res.get("streak", 0)
                 live["quet_ms"] = round(ms)
                 if res["bought"]:
                     live["bought"].extend(res["bought"])
@@ -604,6 +827,7 @@ def main():
     if not (hk_s and hk_q and hk_o):
         print("Lưu ý: có phím tắt bị cửa sổ khác dùng, vẫn quét shop & nối web bình thường.")
     overlay.start()
+    threading.Thread(target=kiem_cap_nhat, daemon=True).start()
     threading.Thread(target=tu_dong, daemon=True).start()
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     threading.Thread(target=vong_quet, daemon=True).start()

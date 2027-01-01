@@ -113,11 +113,12 @@ class VienOverlay:
                     ax1, ay1, ax2, ay2 = x1 * sx, y1 * sy, x2 * sx, y2 * sy
                     cho = opt.get("cho")
                     if cho == "goc":
-                        tw = f10.measure(label) + 22
+                        tw = f10.measure(label) + 32
                         rx1 = max(4, min(ax1, sw - tw - 4))
                         ry1 = max(4, ay1)
                         canvas.create_rectangle(rx1, ry1, rx1 + tw, ry1 + 26, fill="#0b1220", outline=color, width=2)
-                        canvas.create_text(rx1 + 11, ry1 + 13, text=label, anchor="w", fill="#f8fafc", font=f10)
+                        canvas.create_oval(rx1 + 9, ry1 + 9, rx1 + 17, ry1 + 17, fill=color, outline="")
+                        canvas.create_text(rx1 + 23, ry1 + 13, text=label, anchor="w", fill="#f8fafc", font=f10)
                         continue
                     if cho == "bang":
                         dong = label.split("\n")

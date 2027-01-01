@@ -13,7 +13,33 @@ function saveJSON(key, val) {
 }
 
 // Tự dọn dữ liệu cũ trong localStorage khi đổi bộ đội hình
-const COMP_VER = "top7_21_tuche2";
+const COMP_VER = "top7_22_moi";
+const APP_VER = "2.2.0";
+// Đổi giao diện Sáng / Tối (lưu vào localStorage "tftTheme")
+(function () {
+  let th = "";
+  try { th = localStorage.getItem("tftTheme") || ""; } catch (_) {}
+  if (th === "dark" || th === "light") document.documentElement.dataset.theme = th;
+  const bt = document.getElementById("bTheme");
+  const isDark = () => {
+    const t = document.documentElement.dataset.theme;
+    return t ? t === "dark" : matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  };
+  const ve = () => {
+    if (!bt) return;
+    const d = isDark();
+    bt.textContent = d ? "☀" : "🌙";
+    bt.title = d ? "Đổi sang giao diện Sáng" : "Đổi sang giao diện Tối (dịu mắt ban đêm)";
+    bt.setAttribute("aria-pressed", d);
+  };
+  ve();
+  if (bt) bt.onclick = () => {
+    const nx = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = nx;
+    try { localStorage.setItem("tftTheme", nx); } catch (_) {}
+    ve();
+  };
+})();
 // Chỉ xóa khi BỘ BÀI đổi (thêm / bỏ / đổi thứ tự bài). Bản cập nhật lặt vặt thì GIỮ dữ liệu đang chơi:
 // trận 11/12/2026 người chơi bị mất hết ô đã tick 2 lần giữa trận vì tool được cập nhật lúc đang chơi.
 // Bài tự chế (custom.js) không tính vào đây: người chơi thêm / xóa bài của mình thì dữ liệu đang chơi vẫn còn.
@@ -474,7 +500,22 @@ function tempSub(n, u, onBoard, usedSubs) {
   };
 }
 
+function chonTuongToc(t, used) {
+  return Object.keys(HAVE).filter(u => HAVE[u] && COST[u] && !used.has(u) && (UTR[u] || []).includes(t))
+    .sort((a, b) => (HAVE[b] || 0) - (HAVE[a] || 0) || (COST[b] || 0) - (COST[a] || 0) || a.localeCompare(b))[0] || "";
+}
 function chip([name, stars, items, holdFor], node, onBoard, usedSubs) {
+  if (typeof laOToc === "function" && laOToc(name)) {
+    const t = tocCuaO(name), ten = (typeof TVI0 !== "undefined" && TVI0[t]) || t;
+    const img = `https://cdn.metatft.com/file/metatft/traits/tft19_${t.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+    const uCo = chonTuongToc(t, new Set([...onBoard, ...usedSubs]));
+    if (uCo) {
+      usedSubs.add(uCo);
+      const mk = HAVE[uCo] >= 2 ? ` <span class="okm s2">${HAVE[uCo]}★</span>` : ` <span class="okm">✓</span>`;
+      return `<div class="ch"><div class="st s1">bất kỳ</div><div class="nm hasf tog" style="--k:${KC[COST[uCo]]}" data-tog="${esc(uCo)}" data-tt="u:${esc(uCo)}" title="${esc(uCo)} (đáp ứng ô Bất kỳ ${ten})"><img class="fc" src="${face(uCo)}" alt="" ${FBI}>${esc(uCo)}${mk}</div><div class="it sub own"><span>đủ ${esc(ten)}</span></div></div>`;
+    }
+    return `<div class="ch"><div class="st s1">bất kỳ</div><div class="nm unk otoc" style="--k:#06b6d4" data-tt="t:${esc(t)}" title="Đặt bất kỳ tướng thuộc tộc ${esc(ten)} vào ô này"><img class="fc" src="${img}" alt="" ${FBI}>${esc(ten)}</div></div>`;
+  }
   const picked = pickedOf(name);
   const c = cost(picked || name);
   const borderCol = KC[c] || "#8a94a6";
@@ -501,7 +542,7 @@ function chip([name, stars, items, holdFor], node, onBoard, usedSubs) {
     : `<div class="st s1" title="1★ là đủ — KHÔNG cố đốt tiền roll 2★">1★ đủ</div>`;
   return `<div class="ch">
     ${starHtml}
-    <div class="nm${c ? "" : " unk"}${isAlt ? " alts" : ""}${single && COST[single] ? " hasf" : ""}${canTog ? " tog" : ""}${showMiss ? " miss" : ""}" style="--k:${borderCol}"${canTog ? ` data-tog="${esc(single)}" title="${esc(title)}"` : ""}>${faceImg}${label}</div>
+    <div class="nm${c ? "" : " unk"}${isAlt ? " alts" : ""}${single && COST[single] ? " hasf" : ""}${canTog ? " tog" : ""}${showMiss ? " miss" : ""}" style="--k:${borderCol}"${canTog ? ` data-tog="${esc(single)}" data-tt="u:${esc(single)}" title="${esc(title)}"` : ""}>${faceImg}${label}</div>
     ${lockTag(single || name)}${subTag}${itemIcons(single || name, items, holdFor)}
   </div>`;
 }
@@ -979,7 +1020,8 @@ function hexGridHtml(n) {
     const c = n.ch.find(q => q[0].includes(" / ") && split(q[0]).includes(raw));
     return c && split(c[0]).every(x => x === raw || !coTren.has(x)) ? c[0] : raw;
   };
-  const trenBan = new Set(hd.u.flatMap(x => { const o = oCua(x[2]), p = o.includes(" / ") ? pickedOf(o) : ""; return p && HAVE[p] ? [p] : split(o); }));
+  const trenBan = new Set(hd.u.flatMap(x => { if (typeof laOToc === "function" && laOToc(x[2])) return []; const o = oCua(x[2]), p = o.includes(" / ") ? pickedOf(o) : ""; return p && HAVE[p] ? [p] : split(o); }));
+  const usedToc = new Set(trenBan);
   hd.u.forEach(([r, c, raw]) => occ.set(r + "," + c, oCua(raw)));
   const sx = 50, sy = 41, pad = 6;
   const cells = [];
@@ -991,6 +1033,25 @@ function hexGridHtml(n) {
       const raw = occ.get(r + "," + c);
       if (!raw) {
         cells.push(`<div class="hx emp" style="left:${left}px;top:${top}px"></div>`);
+        continue;
+      }
+      if (typeof laOToc === "function" && laOToc(raw)) {
+        const t = tocCuaO(raw), ten = (typeof TVI0 !== "undefined" && TVI0[t]) || t;
+        const uCo = chonTuongToc(t, usedToc);
+        if (uCo) {
+          usedToc.add(uCo);
+          const sN = (typeof SHORT_NM !== "undefined" && SHORT_NM[uCo]) || uCo, st = HAVE[uCo] || 1;
+          cells.push(`<div class="hx occ tog" style="left:${left}px;top:${top}px;--k:${KC[COST[uCo]] || "#06b6d4"}" data-tog="${esc(uCo)}" data-tt="u:${esc(uCo)}" title="${esc(uCo)} đang đáp ứng ô Bất kỳ ${ten}">
+            <div class="hxf"><div class="hxi"><img src="${face(uCo)}" alt="${esc(uCo)}" ${FBI}><span class="hxn">${esc(sN)}</span></div></div>
+            <span class="hxst${st >= 2 ? " s2" : ""}">${st >= 2 ? st + "★" : "✓"}</span>
+          </div>`);
+        } else {
+          const img = `https://cdn.metatft.com/file/metatft/traits/tft19_${t.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+          cells.push(`<div class="hx occ otoc" style="left:${left}px;top:${top}px;--k:#06b6d4" data-tt="t:${esc(t)}" title="Đặt bất kỳ tướng thuộc tộc ${esc(ten)} vào ô này">
+            <div class="hxf"><div class="hxi otoc-i"><img src="${img}" alt="${esc(ten)}" ${FBI}><span class="hxn">${esc(ten)}</span></div></div>
+            <span class="hxst otoc-b">bất kỳ</span>
+          </div>`);
+        }
         continue;
       }
       const sm = typeof SUMMON !== "undefined" && SUMMON[raw];
@@ -1022,19 +1083,19 @@ function hexGridHtml(n) {
       const t0 = !sw && !st ? tam.get(u) : null;
       const t = t0 && !trenBan.has(t0) ? t0 : null;     // tướng đã có ô riêng trên bàn này thì không vẽ thêm lần nữa ở ô "tạm"
       let itHtml = its.length
-        ? `<div class="hxits">${its.map(([f, v]) => `<img src="${CDNI("items/" + f)}" alt="${esc(v)}" title="${esc(v)}" ${FBI}>`).join("")}</div>`
+        ? `<div class="hxits">${its.map(([f, v]) => `<img src="${CDNI("items/" + f)}" alt="${esc(v)}" data-tt="i:${esc(f)}" ${FBI}>`).join("")}</div>`
         : "";
       if (coDo) {
         const dang = (coDo.get(t || u) || []).slice(0, 3);
         const thieu = its.filter(([f]) => !dang.includes(f)).slice(0, Math.max(0, 3 - dang.length));
         itHtml = dang.length || thieu.length
-          ? `<div class="hxits">${dang.map(f => `<img class="co" src="${CDNI("items/" + f)}" alt="" title="${esc(tenDo(f))} (đang cầm)" ${FBI}>`).join("")}${thieu.map(([f, v]) => `<img class="thieu" src="${CDNI("items/" + f)}" alt="" title="${esc(v)} (chưa có)" ${FBI}>`).join("")}</div>`
+          ? `<div class="hxits">${dang.map(f => `<img class="co" src="${CDNI("items/" + f)}" alt="" data-tt="i:${esc(f)}" ${FBI}>`).join("")}${thieu.map(([f, v]) => `<img class="thieu" src="${CDNI("items/" + f)}" alt="" data-tt="i:${esc(f)}" ${FBI}>`).join("")}</div>`
           : "";
       }
       if (t) {
         // Bấm vẫn là đánh dấu ĐÃ MUA tướng chính (u); tướng tạm (t) đã có sẵn nên không cần bấm
         const tN = (typeof SHORT_NM !== "undefined" && SHORT_NM[t]) || t;
-        cells.push(`<div class="hx occ tog tam" style="left:${left}px;top:${top}px;--k:${KC[COST[t]] || "#8a94a6"}" data-tog="${esc(u)}" title="${esc(`${t} đứng TẠM ở ô của ${u} (chưa có ${u}). Mua được ${u} thì đặt vào ô này, bán ${t}. Bấm khi đã mua ${u}.`)}">
+        cells.push(`<div class="hx occ tog tam" style="left:${left}px;top:${top}px;--k:${KC[COST[t]] || "#8a94a6"}" data-tog="${esc(u)}" data-tt="u:${esc(t)}" title="${esc(`${t} đứng TẠM ở ô của ${u} (chưa có ${u}). Mua được ${u} thì đặt vào ô này, bán ${t}. Bấm khi đã mua ${u}.`)}">
           <div class="hxf"><div class="hxi"><img src="${face(t)}" alt="${esc(t)}" ${FBI}><span class="hxn">${esc(tN)}</span></div></div>
           <span class="hxst tam">tạm</span>${itHtml}
         </div>`);
@@ -1043,20 +1104,40 @@ function hexGridHtml(n) {
       const khoaCua = hd.thay && hd.thay.get(u);                          // đang đứng thay tướng chưa mở khóa
       if (khoaCua) {
         const bd = st >= 2 ? `<b>${st}★</b>` : st === 1 ? "<b>✓</b>" : "";
-        cells.push(`<div class="hx occ tog thk${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${col}" data-tog="${esc(u)}" title="${esc(`${u} đứng thay ${khoaCua} (chưa mở khóa). Mở được ${khoaCua} thì đổi vào. Bấm để đánh dấu đã có ${u}.`)}">
+        cells.push(`<div class="hx occ tog thk${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${col}" data-tog="${esc(u)}" data-tt="u:${esc(u)}" title="${esc(`${u} đứng thay ${khoaCua} (chưa mở khóa). Mở được ${khoaCua} thì đổi vào. Bấm để đánh dấu đã có ${u}.`)}">
           <div class="hxf"><div class="hxi"><img src="${face(u)}" alt="${esc(u)}" ${FBI}><span class="hxn">${esc(sName)}</span></div></div>
           <span class="hxst thk">${bd}🔒<img src="${face(khoaCua)}" alt="${esc(khoaCua)}" ${FBI}></span>${itHtml}
         </div>`);
         continue;
       }
       const tip = `${u}${sw ? ` (thay sớm cho ${picked})` : ""} · ${COST[u]}v (${st >= 2 ? `đã ${st}★ — bấm ${st === 2 && can3(u) ? "đánh dấu 3★" : "bỏ"}` : st === 1 ? "1★ — bấm lên 2★" : "chưa có — bấm đánh dấu"})`;
-      cells.push(`<div class="hx occ tog${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${col}" data-tog="${esc(u)}" title="${esc(tip)}">
+      cells.push(`<div class="hx occ tog${st ? "" : " miss"}" style="left:${left}px;top:${top}px;--k:${col}" data-tog="${esc(u)}" data-tt="u:${esc(u)}" title="${esc(tip)}">
         <div class="hxf"><div class="hxi"><img src="${face(u)}" alt="${esc(u)}" ${FBI}><span class="hxn">${esc(sName)}</span></div></div>
         ${badge}${itHtml}
       </div>`);
     }
   }
   return `<div class="hgrid">${cells.join("")}</div>`;
+}
+
+function hexTraitsHtml(n, hd) {
+  if (typeof demToc !== "function" || typeof mocToc !== "function") return "";
+  const us = hd.u.map(x => (typeof laOToc === "function" && laOToc(x[2])) ? x[2] : (pickedOf(x[2]) || split(x[2])[0])).filter(u => COST[u] || (typeof laOToc === "function" && laOToc(u)));
+  if (!us.length) return "";
+  const anT = (typeof BAI_TC !== "undefined" && BAI_TC[n.b] && BAI_TC[n.b].anT) || {};
+  const d = demToc(us, anT);
+  const ds = Object.keys(d).map(t => {
+    const m = mocToc(t), v = d[t], dat = m.filter(x => x <= v).pop() || 0, ke = m.find(x => x > v) || 0;
+    return { t, m, v, dat, ke };
+  }).filter(x => x.dat).sort((a, b) => b.m.indexOf(b.dat) - a.m.indexOf(a.dat) || b.v - a.v);
+  if (!ds.length) return "";
+  const btr = esc(us.join(","));
+  const ten = t => (typeof TVI0 !== "undefined" && TVI0[t]) || t;
+  const img = t => `https://cdn.metatft.com/file/metatft/traits/tft19_${t.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+  return `<div class="hxtr" data-btr="${btr}">${ds.map(x => {
+    const lv = x.m.length === 1 ? 3 : !x.ke ? 3 : x.m.indexOf(x.dat) ? 2 : 1;
+    return `<span class="t${lv}" data-tt="t:${esc(x.t)}" data-btr="${btr}"><i><img src="${img(x.t)}" alt="" ${FBI}></i><b>${x.v}</b>${esc(ten(x.t))}</span>`;
+  }).join("")}</div>`;
 }
 
 function hexBoxHtml(n) {
@@ -1075,6 +1156,7 @@ function hexBoxHtml(n) {
   return `<h3>Xếp đội hình · ${esc(curR.l)} <small>Hàng 1 trên · Hàng 4 dưới</small></h3>
     ${hexTabsHtml(n, hd)}
     ${hexGridHtml(n)}
+    ${hexTraitsHtml(n, hd)}
     ${moKhoaHtml(n, hd)}
     ${hd.tip ? `<div class="hxtip">${esc(hd.tip)}</div>` : ""}
     ${typeof tipTocHtml === "function" ? tipTocHtml(hd.u.flatMap(x => split(x[2]).slice(0, 1))) : ""}

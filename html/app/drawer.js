@@ -1,12 +1,128 @@
+// ===== Nhật ký phiên bản (hiện 1 lần mỗi khi có bản mới) =====
+const CHANGELOG = [
+  {
+    ver: "2.2.0",
+    ngay: "01/01/2027",
+    tieuDe: "Thông báo bản mới, Lịch sử phân tích trận, Giao diện Tối & Máy quét thông minh hơn",
+    muc: [
+      ["✨", "Báo thay đổi 1 lần khi lên bản mới", "Mỗi khi có phiên bản mới (hoặc phát hiện bản cài mới trên GitHub), tool hiện tóm tắt thay đổi đúng 1 lần; bấm Đã hiểu là không làm phiền lại."],
+      ["🏷", "Điền ô \"Bất kỳ tướng thuộc tộc/hệ\" thẳng lên bàn cờ", "Trong ➕ Bài của tôi, bấm vào bất kỳ tướng nào (vd: Camille) → bấm 🏷 Đổi thành tộc bất kỳ (hoặc bấm 🏷 + Thả ô Bất kỳ tộc…) để đặt 1 ô nhận mọi tướng thuộc tộc đó, tự tính tộc và tự khoanh shop!"],
+      ["☁", "Đồng bộ bài tự chế qua Google Drive", "Vào ➕ Bài của tôi → ☁ Đồng bộ Drive: đăng nhập nhanh bằng Mã đăng nhập + Mật khẩu, tự đồng bộ 2 chiều giữa máy tính, laptop và điện thoại trên chính Drive của bạn!"],
+      ["📊", "Trung tâm Lịch sử & Chấm điểm sau trận", "Bấm 📊 Lịch sử trên thanh công cụ để xem Hạng TB, % Top 4, thống kê từng bài, biểu đồ Máu & Vàng theo vòng và nhận xét sai sót sau mỗi trận!"],
+      ["🌙", "Giao diện Tối / Sáng (Dark Mode)", "Bấm nút 🌙 trên thanh trên cùng để chuyển sang giao diện tối dịu mắt khi chơi ban đêm trên màn 1920×1080."],
+      ["🧩", "Dải Tộc kích hoạt + Rê chuột soi chiêu toàn trang", "Mỗi bàn cờ lục giác trên cây chính nay hiện luôn dải tộc đang bật; rê chuột vào bất kỳ tướng, đồ, tộc hay lõi nào ở đâu cũng hiện chỉ số & chiêu!"],
+      ["🎓", "Tân thủ & Cao thủ nâng cấp", "Tân thủ thêm nhận diện vòng Quái / Đi chợ / Lõi + từ điển thuật ngữ A→Z; Cao thủ tính luôn xác suất roll đủ 1 / 2 / 3 bản theo vàng thật."],
+      ["🔍", "Máy quét phát hiện shop ra Đôi, Vòng quái & Chuỗi thắng/thua", "Shop ra 2 bản cùng tướng giúp lên sao báo ngay ⚡ LÊN 2★ NGAY! (×2); HUD góc trái hiện chuỗi thắng 🔥 / thua ❄, vòng quái 👾 và cảnh báo tụt máu sâu."],
+    ],
+  },
+  {
+    ver: "2.1.0",
+    ngay: "01/01/2027",
+    tieuDe: "Nâng cấp toàn diện Bài của tôi, Tân thủ ↔ Cao thủ & Bộ cài Windows .exe",
+    muc: [
+      ["🎯", "Tự điền thông minh & Đội dự phòng", "Tick ★ tộc chơi chính để tự điền tướng lợi đội nhất; hỗ trợ 🛡 Đội dự phòng (đặc biệt Cấp 6 chưa ra 4v) và ô ⇄ 1 trong 2 tướng (A / B)."],
+      ["📊", "% ra tướng & Số liệu live Patch 19.2b", "Hiện tỉ lệ 1v–5v ở từng cấp, chuẩn hóa toàn bộ chỉ số (0 dấu ?), chỉ số tướng gọn dạng icon SVG."],
+      ["⚔", "4 vai trò, nhiều bộ đồ ưu tiên, linh kiện & đồ cần né", "Hỗ trợ Chủ lực / Phụ / Tank chính / Tank phụ, Bộ 1/2/3 + gắn đồ trùng, 🧩 Tổng hợp linh kiện, 🚫 Đồ cần né và lọc tướng theo hiệu ứng."],
+      ["🚀", "Launcher 1 chạm & File cài .exe", "Icon mới, khởi động bằng TFT Coach.exe (Desktop / Start Menu) và bộ cài Windows dễ cài, dễ gỡ."],
+    ],
+  },
+];
+
+function semGt(a, b) {
+  const p = s => String(s || "").replace(/^v/i, "").split(".").map(x => parseInt(x, 10) || 0);
+  const x = p(a), y = p(b);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+}
+
+let _wnEl = null;
+function dongBanMoi(luuKey, luuVal) {
+  if (_wnEl) { _wnEl.remove(); _wnEl = null; }
+  if (luuKey && luuVal) { try { localStorage.setItem(luuKey, luuVal); } catch (_) {} }
+}
+
+function moBanMoi(opts) {
+  const o = opts || {};
+  const remote = o.remote || null;
+  const ver = typeof APP_VER !== "undefined" ? APP_VER : CHANGELOG[0].ver;
+  const prev = o.prev || "";
+  const luuKey = remote ? "tftSeenRemoteVer" : "tftSeenVer";
+  const luuVal = remote ? remote.ver : ver;
+  if (_wnEl) _wnEl.remove();
+  const el = document.createElement("div");
+  el.className = "wn-bg";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  if (remote) el.dataset.rver = remote.ver;
+  el.setAttribute("aria-label", remote ? `Có bản cập nhật mới v${remote.ver}` : `Có gì mới ở TFT Coach v${ver}`);
+  let body = "";
+  if (remote) {
+    const lines = String(remote.body || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 14);
+    body = `<div class="wn-hd"><span class="wn-tag rem">🚀 BẢN MỚI TRÊN GITHUB</span><h2>${esc(remote.title || ("TFT Coach v" + remote.ver))}</h2><small>Bạn đang dùng v${esc(ver)} · Đã có bản v${esc(remote.ver)}</small></div>
+      <div class="wn-list">${lines.length ? lines.map(l => `<p class="wn-rm">${esc(l.replace(/^#+\s*/, "").replace(/\*\*/g, ""))}</p>`).join("") : `<p class="wn-rm">Bản cập nhật mới đã sẵn sàng trên GitHub Releases.</p>`}</div>
+      <div class="wn-ft">
+        ${remote.exe_url ? `<a class="wn-go" href="${esc(remote.exe_url)}" target="_blank" rel="noopener">⬇ Tải bản cài mới (.exe)</a>` : ""}
+        ${remote.url ? `<a class="wn-sec" href="${esc(remote.url)}" target="_blank" rel="noopener">Xem chi tiết trên GitHub ↗</a>` : ""}
+        <button type="button" class="wn-ok" data-wnok="1">✓ Đã đọc</button>
+      </div>`;
+  } else {
+    const moi = prev ? CHANGELOG.filter(c => semGt(c.ver, prev)) : [CHANGELOG[0]];
+    const show = moi.length ? moi : [CHANGELOG[0]];
+    const cu = CHANGELOG.filter(c => !show.includes(c));
+    const renderVer = c => `<div class="wn-secb"><div class="wn-vh"><b>v${esc(c.ver)}</b><span>${esc(c.tieuDe)}</span><small>${esc(c.ngay)}</small></div>
+      <ul>${c.muc.map(([ic, ten, ct]) => `<li><i>${ic}</i><div><b>${esc(ten)}</b><span>${esc(ct)}</span></div></li>`).join("")}</ul></div>`;
+    body = `<div class="wn-hd"><span class="wn-tag">✨ CÓ GÌ MỚI · v${esc(ver)}</span><h2>TFT Coach vừa được nâng cấp!</h2><small>Thông báo này chỉ hiện 1 lần cho phiên bản v${esc(ver)} (mở lại bất kỳ lúc nào trong ? Hướng dẫn)</small></div>
+      <div class="wn-list">${show.map(renderVer).join("")}${cu.length ? `<details class="wn-cu"><summary>Xem thay đổi các bản trước (${cu.length})</summary>${cu.map(renderVer).join("")}</details>` : ""}</div>
+      <div class="wn-ft"><button type="button" class="wn-ok" data-wnok="1">✓ Đã hiểu, vào chơi luôn!</button></div>`;
+  }
+  el.innerHTML = `<div class="wn-box"><button type="button" class="wn-x" data-wnok="1" aria-label="Đóng">✕</button>${body}</div>`;
+  el.addEventListener("click", e => {
+    if (e.target === el || e.target.closest("[data-wnok]")) dongBanMoi(luuKey, luuVal);
+  });
+  document.body.appendChild(el);
+  _wnEl = el;
+}
+
+function kiemBanMoi() {
+  const ver = typeof APP_VER !== "undefined" ? APP_VER : CHANGELOG[0].ver;
+  let prev = "";
+  try { prev = localStorage.getItem("tftSeenVer") || ""; } catch (_) {}
+  if (prev === ver) return;
+  // Không đè lên khi đang mở màn hình Bài của tôi
+  if (typeof bld !== "undefined" && !bld.hidden) return;
+  moBanMoi({ prev });
+}
+
+function hienCapNhatXa(u) {
+  if (!u || !u.ver) return;
+  const ver = typeof APP_VER !== "undefined" ? APP_VER : CHANGELOG[0].ver;
+  if (!semGt(u.ver, ver)) return;
+  let da = "";
+  try { da = localStorage.getItem("tftSeenRemoteVer") || ""; } catch (_) {}
+  if (da === u.ver || _wnEl) return;
+  moBanMoi({ remote: u });
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && _wnEl) {
+    const isRem = !!_wnEl.querySelector(".wn-tag.rem");
+    const ver = typeof APP_VER !== "undefined" ? APP_VER : CHANGELOG[0].ver;
+    dongBanMoi(isRem ? "tftSeenRemoteVer" : "tftSeenVer", isRem ? (_wnEl.dataset.rver || ver) : ver);
+  }
+});
+setTimeout(kiemBanMoi, 260);
+
 // ===== Ngăn kéo Chọn Lõi, Hướng dẫn người mới / cao thủ & Hộp Bắt đầu trận =====
 var HTAB = null;
 
 function helpHtml() {
   const tab = HTAB || (typeof CHE_DO !== "undefined" && CHE_DO === "pro" ? "pro" : "moi");
+  const ver = typeof APP_VER !== "undefined" ? APP_VER : "2.2.0";
   const tabs = `<div class="htabs">
     <button type="button" data-htab="moi" aria-pressed="${tab === "moi"}">🎓 Mới chơi TFT (từ số 0)</button>
     <button type="button" data-htab="tool" aria-pressed="${tab === "tool"}">🎯 Dùng TFT Coach</button>
     <button type="button" data-htab="pro" aria-pressed="${tab === "pro"}">⚔ Cẩm nang Cao thủ</button>
+    <button type="button" data-wnopen="1" title="Xem lại nhật ký thay đổi phiên bản">✨ v${esc(ver)}</button>
   </div>`;
   const bangTiLe = typeof SHOP_ODDS !== "undefined" ? `<table class="htbl"><thead><tr><th>Cấp</th><th>1v</th><th>2v</th><th>3v</th><th>4v</th><th>5v</th></tr></thead><tbody>${SHOP_ODDS.map((o, i) => `<tr><td><b>Cấp ${i + 3}</b></td>${o.map(v => `<td>${v ? v + "%" : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
 
@@ -45,6 +161,17 @@ ${bangTiLe}</div>
 <li><b>Bước 1:</b> Bật nút <b>🎓 Tân thủ</b> trên thanh trên cùng → đầu <b>Bảng theo dõi</b> sẽ hiện khung xanh <b>"Hướng dẫn từng bước"</b> chỉ bạn làm gì ngay vòng này.</li>
 <li><b>Bước 2:</b> Đầu trận chưa cần chốt bài: cứ mua tướng theo khung <b>★ MUA</b> mà tool khoanh trên màn hình game để giữ máu.</li>
 <li><b>Bước 3:</b> Sau vòng <b>2-4</b> (hoặc khi ra lõi mở bài), bấm chốt bài tool gợi ý → từ đó cứ xếp đúng bàn cờ lục giác bên phải, ghép đồ theo bảng và bấm <b>Mua XP / Roll</b> đúng lúc tool khoanh khung!</li>
+</ul></div>
+<div class="help-card"><b>7. 📖 Từ điển nhanh các thuật ngữ hay gặp</b>
+<ul>
+<li><b>Lợi tức (Lãi):</b> Tiền thưởng cuối mỗi vòng — giữ 50v được tối đa +5v/vòng.</li>
+<li><b>Roll (Đổi lại):</b> Tốn 2v làm mới 5 ô cửa hàng để tìm tướng cần.</li>
+<li><b>Fast 8 / Fast 9:</b> Ít roll đầu trận, tích tiền đẩy nhanh lên Cấp 8–9 tìm tướng 4–5 vàng gánh đội.</li>
+<li><b>Reroll:</b> Ở lại cấp thấp (5–6–7) dùng tiền dư trên 50v roll tướng 1–3 vàng lên 3★.</li>
+<li><b>Chủ lực (Carry) / Đỡ đòn (Tank):</b> Con gây sát thương chính (đứng sau) và con chịu đòn chính (đứng hàng 1).</li>
+<li><b>Slam đồ:</b> Ghép đồ sớm để thắng giao tranh giữ máu thay vì ôm mảnh chờ quá lâu.</li>
+<li><b>Cầm hộ đồ:</b> Cho tướng rẻ mang đồ của chủ lực trước, sau mua được chủ lực thì bán tướng rẻ đi để chuyển đồ.</li>
+<li><b>Bể tướng:</b> Tổng số bản mỗi tướng dùng chung cả 8 nhà — nhiều nhà tranh cùng 1 con sẽ khó roll ra hơn.</li>
 </ul></div>`;
 
   if (tab === "pro") return tabs + `
@@ -222,6 +349,7 @@ document.getElementById("drx").onclick = closeDr;
 dr.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.wnopen) { moBanMoi({}); return; }
   if (b.dataset.htab) { HTAB = b.dataset.htab; drb.innerHTML = helpHtml(); dr.scrollTop = 0; return; }
   if (b.dataset.lk !== undefined) {
     if (b.dataset.lk) EARLY.lk = b.dataset.lk; else delete EARLY.lk;

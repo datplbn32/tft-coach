@@ -1,7 +1,7 @@
 // ===== Trang "Bài của tôi": người chơi tự xếp bài bằng cách bấm hình =====
 // Bấm tướng ở lưới = thả vào bàn (tool chọn chỗ hợp vai) · bấm con trên bàn = chọn (đổi sao, 1 trong 2 tướng, đồ, vai) · bấm ô khác = chuyển chỗ.
 // Lưu xong trang tải lại, custom.js đổ bài vào các bảng như bài có sẵn. Bài đang xếp dở nằm ở localStorage "tftBaiNhap".
-const BLD = { b: null, cap: 5, dp: false, chon: "", chonPhu: false, boDo: 0, gia: 0, toc: "", hieu: "", loc: {}, xoa: "", bao: "", vai: "", mucLoi: false, mucNe: false, mucTc: false };
+const BLD = { b: null, cap: 5, dp: false, chon: "", chonPos: "", chonPhu: false, chonToc: false, moThaToc: false, boDo: 0, gia: 0, toc: "", hieu: "", loc: {}, xoa: "", bao: "", vai: "", mucLoi: false, mucNe: false, mucTc: false };
 const NHAP_KEY = "tftBaiNhap";
 const bld = document.createElement("div");
 bld.id = "bld"; bld.hidden = true;
@@ -77,7 +77,9 @@ function dsHtml() {
   const san = Object.keys(BR).filter(k => !BAI_TC[k]);
   const tong = Object.keys(BR).length, day = BAI.bai.length >= BAI_MAX, dg = docNhap();
   const doDang = dg ? `<div class="bthe do3" style="--c:${dg.mau}"><b>Đang xếp dở: ${esc(dg.ten || "chưa đặt tên")}</b>${matBai(cuoiBai(dg))}<div class="bnut"><button type="button" class="chinh" data-bx="tiep">Xếp tiếp</button><button type="button" data-bx="boNhap">Bỏ bài dở</button></div></div>` : "";
-  return `<div class="bhd"><b>Bài của tôi</b><button type="button" class="bdong" data-bx="dong">Đóng ✕</button></div>
+  const drvOn = typeof drvDaLogin === "function" && drvDaLogin();
+  const drvBtn = `<button type="button" class="${drvOn ? "bdrv on" : "bdrv"}" data-bx="drive" title="Đồng bộ bài tự chế qua Google Drive bằng Mã đăng nhập + Mật khẩu">${drvOn ? `☁ Drive: ${esc(DRV.user)}` : "☁ Đồng bộ Drive"}</button>`;
+  return `<div class="bhd"><b>Bài của tôi</b>${drvBtn}<button type="button" class="bdong" data-bx="dong">Đóng ✕</button></div>
   <div class="bcuon"><div class="bds">${BLD.bao ? `<p class="bbao" role="status">${esc(BLD.bao)}</p>` : ""}
     ${doDang}${the}
     ${day ? `<p class="bbao">Đã đủ ${BAI_MAX} bài. Xóa bớt rồi mới thêm được.</p>` : `<button type="button" class="bmoi" data-bx="moi">➕ Xếp bài mới từ đầu</button>`}
@@ -94,15 +96,31 @@ const setCapNay = l => { if (BLD.dp) dpObj().u = l; else BLD.b.cap[BLD.cap].u = 
 function banDang(dien) {
   return BLD.dp ? dienDuPhong(BLD.b, BLD.cap, dien) : dien[BLD.cap];
 }
+function oChon() {
+  const l = capNay();
+  if (BLD.chonPos) {
+    const [r, c] = BLD.chonPos.split(",").map(Number);
+    const f = l.find(q => q[0] === r && q[1] === c);
+    if (f) return f;
+  }
+  return BLD.chon ? l.find(q => tenChinh(q[2]) === BLD.chon) : null;
+}
 function banHtml(us) {
-  const { carry, tank, carry2, tank2 } = BLD.ch, o = [];
+  const { carry, tank, carry2, tank2 } = BLD.ch, o = [], selX = oChon();
   for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
     const x = us.find(q => q[0] === r && q[1] === c), st = `left:${6 + c * 50 + (r % 2 ? 25 : 0)}px;top:${6 + r * 41}px`;
     if (!x) { o.push(`<button type="button" class="hx emp" style="${st}" data-bo="${r},${c}" aria-label="Ô trống hàng ${r + 1} cột ${c + 1}"></button>`); continue; }
-    const [, , raw, s, tu] = x, u = tenChinh(raw), u2 = tenPhu(raw);
+    const [, , raw, s, tu] = x;
+    const isSel = selX && !tu && selX[0] === r && selX[1] === c;
+    if (laOToc(raw)) {
+      const t = tocCuaO(raw);
+      o.push(`<button type="button" class="hx occ otoc${isSel ? " bchon" : ""}" style="${st};--k:#06b6d4" data-bo="${r},${c}" data-tt="t:${esc(t)}" aria-label="Bất kỳ tướng tộc ${esc(bTen(t))}"><span class="hxf"><span class="hxi otoc-i">${bAnh(t)}<span class="hxn">${esc(bTen(t))}</span></span></span><span class="hxst otoc-b">bất kỳ</span></button>`);
+      continue;
+    }
+    const u = tenChinh(raw), u2 = tenPhu(raw);
     const vai = u === carry ? "⭐" : u === tank ? "🛡" : u === carry2 ? "☆" : u === tank2 ? "🛡₂" : "";
     const its = [...(BLD.b.doc[u] || []), ...((BLD.b.anT || {})[u] || [])];
-    o.push(`<button type="button" class="hx occ${tu ? " btu" : ""}${BLD.chon === u ? " bchon" : ""}" style="${st};--k:${KC[COST[u]]}" data-bo="${r},${c}" data-tt="u:${esc(u)}" aria-label="${esc(raw)} ${s} sao${tu ? ", tool tự điền" : ""}"><span class="hxf"><span class="hxi"><img src="${face(u)}" alt="" ${FBI}><span class="hxn">${esc(SHORT_NM[u] || u)}</span></span></span>
+    o.push(`<button type="button" class="hx occ${tu ? " btu" : ""}${isSel ? " bchon" : ""}" style="${st};--k:${KC[COST[u]]}" data-bo="${r},${c}" data-tt="u:${esc(u)}" aria-label="${esc(raw)} ${s} sao${tu ? ", tool tự điền" : ""}"><span class="hxf"><span class="hxi"><img src="${face(u)}" alt="" ${FBI}><span class="hxn">${esc(SHORT_NM[u] || u)}</span></span></span>
       ${u2 ? `<span class="hxalt" style="--k2:${KC[COST[u2]]}" title="1 trong 2 tướng: ${esc(u)} hoặc ${esc(u2)}"><img src="${face(u2)}" alt="" ${FBI}></span>` : ""}
       <span class="hxst${s >= 2 ? " s2" : ""}">${vai}${tu ? "?" : s + "★"}</span>${its.length ? `<span class="hxits">${its.map(f => `<img src="${CDNI("items/" + f)}" alt="" ${FBI}>`).join("")}</span>` : ""}</button>`);
   }
@@ -195,7 +213,7 @@ const ttChiSo = (s, p) => {
   ];
   return `<div class="ttst">${o.map(([k, t, v]) => `<span title="${t}">${ST_IC[k]}<b>${v}</b></span>`).join("")}</div>`;
 };
-function ttHtml(ma) {
+function ttHtml(ma, el) {
   const n = ma.slice(2);
   if (ma[0] === "l") {
     const v = INFOL[n], a = AUG.find(x => x.n === n), gd = augGd(n);
@@ -209,10 +227,14 @@ function ttHtml(ma) {
       ${v.g.length ? `<p class="ttg">${v.g.map(m => `<span>${hinh(m)}${esc(INFOM[m] || "")}</span>`).join("<b>+</b>")}</p>` : ""}`;
   }
   if (ma[0] === "t") {
-    const v = INFOT[n] || { t: bTen(n), m: "" }, co = new Set(cuaToi(banDang(dienBai(BLD.b))).map(tenChinh)), so = demToc([...co], BLD.b.anT)[n] || 0, moc = v.b || [];
+    const v = INFOT[n] || { t: bTen(n), m: "" };
+    const btr = !BLD.b && el ? (el.dataset.btr || (el.closest("[data-btr]") || {}).dataset?.btr || "") : "";
+    const coList = BLD.b ? cuaToi(banDang(dienBai(BLD.b))).map(tenChinh) : (btr ? btr.split(",").filter(Boolean) : Object.keys(HAVE).filter(u => HAVE[u]));
+    const anT = BLD.b ? BLD.b.anT : ((typeof BAI_TC !== "undefined" && BAI_TC[sel] && BAI_TC[sel].anT) || {});
+    const co = new Set(coList), so = demToc([...co], anT)[n] || 0, moc = v.b || [];
     const dat = moc.map(x => x[0]).filter(x => x <= so).pop();
-    const us = Object.keys(COST).filter(u => (UTR[u] || []).includes(n) || (co.has(u) && ((BLD.b.anT || {})[u] || []).some(f => ANTOC[f] === n))).sort((a, b) => COST[a] - COST[b] || a.localeCompare(b));
-    return `<div class="tth"><i>${bAnh(n)}</i><b>${esc(bTen(n))}</b><small>đang có ${so}</small></div>${v.m ? `<p>${ttDong(v.m)}</p>` : ""}
+    const us = Object.keys(COST).filter(u => (UTR[u] || []).includes(n) || (co.has(u) && ((anT || {})[u] || []).some(f => ANTOC[f] === n))).sort((a, b) => COST[a] - COST[b] || a.localeCompare(b));
+    return `<div class="tth"><i>${bAnh(n)}</i><b>${esc(bTen(n))}</b><small>${btr ? "trên bàn: " : "đang có "}${so}</small></div>${v.m ? `<p>${ttDong(v.m)}</p>` : ""}
       ${moc.length ? `<ul>${moc.map(([m, c]) => `<li class="${m === dat ? "on" : ""}"><b>${m}</b><span>${ttDong(c)}</span></li>`).join("")}</ul>` : ""}${ttHoi(v.m + " " + moc.map(x => x[1]).join(" "))}
       <div class="ttu">${us.map(u => `<span class="${co.has(u) ? "on" : ""}" style="--k:${KC[COST[u]]}"><img src="${face(u)}" alt="" ${FBI}><small>${esc(SHORT_NM[u] || u)}</small></span>`).join("")}</div>`;
   }
@@ -223,12 +245,12 @@ function ttHtml(ma) {
     ${v ? `<h4>${esc(v.c)}</h4><p>${ttSo(v.m)}</p>${ttChu(v.m)}${ttHoi(v.m)}${ttChiSo(s, p)}` : ""}
     ${MO_TUONG[n] ? `<p class="ttk">🔒 ${esc(MO_TUONG[n].t)}</p>` : ""}`;
 }
-let ttEl = null, ttCho = 0, ttGiu = false;
-function ttAn() { clearTimeout(ttCho); if (ttEl) ttEl.style.display = "none"; }
+let ttEl = null, ttCho = 0, ttGiu = false, ttCur = null;
+function ttAn() { clearTimeout(ttCho); ttCur = null; if (ttEl) ttEl.style.display = "none"; }
 function ttHien(el) {
-  if (!el.isConnected || (!BLD.b && el.dataset.tt[0] !== "l")) return;
+  if (!el.isConnected || typeof INFOU === "undefined") return;
   if (!ttEl) { ttEl = document.createElement("div"); ttEl.id = "ttbox"; ttEl.setAttribute("role", "tooltip"); document.body.appendChild(ttEl); }
-  ttEl.innerHTML = ttHtml(el.dataset.tt); ttEl.style.width = ""; ttEl.style.display = "block";
+  ttEl.innerHTML = ttHtml(el.dataset.tt, el); ttEl.style.width = ""; ttEl.style.display = "block";
   if (ttEl.scrollHeight > innerHeight * .55) ttEl.style.width = "500px";
   const r = el.getBoundingClientRect(), w = ttEl.offsetWidth, h = ttEl.offsetHeight, W = innerWidth, H = innerHeight, g = 8;
   const kep = (v, m) => Math.max(g, Math.min(v, m - g));
@@ -240,7 +262,7 @@ function ttHien(el) {
 }
 {
   const o = e => e.target.closest && e.target.closest("[data-tt]");
-  document.addEventListener("pointerover", e => { if (e.pointerType === "touch") return; const el = o(e); ttAn(); if (el) ttCho = setTimeout(() => ttHien(el), 180); });
+  document.addEventListener("pointerover", e => { if (e.pointerType === "touch") return; const el = o(e); if (el === ttCur) return; ttAn(); if (el) { ttCur = el; ttCho = setTimeout(() => ttHien(el), 180); } });
   document.addEventListener("pointerdown", e => { ttAn(); ttGiu = false; const el = e.pointerType === "touch" && o(e); if (el) ttCho = setTimeout(() => { ttGiu = true; ttHien(el); }, 450); });
   ["pointerup", "pointercancel"].forEach(k => document.addEventListener(k, e => { if (e.pointerType === "touch") ttAn(); }));
   document.addEventListener("click", e => { if (ttGiu) { ttGiu = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
@@ -267,10 +289,19 @@ function luuBoDo(u, bo, ds) {
   while (sets.length && !sets[sets.length - 1].length) sets.pop();
   if (sets.length) d2[u] = sets; else delete d2[u];
 }
-// Bảng của con đang chọn
+// Bảng của con (hoặc ô "Bất kỳ tộc") đang chọn
 function conHtml() {
-  const u = BLD.chon, x = capNay().find(q => tenChinh(q[2]) === u);
-  if (!u || !x) return `<p class="bgoi">Bấm một con trên bàn để đổi sao, chọn 1 trong 2 tướng, gắn nhiều bộ đồ, chọn chủ lực / tank chính phụ. Chọn rồi bấm ô khác để chuyển chỗ.</p>`;
+  const x = oChon();
+  if (!x) return `<p class="bgoi">Bấm một ô trên bàn để đổi sao, chọn <b>1 trong 2 tướng</b>, đổi thành <b>🏷 bất kỳ tướng tộc hệ nào</b>, gắn nhiều bộ đồ, chọn chủ lực / tank. Chọn rồi bấm ô khác để chuyển chỗ.</p>`;
+  const allT = [...Object.keys(TBP)].sort((a, b) => bTen(a).localeCompare(bTen(b), "vi"));
+  if (laOToc(x[2])) {
+    const t = tocCuaO(x[2]);
+    return `<div class="bcon" style="--k:#06b6d4"><div class="bcon1"><span class="bcon-ti" data-tt="t:${esc(t)}">${bAnh(t)}</span><b>🏷 Bất kỳ tướng ${esc(bTen(t))}</b>
+      <button type="button" class="do" data-bx="bo">✕ Bỏ ô này</button></div>
+      <p class="bgoi" style="margin:6px 0">Trong trận, bạn mua <b>bất kỳ tướng ${esc(bTen(t))} nào</b> đều lấp được ô này (+1 ${esc(bTen(t))}). Bấm ô trống trên bàn để chuyển chỗ, bấm 1 tướng bên dưới để đổi thành tướng cụ thể, hoặc chọn tộc khác:</p>
+      <div class="bltoc btoc-pk">${allT.map(k => `<button type="button" data-bx="datToc" data-v="${esc(k)}" data-tt="t:${esc(k)}" aria-pressed="${k === t}"><i>${bAnh(k)}</i>${esc(bTen(k))}</button>`).join("")}</div></div>`;
+  }
+  const u = tenChinh(x[2]);
   const u2 = tenPhu(x[2]), sets2 = ((BLD.b.doc2 || {})[u] || []);
   const soBo = Math.max(BLD.boDo + 1, 1 + sets2.length);
   const bo = Math.min(BLD.boDo, 2), its = boDoCua(u, bo), an = bo === 0 ? ((BLD.b.anT || {})[u] || []) : [], tong = its.length + an.length;
@@ -279,6 +310,8 @@ function conHtml() {
   const nhom = [["Sát thương vật lý", f => /A/.test(ITALL[f][3])], ["Phép", f => /M/.test(ITALL[f][3]) && !/A/.test(ITALL[f][3])], ["Chống chịu", f => !/[AM]/.test(ITALL[f][3])]];
   const demF = {}; its.forEach(f => { demF[f] = (demF[f] || 0) + 1; });
   const doNe = new Set(BLD.b.doNe || []);
+  const uTocs = (UTR[u] || []).filter(t => TOC_HOP.has(t));
+  const sortT = [...uTocs, ...allT.filter(t => !uTocs.includes(t))];
   return `<div class="bcon" style="--k:${KC[COST[u]]}"><div class="bcon1"><img src="${face(u)}" alt="" data-tt="u:${esc(u)}" ${FBI}><b>${esc(u)} <small>${COST[u]}v</small></b>
     <span class="bseg">${[1, 2, 3].map(s => `<button type="button" data-bx="sao" data-v="${s}" aria-pressed="${x[3] === s}">${s}★</button>`).join("")}</span>
     <button type="button" data-bx="carry" aria-pressed="${carry === u}">⭐ Chủ lực${carry === u ? " ✕" : ""}</button>
@@ -288,7 +321,9 @@ function conHtml() {
     ${u2
       ? `<button type="button" class="balt-b on" data-bx="boPhu" title="Bấm để bỏ lựa chọn thứ 2 (${esc(u2)})">⇄ <img src="${face(u2)}" alt="" ${FBI}>${esc(SHORT_NM[u2] || u2)} ✕</button>`
       : `<button type="button" class="balt-b" data-bx="chonPhu" aria-pressed="${BLD.chonPhu}" title="Gắn thêm 1 tướng thứ 2 cho ô này (1 trong 2 tướng: ra con nào dùng con đó)">⇄ 1 trong 2 tướng</button>`}
+    <button type="button" class="btoc-sw" data-bx="chonToc" aria-pressed="${BLD.chonToc}" title="Biến ô này thành ô 'Bất kỳ tướng thuộc tộc/hệ...'">🏷 Đổi thành tộc bất kỳ</button>
     <button type="button" class="do" data-bx="bo">✕ Bỏ</button></div>
+    ${BLD.chonToc ? `<div class="btoc-pk-w"><p class="bvai" role="status">🏷 Chọn 1 tộc/hệ để thay cho ô <b>${esc(u)}</b> (trong trận đặt bất kỳ tướng nào của tộc đó vào ô này): <button type="button" data-bx="chonToc">Hủy</button></p><div class="bltoc btoc-pk">${sortT.map(t => `<button type="button" class="${uTocs.includes(t) ? "goi" : ""}" data-bx="datToc" data-v="${esc(t)}" data-tt="t:${esc(t)}"><i>${bAnh(t)}</i>${uTocs.includes(t) ? "★ " : ""}${esc(bTen(t))}</button>`).join("")}</div></div>` : ""}
     ${BLD.chonPhu ? `<p class="bvai" role="status">⇄ Bấm 1 tướng ở lưới bên dưới để làm lựa chọn thứ 2 cho <b>${esc(u)}</b> (1 trong 2 tướng). <button type="button" data-bx="chonPhu">Hủy</button></p>` : ""}
     ${BLD.vai ? `<p class="bvai" role="status">${esc(BLD.vai)}</p>` : ""}
     ${MO_TUONG[u] ? `<p class="bkhoa">🔒 ${esc(MO_TUONG[u].t)}</p>` : ""}
@@ -308,8 +343,13 @@ function tuongHtml(us) {
   const thongBaoTrong = BLD.hieu === "giap"
     ? "Mùa 19 không có tướng nào có kỹ năng giảm giáp (Phân Tách) — hãy ghép Cung Xanh hoặc Giáp Vai Nguyệt Thần!"
     : `Không có tướng nào khớp. Bấm "Mọi tộc", "Mọi hiệu ứng" và "Hết" để xem lại tất cả.`;
+  const allTocHop = [...Object.keys(TBP)].sort((a, b) => bTen(a).localeCompare(bTen(b), "vi"));
   return `<div class="bloc">${timHtml("btu", "Tìm tướng")}
-    <span class="bseg">${[0, 1, 2, 3, 4, 5, 7].map(g => `<button type="button" data-bx="gia" data-v="${g}" aria-pressed="${BLD.gia === g}">${g ? g + "v" : "Hết"}</button>`).join("")}</span></div>
+    <span class="bseg">${[0, 1, 2, 3, 4, 5, 7].map(g => `<button type="button" data-bx="gia" data-v="${g}" aria-pressed="${BLD.gia === g}">${g ? g + "v" : "Hết"}</button>`).join("")}</span>
+    ${BLD.toc && TOC_HOP.has(BLD.toc)
+      ? `<button type="button" class="btoc-sw" data-bx="thaToc" data-v="${esc(BLD.toc)}" title="Đặt 1 ô 'Bất kỳ tướng ${esc(bTen(BLD.toc))}' thẳng lên bàn cờ">🏷 + Thả ô "Bất kỳ ${esc(bTen(BLD.toc))}"</button>`
+      : `<button type="button" class="btoc-sw" data-bx="moThaToc" aria-pressed="${BLD.moThaToc}" title="Đặt 1 ô trống chỉ định tộc/hệ bất kỳ lên bàn cờ">🏷 + Thả ô "Bất kỳ tộc…"</button>`}</div>
+    ${BLD.moThaToc ? `<div class="bltoc btoc-pk" style="margin-bottom:8px">${allTocHop.map(t => `<button type="button" data-bx="thaToc" data-v="${esc(t)}" data-tt="t:${esc(t)}"><i>${bAnh(t)}</i>+ Bất kỳ ${esc(bTen(t))}</button>`).join("")}</div>` : ""}
     <div class="bltoc" role="group" aria-label="Lọc theo tộc"><button type="button" data-bx="toc" data-v="" aria-pressed="${!BLD.toc}">Mọi tộc</button>${toc.map(x => `<button type="button" data-bx="toc" data-v="${esc(x)}" data-tt="t:${esc(x)}" aria-pressed="${BLD.toc === x}"><i>${bAnh(x)}</i>${esc(bTen(x))}${dem[x] ? `<b>${dem[x]}</b>` : ""}</button>`).join("")}</div>
     <div class="blhieu" role="group" aria-label="Lọc theo hiệu ứng"><button type="button" data-bx="hieu" data-v="" aria-pressed="${!BLD.hieu}">Mọi hiệu ứng</button>${HIEU_DS.map(([k, ic, ten, tip]) => `<button type="button" data-bx="hieu" data-v="${k}" aria-pressed="${BLD.hieu === k}" title="${esc(tip)}">${ic} ${ten}<b>${demH[k]}</b></button>`).join("")}</div>
     <div class="btu" data-timbox="btu">${ds.map(u => {
@@ -433,6 +473,7 @@ function xongBld(ds, bao, an) {
 
 const VIEC = {
   dong: dongBld,
+  drive: () => { if (typeof moDrive === "function") moDrive(); },
   ve: () => { BLD.b = null; BLD.chon = ""; BLD.chonPhu = false; BLD.dp = false; BLD.bao = ""; veBld(); },
   tiep: () => moXep(docNhap()),
   boNhap: () => { try { localStorage.removeItem(NHAP_KEY); } catch (_) {} veBld(); },
@@ -447,8 +488,8 @@ const VIEC = {
   choi: v => { if (!BR[v]) return; dongBld(); pick(v); goStg(); },
   luu: luuBld,
   mau: v => { BLD.b.mau = v; veBld(); },
-  cap: v => { BLD.cap = +v; BLD.dp = false; BLD.chonPhu = false; BLD.boDo = 0; if (!capNay().some(x => tenChinh(x[2]) === BLD.chon)) BLD.chon = ""; veBld(); },
-  mode: v => { BLD.dp = v === "1"; BLD.chon = ""; BLD.chonPhu = false; BLD.boDo = 0; veBld(); },
+  cap: v => { BLD.cap = +v; BLD.dp = false; BLD.chonPhu = false; BLD.chonToc = false; BLD.chonPos = ""; BLD.boDo = 0; if (!capNay().some(x => tenChinh(x[2]) === BLD.chon)) BLD.chon = ""; veBld(); },
+  mode: v => { BLD.dp = v === "1"; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; BLD.boDo = 0; veBld(); },
   roll: v => { BLD.b.cap[BLD.cap].roll = +v; veBld(); },
   gia: v => { BLD.gia = +v; veBld(); },
   toc: v => { BLD.toc = BLD.toc === v ? "" : v; veBld(); },
@@ -483,9 +524,14 @@ const VIEC = {
     veBld();
   },
   tuong: u => {
-    const l = capNay();
+    const l = capNay(), selX = oChon();
+    if (selX && laOToc(selX[2])) {
+      if (l.some(x => tenChinh(x[2]) === u)) { BLD.bao = `${u} đã có trên bàn rồi.`; veBld(); return; }
+      selX[2] = u; selX[3] = COST[u] <= 3 && BLD.cap >= 3 ? 2 : 1;
+      BLD.chon = u; BLD.chonPos = selX[0] + "," + selX[1]; BLD.chonToc = false; BLD.boDo = 0; veBld(); return;
+    }
     if (BLD.chonPhu && BLD.chon) {
-      const cur = l.find(x => tenChinh(x[2]) === BLD.chon);
+      const cur = selX || l.find(x => tenChinh(x[2]) === BLD.chon);
       if (cur) {
         if (u === BLD.chon) BLD.bao = "Chọn tướng khác " + u + " nhé.";
         else { cur[2] = ghepCap(BLD.chon, u); BLD.chonPhu = false; }
@@ -494,20 +540,43 @@ const VIEC = {
       return;
     }
     const i = l.findIndex(x => tenChinh(x[2]) === u);
-    if (i >= 0) { l.splice(i, 1); if (BLD.chon === u) { BLD.chon = ""; BLD.chonPhu = false; } veBld(); return; }
+    if (i >= 0) { l.splice(i, 1); if (BLD.chon === u) { BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; } veBld(); return; }
     if (soCho(l) + choNgoi(u) > choCap(BLD.cap)) { BLD.bao = `Bàn đã đủ ${choCap(BLD.cap)} chỗ. Bỏ bớt 1 con rồi thêm.`; veBld(); return; }
     const cu = [...BLD.b.cap].reverse().flatMap(o => o.u).find(x => tenChinh(x[2]) === u), p = oTrong(l, u, cu);
     const dst = BLD.dp ? dpObj().u : l;
-    dst.push([p[0], p[1], u, COST[u] <= 3 && BLD.cap >= 3 ? 2 : 1]); BLD.chon = u; BLD.boDo = 0; veBld();
+    dst.push([p[0], p[1], u, COST[u] <= 3 && BLD.cap >= 3 ? 2 : 1]); BLD.chon = u; BLD.chonPos = p[0] + "," + p[1]; BLD.chonToc = false; BLD.boDo = 0; veBld();
   },
-  chonPhu: () => { BLD.chonPhu = !BLD.chonPhu; veBld(); },
-  boPhu: () => { const cur = capNay().find(x => tenChinh(x[2]) === BLD.chon); if (cur) cur[2] = tenChinh(cur[2]); BLD.chonPhu = false; veBld(); },
-  sao: v => { const cur = capNay().find(x => tenChinh(x[2]) === BLD.chon); if (cur) cur[3] = +v; veBld(); },
+  chonToc: () => { BLD.chonToc = !BLD.chonToc; BLD.chonPhu = false; veBld(); },
+  moThaToc: () => { BLD.moThaToc = !BLD.moThaToc; veBld(); },
+  datToc: t => {
+    const cur = oChon();
+    if (!cur || !TOC_HOP.has(t)) return;
+    cur[2] = "@" + t; cur[3] = 1;
+    BLD.chon = "@" + t; BLD.chonPos = cur[0] + "," + cur[1]; BLD.chonToc = false; BLD.chonPhu = false; BLD.boDo = 0;
+    veBld();
+  },
+  thaToc: t => {
+    if (!TOC_HOP.has(t)) return;
+    const l = capNay();
+    if (soCho(l) + 1 > choCap(BLD.cap)) { BLD.bao = `Bàn đã đủ ${choCap(BLD.cap)} chỗ. Bỏ bớt 1 con hoặc bấm vào 1 tướng rồi chọn "🏷 Đổi thành tộc bất kỳ".`; veBld(); return; }
+    const p = oTrong(l, "@" + t);
+    const dst = BLD.dp ? dpObj().u : l;
+    dst.push([p[0], p[1], "@" + t, 1]);
+    BLD.chon = "@" + t; BLD.chonPos = p[0] + "," + p[1]; BLD.moThaToc = false; BLD.chonToc = false; BLD.boDo = 0;
+    veBld();
+  },
+  chonPhu: () => { BLD.chonPhu = !BLD.chonPhu; BLD.chonToc = false; veBld(); },
+  boPhu: () => { const cur = oChon(); if (cur) cur[2] = tenChinh(cur[2]); BLD.chonPhu = false; veBld(); },
+  sao: v => { const cur = oChon(); if (cur) cur[3] = +v; veBld(); },
   carry: () => datVai("carry", "tank", "kc", "⭐ Chủ lực"),
   tank: () => datVai("tank", "carry", "kt", "🛡 Tank chính"),
   carry2: () => datVai("carry2", "", "", "☆ Chủ lực phụ"),
   tank2: () => datVai("tank2", "", "", "🛡 Tank phụ"),
-  bo: () => VIEC.tuong(BLD.chon),
+  bo: () => {
+    const cur = oChon(), l = capNay();
+    if (cur) { const idx = l.indexOf(cur); if (idx >= 0) l.splice(idx, 1); }
+    BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; veBld();
+  },
   boDo: v => { BLD.boDo = +v; veBld(); },
   themBo: () => { const sets = ((BLD.b.doc2 || {})[BLD.chon] || []); BLD.boDo = Math.min(2, 1 + sets.length); veBld(); },
   doChuan: () => {
@@ -548,13 +617,18 @@ const VIEC = {
   },
   loi: n => { const l = BLD.b.loi; BLD.mucLoi = true; if (l.includes(n)) BLD.b.loi = l.filter(x => x !== n); else if (l.length < 12) l.push(n); else BLD.bao = "Tối đa 12 lõi."; veBld(); },
 };
-function moXep(x) { if (!x || !x.ma) return; BLD.b = x; BLD.cap = 5; BLD.dp = false; BLD.chon = ""; BLD.chonPhu = false; BLD.boDo = 0; BLD.bao = ""; BLD.xoa = ""; _bcuon = {}; BLD.goc = JSON.stringify(x); veBld(); }
+function moXep(x) { if (!x || !x.ma) return; BLD.b = x; BLD.cap = 5; BLD.dp = false; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; BLD.moThaToc = false; BLD.boDo = 0; BLD.bao = ""; BLD.xoa = ""; _bcuon = {}; BLD.goc = JSON.stringify(x); veBld(); }
 function bamO(r, c) {
-  const l = capNay(), x = l.find(q => q[0] === r && q[1] === c), dang = l.find(q => tenChinh(q[2]) === BLD.chon);
+  const l = capNay(), x = l.find(q => q[0] === r && q[1] === c), dang = oChon();
   const ma = !x && banDang(dienBai(BLD.b)).find(q => q[4] && q[0] === r && q[1] === c);
-  if (ma) { const dst = BLD.dp ? dpObj().u : l; dst.push(ma.slice(0, 4)); BLD.chon = tenChinh(ma[2]); BLD.chonPhu = false; BLD.boDo = 0; }
-  else if (dang && dang !== x) { if (x) { x[0] = dang[0]; x[1] = dang[1]; } dang[0] = r; dang[1] = c; BLD.chon = ""; BLD.chonPhu = false; }
-  else { const nx = x && BLD.chon !== tenChinh(x[2]) ? tenChinh(x[2]) : ""; BLD.chon = nx; BLD.chonPhu = false; BLD.boDo = 0; }
+  if (ma) { const dst = BLD.dp ? dpObj().u : l; dst.push(ma.slice(0, 4)); BLD.chon = tenChinh(ma[2]); BLD.chonPos = r + "," + c; BLD.chonPhu = false; BLD.chonToc = false; BLD.boDo = 0; }
+  else if (dang && dang !== x) { if (x) { x[0] = dang[0]; x[1] = dang[1]; } dang[0] = r; dang[1] = c; BLD.chon = ""; BLD.chonPos = ""; BLD.chonPhu = false; BLD.chonToc = false; }
+  else {
+    const same = x && dang === x;
+    BLD.chon = x && !same ? (laOToc(x[2]) ? x[2] : tenChinh(x[2])) : "";
+    BLD.chonPos = x && !same ? r + "," + c : "";
+    BLD.chonPhu = false; BLD.chonToc = false; BLD.boDo = 0;
+  }
   veBld();
 }
 bld.addEventListener("click", e => {

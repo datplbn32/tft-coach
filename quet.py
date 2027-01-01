@@ -1146,6 +1146,10 @@ class ScreenScanner:
         self.mo_khoa = set()        # tướng mở khóa máy quét tự nhận ra trong trận (Pyke: hết 1 vòng giao tranh còn ≥ 85v, từ Cấp 7)
         self._pk_vong = None        # vòng đang ghi + các lần đọc (vàng, cấp) trong vòng đó → biết vàng lúc hết giao tranh
         self._pk_ls = []
+        self.streak = 0             # chuỗi thắng (+N) / chuỗi thua (-N) suy từ biến động máu qua từng vòng PvP
+        self._st_vong = None
+        self._st_hp = None
+        self._hp_drop = 0           # số máu vừa mất ở vòng PvP gần nhất (≥ 15 → cảnh báo đỏ trên HUD)
 
     def dem_moi(self, shop_now, empties, now=None):
         """Thẻ VỪA hiện ở shop (mỗi thẻ = 1 lượt). Thẻ chỉ đổi khi CẢ SHOP đổi (Đổi lại / sang vòng):
@@ -1184,6 +1188,9 @@ class ScreenScanner:
         self._cho_xp = None
         self.mo_khoa = set()
         self._pk_vong, self._pk_ls = None, []
+        self.streak = 0
+        self._st_vong = self._st_hp = None
+        self._hp_drop = 0
 
     def step(self, img, ctx):
         if img.size != (1920, 1080):
@@ -1272,18 +1279,24 @@ class ScreenScanner:
             so, mua_duoc = uu_tien_mua([(i, n, costs.get(n) or 1) for i, (n, a) in enumerate(zip(shop_now, affords)) if n and n in wanted and a],
                                        vang, diem, nhac)
             uu_tien = [shop_now[i] for i in sorted(so, key=so.get) if i in mua_duoc]
+            shop_cnt = {}
+            for nm, af in zip(shop_now, affords):
+                if nm and af:
+                    shop_cnt[nm] = shop_cnt.get(nm, 0) + 1
             for i, (name, x, afford) in enumerate(zip(shop_now, SHOP_X, affords)):
                 if name and name in wanted:
                     if not afford:
                         if (costs.get(name) or 1) >= 4:
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#f97316", "Thiếu vàng"))
                         continue
+                    owned_c = ((diem.get(name) or [0])[0] or 0)
+                    sc = shop_cnt.get(name, 1)
+                    len_ngay = (owned_c % 3) + sc >= 3
                     if i in so:
                         if i not in mua_duoc:
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#94a3b8", f"{so[i]} · hết vàng"))
                         else:
-                            du3 = ((diem.get(name) or [0])[0] or 0) % 3 == 2
-                            viec = ("♪ NHẠC CỤ" if name in nhac else "LÊN SAO" if du3 else "CHỦ LỰC" if name in chinh
+                            viec = ("♪ NHẠC CỤ" if name in nhac else "LÊN SAO" if len_ngay else "CHỦ LỰC" if name in chinh
                                     else "MUA GIỮ" if name in thu else "DỰ PHÒNG" if name in dp_u
                                     else "MUA TẠM" if name in tam else "MỞ BÀI" if name in mo and name not in have else "MUA")
                             boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#22c55e" if so[i] == 1 else "#facc15", f"ƯU TIÊN {so[i]} · {viec}"))
@@ -1293,9 +1306,12 @@ class ScreenScanner:
                     elif name in thu:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#a855f7",
                                       ("↑ LÊN 2★" if name in have else "★ MUA GIỮ") + " · săn Top 1"))
-                    elif ((diem.get(name) or [0])[0] or 0) % 3 == 2:
+                    elif len_ngay:
+                        nh = f" (×{sc})" if sc >= 2 else ""
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15",
-                                      "⚡ LÊN 3★ NGAY!" if name in sao3 else "⚡ LÊN 2★ NGAY!"))
+                                      ("⚡ LÊN 3★ NGAY!" if name in sao3 else "⚡ LÊN 2★ NGAY!") + nh))
+                    elif sc >= 2 and name in chinh:
+                        boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15", f"⚡ ĐÔI CHỦ LỰC! (×{sc})"))
                     elif name in chinh:
                         boxes.append((x + dx - 6, 922, x + dx + 198, 1079, "#facc15" if name in have else "#10b981",
                                       "★ CHỦ LỰC · LÊN 3★" if name in sao3 else "★ CHỦ LỰC · LÊN 2★" if name in have else "★ CHỦ LỰC · MUA"))
@@ -1364,6 +1380,22 @@ class ScreenScanner:
         if self.vong and self.gold is not None and self.cap and (not self._pk_ls or self._pk_ls[-1] != (self.gold, self.cap)):
             self._pk_ls.append((self.gold, self.cap))
             del self._pk_ls[:-6]
+
+        # 1b4. Theo dõi chuỗi thắng / thua & cảnh báo tụt máu đột ngột (dựa vào chênh lệch máu khi bước sang vòng PvP mới)
+        if self.vong and self.hp is not None and self.vong != self._st_vong:
+            prev_v = self._st_vong
+            if prev_v and self.vong > prev_v and prev_v[0] >= 2 and prev_v[1] not in (4, 7) and self._st_hp is not None:
+                diff = self._st_hp - self.hp
+                if diff > 0:
+                    self.streak = (self.streak - 1) if self.streak < 0 else -1
+                    self._hp_drop = diff
+                else:
+                    self.streak = (self.streak + 1) if self.streak > 0 else 1
+                    self._hp_drop = 0
+            self._st_vong = self.vong
+            self._st_hp = self.hp
+        elif self.vong and self.hp is not None and self._st_hp is None:
+            self._st_vong, self._st_hp = self.vong, self.hp
 
         # 1c. Bài reroll đang ở cấp đổi shop chậm (Cấp 5 tới cấp reroll: aug.rr_o, Ashe 3 = Cấp 6, Illaoi / Baron 4 = Cấp 7) mà CHƯA đủ 50 vàng
         #     → khoanh nút "Đổi lại" để nhắc đừng đổi shop.
@@ -1639,7 +1671,7 @@ class ScreenScanner:
                         lbl = "🚫 CẦN NÉ" if str(c.get("ly") or "").startswith("🚫") else "✗ không hợp bài"
                         boxes.append((x - 112, 905, x + 112, 1050, "#ef4444", lbl, {"cho": "duoi", "loai": "chon_do"}))
 
-        # 5. Thanh HUD mini gọn ở góc trên trái (không che thanh vòng): báo bài đang theo, chế độ dự phòng & nhắc gần mốc lãi 10/20/30/40/50v
+        # 5. Thanh HUD mini gọn ở góc trên trái (không che thanh vòng): báo bài đang theo, dự phòng, vòng quái, chuỗi thắng/thua, tụt máu & mốc lãi
         if shop_now is not None and not self.last_aug:
             parts = []
             ten_bai = (aug_k.get("comp_name") or "").split(" (")[0]
@@ -1647,13 +1679,29 @@ class ScreenScanner:
                 parts.append(f"🎯 {ten_bai}")
             if aug_k.get("dp_ten"):
                 parts.append(aug_k["dp_ten"])
+            if self.streak >= 3:
+                parts.append(f"🔥 Thắng {self.streak}")
+            elif self.streak <= -3:
+                parts.append(f"❄ Thua {abs(self.streak)}")
             mau_hud = "#38bdf8"
-            if self.gold is not None and 8 <= self.gold < 50 and self.gold % 10 in (8, 9) and not mau_thap:
+            la_quai = bool(self.vong and (self.vong[0] == 1 or self.vong[1] == 7))
+            if self._hp_drop >= 15 and not la_quai:
+                parts.append(f"⚠ Vừa mất -{self._hp_drop} máu · xếp lại bài & ghép đồ!")
+                mau_hud = "#ef4444"
+            elif self.streak <= -3 and self.hp is not None and self.hp <= 55 and not la_quai:
+                parts.append(f"⚠ Thua {abs(self.streak)} · máu {self.hp} → giữ máu ngay!")
+                mau_hud = "#ef4444"
+            elif la_quai:
+                parts.append("👾 Vòng quái · giữ vàng đừng roll")
+                mau_hud = "#a855f7"
+            elif self.vong == (4, 1) and self.cap and self.cap <= 7:
+                parts.append("⚡ Vòng sau 4-2: Lõi + Lên C8 xả tiền")
+                mau_hud = "#facc15"
+            elif self.gold is not None and 8 <= self.gold < 50 and self.gold % 10 in (8, 9) and not mau_thap:
                 moc_lai = ((self.gold // 10) + 1) * 10
                 parts.append(f"🪙 thiếu {moc_lai - self.gold}v lấy lãi {moc_lai}v")
                 mau_hud = "#facc15"
             elif self.cap and self.vong:
-                # Nhắc nhẹ mốc lên cấp kế tiếp để chuẩn bị tiền
                 ke = [m for m in (aug_k.get("lv_moc") or []) if len(m) >= 3 and not m[3] and int(m[0]) == self.cap + 1]
                 if ke:
                     parts.append(f"⬆ C{ke[0][0]} ở {ke[0][1]}-{ke[0][2]}")
@@ -1691,4 +1739,5 @@ class ScreenScanner:
             "chon": self.last_chon,
             "mo_khoa": sorted(self.mo_khoa),
             "so_roll": self.so_roll,
+            "streak": self.streak,
         }
